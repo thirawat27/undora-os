@@ -1,45 +1,46 @@
-# แผนรวมของ Undora OS
+# Roadmap of Undora OS
 
-ปรับล่าสุด: 2026-12-26 เอกสารนี้บอกภาพรวมและลำดับ รายละเอียดของแต่ละขั้นอยู่ในเอกสารออกแบบของขั้นนั้น
+Last updated: 2026-12-26. This page gives the overview and the order. Details of a stage are in its design document.
 
-## ตัวตนของ Undora
+## What Undora is
 
-ลินุกซ์ที่คนไทยใช้ได้เลย พังแล้วย้อนกลับได้ และยกทั้งเครื่องไปที่ใหม่ได้
+A Linux desktop that Thai people can use right away, that comes back when it breaks, and that moves to a new
+computer as a whole.
 
-| จุดขาย | สถานะ | ขั้น |
+| Selling point | State | Stage |
 |---|---|---|
-| ย้อนระบบกลับได้ | ทำแล้ว | ฐานในขั้นที่ 1, อัตโนมัติในขั้นที่ 2 |
-| สถานะเครื่องแบบพกพา | คำสั่งและหน้าจอทำแล้ว ตัวติดตั้งยัง | 2 (คำสั่ง), 3 (หน้าจอ), 4 (ตัวติดตั้ง) |
-| ธีมเดียวทุกแอป | ทำแล้ว | 3 |
-| ง่ายแบบ Windows แต่ยืดหยุ่นกว่า | ทำแล้ว | 3 |
-| ให้ AI ตัวใดก็ได้มาควบคุมเครื่องได้ โดยคนเป็นผู้อนุมัติ | ทำแล้ว | 2 (คำสั่ง), 3 (หน้าจอ) |
-| เสียงประจำระบบ | ทำแล้ว | 3 |
-| ภาษาไทยใช้ดีตั้งแต่เปิดเครื่อง | ทำแล้ว | 2 และ 3 |
-| บอกเป็นภาษาไทยก่อนติดตั้งว่าจะเกิดอะไรขึ้น | ข้อเสนอ | 3 |
+| Going back to an earlier system | Done | Base in 1, automatic in 2 |
+| Portable state of the computer | Command and screen done, installer not yet | 2 (command), 3 (screen), 4 (installer) |
+| One theme for all apps | Done | 3 |
+| Easy like Windows, but more flexible | Done | 3 |
+| Any AI can control the computer, with a person who approves | Done | 2 (command), 3 (screen) |
+| Sounds of its own | Done | 3 |
+| Thai works well from the first start | Done | 2 and 3 |
+| Says in Thai what will happen before something is installed | Proposal | 3 |
 
-## ลำดับขั้น
+## The stages
 
-1. **ฐาน:** อิมเมจที่บูตได้ ใช้ `apt` ได้ และย้อนระบบได้
-   ([เอกสารออกแบบ](superpowers/specs/2026-12-25-undora-stage1-bootable-image-design.md))
-2. **ตัวตนและสถานะเครื่อง:** ชื่อ โลโก้ ภาษาไทย คลัง `apt` ของเราเอง จุดย้อนกลับอัตโนมัติ และสถานะเครื่องแบบพกพา
-3. **เดสก์ท็อป:** แถบงาน ตัวเปิดโปรแกรม หน้าตั้งค่า ร้านแอป และธีมเดียวทุกแอป
-4. **ตัวติดตั้ง:** ลองใช้ก่อนแล้วลงเครื่องจริงแบบ Ubuntu และเลือกเริ่มจากไฟล์สถานะเครื่องเดิมได้
-5. **ปล่อยรุ่น:** เครื่องจริง Secure Boot และการอัปเดต
-6. **ขัดเกลาท้ายสุด:** ปรับประสิทธิภาพ แล้วเพิ่มเครื่องมือที่ทำให้ Undora ต่างจากที่อื่น
-   เริ่มเมื่อขั้นที่ 1–4 ผ่านการตรวจครบ และทำก่อนปล่อยรุ่น ([รายละเอียด](#ขัดเกลาท้ายสุด))
+1. **Base:** an image that starts, has `apt` and can go back
+   ([design document](superpowers/specs/2026-12-25-undora-stage1-bootable-image-design.md))
+2. **Identity and state:** name, logo, Thai, our own `apt` repository, automatic restore points and the portable state
+3. **Desktop:** bar, launcher, settings, app store and one theme for all apps
+4. **Installer:** try it first and then install it, as Ubuntu does, optionally from the state of an earlier computer
+5. **Release:** real computers, Secure Boot and updates
+6. **Final polish:** performance, and then tools that set Undora apart. It begins when stages 1–4 have passed all
+   checks, and comes before the release ([details](#final-polish))
 
-ณ วันที่ 2026-12-26 ขั้นที่ 1–4 และ 6 ใช้ได้จริงในเครื่องจำลอง ที่ยังไม่ได้ทำคือ คลัง `apt` ของเราเอง การเริ่มติดตั้งจาก
-ไฟล์สถานะเครื่อง และขั้นที่ 5 ทั้งหมด ยังไม่เคยลองบนเครื่องจริง อิมเมจที่สร้างตอนนี้มีไว้พัฒนาเท่านั้น
-ห้ามแจกจ่าย เพราะบัญชี `root` และ `user` เข้าได้โดยไม่ใช้รหัสผ่าน
+On 2026-12-26, stages 1–4 and 6 work in a virtual machine. Still missing: our own `apt` repository, installing from
+the state of an earlier computer, and all of stage 5. It has never run on a real computer. The image that is built now
+is for development only. Do not hand it out: `root` and `user` can log in without a password.
 
-## สถานะเครื่องแบบพกพา (Declarative Dotfiles & Portable OS State)
+## Portable state (Declarative Dotfiles & Portable OS State)
 
-ไฟล์เดียวบรรยายว่าเครื่องนี้มีอะไร นำไปใช้กับเครื่องใหม่แล้วได้สภาพแวดล้อมเดิม
+One file describes what this computer has. Used on a new computer, it brings back the same environment.
 
-### สิ่งที่ผู้ใช้เห็น
+### What the user sees
 
 ```toml
-# undora.toml (ตัวอย่าง รูปแบบจริงกำหนดในขั้นที่ 2)
+# undora.toml, as `undora state export` writes it
 version = 1
 
 [packages]
@@ -47,216 +48,221 @@ install = ["git", "gimp", "vlc"]
 
 [system]
 timezone = "Asia/Bangkok"
-locale = "th_TH.UTF-8"
-
-[theme]
-name = "undora-dark"
 
 [[dotfiles]]
-source = "dotfiles/gitconfig"
+source = "dotfiles/.gitconfig"
 target = "~/.gitconfig"
 ```
 
-| คำสั่ง | ทำอะไร |
+| Command | What it does |
 |---|---|
-| `undora state export` | สร้างไฟล์จากเครื่องปัจจุบัน |
-| `undora state diff` | แสดงว่าเครื่องต่างจากไฟล์ตรงไหน โดยไม่แก้อะไร |
-| `undora state apply` | แสดงรายการที่จะเปลี่ยน รอยืนยัน เก็บจุดย้อนกลับ แล้วลงมือ |
+| `undora state export` | Writes the file from this computer |
+| `undora state diff` | Shows how this computer differs from the file, and changes nothing |
+| `undora state apply` | Shows what will change, waits for a yes, makes a restore point and does it |
 
-### กฎ
-- `export` เก็บเฉพาะแพ็กเกจที่ผู้ใช้ตั้งใจลง ไม่รวมตัวที่ถูกดึงตามมา
-- Dotfiles เก็บเฉพาะไฟล์ที่ผู้ใช้เลือก ไม่กวาดทั้ง `/home` และไม่เก็บกุญแจ SSH, รหัสผ่าน หรือ token
-- ถ้าไฟล์ปลายทางถูกแก้ไปแล้ว ต้องให้ผู้ใช้เลือก ห้ามเขียนทับเงียบๆ
-- `apply` ซ้ำแล้วต้องไม่มีอะไรเปลี่ยน และไม่ถอนสิ่งที่ไฟล์ไม่ได้เป็นคนลง เว้นแต่ผู้ใช้สั่ง
-- ค่าเฉพาะเครื่อง เช่น ไดรเวอร์ พาร์ทิชัน และชื่อเครื่อง ไม่อยู่ในไฟล์หลัก
-- รุ่นแรกไม่ให้ไฟล์รันสคริปต์ได้ เพราะไฟล์ที่รับจากคนอื่นจะกลายเป็นช่องรันโค้ด
-- คลัง `apt` ภายนอกในไฟล์ต้องแสดงให้เห็นชัดและยืนยันแยก
+### Rules
+- `export` keeps only packages that the user meant to install, not those that came along.
+- Dotfiles are only the files the user chooses. It never sweeps up `/home`, and never keeps SSH keys, passwords or tokens.
+- If a target file was changed, the user decides. Nothing is overwritten silently.
+- A second `apply` changes nothing. It does not remove what the file did not install, unless the user says so.
+- What belongs to one computer, such as drivers, partitions and its name, is not in the main file.
+- The first version cannot run scripts from the file, because a file from someone else would then run code.
+- `apt` sources from outside must be shown clearly and confirmed separately. They are not supported yet.
 
-### ข้อจำกัด
-- ได้โปรแกรมชุดเดิม แต่รุ่นขึ้นกับคลัง Debian ในวันนั้น ไม่ใช่สำเนาตรงทุกบิตแบบ NixOS
-- จุดย้อนกลับครอบคลุมระบบ แต่ไม่รวม `/home` จึงต้องสำรอง dotfiles เดิมแยกก่อนเขียนทับ
-- ไม่ย้ายเอกสารหรือรูปภาพ ส่วนนั้นเป็นงานของการสำรองข้อมูล
+### Limits
+- You get the same programs, but in the versions Debian has that day. It is not a bit-for-bit copy as in NixOS.
+- A restore point covers the system but not `/home`, so old dotfiles are kept separately before they are replaced.
+- Documents and pictures do not move. That is the job of a backup.
 
-## เดสก์ท็อป: ง่ายแบบ Windows แต่ยืดหยุ่นกว่า
+## Desktop: easy like Windows, but more flexible
 
-คนที่ใช้ Windows มาก่อนต้องเปิดโปรแกรม สลับหน้าต่าง ต่อ Wi-Fi และปิดเครื่องได้โดยไม่ต้องอ่านคู่มือ
+Someone who comes from Windows must be able to open programs, switch windows, join a Wi-Fi network and shut down without
+reading a manual. The right column is the goal; not all of it has a screen yet.
 
-| คุ้นมือตั้งแต่แรก | ปรับได้เมื่ออยากปรับ |
+| Familiar at once | Flexible when wanted |
 |---|---|
-| แถบงานด้านล่าง เมนูเริ่ม และถาดระบบ | ย้ายแถบงานไปขอบใดก็ได้ และเลือกส่วนที่แสดง |
-| ปุ่ม Super เปิดเมนูแล้วพิมพ์ค้นหาได้ทันที | เปลี่ยนปุ่มลัดได้ทุกปุ่ม |
-| ลากหน้าต่างชิดขอบ, Alt+Tab, Super+E, Super+L | หลายพื้นที่ทำงาน และจัดหน้าต่างแบบเรียงอัตโนมัติ |
-| หน้าตั้งค่าเดียวที่ค้นหาได้ | ค่าทั้งหมดอยู่ใน `undora.toml` ย้ายเครื่องได้ |
+| Bar at the bottom, start menu and system tray | Move the bar to any edge and choose what it shows |
+| Super opens the menu, and typing searches | Change every shortcut |
+| Snap windows to the edge, Alt+Tab, Super+E, Super+L | Several workspaces, and automatic tiling |
+| One settings page with a search | All settings in `undora.toml`, ready to move |
 
-### หน้าตา: Float + Solid Minimal
-- แถบงาน เมนู และแผงต่างๆ ลอยห่างขอบจอเล็กน้อย มุมโค้ง และมีเงาบางๆ
-- พื้นเป็นสีทึบ ไม่ใช้กระจกหรือความโปร่งใส ตัวอักษรจึงอ่านง่ายเสมอ
-- ใช้สีเน้นสีเดียว กับสิ่งที่กดได้หรือกำลังเลือกอยู่เท่านั้น
-- เรียบแต่ไม่ซ่อน: ปุ่มสำคัญมีข้อความกำกับ และเห็นได้ว่าอะไรกดได้ ถ้าความเรียบทำให้ใช้ยาก ให้เลือกใช้ง่าย
-- ขยายหน้าต่างเต็มจอแล้ว แถบงานชิดขอบเอง เพื่อไม่ให้เสียพื้นที่
-- แบบที่เลือกคือผัง B ใน `docs/mockups/redesign.html`: แถบเดียวลอยด้านล่าง แอปที่เปิดอยู่แสดงชื่อ เมนูแบ่งหมวด และแผงด้านขวา
-- พื้นเป็นสีกลาง โหมดสว่างเป็นค่าเริ่มต้น โหมดมืดเป็นเทากลาง ไม่ใช่ดำ สีสดอยู่ในไอคอนและภาพพื้นหลังเท่านั้น
+### Look: Float + Solid Minimal
+- The bar, the menu and the panels float a little away from the edge, with round corners and a thin shadow.
+- Backgrounds are solid, without glass or transparency, so text is always easy to read.
+- One accent colour, only for what can be pressed or is selected.
+- Plain, but nothing hidden: important buttons have a label, and it is clear what can be pressed. Where plain would
+  make it hard to use, easy wins.
+- When a window fills the screen, the bar moves to the edge so that no space is lost.
+- The chosen layout is B in `docs/mockups/redesign.html`: one floating bar at the bottom, open apps with their names,
+  a menu with categories, and a panel on the right.
+- Backgrounds are neutral. Light is the default, and dark is a medium grey, not black. Strong colours are only in the
+  icons and the wallpaper.
 
-### ภาษา
-- ตัวเดสก์ท็อปมี 14 ภาษา เปลี่ยนได้ทันทีจากแผงด้านขวา ส่วนแอปเปลี่ยนตามหลังเข้าสู่ระบบใหม่
-- ภาษาที่อ่านจากขวา เช่น อาหรับ กลับด้านทั้งแถบ เมนู และแผง
-- ชื่อวันและเดือนมาจาก locale ของระบบ ภาษาไทยใช้ พ.ศ. และเริ่มสัปดาห์วันจันทร์
-- เพิ่มภาษา: เพิ่มใน `crates/undora-desktop/src/words.rs`, รายการ locale ใน `image/mkosi.postinst.chroot`
-  และชื่อแอปใน `image/mkosi.extra/usr/share/undora/applications`
-- เลือกจีน ญี่ปุ่น หรือเกาหลีแล้ว ระบบถามและติดตั้งตัวป้อนตัวอักษร (`fcitx5`) ให้
+### Languages
+- The desktop has 14 languages and changes at once from the panel on the right. Apps follow after the next login.
+- For languages written from the right, such as Arabic, the bar, the menu and the panels are mirrored.
+- Names of days and months come from the locale of the system. Thai uses the Buddhist calendar, with weeks from Monday.
+- To add a language: `crates/undora-desktop/src/words.rs`, the list of locales in `image/mkosi.postinst.chroot`, and the
+  names of the apps in `image/mkosi.extra/usr/share/undora/applications`.
+- After choosing Chinese, Japanese or Korean, the system offers to install the input method (`fcitx5`).
 
-### กฎ
-- งานประจำวันทุกอย่างต้องทำได้โดยไม่เปิดเทอร์มินัล
-- มีปุ่มคืนค่าเริ่มต้นเสมอ ปรับพลาดแล้วกลับมาได้
-- ไม่ลอกโลโก้ ไอคอน หรือภาพของ Windows
-- ต้องให้เจ้าของโครงการเห็นภาพร่างหน้าจอก่อนสร้างขั้นที่ 3
+### Rules
+- Every daily task must be possible without a terminal.
+- There is always a way back to the defaults.
+- No logos, icons or pictures of Windows are copied.
+- The owner of the project sees sketches of the screens before stage 3 is built.
 
-### เครื่องมือสร้างหน้าจอ
-- ตัวเดสก์ท็อป (แถบ เมนู แผงควบคุม) ใช้ [Alovira](https://crates.io/crates/alovira) จาก crates.io ส่วนแอปมาจาก Debian ทั้งหมด
-- ไอคอนแอปมีสองกรณี
-  - แอปที่มีแบรนด์ของตัวเอง เช่น Firefox และทุกแอปที่ผู้ใช้ลงเพิ่ม ใช้โลโก้จริงจากแพ็กเกจของแอปนั้น ไม่วาดใหม่และไม่ใส่กรอบทับ
-  - เครื่องมือพื้นฐานที่ Undora เรียกตามหน้าที่ เช่น ไฟล์ เครื่องคิดเลข ใช้ชุดไอคอนของ Undora ใน `assets/icons`
-- ไม่คัดลอกโค้ดจากซอร์สของ Alovira ในเครื่อง ถ้าขาดความสามารถให้เสนอที่ Alovira
-- Alovira วางหน้าต่างชิดขอบจอบน Wayland เองไม่ได้ `undora-desktop` จึงเปิดพื้นผิว layer shell เอง
-  แล้วให้ Alovira วาดผ่าน `Embedded` (ส่วน `unstable` ของ Alovira ต้องตรวจทุกครั้งที่อัปเดตรุ่น)
-- ใช้พื้นผิวทึบ (`Finish::plain`) ตามแนว "Float + Solid Minimal"
-- ฟอนต์เริ่มต้นทั้งระบบคือ Noto Sans, Noto Sans Thai และ Noto Sans Mono ในเทอร์มินัล
-- ต้องมี Vulkan เครื่องที่ไม่มีการ์ดจอรองรับใช้ตัววาดด้วยซีพียูของ Mesa ซึ่งช้ากว่า
+### What draws the screen
+- The desktop itself (bar, menu, control panel) uses [Alovira](https://crates.io/crates/alovira) from crates.io. All apps
+  come from Debian.
+- App icons come in two kinds:
+  - Apps with a brand of their own, such as Firefox, and all apps the user adds, keep the real logo from their package. It
+    is not redrawn and gets no frame.
+  - Basic tools that Undora names by their job, such as Files and Calculator, use Undora's icons in `assets/icons`.
+- No code is copied from a local source of Alovira. What is missing is proposed to Alovira.
+- Alovira cannot place a window at the edge of the screen on Wayland. `undora-desktop` opens the layer-shell surface and
+  lets Alovira draw through `Embedded`, a part marked `unstable` that has to be checked with every new version.
+- Surfaces are solid (`Finish::plain`), as "Float + Solid Minimal" asks for.
+- The default fonts are Noto Sans, Noto Sans Thai, and Noto Sans Mono in the terminal.
+- Vulkan is needed. Without a graphics card that supports it, Mesa draws with the processor, which is slower.
 
-## แอปพื้นฐานที่ติดมากับระบบ
+## The basic apps
 
-ใช้แอปที่มีอยู่แล้วในคลัง Debian ทั้งหมด ไม่เขียนแอปเอง ถอนและเปลี่ยนได้ทุกตัว
-เลือกแอป GTK 3 ก่อน เพราะเปลี่ยนสีตามธีมของ Undora ได้เกือบทั้งหมด
+All of them come from Debian; none are written here. Each can be removed or replaced.
+GTK 3 apps come first, because they follow almost all colours of the theme.
 
-| งาน | แอป |
+| Job | App |
 |---|---|
-| จัดการไฟล์, ไฟล์บีบอัด | Thunar, Xarchiver |
-| ท่องเว็บ | Firefox ESR |
-| แก้ข้อความ, อ่าน PDF, ดูภาพ | Mousepad, Atril, Ristretto |
-| เพลงและวิดีโอ | Celluloid |
-| เครื่องคิดเลข | Galculator |
-| จับภาพและอัดหน้าจอ | `undora picture` และ `undora record` ที่เรียก grim, slurp และ wf-recorder |
-| พิมพ์และสแกน | CUPS, system-config-printer, Simple Scan |
-| บลูทูธ | Blueman |
-| ดูการทำงานของเครื่อง | Xfce Task Manager |
-| ร้านแอป | GNOME Software |
-| เทอร์มินัล | foot |
+| Files, archives | Thunar, Xarchiver |
+| Web | Firefox ESR |
+| Text, PDF, pictures | Mousepad, Atril, Ristretto |
+| Music and video | Celluloid |
+| Calculator | Galculator |
+| Screenshots and screen recording | `undora picture` and `undora record`, which call grim, slurp and wf-recorder |
+| Printing and scanning | CUPS, system-config-printer, Simple Scan |
+| Bluetooth | Blueman |
+| What the computer is doing | Xfce Task Manager |
+| App store | GNOME Software |
+| Terminal | foot |
 
-Alovira ใช้กับตัวเดสก์ท็อปเท่านั้น คือแถบงาน เมนูเริ่ม แผงควบคุม และหน้าเข้าสู่ระบบ
+Alovira is used for the desktop itself only: the bar, the start menu, the control panel and the login screen.
 
-## ตัวติดตั้งแบบ Ubuntu
+## Installer, as in Ubuntu
 
-บูตจาก USB แล้วลองใช้ก่อนได้ ตัวติดตั้งคือ Calamares จากคลัง Debian ที่แต่งเป็นหน้าตาของ Undora:
-ภาษา เขตเวลา แป้นพิมพ์ ดิสก์ บัญชีผู้ใช้ หน้าสรุป แล้วจึงติดตั้ง
+Start from USB and try it first. The installer is Calamares from Debian, dressed as Undora: language, time zone, keyboard,
+disk, user, summary, and only then the installation.
 
-- ก่อนยืนยันหน้าสรุปต้องไม่เขียนอะไรลงดิสก์
-- เครื่องที่ติดตั้งแล้วต้องมีซับวอลุ่มแบบเดียวกับอิมเมจ จึงย้อนระบบได้
-- เครื่องที่ติดตั้งแล้วต้องไม่มีบัญชีไร้รหัสผ่านของอิมเมจพัฒนา
-- การเริ่มจากไฟล์ `undora.toml` ทำหลังจากติดตั้งแบบปกติผ่านการทดสอบ
+- Nothing is written to a disk before the summary is confirmed.
+- An installed system has the same subvolumes as the image, so it can go back too.
+- An installed system must not have the accounts without passwords of the development image.
+- Starting from `undora.toml` comes after the normal installation has passed its tests.
 
-## ธีมเดียวทุกแอป (Native Cross-Toolkit Theming)
+## One theme for all apps (Native Cross-Toolkit Theming)
 
-เลือกธีมครั้งเดียว แอปจากหลายชุดเครื่องมือเปลี่ยนตามกัน
+Choose a theme once, and apps from several toolkits follow.
 
-### วิธีทำงาน
-ไฟล์ธีมหนึ่งไฟล์กำหนดสี ฟอนต์ ความโค้งมุม ไอคอน และเคอร์เซอร์
-บริการ Rust แปลงเป็นค่าตั้งค่าของแต่ละชุดเครื่องมือ และประกาศโหมดมืดกับสีเน้นผ่าน
-[Settings portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Settings.html)
-ซึ่งเป็นมาตรฐานกลางของเดสก์ท็อปลินุกซ์
+### How it works
+One theme file sets colours, fonts, corners, icons and the cursor. Undora turns it into the settings of each toolkit, and
+announces dark mode and the accent colour through the
+[Settings portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Settings.html),
+the common standard of Linux desktops.
 
-| เป้าหมาย | ทำได้แค่ไหน | วิธี |
+| Target | How far it goes | How |
 |---|---|---|
-| แอปของ Undora, แถบงาน, กรอบหน้าต่าง | เต็มที่ | อ่านไฟล์ธีมโดยตรง |
-| GTK 3 และ GTK 4 ธรรมดา | สีและรูปทรงเกือบทั้งหมด | สร้างธีม CSS |
-| libadwaita (แอป GNOME รุ่นใหม่) | โหมดมืดและสีเน้น | Settings portal |
-| Qt 6 | สี ฟอนต์ ไอคอน | `qt6-gtk-platformtheme` อ่านค่าจาก GTK (Qt 5 ใช้ได้เมื่อลง `qt5-gtk-platformtheme`) |
-| เทอร์มินัล | ชุดสีครบ | สร้างไฟล์ตั้งค่าของโปรแกรมที่รองรับ |
-| เบราว์เซอร์ และแอป Electron | ส่วนใหญ่ได้แค่โหมดมืดหรือสว่าง | Settings portal |
-| Flatpak | ตามชุดเครื่องมือที่แอปใช้ | Settings portal และธีมที่ติดตั้งแยก |
+| Undora's own parts, bar, window frames | Completely | Read the theme file |
+| Plain GTK 3 and GTK 4 | Almost all colours and shapes | A CSS theme |
+| libadwaita (newer GNOME apps) | Dark mode and accent colour | Settings portal |
+| Qt 6 | Colours, fonts, icons | `qt6-gtk-platformtheme` reads the settings of GTK (Qt 5 needs `qt5-gtk-platformtheme`) |
+| Terminals | All colours | Settings files for the supported programs |
+| Browsers and Electron apps | Mostly only dark or light | Settings portal |
+| Flatpak | Depends on the toolkit of the app | Settings portal, and themes installed separately |
 
-### กฎ
-- libadwaita [ไม่ได้ออกแบบให้รับธีมจากระบบ](https://blogs.gnome.org/alatiera/2021/09/18/the-truth-they-are-not-telling-you-about-themes/)
-  จึงใช้เฉพาะช่องทางที่รองรับ ไม่ฝืนทับ CSS ของแอป
-- ไม่เขียนทับไฟล์ตั้งค่าที่ผู้ใช้แก้เอง และปิดได้รายชุดเครื่องมือ
-- ทุกธีมต้องผ่านเกณฑ์ความต่างของสีตัวอักษรกับพื้นหลังก่อนใช้ได้
-- เปลี่ยนธีมแล้วแอปที่รองรับต้องเปลี่ยนทันที ตัวที่ต้องเปิดใหม่ให้บอกผู้ใช้
+### Rules
+- libadwaita is [not made to take a theme from the system](https://blogs.gnome.org/alatiera/2021/09/18/the-truth-they-are-not-telling-you-about-themes/),
+  so only the supported way is used, and the CSS of an app is never forced.
+- Settings files that the user changed are not overwritten, and each toolkit can be turned off.
+- Every theme must pass the contrast rules for text before it can be used.
+- Supported apps change at once. The user is told which ones have to be opened again.
 
-ธีมเป็นส่วนหนึ่งของ `undora.toml` จึงย้ายไปพร้อมสถานะเครื่อง
+## Native control by an AI
 
-## ควบคุมเครื่องด้วย AI แบบ native
+Undora is not tied to one AI company. It offers the open standard [MCP](https://modelcontextprotocol.io/), so an AI that
+supports it can work with the system through fixed tools instead of guessing from pictures of the screen.
+[What an AI can do](ai.md) lists the tools.
 
-Undora ไม่ผูกกับ AI เจ้าใด แต่เปิดช่องมาตรฐาน [MCP](https://modelcontextprotocol.io/) ให้ AI ที่รองรับเสียบเข้ามา
-แล้วสั่งงาน OS ผ่านเครื่องมือที่มีโครงสร้าง ไม่ใช่การเดาจากภาพหน้าจอ
-
-| ส่วน | หน้าที่ |
+| Part | Job |
 |---|---|
-| `undora ai serve` | ตัวกลางที่คุยกับ AI ผ่าน MCP ทำงานด้วยสิทธิ์ผู้ใช้ธรรมดา |
-| `undorad` | บริการสิทธิ์ root ที่รับคำขอ รอคนอนุมัติ แล้วจึงลงมือ |
-| `undora ai window` | หน้าต่างในเซสชันของผู้ดูแล ขึ้นเองเมื่อมีคำขอ อนุมัติแล้วต้องใส่รหัสผ่าน |
-| `undora ai approve` | คำสั่งของคน ต้องใช้สิทธิ์ผู้ดูแล AI อนุมัติคำขอของตัวเองผ่าน MCP ไม่ได้ |
+| `undora ai serve` | Talks to the AI through MCP, with the rights of an ordinary user |
+| `undorad` | The service with root rights: takes requests, waits for a person, then acts |
+| `undora ai window` | The window on the desktop of an administrator. It opens by itself, and allowing needs the password |
+| `undora ai approve` | A command for people. It needs administrator rights; an AI cannot approve its own request through MCP |
 
-- **ทำได้ทันที:** อ่านข้อมูลเครื่อง แพ็กเกจ จุดย้อนกลับ และบริการที่ล้มเหลว
-- **ต้องอนุมัติทุกครั้ง:** ติดตั้งหรือถอนโปรแกรม ย้อนระบบ และเปลี่ยนค่าตั้งค่า
-- **ไม่มีให้:** คำสั่ง shell อิสระ การอ่านไฟล์ส่วนตัว และการปิดบันทึกการทำงาน
-- ก่อนเปลี่ยนระบบต้องเก็บจุดย้อนกลับเสมอ ทุกคำขอและผลลัพธ์ถูกบันทึก
-- ปิดอยู่ตั้งแต่แรก ผู้ใช้เป็นคนเปิด และข้อมูลไม่ออกจากเครื่องเว้นแต่ AI ที่ผู้ใช้เลือกเป็นบริการออนไลน์
+- **At once:** read about the computer, packages, restore points and failed services.
+- **With approval every time:** install or remove programs, go back, and change settings.
+- **Not offered:** free shell commands, reading private files, and turning off the log.
+- A restore point is made before packages change. Every request and its result is logged.
+- Off at first; the user turns it on. No data leaves the computer unless the chosen AI is an online service.
 
-## เสียงระบบ
+## Sounds
 
-เสียงและดนตรีสร้างจากโค้ด Rust ในโปรเจกต์ทั้งหมด จึงไม่มีปัญหาลิขสิทธิ์และแก้ไขได้
-- ดนตรีสั้น: เข้าสู่ระบบ และออกจากระบบ
-- เสียงสั้น: แจ้งเตือน สำเร็จ ผิดพลาด เสียบและถอดอุปกรณ์ ปรับเสียง แบตเตอรี่ต่ำ และ AI ขออนุมัติ
-- ทุกเสียงใช้บันไดเสียงและโทนเดียวกัน นุ่ม สั้น ไม่รบกวน
-- ใช้[โครงสร้างธีมเสียงมาตรฐาน](https://specifications.freedesktop.org/sound-theme-spec/latest/) แอปลินุกซ์ทั่วไปจึงใช้ได้ด้วย ปิดได้ทีละเสียง
+All sounds and music are made by Rust code in this project, so there are no copyright problems and they can be changed.
+- Short music: logging in and logging out
+- Short sounds: message, success, error, device in and out, volume, battery low, and an AI that asks
+- All share one scale and one tone: soft, short, never in the way
+- They use the [standard structure of sound themes](https://specifications.freedesktop.org/sound-theme-spec/latest/), so
+  other Linux apps can use them too. Each one can be turned off.
 
-## ขัดเกลาท้ายสุด
+## Final polish
 
-### ประสิทธิภาพ
-วัดก่อนแก้ทุกข้อ บันทึกตัวเลขก่อนและหลัง ข้อที่วัดแล้วไม่ดีขึ้นให้ถอยกลับ
+### Performance
+Measure before every change and note both numbers. What does not get better is taken back.
 
-วัดวันที่ 2026-12-26 ในเครื่องจำลอง แรม 3 GB ไม่มีการ์ดจอ เครื่องจริงที่มีการ์ดจอยังไม่ได้วัด
+Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics card. Not measured on a real computer yet.
 
-| เรื่อง | ก่อน | หลัง | สิ่งที่ทำ |
+| What | Before | After | What was done |
 |---|---|---|---|
-| แรมที่ `undora-desktop` ครองจริง (คืนไม่ได้) | 154 MB | 72–76 MB | ภาพพื้นหลังส่งตรงให้ตัวจัดหน้าต่าง และให้ไลบรารี C คืนแรมที่ใช้ชั่วคราว |
-| แรมทั้งระบบเมื่อยังไม่เปิดแอป | 610 MB | 438–448 MB | ข้อบน และไม่เปิดบริการที่ยังไม่มีใครใช้ |
-| แรมทั้งระบบเมื่อเปิด Firefox 5 แท็บ PDF ไฟล์ และแก้ข้อความ | ไม่ได้วัด | 1,048 MB | - |
-| เวลาบูตของอิมเมจ | 7.8 วินาที | 7.6–8.3 วินาที | ตัด `ldconfig` ครั้งแรก และ `systemd-networkd` แต่ผลต่างอยู่ในช่วงแกว่งของการวัด ถือว่ายังไม่เร็วขึ้น และยังไม่ถึงเป้าหนึ่งในสี่ |
-| เวลาบูตของเครื่องที่ติดตั้งแล้ว | ไม่ได้วัด | 4.9–5.7 วินาที | - |
-| แรมน้อย | ไม่มีตัวช่วย | แรมบีบอัดครึ่งหนึ่งของแรมจริง | `systemd-zram-generator` และ `systemd-oomd` ปิดเฉพาะแอปที่กินแรมจนเครื่องค้าง |
-| ดิสก์ | ค่าเริ่มต้นของ Btrfs | บีบอัด `zstd:1`, `noatime`, `fstrim` รายสัปดาห์ | - |
-| เดสก์ท็อปที่อยู่เฉยๆ | ไม่ได้วัด | ไม่ปลุกซีพียูเลยตลอด 20 วินาทีที่วัด ทั้ง `undora-desktop` และ `labwc` | - |
-| อิมเมจ | 11 GB ใช้ดิสก์จริง 2.9 GB | เท่าเดิม | ไล่ดูแล้วไม่ตัด: ไฟล์ภาษา 245 MB และไอคอน 461 MB บีบอัดได้มาก และจำเป็นกับคนที่ใช้ภาษาหรือแอปอื่น |
+| Memory held by `undora-desktop` | 154 MB | 72–76 MB | The wallpaper goes straight to the compositor, and the C library gives back temporary memory |
+| Memory of the whole system without apps | 610 MB | 438–448 MB | The line above, and services nobody uses yet are not started |
+| The same with Firefox (5 tabs), a PDF, files and a text open | Not measured | 1,048 MB | - |
+| Start of the image | 7.8 s | 7.6–8.3 s | No first `ldconfig`, no `systemd-networkd`. The difference is within the noise: not faster, and the goal of a quarter less is not reached |
+| Start of an installed system | Not measured | 4.9–5.7 s | - |
+| Little memory | No help | Compressed memory, half of the real one | `systemd-zram-generator`, and `systemd-oomd` closes only the app that fills the memory |
+| Disk | Defaults of Btrfs | `zstd:1` compression, `noatime`, weekly `fstrim` | - |
+| Idle desktop | Not measured | `undora-desktop` and `labwc` did not wake the processor in 20 seconds | - |
+| Image | 11 GB, 2.9 GB used | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
 
-การตรวจ `speed` ล้มเหลวเมื่อเดสก์ท็อปครองเกิน 100 MB หรือทั้งระบบใช้เกิน 700 MB
+The `speed` check fails when the desktop holds more than 100 MB or the whole system more than 700 MB.
 
-### เครื่องมือเด่น
-วิธีใช้และวิธีปิดแต่ละตัวอยู่ใน [tools.md](tools.md)
+### Tools that set it apart
+How to use each one and how to turn it off is in [tools.md](tools.md).
 
-เจ้าของโครงการสั่งให้ทำครบทุกข้อ (2026-12-26) ลำดับบอกแค่ว่าอะไรทำก่อน ใช้โปรแกรมจากคลัง Debian เป็นแกน เขียนเองเฉพาะส่วนเชื่อมใน Rust
+The owner of the project asked for all of them (2026-12-26); the number only gives the order. Programs from Debian do the
+work, and Rust connects them.
 
-| ลำดับ | เครื่องมือ | ผู้ใช้ได้อะไร | ใช้อะไรทำ |
+| Order | Tool | What the user gets | Made with |
 |---|---|---|---|
-| 1 | แก้พิมพ์ผิดภาษา | พิมพ์ `l;ylfu` แล้วเลือกข้อความ กดปุ่มเดียวกลายเป็น `สวัสดี` และกลับกัน | ตารางแป้นใน `undora`, `wl-clipboard`, `wtype` |
-| 2 | ย้อนเวลาไฟล์ | คลิกขวาที่ไฟล์หรือโฟลเดอร์ เลือก "รุ่นก่อนหน้า" แล้วกู้คืนได้ | จุดเก็บ Btrfs ของ `/home` ตามเวลา และเมนูของ Thunar |
-| 3 | อัปเดตที่พังไม่ได้ | อัปเดตแล้วบูตไม่ขึ้น เครื่องกลับรุ่นเดิมเองและบอกว่าเกิดอะไร | จุดย้อนกลับก่อน `apt` และการนับจำนวนบูตของ systemd-boot |
-| 4 | ตรวจสุขภาพเครื่อง | `undora doctor` บอกปัญหาเป็นภาษาคนพร้อมวิธีแก้ มีหน้าจอเรียกจากแผงได้ | อ่านจาก systemd, Btrfs, ดิสก์ และเครือข่าย |
-| 5 | คัดลอกตัวอักษรจากภาพ | ลากกรอบบนจอ ได้ข้อความไทยและอังกฤษไปวาง ทำในเครื่องทั้งหมด | `grim`, `slurp`, `tesseract-ocr`, `tesseract-ocr-tha` |
-| 6 | ส่งไฟล์เข้ามือถือด้วย QR | คลิกขวา ส่ง แล้วสแกน ไม่ต้องลงแอป ลิงก์ใช้ครั้งเดียวและอยู่ในวงเครือข่ายเดียวกัน | ส่วนเล็กใน `undora` |
-| 7 | ประวัติคลิปบอร์ด | กด Super+V เลือกสิ่งที่เคยคัดลอก ไม่เก็บจากช่องรหัสผ่าน | `cliphist`, `wl-clipboard` |
-| 8 | ย้ายเครื่องจากหน้าจอ | ส่งออกและนำเข้า `undora.toml` โดยเห็นรายการที่จะเปลี่ยนก่อน | คำสั่ง `undora state` ที่มีแล้ว |
-| 9 | แผงควบคุมครบ | บลูทูธ ความสว่าง โหมดพลังงาน แสงกลางคืน และอัดหน้าจอ | `bluez`, `gammastep`, `wf-recorder`, `power-profiles-daemon` |
-| 10 | พิมพ์จีน ญี่ปุ่น เกาหลี | ใช้ภาษาเหล่านี้ได้จริง ไม่ใช่แค่อ่านได้ | `fcitx5` ลงเมื่อเลือกภาษานั้น |
-| 11 | เครื่องพิมพ์และสแกนเนอร์ | เสียบแล้วใช้ได้ | `cups`, `simple-scan` |
-| 12 | ร้านแอปที่กว้างขึ้น | เลือกเปิด Flathub ได้จากร้านแอป ปิดอยู่ตั้งแต่แรก | `flatpak` และปลั๊กอินของ GNOME Software |
-| 13 | เปิดโปรแกรม Windows | ดับเบิลคลิกไฟล์ `.exe` แล้วระบบถามและติดตั้ง Wine ให้ในคลิกเดียว จากนั้นเปิดโปรแกรมต่อเอง | `wine` จากคลัง Debian |
+| 1 | Repair the wrong layout | Type `l;ylfu`, select it, press one shortcut and get `สวัสดี`, and the other way round | Key tables in `undora`, `wl-clipboard`, `wtype` |
+| 2 | Earlier versions of files | Right-click a file or folder and bring back an earlier version | Btrfs snapshots of `/home`, and the menu of Thunar |
+| 3 | Updates that cannot break the computer | If it does not start after an update, it goes back by itself and says what happened | Restore points before `apt`, and boot counting of systemd-boot |
+| 4 | Computer health | `undora doctor` says what is wrong in plain words and how to repair it. Also in the panel | systemd, Btrfs, disk and network |
+| 5 | Copy text out of a picture | Draw a frame and paste the Thai or English text, all on the computer | `grim`, `slurp`, `tesseract-ocr`, `tesseract-ocr-tha` |
+| 6 | Send a file to a phone with a QR code | Right-click, send, scan. No app; the link works once in the same network | A small part of `undora` |
+| 7 | Clipboard history | Super+V shows what was copied. Password fields are left out | `cliphist`, `wl-clipboard` |
+| 8 | Move from the screen | Write and read `undora.toml`, and see the changes first | The `undora state` command |
+| 9 | A complete control panel | Bluetooth, brightness, power mode, night light and screen recording | `bluez`, `gammastep`, `wf-recorder`, `power-profiles-daemon` |
+| 10 | Type Chinese, Japanese and Korean | Use these languages, not only read them | `fcitx5`, installed when the language is chosen |
+| 11 | Printers and scanners | Plug in and use | `cups`, `simple-scan` |
+| 12 | A larger app store | Turn on Flathub. Off at first | `flatpak` and the plugin of GNOME Software |
+| 13 | Open Windows programs | Double-click an `.exe`; the system offers to install Wine and then opens it | `wine` from Debian |
 
-- ทำทีละข้อให้ใช้ได้จริงก่อนเริ่มข้อถัดไป และขั้นนี้ยังไม่จบจนกว่าจะครบทุกข้อ
-- Wine ไม่อยู่ในอิมเมจตั้งแต่แรก: เฉพาะรุ่น 64 บิตโหลด 168 MB และใช้ดิสก์ 960 MB (วัด 2026-12-26)
-  ยังไม่รวมส่วน 32 บิตที่โปรแกรมเก่าต้องใช้ และทำให้ไฟล์ `.exe` อันตรายรันได้บนเครื่องของคนที่ไม่เคยต้องใช้
-- แต่ละข้อวัดแรมและขนาดที่เพิ่ม ตัวที่ทำงานค้างไว้ต้องมีเหตุผล
-- ข้อ 2 และ 3 แตะข้อมูลผู้ใช้และการบูต ต้องทดสอบระดับงานใหญ่ ใช้แนวทางที่ปลอดภัยที่สุดเป็นหลัก: ไม่ลบหรือเขียนทับของเดิม และปิดได้
+- Each one works before the next begins, and this stage ends when all are done.
+- Wine is not in the image: the 64-bit part alone is a download of 168 MB and takes 960 MB on the disk (measured
+  2026-12-26), without the 32-bit part that old programs need. It would also let harmful `.exe` files run for people who
+  never need it.
+- Memory and size are measured for each one. What keeps running needs a reason.
+- 2 and 3 touch the files of the user and the start of the computer. They get the full set of tests and take the safest
+  way: nothing is deleted or overwritten, and they can be turned off.
 
-## ไม่ทำ
-- เคอร์เนลดัดแปลงเอง และระบบแพ็กเกจใหม่แทน `apt`
-- ใช้โค้ดหรือแอปร่วมกับโปรเจกต์อื่นของเจ้าของ ยกเว้นไลบรารี Alovira ที่เผยแพร่แล้ว
+## Not planned
+- A modified kernel, or a new package system in place of `apt`
+- Sharing code or apps with other projects of the owner, except the published Alovira library

@@ -1,159 +1,161 @@
-# Undora OS ขั้นที่ 1: อิมเมจที่บูตได้และใช้ apt ได้
+# Undora OS stage 1: an image that starts and has apt
 
-วันที่: 2026-12-25 สถานะ: อนุมัติแล้ว
+Date: 2026-12-25. State: approved. This is the design as it was approved; the present state is in the
+[roadmap](../../ROADMAP.md).
 
-## เป้าหมายและเหตุผล
+## Goal and reason
 
-Undora คือ OS เดสก์ท็อปที่ใช้ Linux kernel และ `apt` โดยมี Debian 13 (trixie) เป็นฐาน
-และเขียนส่วนที่เป็นของตัวเองด้วย Rust
+Undora is a desktop system with the Linux kernel and `apt`, based on Debian 13 (trixie). Its own parts are written in Rust.
 
-ขั้นที่ 1 ทำฐานให้มั่นคงก่อน คือสร้างอิมเมจได้ด้วยคำสั่งเดียว บูตได้ ลงโปรแกรมได้
-และ **อัปเดตเคอร์เนลผ่าน `apt` แล้วยังบูตได้** ข้อสุดท้ายสำคัญที่สุด เพราะทุกขั้นหลังจากนี้พึ่งมัน
+Stage 1 makes a firm base: an image that is built with one command, starts, can install programs, and
+**still starts after `apt` has updated the kernel**. The last point matters most, because every later stage depends on it.
 
-Undora จะต่างจากดิสโทรอื่นตรงที่พังแล้วย้อนกลับได้ ขั้นนี้จึงต้องพิสูจน์ด้วยว่าโครงสร้างดิสก์และการบูตรองรับการย้อนระบบ
+Undora differs from other distributions in that it can go back when it breaks. This stage therefore also has to prove
+that the disk layout and the boot process support that.
 
-### อยู่ในขั้นนี้
-- อิมเมจดิสก์ x86_64 แบบ UEFI บูตถึงหน้าจอข้อความใน QEMU
-- เครื่องมือ `undora` เขียนด้วย Rust มีคำสั่ง `build`, `run`, `test`
-- ชุดทดสอบอัตโนมัติที่บูตระบบจริงใน QEMU
-- ดิสก์ Btrfs ที่เก็บจุดย้อนกลับได้ และเทสต์ที่พิสูจน์ว่าบูตกลับไปจุดเดิมได้จริง แม้เคอร์เนลเปลี่ยนรุ่นไปแล้ว
+### In this stage
+- A disk image for x86_64 with UEFI that starts to a text screen in QEMU
+- The tool `undora`, written in Rust, with the commands `build`, `run` and `test`
+- Automatic tests that start the real system in QEMU
+- A Btrfs disk that can hold restore points, and a test which proves that an earlier one starts even after the kernel changed
 
-### ไม่อยู่ในขั้นนี้
-- ขั้นที่ 2: เครื่องมือ Rust ที่เก็บจุดย้อนกลับเองก่อน `apt` ทุกครั้ง ลบจุดเก่า และสร้างเมนูบูตให้
-  (ขั้นนี้เทสต์ทำขั้นตอนเหล่านั้นเอง เพื่อพิสูจน์ว่าทำได้)
-- ขั้นที่ 2: ชื่อและโลโก้ใน `os-release`, ภาษาไทย, แพ็กเกจ `.deb` และคลัง `apt` ของเราเอง
-- ขั้นที่ 2: สถานะเครื่องแบบพกพา และขั้นที่ 3: ธีมเดียวทุกแอป (ดู [แผนรวม](../../ROADMAP.md))
-- ขั้นที่ 3 ถึง 5: เดสก์ท็อป, ตัวติดตั้ง, เครื่องจริง, Secure Boot, การปล่อยรุ่น
-- BIOS แบบเก่า และ ARM
-- โปรเจกต์อื่นของเจ้าของ: Undora แยกขาด ไม่ใช้โค้ดหรือแอปร่วม และไม่แก้ไขโปรเจกต์เหล่านั้น
+### Not in this stage
+- Stage 2: the Rust tool that makes restore points before every `apt`, deletes old ones and makes the boot menu
+  (here the test does these steps itself, to prove that they work)
+- Stage 2: name and logo in `os-release`, Thai, `.deb` packages and our own `apt` repository
+- Stage 2: the portable state; stage 3: one theme for all apps (see the [roadmap](../../ROADMAP.md))
+- Stages 3 to 5: desktop, installer, real computers, Secure Boot, release
+- Old BIOS, and ARM
+- Other projects of the owner: Undora is separate, shares no code or apps with them, and does not change them
 
-### สิ่งที่ถือว่าล้มเหลวแม้บูตได้
-- แก้หรือแยกรุ่น `apt`, `dpkg`, `systemd` หรือเคอร์เนลของ Debian
-- อัปเดตเคอร์เนลแล้วต้องแก้ไฟล์บูตด้วยมือ
-- นำอิมเมจขั้นนี้ไปแจก เพราะเข้าเป็น root ได้โดยไม่ถามรหัสผ่าน
+### What counts as a failure even if it starts
+- Changing or forking Debian's `apt`, `dpkg`, `systemd` or kernel
+- Having to repair boot files by hand after a kernel update
+- Handing out the image of this stage, because root gets in without a password
 
-## แนวทางที่พิจารณา
+## Approaches that were considered
 
-| แนวทาง | ได้ | เสีย |
+| Approach | Gain | Loss |
 |---|---|---|
-| **ก. Debian + ชั้นของเราเอง (เลือกแล้ว)** | `apt` และแพตช์ความปลอดภัยมาจาก Debian | เกาะรอบออกรุ่นของ Debian |
-| ข. ระบบอ่านอย่างเดียว อัปเดตทั้งอิมเมจ | ย้อนรุ่นง่าย | ขัดกับ `apt install` ตามปกติ |
-| ค. สร้างเองทั้งหมดแล้วเติม `apt` | เรียนรู้มากที่สุด | ดูแลแพ็กเกจเองทั้งหมด |
+| **A. Debian + our own layer (chosen)** | `apt` and security fixes come from Debian | Bound to the releases of Debian |
+| B. A read-only system, updated as a whole image | Easy to go back | Conflicts with the usual `apt install` |
+| C. Build everything, then add `apt` | Teaches the most | All packages have to be maintained |
 
-เจ้าของโครงการเลือก ก. เป็น OS เดสก์ท็อป เมื่อ 2026-12-25 และอนุมัติเอกสารนี้ในวันเดียวกัน
+The owner of the project chose A, as a desktop system, on 2026-12-25 and approved this document the same day.
 
-## การออกแบบ
+## Design
 
-### โครงสร้างโฟลเดอร์
+### Folders
 
 ```
 undora-os/
 ├── Cargo.toml
-├── .cargo/config.toml     # ให้เรียก `cargo undora ...`
+├── .cargo/config.toml     # makes `cargo undora ...` work
 ├── image/
-│   ├── mkosi.conf         # แพ็กเกจและค่าตั้งค่าของอิมเมจ
-│   ├── mkosi.repart/      # พาร์ทิชัน
-│   └── mkosi.extra/       # ไฟล์ที่วางทับลงในระบบ
-├── tools/undora-dev/       # เครื่องมือ Rust
+│   ├── mkosi.conf         # packages and settings of the image
+│   ├── mkosi.repart/      # partitions
+│   └── mkosi.extra/       # files that are laid over the system
+├── tools/undora-dev/      # the Rust tool
 └── docs/
 ```
 
-### เครื่องมือ `undora`
+### The tool `undora`
 
-| คำสั่ง | ทำอะไร |
+| Command | What it does |
 |---|---|
-| `cargo undora build` | สร้างอิมเมจด้วย `mkosi` |
-| `cargo undora run` | บูตอิมเมจใน QEMU ให้ใช้งานเอง การเปลี่ยนแปลงหายเมื่อปิด |
-| `cargo undora test` | บูตใน QEMU แล้วตรวจทุกข้อในหัวข้อ "เกณฑ์ผ่าน" |
+| `cargo undora build` | Builds the image with `mkosi` |
+| `cargo undora run` | Starts the image in QEMU for a person. Changes are gone when it ends |
+| `cargo undora test` | Starts it in QEMU and checks everything under "What has to pass" |
 
-- รันบน Windows แล้วเรียก `mkosi` กับ QEMU ใน WSL ให้เอง ถ้ารันบน Linux ก็เรียกตรง
-- ซอร์สอยู่บนไดรฟ์ D แต่ไฟล์ระหว่างสร้างและอิมเมจอยู่ใน ext4 ของ WSL (`~/.cache/undora/`)
-  เพราะ NTFS ผ่าน WSL เก็บสิทธิ์ไฟล์แบบ Linux ได้ไม่ครบและช้ากว่า
-- ถ้าขาดโปรแกรมใด ให้บอกชื่อแพ็กเกจและคำสั่งติดตั้ง แล้วหยุด ไม่ติดตั้งเอง
+- On Windows it calls `mkosi` and QEMU inside WSL. On Linux it calls them directly.
+- The source is on drive D, but the working files and the image are in the ext4 of WSL (`~/.cache/undora/`), because NTFS
+  through WSL keeps Linux file rights only partly and is slower.
+- If a program is missing, it names the package and the command to install it, and stops. It installs nothing itself.
 
-### เนื้อหาในอิมเมจ
-- `mkosi` 25.3 จากคลัง Debian ระบุ `Distribution=debian` และ `Release=trixie` ชัดเจน
-- แพ็กเกจหลัก: `linux-image-amd64`, `initramfs-tools`, `systemd`, `systemd-boot`, `apt`,
+### What is in the image
+- `mkosi` 25.3 from Debian, with `Distribution=debian` and `Release=trixie` written out
+- Main packages: `linux-image-amd64`, `initramfs-tools`, `systemd`, `systemd-boot`, `apt`,
   `btrfs-progs`, `network-manager`, `ca-certificates`
-- คลัง `apt`: trixie, trixie-updates และ trixie-security ไม่เปิด backports
-- ชื่อเครื่อง `undora`, เขตเวลา Asia/Bangkok, ภาษา `C.UTF-8`
-- เข้าเป็น root อัตโนมัติ ทั้งบนจอและพอร์ตอนุกรม เฉพาะอิมเมจสำหรับพัฒนา ไม่มี SSH
+- `apt` sources: trixie, trixie-updates and trixie-security. Backports are off
+- Name `undora`, time zone Asia/Bangkok, language `C.UTF-8`
+- root is logged in automatically, on the screen and the serial port, in the development image only. No SSH
 
-### ดิสก์และการบูต
-- GPT มีสองพาร์ทิชัน: ESP ขนาด 1 GB (เผื่อเคอร์เนลหลายรุ่น) และ Btrfs ขนาดดิสก์รวม 8 GB
-- เมานต์ ESP ที่ `/efi` เพื่อให้ `/boot` อยู่ใน Btrfs และถูกเก็บไปกับจุดย้อนกลับด้วย
-- Btrfs แบ่งเป็น subvolume ดังนี้
+### Disk and boot
+- GPT with two partitions: an ESP of 1 GB (room for several kernels) and Btrfs, on a disk of 8 GB
+- The ESP is mounted at `/efi`, so that `/boot` is in Btrfs and is kept with a restore point
+- Btrfs has these subvolumes:
 
-| Subvolume | เมานต์ที่ | ย้อนไปกับระบบไหม |
+| Subvolume | Mounted at | Goes back with the system? |
 |---|---|---|
-| `@` | `/` | ย้อน รวมฐานข้อมูลของ `dpkg` เพื่อให้รายชื่อแพ็กเกจตรงกับไฟล์จริง |
-| `@home` | `/home` | ไม่ย้อน ไฟล์ของผู้ใช้ต้องไม่หาย |
-| `@log` | `/var/log` | ไม่ย้อน เก็บไว้หาสาเหตุที่พัง |
-| `@snapshots` | `/.snapshots` | ที่เก็บจุดย้อนกลับ |
+| `@` | `/` | Yes, with the database of `dpkg`, so that the list of packages matches the files |
+| `@home` | `/home` | No. The user's files must not disappear |
+| `@log` | `/var/log` | No. It is needed to find out what broke |
+| `@snapshots` | `/.snapshots` | Holds the restore points |
 
-- รายการบูตระบุ `rootflags=subvol=@` ชัดเจน ส่วนรายการของจุดย้อนกลับระบุ subvolume ของจุดนั้น
-- ใช้ `systemd-boot` เพราะแพ็กเกจของ Debian มีสคริปต์ใน `/etc/kernel/postinst.d/`,
-  `/etc/kernel/postrm.d/` และ `/etc/initramfs/post-update.d/`
-  ที่เรียก `kernel-install` ทุกครั้งที่ `apt` เปลี่ยนเคอร์เนล
-- ปิดส่วนบูตของ `mkosi` (`Bootable=no`) แล้วให้สคริปต์ตอนสร้างเรียก `kernel-install` ของ Debian เอง
-  เพราะ `mkosi` เขียนรายการบูตในแบบของตัวเองซึ่ง `apt` ไม่ดูแลต่อ
+- The boot entry names `rootflags=subvol=@`. The entry of a restore point names the subvolume of that point.
+- `systemd-boot` is used, because Debian's package has scripts in `/etc/kernel/postinst.d/`, `/etc/kernel/postrm.d/` and
+  `/etc/initramfs/post-update.d/` that call `kernel-install` whenever `apt` changes the kernel.
+- The boot part of `mkosi` is off (`Bootable=no`), and a build script calls Debian's `kernel-install` instead. `mkosi` writes
+  boot entries in a form of its own that `apt` does not look after.
 
-### การย้อนระบบ
-เคอร์เนลอยู่บน ESP แต่โมดูลของเคอร์เนลอยู่ใน Btrfs สองอย่างนี้ต้องเป็นรุ่นเดียวกัน จึงทำดังนี้
+### Going back
+The kernel is on the ESP, but its modules are in Btrfs, and both must have the same version. Therefore:
 
-1. ตอนเก็บจุดย้อนกลับ ให้คัดลอกเคอร์เนลกับ initrd ที่ใช้อยู่ไปไว้ในโฟลเดอร์ของจุดนั้นบน ESP
-   แยกจากที่ `kernel-install` ดูแล เมื่อ `apt` ถอนเคอร์เนลรุ่นเก่า ไฟล์ของจุดย้อนกลับจึงไม่หาย
-2. สร้างรายการบูตของจุดนั้น โดยชี้ไปที่เคอร์เนลชุดนี้และ subvolume ของจุดนั้น
-3. ก่อนเก็บจุดใหม่ ต้องเช็กที่ว่างบน ESP ถ้าไม่พอให้หยุดพร้อมแจ้งเหตุผล ห้ามเขียนครึ่งเดียว
+1. When a restore point is made, the kernel and initrd in use are copied to a folder of that point on the ESP, apart from
+   what `kernel-install` looks after. When `apt` removes the old kernel, the files of the restore point stay.
+2. The boot entry of the point refers to this kernel and to the subvolume of the point.
+3. Before a new point is made, the free space on the ESP is checked. If it is not enough, it stops and says why. It must never
+   write half of it.
 
-จุดย้อนกลับไม่ใช่การสำรองข้อมูล เพราะอยู่บนดิสก์ลูกเดียวกัน ถ้าดิสก์เสียก็หายพร้อมกัน
+A restore point is not a backup, because it is on the same disk. If the disk fails, both are lost.
 
-## เกณฑ์ผ่าน
+## What has to pass
 
-`cargo undora test` สั่งงานผ่านพอร์ตอนุกรม บนสำเนาชั่วคราวของอิมเมจ
+`cargo undora test` works through the serial port, on a temporary copy of the image.
 
-1. บูตถึงพรอมต์ภายใน 120 วินาที และ `systemctl is-system-running` ได้ `running`
-2. ได้ที่อยู่ IP และค้น DNS ได้
-3. `apt update` สำเร็จ และเห็นคลังครบทั้งสาม
-4. `apt install hello` สำเร็จและรันได้ จากนั้นถอนออกได้
-5. ลงเคอร์เนลคนละรุ่นจาก trixie-backports (เปิดเฉพาะในเทสต์) รีบูต แล้ว `uname -r` เป็นรุ่นใหม่
-6. เลือกบูตกลับไปเคอร์เนลรุ่นเดิมได้
-7. ถอนเคอร์เนลรุ่นใหม่แล้ว รายการบูตและไฟล์ของรุ่นนั้นหายไป และยังบูตได้
-8. ย้อนระบบ: เก็บจุดย้อนกลับ เขียนไฟล์ใน `/home` ลง `hello` และเปลี่ยนเคอร์เนล แล้วถอนรุ่นเดิม
-   จากนั้นบูตเข้าจุดย้อนกลับ ต้องได้เคอร์เนลรุ่นเดิมที่โหลดโมดูลได้, `hello` หายไป,
-   `dpkg --audit` ไม่พบปัญหา และไฟล์ใน `/home` ยังอยู่
-9. กรณีผิดพลาด: ไม่มีเครือข่ายยังบูตถึงพรอมต์, ไม่มีอิมเมจหรือขาดโปรแกรมต้องได้ข้อความที่บอกวิธีแก้,
-   ระบบค้างต้องหมดเวลาและปิด QEMU ให้เรียบร้อย
+1. It reaches the prompt within 120 seconds, and `systemctl is-system-running` says `running`
+2. It gets an IP address and can look up names
+3. `apt update` works and sees all three sources
+4. `apt install hello` works, the program runs, and it can be removed
+5. Install another kernel from trixie-backports (on in the test only) and restart; `uname -r` shows the new one
+6. The old kernel can be chosen and starts
+7. After the new kernel is removed, its boot entry and files are gone and the system still starts
+8. Going back: make a restore point, write a file in `/home`, install `hello`, change the kernel and remove the old one. Then
+   start the restore point: the old kernel runs and can load modules, `hello` is gone, `dpkg --audit` finds nothing, and the
+   file in `/home` is still there
+9. Failures: without a network it still reaches the prompt; a missing image or program gives a message that says what to do; a
+   system that hangs runs into a time limit and QEMU is closed properly
 
-ส่วนที่ไม่ต้องบูต เช่น การแปลงพาธ Windows เป็น WSL และการอ่านผลจากพอร์ตอนุกรม มีเทสต์ย่อยของตัวเอง
+What needs no start, such as turning Windows paths into WSL paths and reading the serial port, has unit tests.
 
-## ความเสี่ยงและทางย้อนกลับ
+## Risks and the way back
 
-| ความเสี่ยง | วิธีรับมือ |
+| Risk | Answer |
 |---|---|
-| รายการบูตที่ `mkosi` สร้างอาจไม่ตรงรูปแบบของ `kernel-install` คู่มือไม่ได้ระบุไว้ | พิสูจน์ข้อ 5 ถึง 8 เป็นงานแรก ถ้าไม่ผ่านให้ `kernel-install` สร้างรายการเองตอนสร้างอิมเมจ ถ้ายังไม่ได้ให้กลับมาเสนอเปลี่ยนเป็น GRUB |
-| ESP เต็มเพราะเก็บเคอร์เนลไว้หลายจุด | ขั้นนี้วัดขนาดจริงต่อหนึ่งจุด แล้วใช้กำหนดจำนวนจุดสูงสุดในขั้นที่ 2 |
-| `df` บน Btrfs อาจแสดงที่ว่างไม่ตรง เพราะจุดย้อนกลับยังถือไฟล์เก่าไว้ | ใช้ `btrfs filesystem usage` ในเทสต์และในเครื่องมือขั้นที่ 2 |
-| สร้างซ้ำคนละวันได้แพ็กเกจคนละรุ่น เพราะ `mkosi` 25.3 ไม่มี `Snapshot=` ในคู่มือ | บันทึกรายชื่อแพ็กเกจและรุ่นคู่กับอิมเมจทุกครั้ง |
+| The boot entries of `mkosi` may not have the form of `kernel-install`; the manual does not say | Prove 5 to 8 first. If they fail, let `kernel-install` make the entries during the build. If that fails too, come back and propose GRUB |
+| The ESP fills up with kernels of several points | Measure the size of one point here, and set the largest number of points from it in stage 2 |
+| `df` may show the wrong free space on Btrfs, because restore points hold old files | Use `btrfs filesystem usage` in the tests and in the tool of stage 2 |
+| Builds on different days get different versions, because the manual of `mkosi` 25.3 has no `Snapshot=` | Keep a list of the packages and their versions with every image |
 
-งานนี้ไม่แตะพาร์ทิชันจริงของเครื่อง ย้อนกลับได้โดยลบ `~/.cache/undora/` และถอนแพ็กเกจที่ติดตั้งใน WSL
+This work touches no real partition of the computer. To undo it, delete `~/.cache/undora/` and remove the packages that were
+installed in WSL.
 
-## สิ่งที่ตรวจแล้วเมื่อ 2026-12-25
-- WSL ของเครื่องนี้สร้างและเมานต์ Btrfs ได้ และจุดย้อนกลับเก็บค่าเดิมถูกต้อง (ทดสอบบนไฟล์ดิสก์ 300 MB)
-- `btrfs-progs` ใน Debian 13 คือ 6.14 ส่วน `DefaultSubvolume=` ของ `systemd-repart` ต้องใช้ 6.12 ขึ้นไป
-- ยังไม่เคยสร้างหรือบูตอิมเมจ Undora
+## Checked on 2026-12-25
+- WSL on this computer can create and mount Btrfs, and a restore point keeps the old contents (tried on a 300 MB disk file)
+- `btrfs-progs` in Debian 13 is 6.14; `DefaultSubvolume=` of `systemd-repart` needs 6.12 or newer
+- No image of Undora had been built or started yet
 
-## สิ่งที่ต้องติดตั้งใน WSL
+## What has to be installed in WSL
 
-`mkosi`, `qemu-system-x86` และ `ovmf` รวมแพ็กเกจที่ต้องใช้ร่วม ทั้งหมดมาจากคลัง Debian
+`mkosi`, `qemu-system-x86` and `ovmf`, with what they depend on, all from Debian.
 
-## สิ่งที่ผมตัดสินใจแทน แก้ได้
-- ใช้ `systemd-boot` แทน GRUB
-- ไม่ย้อน `/home` และ `/var/log` ไปกับระบบ
-- เครื่องมือสั่งงานเป็น Rust ตั้งแต่ขั้นแรก
-- ใช้ `network-manager` เพราะเดสก์ท็อปในขั้นที่ 3 ต้องใช้
-- ภาษาไทยรอขั้นที่ 2 เพราะหน้าจอข้อความของ Linux จัดวางสระและวรรณยุกต์ไทยไม่ได้
-- สัญญาอนุญาต GPL-3.0
+## Decided by the author, open to change
+- `systemd-boot` instead of GRUB
+- `/home` and `/var/log` do not go back with the system
+- The tool is in Rust from the first stage
+- `network-manager`, because the desktop of stage 3 needs it
+- Thai waits for stage 2, because the text screen of Linux cannot place Thai vowels and tone marks
+- The license is GPL-3.0
 
-## ที่ปล่อยให้ผู้สร้างเลือก
-การแบ่งโมดูลภายใน `tools/undora-dev`, ไลบรารี Rust ที่ใช้ และค่าละเอียดของ QEMU
+## Left to the builder
+The modules inside `tools/undora-dev`, the Rust libraries, and the details of the QEMU settings

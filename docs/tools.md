@@ -1,40 +1,45 @@
-# เครื่องมือของ Undora OS
+# The tools of Undora OS
 
-ปรับล่าสุด: 2026-12-26 ทุกอย่างทำงานในเครื่อง ไม่ส่งข้อมูลออกไปที่ใด ยกเว้นข้อที่บอกไว้
+Last updated: 2026-12-26. Everything runs on your computer and sends nothing anywhere, except where it says so.
 
-| เครื่องมือ | เปิดจากหน้าจอ | คำสั่ง | ปิดอย่างไร |
+| Tool | On the screen | Command | How to turn it off |
 |---|---|---|---|
-| แก้พิมพ์ผิดภาษา | เลือกข้อความ แล้วกด Super+Backspace | `undora fix-layout <ข้อความ>` | ลบปุ่มลัดใน `~/.config/labwc/rc.xml` |
-| ย้อนเวลาไฟล์ | คลิกขวาในตัวจัดการไฟล์ เลือก "รุ่นก่อนหน้า" | `undora files list`, `undora files restore <ไฟล์> <เวลา>` | `sudo undora files off` หรือในเครื่องมือ Undora |
-| อัปเดตที่พังไม่ได้ | ทำงานเอง แล้วถามเมื่อเข้าสู่ระบบ | `undora restore-point list` | ลบบรรทัด `Post-Invoke` ใน `/etc/apt/apt.conf.d/80undora` |
-| ตรวจสุขภาพเครื่อง | แผงด้านขวา ปุ่ม "ตรวจเครื่อง" | `undora doctor` | ทำงานเฉพาะตอนเรียก |
-| คัดลอกตัวอักษรจากภาพ | แผงด้านขวา หรือ Super+Shift+T | `undora copy-text` | ทำงานเฉพาะตอนเรียก |
-| จับภาพ | แผงด้านขวา, Super+Shift+S หรือ Print | `undora picture`, `undora picture all` | ทำงานเฉพาะตอนเรียก |
-| อัดหน้าจอ | แผงด้านขวา หรือ Super+Shift+R กดอีกครั้งเพื่อหยุด | `undora record` | ทำงานเฉพาะตอนเรียก |
-| ส่งไฟล์เข้ามือถือ | คลิกขวา เลือก "ส่งเข้ามือถือ" แล้วสแกน QR | `undora send <ไฟล์>` | ปิดหน้าต่าง QR |
-| ประวัติคลิปบอร์ด | Super+V | `undora clipboard` | ลบบรรทัด `wl-paste` ใน autostart ของ labwc |
-| ย้ายเครื่อง | เครื่องมือ Undora | `undora state export`, `undora state apply` | ทำงานเฉพาะตอนเรียก |
-| พิมพ์จีน ญี่ปุ่น เกาหลี | เลือกภาษาในแผงด้านขวา แล้วตอบว่าติดตั้ง | `undora input ja`, `ko`, `zh` | ถอน `fcitx5` |
-| ร้าน Flathub | เครื่องมือ Undora | `sudo undora flathub on` | `sudo undora flathub off` |
-| เปิดโปรแกรม Windows | ดับเบิลคลิกไฟล์ `.exe` หรือ `.msi` แล้วตอบว่าติดตั้ง | `undora windows-program <ไฟล์>` | ถอน `wine` |
-| ล็อกหน้าจอ | Super+L หรือเมนูปิดเครื่อง | `undora-lock` | ลบบรรทัด `swayidle` ใน autostart ของ labwc |
-| AI ขอทำงาน | หน้าต่างขึ้นถามเอง | `sudo undora ai requests` | `sudo undora ai off` |
+| Repair text typed in the wrong layout | Select the text, then press Super+Backspace | `undora fix-layout <text>` | Remove the shortcut from `~/.config/labwc/rc.xml` |
+| Earlier versions of files | Right-click in the file manager, "Earlier versions" | `undora files list`, `undora files restore <file> <time>` | `sudo undora files off`, or in Undora tools |
+| Updates that cannot break the computer | Works by itself, and asks after you log in | `undora restore-point list` | Remove the `Post-Invoke` line from `/etc/apt/apt.conf.d/80undora` |
+| Computer health | Panel on the right, "Health" | `undora doctor` | Runs only when you call it |
+| Copy text out of a picture | Panel on the right, or Super+Shift+T | `undora copy-text` | Runs only when you call it |
+| Screenshots | Panel on the right, Super+Shift+S or Print | `undora picture`, `undora picture all` | Runs only when you call it |
+| Record the screen | Panel on the right, or Super+Shift+R; again to stop | `undora record` | Runs only when you call it |
+| Send a file to a phone | Right-click, "Send to a phone", then scan the QR code | `undora send <file>` | Close the window with the QR code |
+| Clipboard history | Super+V | `undora clipboard` | Remove the `wl-paste` lines from the autostart of labwc |
+| Move to another computer | Undora tools | `undora state export`, `undora state apply` | Runs only when you call it |
+| Type Chinese, Japanese and Korean | Choose the language in the panel on the right, then "Install" | `undora input ja`, `ko`, `zh` | Remove `fcitx5` |
+| Flathub | Undora tools | `sudo undora flathub on` | `sudo undora flathub off` |
+| Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |
+| Lock the screen | Super+L, or the menu for shutting down | `undora-lock` | Remove the `swayidle` line from the autostart of labwc |
+| Requests of an AI | A window asks by itself | `sudo undora ai requests` | `sudo undora ai off` |
 
-## กฎที่แต่ละตัวทำตาม
+What an AI can and cannot do has [a page of its own](ai.md).
 
-**ย้อนเวลาไฟล์** เก็บสำเนา `/home` แบบอ่านอย่างเดียวทุกชั่วโมงเมื่อมีอะไรเปลี่ยน
-เก็บ 24 รุ่นล่าสุด รุ่นสุดท้ายของ 14 วัน และของ 6 เดือน ถ้าดิสก์เต็มเกิน 90 % เก็บ 6 รุ่นกับ 3 วัน
-รุ่นเก่ากลับมาเป็นไฟล์ใหม่ข้างไฟล์ปัจจุบันเสมอ ไม่เขียนทับ
-สำเนาอยู่ในดิสก์เดียวกัน จึงไม่ใช่การสำรองข้อมูลเมื่อดิสก์เสีย
+## The rules they follow
 
-**อัปเดตที่พังไม่ได้** หลัง `apt` เปลี่ยนแพ็กเกจ การเปิดเครื่องถัดไปมีโอกาสสองครั้งต่อหนึ่งเคอร์เนล
-ถ้าไม่ถึงหน้าเข้าสู่ระบบหรือเดสก์ท็อป เครื่องเปิดจุดย้อนกลับก่อนการเปลี่ยนนั้นเอง
-รวมกรณีเคอร์เนลหยุด ไม่มี systemd systemd ล้ม และเข้าโหมดฉุกเฉิน ซึ่งปกติเครื่องจะค้างรอคน
-ระบบใหม่ไม่ถูกลบจนกว่าคนจะตอบ ไฟล์ใน `/home` ไม่ถูกย้อน
+**Earlier versions of files** keeps a read-only copy of `/home` every hour in which something changed.
+It keeps the last 24 versions, the last one of each of 14 days, and the last one of each of 6 months.
+When the disk is more than 90 % full, it keeps 6 versions and 3 days.
+An old version always comes back as a new file next to the present one. Nothing is written over.
+The copies are on the same disk, so they are no backup when the disk fails.
 
-**ส่งไฟล์เข้ามือถือ** มือถือต้องอยู่ในเครือข่ายเดียวกัน ลิงก์มีรหัสสุ่ม โหลดได้ครั้งเดียว และหมดอายุใน 10 นาที
-ส่งผ่าน HTTP ที่ไม่เข้ารหัส อย่าใช้กับไฟล์ลับบนเครือข่ายสาธารณะ
+**Updates that cannot break the computer:** after `apt` has changed packages, the next start gets two tries for
+each kernel. If the login screen or the desktop is not reached, the computer starts the restore point from before
+that change by itself. That covers a kernel that stops, a missing systemd, a systemd that fails, and the
+emergency mode, where a computer usually waits for a person.
+The new system is not deleted until a person has answered. Files in `/home` are not taken back.
 
-**ประวัติคลิปบอร์ด** เก็บ 200 รายการล่าสุดใน `~/.cache/cliphist` ไม่เก็บสิ่งที่ตัวจัดการรหัสผ่านทำเครื่องหมายว่าลับ
+**Send a file to a phone:** the phone must be in the same network. The link holds a random code, works once, and
+ends after 10 minutes. It uses HTTP without encryption, so do not send secret files in a public network.
 
-**Flathub, Wine และตัวป้อนภาษา** โหลดจากอินเทอร์เน็ตหลังจากคนตอบตกลงเท่านั้น
+**Clipboard history** keeps the last 200 entries in `~/.cache/cliphist`. It leaves out what a password manager
+marks as secret.
+
+**Flathub, Wine and the input methods** are downloaded from the internet only after a person has agreed.
