@@ -1,9 +1,10 @@
 //! Runs other programs.
 
+use std::fs::{File, Permissions};
 use std::io::Write;
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::process::CommandExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -154,6 +155,25 @@ pub fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |now| now.as_secs())
 }
 
+/// Writes a file of the system. Whatever goes wrong, such as a full disk, leaves the one before: half
+/// of the settings of the login would let nobody in.
+pub fn replace(file: &str, text: &str) -> Result<(), String> {
+    let new = format!("{file}.new");
+    let work = || {
+        std::fs::create_dir_all(Path::new(file).parent().unwrap_or(Path::new("/")))?;
+        let mut unready = File::create(&new)?;
+        unready.write_all(text.as_bytes())?;
+        // Everybody may read these, whatever the shell of the administrator gives to new files.
+        unready.set_permissions(Permissions::from_mode(0o644))?;
+        unready.sync_all()?;
+        std::fs::rename(&new, file)
+    };
+    work().map_err(|error| {
+        let _ = std::fs::remove_file(&new);
+        format!("{file}: {error}")
+    })
+}
+
 /// The folder for files of this person that can be made again.
 pub fn cache() -> Option<PathBuf> {
     let own = std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from);
@@ -185,6 +205,26 @@ mod tests {
         let much = vec![b'a'; 1 << 20];
         assert_eq!(filter("cat", &[], &much), Ok(much));
         assert_eq!(filter("sh", &["-c", "echo why >&2; exit 3"], b"x"), Err("sh: why".to_string()));
+    }
+
+    #[test]
+    fn a_file_is_replaced_whole_or_not_at_all() {
+        let folder = std::env::temp_dir().join(format!("undora-replace-{}", std::process::id()));
+        let file = folder.join("inside/file");
+        let name = file.to_str().unwrap();
+        replace(name, "one").unwrap();
+        // Whoever reads the old one goes on with all of it.
+        let mut old = File::open(&file).unwrap();
+        replace(name, "two").unwrap();
+        let mut text = String::new();
+        std::io::Read::read_to_string(&mut old, &mut text).unwrap();
+        assert_eq!((text.as_str(), std::fs::read_to_string(&file).unwrap().as_str()), ("one", "two"));
+        // A disk that takes nothing.
+        std::os::unix::fs::symlink("/dev/full", format!("{name}.new")).unwrap();
+        assert!(replace(name, "three").is_err());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "two");
+        assert_eq!(std::fs::read_dir(folder.join("inside")).unwrap().count(), 1);
+        std::fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

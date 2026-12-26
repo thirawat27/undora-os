@@ -3,7 +3,7 @@
 //! `pkexec`, which asks for the password.
 
 use crate::dialog;
-use crate::run::{filter, need_root, output, who_asks, with_rights};
+use crate::run::{filter, need_root, output, replace, who_asks, with_rights};
 use crate::words::Word;
 use std::io::{BufRead, Read};
 use std::ops::Range;
@@ -162,7 +162,7 @@ pub fn remove(name: &str) -> Result<String, String> {
         set_auto_login(None)?;
     }
     let last = last_number().map_or(number, |last| last.max(number));
-    write(LAST_NUMBER, &format!("{last}\n"))?;
+    replace(LAST_NUMBER, &format!("{last}\n"))?;
     output("userdel", &[name])?;
     let _ = std::fs::remove_file(Path::new(PICTURES).join(name));
     Ok(format!("{name} cannot log in any more; the files are still in /home/{name}"))
@@ -198,11 +198,14 @@ pub fn set_auto_login(name: Option<&str>) -> Result<String, String> {
             }
             let usual = std::fs::read_to_string("/etc/greetd/config.toml")
                 .map_err(|error| format!("/etc/greetd/config.toml: {error}"))?;
-            write(
+            replace(
                 GREETER,
                 &format!("{usual}\n[initial_session]\ncommand = \"undora-session\"\nuser = \"{name}\"\n"),
             )?;
-            write(GREETER_SERVICE, &format!("[Service]\nExecStart=\nExecStart=greetd --config {GREETER}\n"))?;
+            replace(
+                GREETER_SERVICE,
+                &format!("[Service]\nExecStart=\nExecStart=greetd --config {GREETER}\n"),
+            )?;
             format!("{name} comes in without a password after the start of the computer")
         }
     };
@@ -210,18 +213,11 @@ pub fn set_auto_login(name: Option<&str>) -> Result<String, String> {
     Ok(answer)
 }
 
-fn write(file: &str, text: &str) -> Result<(), String> {
-    let folder = Path::new(file).parent().unwrap_or(Path::new("/"));
-    std::fs::create_dir_all(folder)
-        .and_then(|()| std::fs::write(file, text))
-        .map_err(|error| format!("{file}: {error}"))
-}
-
 /// What the lid and the power button do, in the words of logind.
 pub fn set_button(button: &str, action: &str) -> Result<String, String> {
     need_root()?;
     let now = std::fs::read_to_string(BUTTONS).unwrap_or_default();
-    write(BUTTONS, &with_button(&now, button, action)?)?;
+    replace(BUTTONS, &with_button(&now, button, action)?)?;
     output("systemctl", &["reload", "systemd-logind"])?;
     Ok(format!("{button}: {action}"))
 }

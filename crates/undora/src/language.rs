@@ -1,7 +1,7 @@
 //! All languages of Debian. The desktop itself speaks some of them; in the others it speaks English,
 //! and the programs, the dates and the keyboard follow the person.
 
-use crate::run::{home, output, start_alone, with_rights};
+use crate::run::{home, output, replace, start_alone, with_rights};
 use crate::words::Word;
 use crate::{apt, dialog, tools};
 use std::path::Path;
@@ -129,16 +129,15 @@ pub fn add(name: &str) -> Result<String, String> {
 
 /// Writes a language into the list of the system and builds it. If that fails the list is as before.
 fn build(name: &str) -> Result<(), String> {
-    let write = |text: &str| std::fs::write(WANTED, text).map_err(|error| format!("{WANTED}: {error}"));
     let before = std::fs::read_to_string(WANTED).map_err(|error| format!("{WANTED}: {error}"))?;
     if let Some(text) = with_line(&before, &format!("{name} UTF-8")) {
-        write(&text)?;
+        replace(WANTED, &text)?;
     }
     let result = output("locale-gen", &["--keep-existing"]);
     if is_built(name) {
         return Ok(());
     }
-    write(&before)?;
+    replace(WANTED, &before)?;
     Err(result.err().unwrap_or_else(|| format!("{name} could not be built")))
 }
 
