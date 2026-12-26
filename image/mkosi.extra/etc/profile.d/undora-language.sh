@@ -3,6 +3,6 @@
 # desktop. To have Thai here too: touch ~/.config/undora-thai-terminal
 if [ -n "$PS1" ] && [ -z "$LANGUAGE$LC_ALL$LC_MESSAGES" ] && [ ! -e "$HOME/.config/undora-thai-terminal" ]; then
     case $LANG in
-    th*) export LANGUAGE=en LC_MESSAGES=en_US.UTF-8 LC_TIME=en_US.UTF-8 ;;
+    th_*) export LANGUAGE=en LC_MESSAGES=en_US.UTF-8 LC_TIME=en_US.UTF-8 ;;
     esac
 fi

@@ -11,17 +11,18 @@ export LANG
 XKBLAYOUT= XKBVARIANT= XKBMODEL=
 [ ! -r /etc/default/keyboard ] || . /etc/default/keyboard
 case ${XKBLAYOUT:-us} in us)
-    case $LANG in
-        th*) XKBLAYOUT=th ;; ar*) XKBLAYOUT=ara ;; ru*) XKBLAYOUT=ru ;; vi*) XKBLAYOUT=vn ;;
-        de*) XKBLAYOUT=${XKBLAYOUT:-de} ;; es*) XKBLAYOUT=${XKBLAYOUT:-es} ;;
-        fr*) XKBLAYOUT=${XKBLAYOUT:-fr} ;; it*) XKBLAYOUT=${XKBLAYOUT:-it} ;;
-        ja*) XKBLAYOUT=${XKBLAYOUT:-jp} ;; ko*) XKBLAYOUT=${XKBLAYOUT:-kr} ;;
-        pt*) XKBLAYOUT=${XKBLAYOUT:-br} ;; *) XKBLAYOUT=us ;;
+    layout=$(sh /usr/libexec/undora-keyboard "$LANG")
+    case $layout in
+    # The language beside the American keyboard, which can be a chosen one, such as Dvorak.
+    us,*) XKBLAYOUT=${layout%% *} XKBVARIANT=$XKBVARIANT${layout#* } ;;
+    # Somebody who has chosen the American keyboard keeps it.
+    *) [ -n "$XKBLAYOUT" ] || XKBLAYOUT=${layout%% *} XKBVARIANT=${layout#* } ;;
     esac ;;
-esac
-# English beside letters that are not Latin; Windows+Space changes between them.
-case $XKBLAYOUT in th | ara | ru | vn | gr | il | ua | bg | in | ir)
-    XKBLAYOUT=us,$XKBLAYOUT XKBVARIANT=,$XKBVARIANT ;;
+*)
+    # English beside letters that are not Latin; Windows+Space changes between them.
+    case $(sh /usr/libexec/undora-keyboard --latin "$XKBLAYOUT") in
+    no) XKBLAYOUT=us,$XKBLAYOUT XKBVARIANT=,$XKBVARIANT ;;
+    esac ;;
 esac
 export XKB_DEFAULT_LAYOUT="$XKBLAYOUT" XKB_DEFAULT_VARIANT="$XKBVARIANT" XKB_DEFAULT_MODEL="$XKBMODEL"
 export XKB_DEFAULT_OPTIONS=grp:win_space_toggle

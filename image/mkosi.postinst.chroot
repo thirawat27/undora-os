@@ -13,9 +13,11 @@ chmod 440 /etc/sudoers.d/undora-trial
 visudo --check --quiet
 
 # The languages of the desktop, as in crates/undora-desktop/src/words.rs.
+# The installer builds any other of Debian, if it finds its line here behind a comment sign.
+sed -n 's/^\([^ ]*\) UTF-8$/# \1 UTF-8/p' /usr/share/i18n/SUPPORTED > /etc/locale.gen
 for language in en_US th_TH ar_EG de_DE es_ES fr_FR id_ID it_IT ja_JP ko_KR pt_BR ru_RU vi_VN zh_CN; do
     echo "$language.UTF-8 UTF-8"
-done > /etc/locale.gen
+done >> /etc/locale.gen
 locale-gen
 
 # Nobody has chosen a keyboard yet: undora-session takes that of the language. The installer
