@@ -135,7 +135,7 @@ mod tests {
     #[test]
     fn a_nest_has_each_open_program_once() {
         let app = |id: &str| {
-            let mut app = App::unknown(id, id);
+            let mut app = App::unknown(id, id, None);
             app.command = vec!["true".to_string()];
             app
         };

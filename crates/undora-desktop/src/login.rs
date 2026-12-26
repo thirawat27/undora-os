@@ -391,7 +391,7 @@ pub fn show_face(ui: &mut Ui, place: Rect, [name, full]: [&str; 2], accent: Colo
 
 /// Shows the login on the whole screen, until the session may start.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let mut shell = Shell::new();
+    let mut shell = Shell::before_login();
     shell.login = Some(Login::new());
     shell.open = Some(View::Login);
     crate::wayland::run(shell)

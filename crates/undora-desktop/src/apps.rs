@@ -2,8 +2,11 @@
 
 use crate::words::{Language, Word};
 use std::collections::BTreeMap;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
 pub struct App {
@@ -68,13 +71,47 @@ fn folders() -> [String; 6] {
     ]
 }
 
+/// How deep the folders in these can be. Wine makes four for the menus of Windows.
+const DEPTH: usize = 8;
+
+/// The files of the programs in a folder, each with the name of its program: a file `a.desktop` in the
+/// folder `wine` belongs to `wine-a`.
+fn files_in(folder: &Path, before: &str, depth: usize) -> Vec<(String, PathBuf)> {
+    let mut files = Vec::new();
+    for file in folder.read_dir().into_iter().flatten().flatten() {
+        let (path, name) = (file.path(), file.file_name());
+        let Some(name) = name.to_str() else { continue };
+        if let Some(name) = name.strip_suffix(".desktop") {
+            files.push((format!("{before}{name}"), path));
+        } else if depth > 0 && !name.starts_with('.') && path.is_dir() {
+            files.append(&mut files_in(&path, &format!("{before}{name}-"), depth - 1));
+        }
+    }
+    files
+}
+
+/// The other way: the file of a program. Not every `-` in its name is a folder.
+fn file_of(folder: &Path, id: &str, depth: usize) -> Option<PathBuf> {
+    let file = folder.join(format!("{id}.desktop"));
+    if file.is_file() {
+        return Some(file);
+    }
+    let parts = id.match_indices('-').map(|(at, _)| (&id[..at], &id[at + 1..]));
+    // A name such as `..` would lead out of the folder.
+    let mut parts = parts.filter(|(name, _)| depth > 0 && !name.is_empty() && !name.starts_with('.'));
+    parts.find_map(|(name, rest)| {
+        let inner = folder.join(name);
+        inner.is_dir().then(|| file_of(&inner, rest, depth - 1))?
+    })
+}
+
 /// The texts of the files of a program that is in the start menu. The first is the one that is shown;
 /// it can say less than the one of the program itself, such as ours that has the name in every language.
 fn texts_of(id: &str) -> Vec<String> {
     if id.contains('/') {
         return Vec::new();
     }
-    let files = folders().into_iter().rev().map(|folder| Path::new(&folder).join(format!("{id}.desktop")));
+    let files = folders().into_iter().rev().filter_map(|folder| file_of(Path::new(&folder), id, DEPTH));
     let texts: Vec<String> = files.filter_map(|file| std::fs::read_to_string(file).ok()).collect();
     let is_shown = texts.first().is_some_and(|text| parse(id, text, &[]).is_some());
     if is_shown { texts } else { Vec::new() }
@@ -125,15 +162,10 @@ fn values<'a>(text: &'a str, part: &str) -> BTreeMap<&'a str, &'a str> {
 pub fn installed(language: &Language) -> Vec<App> {
     let mut found: BTreeMap<String, App> = BTreeMap::new();
     for folder in folders() {
-        for file in Path::new(&folder).read_dir().into_iter().flatten().flatten() {
-            let path = file.path();
-            if path.extension().is_none_or(|end| end != "desktop") {
-                continue;
-            }
-            let Some(id) = path.file_stem().and_then(|name| name.to_str()) else { continue };
-            match std::fs::read_to_string(&path).ok().and_then(|text| parse(id, &text, &language.keys())) {
-                Some(app) => found.insert(id.to_string(), app),
-                None => found.remove(id),
+        for (id, path) in files_in(Path::new(&folder), "", DEPTH) {
+            match std::fs::read_to_string(&path).ok().and_then(|text| parse(&id, &text, &language.keys())) {
+                Some(app) => found.insert(id, app),
+                None => found.remove(&id),
             };
         }
     }
@@ -214,7 +246,7 @@ fn dictionary(name: &str) -> String {
 
 /// Finds the picture of a program. The basic tools that Undora names by what they do have one
 /// of the system; every other program keeps its own.
-fn icon(name: &str) -> Option<PathBuf> {
+pub fn icon(name: &str) -> Option<PathBuf> {
     find_icon(name).or_else(|| find_icon("undora-program")).and_then(|file| as_png(&file))
 }
 
@@ -273,14 +305,14 @@ fn as_png(file: &Path) -> Option<PathBuf> {
 
 impl App {
     /// A window whose program has no file.
-    pub fn unknown(id: &str, title: &str) -> Self {
+    pub fn unknown(id: &str, title: &str, icon: Option<PathBuf>) -> Self {
         Self {
             id: id.to_string(),
             name: title.to_string(),
             english: String::new(),
             command: Vec::new(),
             terminal: false,
-            icon: icon(id),
+            icon,
             group: Group::Tools,
             window: String::new(),
         }
@@ -315,6 +347,10 @@ impl App {
         if self.terminal {
             words.insert(0, "foot".to_string());
         }
+        // `systemd-run` starts all the same, and only it would know that there is nothing to start.
+        if !is_there(&words[0]) {
+            return tell_missing(&words[0]);
+        }
         // In a group of its own: a program that uses up the memory is ended without the desktop.
         // Its name tells `resources` whose it is.
         let since = std::time::UNIX_EPOCH.elapsed().unwrap_or_default().as_nanos();
@@ -340,13 +376,88 @@ pub fn start(words: &[String]) {
     command.stdout(std::process::Stdio::null());
     match command.spawn() {
         Ok(mut child) => _ = std::thread::spawn(move || child.wait()),
-        Err(error) => eprintln!("cannot start {}: {error}", words[0]),
+        Err(error) => {
+            eprintln!("cannot start {}: {error}", words[0]);
+            tell_missing(&words[0]);
+        }
     }
+}
+
+/// Starts a program and waits until it ends, away from the thread that draws. Whether it could do it.
+pub fn call(words: &[&str]) -> bool {
+    match Command::new(words[0]).args(&words[1..]).stdout(std::process::Stdio::null()).status() {
+        Ok(status) => status.success(),
+        Err(error) => {
+            eprintln!("cannot start {}: {error}", words[0]);
+            tell_missing(words[0]);
+            false
+        }
+    }
+}
+
+/// Whether there is a program with this name, or at this place.
+fn is_there(program: &str) -> bool {
+    let is_program = |path: &Path| {
+        path.metadata().is_ok_and(|file| file.is_file() && file.permissions().mode() & 0o111 != 0)
+    };
+    if program.contains('/') {
+        return is_program(Path::new(program));
+    }
+    let folders = std::env::var_os("PATH").unwrap_or_default();
+    std::env::split_paths(&folders).any(|folder| is_program(&folder.join(program)))
+}
+
+/// A button that does nothing tells nobody why. The message says which program is not there.
+fn tell_missing(program: &str) {
+    /// A slider would say it at every step.
+    const AGAIN: Duration = Duration::from_secs(5);
+    static LAST: Mutex<Option<(String, Instant)>> = Mutex::new(None);
+    let mut last = LAST.lock().unwrap_or_else(|error| error.into_inner());
+    if last.as_ref().is_some_and(|(name, since)| name == program && since.elapsed() < AGAIN) {
+        return;
+    }
+    *last = Some((program.to_string(), Instant::now()));
+    let name = program.rsplit('/').next().unwrap_or(program).to_string();
+    // Not by `start`: if this one is missing too, nobody can be told.
+    std::thread::spawn(move || {
+        let text = Language::of_session().say(Word::Missing);
+        let words = ["--app-name=undora", "--icon=dialog-warning", "--", &name, text];
+        if let Err(error) = Command::new("notify-send").args(words).status() {
+            eprintln!("cannot tell that {name} is missing: {error}");
+        }
+    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn programs_in_folders_have_the_folder_in_their_name() {
+        let folder = std::env::temp_dir().join(format!("undora-apps-{}", std::process::id()));
+        std::fs::create_dir_all(folder.join("wine/My-Tools")).unwrap();
+        for file in ["foot.desktop", "wine/a.desktop", "wine/My-Tools/b-c.desktop", "wine/readme.txt"] {
+            std::fs::write(folder.join(file), "").unwrap();
+        }
+        let mut files = files_in(&folder, "", DEPTH);
+        files.sort();
+        let names: Vec<&str> = files.iter().map(|(id, _)| id.as_str()).collect();
+        assert_eq!(names, ["foot", "wine-My-Tools-b-c", "wine-a"]);
+        for (id, path) in &files {
+            assert_eq!(file_of(&folder, id, DEPTH).as_ref(), Some(path));
+        }
+        let inner = folder.join("wine");
+        for id in ["..-foot", "-foot", "wine", "wine-", "a"] {
+            assert_eq!(file_of(if id == "a" { &folder } else { &inner }, id, DEPTH), None, "{id}");
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_program_that_is_not_there_is_known_before_it_starts() {
+        assert_eq!(["sh", "/bin/sh"].map(is_there), [true; 2]);
+        assert_eq!(["undora-no-such-program", "/etc/passwd", "/etc", ""].map(is_there), [false; 4]);
+    }
 
     #[test]
     fn thai_names_are_sorted_like_in_a_dictionary() {

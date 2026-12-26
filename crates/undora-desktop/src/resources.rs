@@ -5,12 +5,15 @@
 //! between the groups. Nothing is closed or stopped here: when the memory really ends,
 //! systemd-oomd chooses.
 
-use crate::apps::{App, start};
+use crate::apps::{App, call};
 use crate::shell::Window;
+use rustix::event::{PollFd, PollFlags, poll};
 use std::collections::HashMap;
+use std::fs::File;
+use std::io::Write;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 /// The parts of the processor for the program in front, for others, and for those out of sight.
@@ -19,6 +22,10 @@ const USUAL: u32 = 100;
 const HIDDEN: u32 = 30;
 /// How long programs may wait for memory, in percent of the last ten seconds.
 const SHORT: f32 = 5.0;
+const PRESSURE: &str = "/proc/pressure/memory";
+const WINDOW: Duration = Duration::from_secs(2);
+/// Between two times that programs are asked for memory.
+const PAUSE: Duration = Duration::from_secs(10);
 
 /// The start of the names of the groups of a program.
 pub fn group(id: &str) -> String {
@@ -46,15 +53,24 @@ fn shares<'a>(windows: &[Window], owner: impl Fn(&Window) -> Option<&'a App>) ->
 
 #[derive(Default)]
 pub struct Sharing {
-    /// What each program has now.
-    given: HashMap<String, u32>,
+    /// What each group has now.
+    given: Arc<Mutex<HashMap<String, u32>>>,
     /// Those that are out of sight, for the one who watches the memory.
     hidden: Option<Arc<Mutex<Vec<String>>>>,
 }
 
+fn open<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
+    shared.lock().unwrap_or_else(|error| error.into_inner())
+}
+
 impl Sharing {
-    /// Gives every program its part. Without `on` all are the same again.
-    pub fn follow<'a>(&mut self, on: bool, windows: &[Window], owner: impl Fn(&Window) -> Option<&'a App>) {
+    /// The work that gives every program its part. Without `on` all are the same again.
+    pub fn follow<'a>(
+        &mut self,
+        on: bool,
+        windows: &[Window],
+        owner: impl Fn(&Window) -> Option<&'a App>,
+    ) -> impl FnOnce() + Send + 'static {
         let wanted = if on { shares(windows, owner) } else { HashMap::new() };
         if on && self.hidden.is_none() {
             let hidden = Arc::new(Mutex::new(Vec::new()));
@@ -63,21 +79,36 @@ impl Sharing {
         }
         if let Some(hidden) = &self.hidden {
             let names = wanted.iter().filter(|(_, share)| **share == HIDDEN).map(|(name, _)| name.clone());
-            *hidden.lock().unwrap_or_else(|error| error.into_inner()) = names.collect();
+            *open(hidden) = names.collect();
         }
-        let usual = self.given.keys().filter(|name| !wanted.contains_key(*name)).map(|name| (name, &USUAL));
-        for (name, share) in wanted.iter().chain(usual) {
-            if self.given.get(name).unwrap_or(&USUAL) == share {
-                continue;
-            }
-            for (scope, _) in scopes().iter().filter(|(scope, _)| scope.starts_with(name)) {
+        let given = self.given.clone();
+        move || {
+            let mut given = open(&given);
+            let scopes: Vec<String> = scopes().into_iter().map(|(scope, _)| scope).collect();
+            given.retain(|scope, _| scopes.contains(scope));
+            for (scope, share) in changes(&given, &wanted, &scopes) {
                 let weight = format!("CPUWeight={share}");
-                let words = ["systemctl", "--user", "set-property", "--runtime", scope, &weight];
-                start(&words.map(str::to_string));
+                if call(&["systemctl", "--user", "set-property", "--runtime", &scope, &weight]) {
+                    given.insert(scope, share);
+                }
             }
         }
-        self.given = wanted;
     }
+}
+
+/// The groups that have another part than they should. A program that was started again has a new one,
+/// which begins with the usual part.
+fn changes(
+    given: &HashMap<String, u32>,
+    wanted: &HashMap<String, u32>,
+    scopes: &[String],
+) -> Vec<(String, u32)> {
+    let share = |scope: &String| {
+        let known = wanted.iter().find(|(name, _)| scope.starts_with(*name));
+        let share = known.map_or(USUAL, |(_, share)| *share);
+        (given.get(scope).unwrap_or(&USUAL) != &share).then(|| (scope.clone(), share))
+    };
+    scopes.iter().filter_map(share).collect()
 }
 
 /// The groups of the programs, and where the kernel shows them.
@@ -95,19 +126,37 @@ fn scopes() -> Vec<(String, PathBuf)> {
 
 /// While programs wait for memory, asks for some of what those out of sight have.
 fn watch(hidden: &Mutex<Vec<String>>) {
+    let alarm = alarm().inspect_err(|error| eprintln!("the memory is looked at every now and then: {error}"));
     loop {
-        std::thread::sleep(Duration::from_secs(10));
-        let text = std::fs::read_to_string("/proc/pressure/memory").unwrap_or_default();
-        if waiting(&text) < SHORT {
-            continue;
+        // Until something waits there is nothing to do, and the processor can sleep.
+        if let Ok(alarm) = &alarm {
+            _ = poll(&mut [PollFd::new(alarm, PollFlags::PRI)], None);
         }
-        let names = hidden.lock().unwrap_or_else(|error| error.into_inner()).clone();
-        for (scope, folder) in scopes() {
-            if names.iter().any(|name| scope.starts_with(name)) {
-                give_back(&folder);
+        let text = std::fs::read_to_string(PRESSURE).unwrap_or_default();
+        if waiting(&text) >= SHORT {
+            let names = open(hidden).clone();
+            for (scope, folder) in scopes() {
+                if names.iter().any(|name| scope.starts_with(name)) {
+                    give_back(&folder);
+                }
             }
+            std::thread::sleep(PAUSE);
+        } else {
+            // The average follows a little later than the alarm.
+            std::thread::sleep(if alarm.is_ok() { WINDOW } else { PAUSE });
         }
     }
+}
+
+/// A file that wakes who waits for it when programs have waited for memory in a part of `WINDOW`, which
+/// is the shortest one that the kernel allows to everybody.
+fn alarm() -> std::io::Result<File> {
+    let mut file = File::options().read(true).write(true).open(PRESSURE)?;
+    let window = WINDOW.as_micros() as u64;
+    // The kernel reads a text of C, and all of it at once.
+    let wish = format!("some {} {window}\0", (window as f32 * SHORT / 100.0) as u64);
+    file.write_all(wish.as_bytes())?;
+    Ok(file)
 }
 
 /// A quarter of what a group has. It is not lost: it moves to the compressed memory.
@@ -164,7 +213,7 @@ mod tests {
 
     #[test]
     fn the_program_in_front_goes_first() {
-        let app = |id: &str| App::unknown(id, id);
+        let app = |id: &str| App::unknown(id, id, None);
         let apps = [app("foot"), app("org.a.Files")];
         let window =
             |app: &str, active, hidden| Window { app: app.to_string(), active, hidden, ..Default::default() };
@@ -180,6 +229,35 @@ mod tests {
         assert_eq!(shares.len(), 2);
         assert_eq!(shares["app-undora-foot-"], FRONT);
         assert_eq!(shares["app-undora-org_a_Files-"], HIDDEN);
+    }
+
+    #[test]
+    fn a_program_that_starts_again_gets_its_part() {
+        let map = |all: &[(&str, u32)]| -> HashMap<String, u32> {
+            all.iter().map(|(name, share)| (name.to_string(), *share)).collect()
+        };
+        let scopes = ["app-undora-foot-1.scope", "app-undora-foot-2.scope", "app-undora-other-3.scope"];
+        let scopes = scopes.map(str::to_string);
+        let wanted = map(&[("app-undora-foot-", FRONT)]);
+        let given = map(&[("app-undora-foot-1.scope", FRONT)]);
+        assert_eq!(changes(&given, &wanted, &scopes), [("app-undora-foot-2.scope".to_string(), FRONT)]);
+        // Without a window it is like all others again.
+        let back = [("app-undora-foot-1.scope".to_string(), USUAL)];
+        assert_eq!(changes(&given, &map(&[]), &scopes), back);
+        assert!(changes(&map(&[]), &map(&[]), &scopes).is_empty());
+    }
+
+    #[test]
+    fn the_kernel_takes_the_alarm() {
+        // Some kernels do not count who waits.
+        if !Path::new(PRESSURE).exists() {
+            return eprintln!("no pressure here");
+        }
+        let alarm = alarm().unwrap();
+        let now = rustix::event::Timespec { tv_sec: 0, tv_nsec: 0 };
+        let mut files = [PollFd::new(&alarm, PollFlags::PRI)];
+        assert!(poll(&mut files, Some(&now)).is_ok());
+        assert!(!files[0].revents().contains(PollFlags::ERR));
     }
 
     #[test]

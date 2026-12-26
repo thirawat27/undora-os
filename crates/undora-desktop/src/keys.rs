@@ -75,6 +75,12 @@ impl Keys {
         (!text.is_empty() && !text.contains(char::is_control)).then(|| text.to_string())
     }
 
+    /// Whether a key comes again while it is held. Those such as Shift do not.
+    pub fn repeats(&self, code: u32) -> bool {
+        // SAFETY: `new` returns only with a keymap.
+        unsafe { (self.library.xkb_keymap_key_repeats)(self.keymap, code + 8) != 0 }
+    }
+
     /// The name of the layout that is on, if there is more than one.
     pub fn layout(&self) -> Option<String> {
         let on = xkb_state_component::XKB_STATE_LAYOUT_EFFECTIVE;
@@ -159,6 +165,7 @@ mod tests {
         };
         assert_eq!([typed(0, 0), typed(1, 0), typed(0, 1)], ["q", "Q", "ๆ"]);
         assert_eq!(keys.text(1), None);
+        assert!(keys.repeats(16));
         assert_eq!(keys.layouts(), ["qQ", "ๆ๐"]);
     }
 

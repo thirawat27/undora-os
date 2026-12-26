@@ -717,6 +717,11 @@ impl Language {
         parts(LANGUAGES[self.index].0).0 == "ar"
     }
 
+    /// Whether 1,5 is one and a half here, and 1.500 more than a thousand.
+    pub fn has_comma(&self) -> bool {
+        matches!(self.code(), "de" | "es" | "fr" | "id" | "it" | "pt" | "ru" | "vi")
+    }
+
     pub fn day(&self, weekday: usize) -> &str {
         &self.short_days[weekday % 7]
     }

@@ -19,6 +19,7 @@ mod system;
 mod units;
 mod wayland;
 mod words;
+mod worker;
 
 use crate::words::Language;
 use std::os::unix::net::UnixDatagram;

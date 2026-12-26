@@ -237,7 +237,7 @@ mod tests {
     use super::*;
 
     fn app(id: &str) -> App {
-        let mut app = App::unknown(id, id);
+        let mut app = App::unknown(id, id, None);
         app.command = vec!["true".to_string()];
         app
     }
