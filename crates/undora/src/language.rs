@@ -71,7 +71,10 @@ fn all() -> Result<Vec<Locale>, String> {
 }
 
 pub fn list() -> Result<String, String> {
-    let line = |it: Locale| format!("{}\t{} ({})\t{}", it.name, it.own, it.country, it.english);
+    // Esperanto has no country.
+    let place =
+        |it: &Locale| if it.country.is_empty() { String::new() } else { format!(" ({})", it.country) };
+    let line = |it: Locale| format!("{}\t{}{}\t{}", it.name, it.own, place(&it), it.english);
     Ok(all()?.into_iter().map(line).collect::<Vec<_>>().join("\n"))
 }
 
