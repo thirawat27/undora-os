@@ -29,6 +29,31 @@ impl Desktop {
         }
     }
 
+    /// The pointer is no longer on any view.
+    fn pointer_left(&mut self) {
+        self.tell(self.pointed, Event::PointerLeft);
+        self.pointed = None;
+        self.used = None;
+        self.measure();
+    }
+
+    fn lose_pointer(&mut self) {
+        let Some(pointer) = self.pointer.take() else { return };
+        if let Some(look) = self.pointer_look.take() {
+            look.destroy();
+        }
+        if can_release(&pointer) {
+            pointer.release();
+        }
+        self.pointer_left();
+    }
+
+    fn lose_touch(&mut self) {
+        if let Some((view, _, at)) = self.touched.take() {
+            self.tell(Some(view), Event::Touch(Touch::Canceled, at));
+        }
+    }
+
     /// A key goes down, or comes again while it is held.
     pub(super) fn press(&mut self, code: u32, again: bool) {
         if code == ESCAPE && self.shell.login.is_none() {
@@ -60,6 +85,11 @@ impl Desktop {
     }
 }
 
+/// Older compositors do not know the request.
+fn can_release(device: &impl Proxy) -> bool {
+    device.version() >= 3
+}
+
 impl Dispatch<wl_seat::WlSeat, ()> for Desktop {
     fn event(
         desktop: &mut Self,
@@ -71,17 +101,30 @@ impl Dispatch<wl_seat::WlSeat, ()> for Desktop {
     ) {
         if let wl_seat::Event::Capabilities { capabilities: WEnum::Value(has) } = event {
             use wl_seat::Capability;
-            let wants = |on: bool, known: bool| on && !known;
-            if wants(has.contains(Capability::Pointer), desktop.pointer.is_some()) {
+            // The last mouse, keyboard or touchscreen can go and come back. The compositor says
+            // nothing more through what it gave for the old one, so that is let go.
+            if !has.contains(Capability::Pointer) {
+                desktop.lose_pointer();
+            } else if desktop.pointer.is_none() {
                 let pointer = seat.get_pointer(handle, ());
                 let pointers = desktop.pointers.as_ref();
                 desktop.pointer_look = pointers.map(|pointers| pointers.get_pointer(&pointer, handle, ()));
                 desktop.pointer = Some(pointer);
             }
-            if wants(has.contains(Capability::Keyboard), desktop.keyboard.is_some()) {
+            if !has.contains(Capability::Keyboard) {
+                desktop.held = None;
+                if let Some(keyboard) = desktop.keyboard.take().filter(can_release) {
+                    keyboard.release();
+                }
+            } else if desktop.keyboard.is_none() {
                 desktop.keyboard = Some(seat.get_keyboard(handle, ()));
             }
-            if wants(has.contains(Capability::Touch), desktop.touch.is_some()) {
+            if !has.contains(Capability::Touch) {
+                desktop.lose_touch();
+                if let Some(touch) = desktop.touch.take().filter(can_release) {
+                    touch.release();
+                }
+            } else if desktop.touch.is_none() {
                 desktop.touch = Some(seat.get_touch(handle, ()));
             }
         }
@@ -109,10 +152,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for Desktop {
                 desktop.tell(desktop.pointed, Event::PointerMoved(point(surface_x, surface_y)));
             }
             wl_pointer::Event::Leave { .. } => {
-                desktop.tell(spot, Event::PointerLeft);
-                desktop.pointed = None;
-                desktop.used = None;
-                desktop.measure();
+                desktop.pointer_left();
             }
             wl_pointer::Event::Motion { surface_x, surface_y, .. } => {
                 desktop.pointer_at = point(surface_x, surface_y);
@@ -186,9 +226,7 @@ impl Dispatch<wl_touch::WlTouch, ()> for Desktop {
                 }
             }
             wl_touch::Event::Cancel => {
-                if let Some((view, _, at)) = desktop.touched.take() {
-                    desktop.tell(Some(view), Event::Touch(Touch::Canceled, at));
-                }
+                desktop.lose_touch();
             }
             _ => {}
         }
