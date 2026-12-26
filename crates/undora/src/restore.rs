@@ -13,7 +13,7 @@ use crate::doctor;
 use crate::run::output;
 use std::ffi::{CString, c_int, c_long, c_uint};
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 const SNAPSHOTS: &str = "/.snapshots";
@@ -98,13 +98,13 @@ pub fn create(reason: &str, automatic: bool) -> Result<Info, String> {
     Ok(info)
 }
 
-/// Whether a crash has left this before it was a restore point. Nothing starts from it: the entry in
-/// the boot menu comes last.
+/// Whether a crash has left this before it was a restore point; its info can also be there and empty.
+/// Nothing starts from it: the entry in the boot menu comes last.
 fn is_unfinished(folder: &Path) -> bool {
     let is_gone = |name: &str| {
         fs::symlink_metadata(folder.join(name)).is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
     };
-    is_gone("info") || is_gone("root")
+    is_gone("info") || is_gone("root") || fs::metadata(folder.join("info")).is_ok_and(|info| info.len() == 0)
 }
 
 pub fn delete(number: u32) -> Result<(), String> {
@@ -429,8 +429,14 @@ fn names(folder: &Path) -> Result<Vec<String>, String> {
     Ok(entries.flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect())
 }
 
+/// Writes a file that is on the disk before anything else happens.
 fn write(path: &Path, text: &str) -> Result<(), String> {
-    fs::write(path, text).map_err(|error| format!("{}: {error}", path.display()))
+    let work = || {
+        let mut file = File::create(path)?;
+        file.write_all(text.as_bytes())?;
+        file.sync_all()
+    };
+    work().map_err(|error| format!("{}: {error}", path.display()))
 }
 
 /// One change at a time: apt and a person may both ask for a restore point.
@@ -492,6 +498,8 @@ mod tests {
         fs::create_dir_all(folder.join("root")).unwrap();
         assert!(is_unfinished(&folder), "no info");
         fs::write(folder.join("info"), "").unwrap();
+        assert!(is_unfinished(&folder), "an info without its text");
+        write(&folder.join("info"), &info().to_text()).unwrap();
         assert!(!is_unfinished(&folder));
         fs::remove_dir(folder.join("root")).unwrap();
         assert!(is_unfinished(&folder), "no system");
