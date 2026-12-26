@@ -86,6 +86,42 @@ Usage: undora <command>
   non-free on | off               lets apt install what Debian keeps apart, such as Steam
   fix-layout <text>               repairs text that was typed with the wrong keyboard layout";
 
+/// There only with the package `undora`. Without it this is the desktop alone, on another Debian.
+const SYSTEM: &str = "/usr/share/undora/system";
+
+/// Whether a command works on the whole system, of which the desktop alone has nothing.
+fn needs_system(arguments: &[&str]) -> bool {
+    const VERBS: [&str; 21] = [
+        "restore-point",
+        "state",
+        "ai",
+        "daemon",
+        "boot",
+        "files",
+        "backup",
+        "from-windows",
+        "guest",
+        "try",
+        "diary",
+        "doctor",
+        "language",
+        "firewall",
+        "people",
+        "auto-login",
+        "button",
+        "security",
+        "flathub",
+        "non-free",
+        "tools",
+    ];
+    match arguments {
+        // Everybody has a picture.
+        ["people", "face", ..] => false,
+        [verb, ..] => VERBS.contains(verb),
+        [] => false,
+    }
+}
+
 fn main() -> ExitCode {
     let result = texts(std::env::args_os().skip(1)).and_then(|arguments| {
         let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
@@ -116,6 +152,9 @@ fn texts(arguments: impl Iterator<Item = OsString>) -> Result<Vec<String>, Strin
 }
 
 fn command(arguments: &[&str]) -> Result<String, String> {
+    if needs_system(arguments) && !Path::new(SYSTEM).exists() {
+        return tools::without_system(arguments[0]);
+    }
     match arguments {
         ["restore-point", "create", reason @ ..] => {
             let reason = if reason.is_empty() { "made by hand".to_string() } else { reason.join(" ") };
@@ -355,6 +394,43 @@ fn without_settings(words: &[String]) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_desktop_alone_knows_what_it_cannot_do() {
+        let needs = |line: &str| super::needs_system(&line.split(' ').collect::<Vec<_>>());
+        for line in [
+            "restore-point list",
+            "ai serve",
+            "files versions /home/a/b.txt",
+            "firewall",
+            "people --window",
+            "people add a A",
+            "auto-login off",
+            "language --window",
+            "try gimp",
+            "tools",
+        ] {
+            assert!(needs(line), "{line}");
+        }
+        for line in [
+            "password",
+            "set-own password",
+            "people face --window",
+            "send a.txt",
+            "picture all",
+            "copy-text",
+            "record",
+            "clipboard",
+            "sound bell",
+            "input ja",
+            "fix-layout x",
+            "prompt 0 0 80",
+            "nonsense",
+        ] {
+            assert!(!needs(line), "{line}");
+        }
+        assert!(!super::needs_system(&[]));
+    }
+
     #[test]
     fn a_name_that_is_no_text_is_an_error() {
         use std::os::unix::ffi::OsStringExt;

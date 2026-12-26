@@ -655,11 +655,23 @@ pub fn send(paths: &[&str]) -> Result<String, String> {
     share::send(paths)
 }
 
-/// Shows an error of a tool that was started by a click, where nobody sees a terminal.
+/// Whether a tool was started by a click, where nobody sees a terminal.
+fn is_clicked() -> bool {
+    !std::io::IsTerminal::is_terminal(&std::io::stderr()) && std::env::var_os("WAYLAND_DISPLAY").is_some()
+}
+
+/// Says that a command needs more than the desktop, such as from the menu of the file manager.
+pub fn without_system(verb: &str) -> Result<String, String> {
+    if is_clicked() {
+        dialog::notify_as("error", Word::Center.say(), Word::NeedsSystem.say());
+    }
+    Err(format!("{verb} needs the package `undora`, the whole Undora OS; only its desktop is installed here"))
+}
+
+/// Shows an error of a tool that was started by a click.
 pub fn or_tell(result: Result<String, String>) -> Result<String, String> {
     if let Err(error) = &result
-        && !std::io::IsTerminal::is_terminal(&std::io::stderr())
-        && std::env::var_os("WAYLAND_DISPLAY").is_some()
+        && is_clicked()
     {
         dialog::notify_as("error", Word::Center.say(), &Word::Failed.with(error));
     }
