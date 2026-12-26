@@ -2,29 +2,48 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 /// Enough for the documents of a person; the rest is what programs have made.
 const MOST: usize = 30_000;
 const DEPTH: usize = 6;
 
+/// Somebody who opens the menu again and again finds the same files.
+const FRESH: Duration = Duration::from_secs(60);
+
 /// The files of the person: their names in small letters, and where they are.
 #[derive(Clone, Default)]
-pub struct Files(Arc<Mutex<Vec<(String, PathBuf)>>>);
+pub struct Files {
+    list: Arc<Mutex<Vec<(String, PathBuf)>>>,
+    /// When they were read last.
+    since: Option<Instant>,
+}
 
 impl Files {
     /// Reads the folders without letting the menu wait.
-    pub fn read(&self) {
+    pub fn read(&mut self) {
+        if !self.is_due(Instant::now()) {
+            return;
+        }
         let Some(home) = std::env::var_os("HOME") else { return };
-        let list = self.0.clone();
+        let list = self.list.clone();
         std::thread::spawn(move || {
             let files = walk(Path::new(&home));
             *list.lock().unwrap_or_else(|error| error.into_inner()) = files;
         });
     }
 
+    fn is_due(&mut self, now: Instant) -> bool {
+        let is_due = self.since.is_none_or(|since| now.saturating_duration_since(since) >= FRESH);
+        if is_due {
+            self.since = Some(now);
+        }
+        is_due
+    }
+
     /// The files whose name has these letters; first those that begin with them.
     pub fn find(&self, wanted: &str, most: usize) -> Vec<PathBuf> {
-        let list = self.0.lock().unwrap_or_else(|error| error.into_inner());
+        let list = self.list.lock().unwrap_or_else(|error| error.into_inner());
         let mut found: Vec<_> = list.iter().filter(|(name, _)| name.contains(wanted)).collect();
         found.sort_by_key(|(name, _)| (!name.starts_with(wanted), name.len()));
         found.into_iter().take(most).map(|(_, path)| path.clone()).collect()
@@ -34,7 +53,8 @@ impl Files {
 /// The files with these letters in their name, for a program that ends then.
 pub fn named(wanted: &str, most: usize) -> Vec<PathBuf> {
     let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
-    Files(Arc::new(Mutex::new(walk(&home)))).find(&wanted.trim().to_lowercase(), most)
+    let list = Arc::new(Mutex::new(walk(&home)));
+    Files { list, since: None }.find(&wanted.trim().to_lowercase(), most)
 }
 
 /// The nearest folders first, without what is hidden.
@@ -208,6 +228,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_files_are_not_read_at_every_opening() {
+        let (mut files, start) = (Files::default(), Instant::now());
+        let mut due = |seconds: u64| files.is_due(start + Duration::from_secs(seconds));
+        assert_eq!([due(0), due(1), due(59), due(60), due(61)], [true, false, false, true, false]);
+    }
+
+    #[test]
     fn sums_are_right() {
         let sums = [
             ("12*(3+4)", "84"),
@@ -271,7 +298,7 @@ mod tests {
         {
             std::fs::write(home.join(file), "").unwrap();
         }
-        let files = Files(Arc::new(Mutex::new(walk(&home))));
+        let files = Files { list: Arc::new(Mutex::new(walk(&home))), since: None };
         assert_eq!(files.find("report", 9), [home.join("report"), home.join("งาน/ลึก/My Report.pdf")]);
         assert_eq!(files.find("รายงาน", 9), [home.join("งาน/รายงาน.txt")]);
         assert_eq!(files.find("report", 1).len(), 1);
