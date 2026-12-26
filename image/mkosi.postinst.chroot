@@ -40,14 +40,18 @@ if [ "${UNDORA_RELEASE:-}" = 1 ]; then
 fi
 
 # What `bootctl install` does; it refuses to work because /efi is not a partition yet.
-boot=/usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed
+case $(dpkg --print-architecture) in
+amd64) efi=x64 first=BOOTX64.EFI ;;
+arm64) efi=aa64 first=BOOTAA64.EFI ;;
+esac
+boot=/usr/lib/systemd/boot/efi/systemd-boot$efi.efi.signed
 mkdir -p /efi/EFI/systemd /efi/EFI/BOOT /efi/loader/entries
-cp "$boot" /efi/EFI/systemd/systemd-bootx64.efi
+cp "$boot" "/efi/EFI/systemd/systemd-boot$efi.efi"
 # With Secure Boot the computer starts shim, which Microsoft has signed. It checks and starts the
 # file beside it with this name, whatever that is.
-cp /usr/lib/shim/shimx64.efi.signed /efi/EFI/BOOT/BOOTX64.EFI
-cp /usr/lib/shim/mmx64.efi.signed /efi/EFI/BOOT/mmx64.efi
-cp "$boot" /efi/EFI/BOOT/grubx64.efi
+cp "/usr/lib/shim/shim$efi.efi.signed" "/efi/EFI/BOOT/$first"
+cp "/usr/lib/shim/mm$efi.efi.signed" "/efi/EFI/BOOT/mm$efi.efi"
+cp "$boot" "/efi/EFI/BOOT/grub$efi.efi"
 echo type1 > /efi/loader/entries.srel
 printf 'timeout 3\nconsole-mode keep\nauto-entries no\n' > /efi/loader/loader.conf
 

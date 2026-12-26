@@ -2569,16 +2569,25 @@ fn room() -> Option<(u64, u64)> {
     Some((all.saturating_sub(free), all))
 }
 
+/// The name of the processor, from the kernel or from `lscpu`.
+fn processor(text: &str) -> Option<String> {
+    let name = text.lines().find_map(|line| {
+        let line = line.trim_start();
+        line.strip_prefix("model name").or_else(|| line.strip_prefix("Model name"))?.split_once(':')
+    })?;
+    Some(name.1.trim().to_string()).filter(|name| name != "-")
+}
+
 /// The parts of the computer.
 fn facts() -> Vec<(Option<Word>, String)> {
     let read = |file: &str| std::fs::read_to_string(file).unwrap_or_default();
-    let processors = read("/proc/cpuinfo");
-    let processor = processors.lines().find_map(|line| line.strip_prefix("model name")?.split_once(": "));
+    // On ARM the kernel gives only numbers, for which `lscpu` knows the names.
+    let processor = processor(&read("/proc/cpuinfo")).or_else(|| processor(&system::ask(&["lscpu"])?));
     let gigabytes = |bytes: u64| format!("{:.1} GB", bytes as f64 / 1_073_741_824.0);
     let name = ["sys_vendor", "product_name"].map(|name| read(&format!("/sys/class/dmi/id/{name}")));
     [
         (Some(Word::Computer), Some(name.map(|name| name.trim().to_string()).join(" "))),
-        (Some(Word::Processor), processor.map(|(_, name)| name.trim().to_string())),
+        (Some(Word::Processor), processor),
         (Some(Word::Memory), resources::memory().map(|(_, all)| gigabytes(all))),
         (Some(Word::Storage), room().map(|(_, all)| gigabytes(all))),
         (None, Some(read("/proc/sys/kernel/osrelease").trim().to_string())),
@@ -2646,6 +2655,18 @@ mod tests {
             rows.extend(shell.all_cards().into_iter().flat_map(|card| card.rows));
         }
         rows
+    }
+
+    #[test]
+    fn the_processor_has_a_name() {
+        let name = |text| processor(text).unwrap_or_default();
+        assert_eq!(
+            name("processor\t: 0\nmodel\t\t: 97\nmodel name\t: AMD Ryzen 7: 8 cores\n"),
+            "AMD Ryzen 7: 8 cores"
+        );
+        assert_eq!(name("processor\t: 0\nCPU part\t: 0xd0b\n"), "");
+        assert_eq!(name("Vendor ID:     ARM\n  Model name:  Cortex-A76\n    Model:     1\n"), "Cortex-A76");
+        assert_eq!(name("  Model name:  -\n"), "");
     }
 
     #[test]

@@ -179,6 +179,17 @@ sudo apt install --no-install-recommends ca-certificates curl mkosi ovmf qemu-sy
 rustup target add x86_64-unknown-linux-musl x86_64-unknown-linux-gnu
 ```
 
+For ARM64 computers with UEFI, the same with other names. This image has not been started yet. It is built best on such
+a computer:
+
+```sh
+sudo apt install --no-install-recommends mkosi qemu-system-arm qemu-utils qemu-efi-aarch64 ipxe-qemu
+rustup target add aarch64-unknown-linux-musl aarch64-unknown-linux-gnu
+```
+
+To build for another architecture than that of the computer, Debian also needs `qemu-user-binfmt`, which runs the
+programs of the packages slowly.
+
 If WSL has more than one system, set `UNDORA_WSL_DISTRO` to the one to use, such as `Debian`.
 
 ### 2. Build and run
@@ -194,7 +205,11 @@ If WSL has more than one system, set `UNDORA_WSL_DISTRO` to the one to use, such
 | `cargo undora test` | Starts the image and checks the whole system |
 | `cargo undora test <name>` | Runs one check, such as `rollback` |
 
-The image is on the Linux side at `~/.cache/undora/output/undora.raw`. `run` shows the terminal only.
+The last word can be the architecture, `amd64` or `arm64`, as in `cargo undora build arm64`. Without it, it is that of the
+computer.
+
+The image is on the Linux side at `~/.cache/undora/output/undora.raw`, and the one for ARM64 at
+`~/.cache/undora/arm64/output/undora.raw`. `run` shows the terminal only.
 To see the desktop, open that file in a virtual machine with UEFI and a screen.
 
 ## Everyday commands

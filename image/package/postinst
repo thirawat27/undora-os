@@ -55,7 +55,7 @@ done <<'END'
 END
 
 systemd-sysusers undora.conf
-/usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas /usr/share/glib-2.0/schemas
+/usr/lib/@LIBRARIES@/glib-2.0/glib-compile-schemas /usr/share/glib-2.0/schemas
 # GLib leaves a program in English as a whole if it has no words of its own in the language, also
 # the dialogs that GTK has translated. An empty catalog is enough for the one that opens files.
 for language in th ar de es fr id it ja ko pt_BR ru vi zh_CN; do

@@ -25,12 +25,15 @@ jobs:
     needs: version
     uses: ./.github/workflows/ci.yml
 
-  draft:
+  build:
     needs: checks
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - { architecture: amd64, runner: ubuntu-24.04, folder: undora }
+          - { architecture: arm64, runner: ubuntu-24.04-arm, folder: undora/arm64 }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
-    permissions:
-      contents: write
     container:
       image: debian:trixie
       options: --privileged --volume /dev:/dev --volume /usr/local/lib/android:/unused/android --volume /usr/share/dotnet:/unused/dotnet
@@ -43,16 +46,36 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/tools
       - name: Build the image for a USB stick, with the package in it
-        run: cargo undora release
+        run: cargo undora release ${{ matrix.architecture }}
+      - name: Collect the files
+        run: |
+          mkdir out
+          mv ~/.cache/${{ matrix.folder }}/release/undora.raw.xz \
+            "out/undora-${GITHUB_REF_NAME#v}-${{ matrix.architecture }}.raw.xz"
+          cp ~/.cache/${{ matrix.folder }}/undora_*_${{ matrix.architecture }}.deb out/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.architecture }}
+          path: out
+          compression-level: 0
+          retention-days: 1
+
+  draft:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
       - name: Make the draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apt-get install -y --no-install-recommends gh
           version=${GITHUB_REF_NAME#v}
-          mkdir out
-          mv ~/.cache/undora/release/undora.raw.xz "out/undora-$version-amd64.raw.xz"
-          cp ~/.cache/undora/undora_*_amd64.deb out/
           (cd out && sha256sum -- * | tee SHA256SUMS)
           awk -v version="$version" '/^## /{ on = $2 == version; next } on' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \

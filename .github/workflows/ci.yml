@@ -67,3 +67,23 @@ jobs:
             echo "::endgroup::"
           done
           exit "$failed"
+
+  # The checks need KVM, on which we cannot rely with the runners for ARM64: this image is only built.
+  image-arm64:
+    needs: code
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    container:
+      image: debian:trixie
+      options: --privileged --volume /dev:/dev --volume /usr/local/lib/android:/unused/android --volume /usr/share/dotnet:/unused/dotnet
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install git
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/tools
+      - run: cargo undora unit
+      - name: Build the image
+        run: cargo undora build arm64

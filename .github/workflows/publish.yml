@@ -31,7 +31,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName' |
-            while read -r tag; do gh release download "$tag" --pattern 'undora_*_amd64.deb' --dir packages; done
+            while read -r tag; do gh release download "$tag" --pattern 'undora_*.deb' --dir packages; done
           ls -l packages
       - name: Make and sign the repository
         env:
@@ -60,7 +60,10 @@ jobs:
   # Does what an installed system does, with the repository that everybody sees now.
   verify:
     needs: repository
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     container: debian:trixie
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git

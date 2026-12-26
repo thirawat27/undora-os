@@ -12,6 +12,8 @@ use std::time::{Duration, Instant};
 const BOOT_LIMIT: Duration = Duration::from_secs(120);
 /// A machine that everything else failed to stop ends by itself after this many seconds.
 const HARD_LIMIT: u32 = 1800;
+/// How much longer everything may take in a machine without KVM.
+const EMULATED: u32 = 10;
 const PROMPT: &str = "root@undora:~#";
 
 pub struct Vm {
@@ -27,36 +29,44 @@ pub struct Vm {
     directory: String,
     name: String,
     commands: u32,
+    /// What every limit is multiplied by.
+    patience: u32,
 }
 
 impl Vm {
     /// Switches a machine on, with a throwaway copy of the image; `log_in` comes next.
     pub fn start(paths: &Paths, network: bool) -> Result<Vm, String> {
-        Self::start_on(paths, network, MACHINE, "OVMF_VARS_4M.fd")
+        Self::start_on(paths, network, false)
     }
 
     /// The same on a machine with Secure Boot, which knows the keys of Microsoft as most computers do.
     pub fn start_checked(paths: &Paths) -> Result<Vm, String> {
-        Self::start_on(paths, false, CHECKED_MACHINE, "OVMF_VARS_4M.ms.fd")
+        Self::start_on(paths, false, true)
     }
 
-    fn start_on(paths: &Paths, network: bool, machine: &str, memory: &str) -> Result<Vm, String> {
+    fn start_on(paths: &Paths, network: bool, checked: bool) -> Result<Vm, String> {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let number = NEXT.fetch_add(1, Ordering::Relaxed);
         let name = format!("undora-test-{}-{number}", std::process::id());
         let directory = format!("{}/{name}", paths.cache);
         let network = if network { "user,model=virtio-net-pci" } else { "none" };
+        let arch = paths.arch;
+        let patience = if arch.is_native() { 1 } else { EMULATED };
         let script = format!(
             "set -e; mkdir -p {dir} {packages}/lists {packages}/archives; cd {dir}
 qemu-img create -q -f qcow2 -b {image} -F raw disk.qcow2
-cp /usr/share/OVMF/{memory} vars.fd
-exec timeout -k 5 {HARD_LIMIT} qemu-system-x86_64 {machine} -name {name} -nic {network} \
+cp {memory} vars.fd
+exec timeout -k 5 {limit} qemu-system-{processor} {machine} -name {name} -nic {network} \
 -drive if=pflash,format=raw,file=vars.fd -drive if=virtio,format=qcow2,file=disk.qcow2 \
 -virtfs local,path={packages},mount_tag=packages,security_model=none \
 -display none -monitor none -serial stdio",
             packages = quote(&format!("{}/test-packages", paths.cache)),
             dir = quote(&directory),
             image = quote(&paths.image),
+            memory = if checked { arch.firmware.checked_memory } else { arch.firmware.memory },
+            limit = HARD_LIMIT * patience,
+            processor = arch.name,
+            machine = arch.machine(checked),
         );
         let mut child = linux::command("sh")
             .args(["-c", &script])
@@ -85,6 +95,7 @@ exec timeout -k 5 {HARD_LIMIT} qemu-system-x86_64 {machine} -name {name} -nic {n
             directory,
             name,
             commands: 0,
+            patience,
         })
     }
 
@@ -168,7 +179,7 @@ exec timeout -k 5 {HARD_LIMIT} qemu-system-x86_64 {machine} -name {name} -nic {n
     /// Shuts the machine down properly and waits until QEMU has ended.
     pub fn power_off(mut self) -> Result<(), String> {
         self.send("systemctl poweroff")?;
-        let end = Instant::now() + Duration::from_secs(60);
+        let end = Instant::now() + Duration::from_secs(60) * self.patience;
         while Instant::now() < end {
             if self.child.try_wait().map_err(|error| error.to_string())?.is_some() {
                 return Ok(());
@@ -187,6 +198,7 @@ exec timeout -k 5 {HARD_LIMIT} qemu-system-x86_64 {machine} -name {name} -nic {n
 
     /// Waits for a text and returns what came before it.
     fn wait_for(&mut self, text: &str, limit: Duration) -> Result<String, String> {
+        let limit = limit * self.patience;
         let end = Instant::now() + limit;
         loop {
             if let Some(before) = take_until(&mut self.pending, text) {
@@ -227,25 +239,19 @@ impl Drop for Vm {
     }
 }
 
-/// The options that `run` and `test` share.
-pub const MACHINE: &str = "-machine q35,accel=kvm:tcg -cpu max -smp 2 -m 2048 \
--device virtio-rng-pci -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd";
-
-/// Only its firmware may write into the memory with the keys.
-const CHECKED_MACHINE: &str = "-machine q35,accel=kvm:tcg,smm=on -cpu max -smp 2 -m 2048 \
--global driver=cfi.pflash01,property=secure,value=on \
--device virtio-rng-pci -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd";
-
 /// Boots the image for a person, in this terminal. Changes are thrown away.
 pub fn run(paths: &Paths) -> Result<(), String> {
     println!("Starting Undora. Changes are lost when it ends. To stop at once: Ctrl+A, then X.");
     let script = format!(
         "set -e; dir=$(mktemp -d {}/run-XXXXXX); trap 'rm -rf \"$dir\"' EXIT
-cp /usr/share/OVMF/OVMF_VARS_4M.fd \"$dir/vars.fd\"
-TMPDIR=\"$dir\" qemu-system-x86_64 {MACHINE} -nic user,model=virtio-net-pci \
+cp {} \"$dir/vars.fd\"
+TMPDIR=\"$dir\" qemu-system-{} {} -nic user,model=virtio-net-pci \
 -drive if=pflash,format=raw,file=\"$dir/vars.fd\" \
 -drive if=virtio,format=raw,snapshot=on,file={} -display none -serial mon:stdio",
         quote(&paths.cache),
+        paths.arch.firmware.memory,
+        paths.arch.name,
+        paths.arch.machine(false),
         quote(&paths.image),
     );
     let status = linux::command("sh")

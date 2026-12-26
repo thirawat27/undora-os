@@ -239,8 +239,19 @@ const EXTRAS: [(&str, &str, &[&str]); 5] = [
     ("zh", "Pinyin", &["fcitx5", "fcitx5-chinese-addons", "fcitx5-frontend-gtk3", "fcitx5-frontend-qt6"]),
 ];
 
+/// Wine starts programs for Intel processors only on such a processor.
+fn check_wine() -> Result<(), String> {
+    if cfg!(target_arch = "x86_64") {
+        return Ok(());
+    }
+    Err("Programs for Windows need a computer with an Intel or AMD processor".to_string())
+}
+
 /// Installs one of these sets, as root.
 pub fn add(name: &str) -> Result<String, String> {
+    if name.starts_with("wine") {
+        check_wine()?;
+    }
     let (_, title, packages) =
         EXTRAS.iter().find(|(known, ..)| *known == name).ok_or_else(|| format!("{name} is not known"))?;
     if packages.iter().any(|package| package.ends_with(":i386")) {
@@ -284,6 +295,7 @@ fn add_with_window(name: &str) -> Result<(), String> {
 
 /// Opens a program for Windows, after it was asked whether to install what that needs.
 pub fn windows_program(path: &str) -> Result<String, String> {
+    check_wine()?;
     let file = std::path::absolute(path).map_err(|error| format!("{path}: {error}"))?;
     let mut start_of_file = vec![0; 4096];
     let length = std::fs::File::open(&file)
