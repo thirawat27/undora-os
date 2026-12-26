@@ -5,6 +5,9 @@ Last updated: 2026-12-26. Everything here can be done on the screen too; [The to
 
 `sudo` stands before the commands that change the system for everyone.
 
+Where only the desktop is installed, on another Debian, the commands that need the whole system say so: restore points, AI,
+earlier versions of files, backups, accounts, the firewall and the like belong to the package `undora`.
+
 ## Go back
 
 | Command | What it does |
