@@ -371,12 +371,7 @@ impl Desktop {
             self.set_stage(handle);
         }
         self.show_papers(handle)?;
-        let wanted = self.shell.paper();
-        let old = self.panes.iter().filter_map(|pane| Some((pane.spot, pane.wallpaper.as_ref()?)));
-        let old = old.filter(|(_, (_, paper))| *paper != wanted).map(|(spot, (size, _))| (spot, *size));
-        for (spot, size) in old.collect::<Vec<_>>() {
-            self.paint(spot, size, handle)?;
-        }
+        self.follow_papers(handle)?;
         if self.shell.open != Some(View::Settings) {
             self.shell.end_settings();
         }
@@ -385,6 +380,30 @@ impl Desktop {
         if std::mem::take(&mut self.shell.moved) {
             self.close(View::Choices.into());
         }
+        self.follow_views(handle);
+        self.follow_pointer();
+        self.follow_clock();
+        self.place_bars(handle);
+        self.take_pictures(handle);
+        for wish in std::mem::take(&mut self.shell.wishes) {
+            self.fulfil(wish);
+        }
+        Ok(())
+    }
+
+    /// Draws the wallpapers again that are no longer what the shell wants.
+    fn follow_papers(&mut self, handle: &QueueHandle<Self>) -> Result<(), Box<dyn Error>> {
+        let wanted = self.shell.paper();
+        let old = self.panes.iter().filter_map(|pane| Some((pane.spot, pane.wallpaper.as_ref()?)));
+        let old = old.filter(|(_, (_, paper))| *paper != wanted).map(|(spot, (size, _))| (spot, *size));
+        for (spot, size) in old.collect::<Vec<_>>() {
+            self.paint(spot, size, handle)?;
+        }
+        Ok(())
+    }
+
+    /// Opens what the shell has opened, and lets go what it has closed.
+    fn follow_views(&mut self, handle: &QueueHandle<Self>) {
         for view in [
             View::Start,
             View::Quick,
@@ -408,53 +427,51 @@ impl Desktop {
                 _ => {}
             }
         }
-        self.follow_pointer();
-        self.follow_clock();
-        self.place_bars(handle);
-        self.take_pictures(handle);
-        for wish in std::mem::take(&mut self.shell.wishes) {
-            match wish {
-                Wish::Activate(number) => {
-                    if let (Some((window, _)), Some(seat)) = (self.windows.get(&number), &self.seat) {
-                        window.unset_minimized();
-                        window.activate(seat);
-                    }
+    }
+
+    /// Asks the compositor for something that the shell wants from it.
+    fn fulfil(&self, wish: Wish) {
+        let window = |number: u32| self.windows.get(&number).map(|(window, _)| window);
+        match wish {
+            Wish::Activate(number) => {
+                if let (Some(window), Some(seat)) = (window(number), &self.seat) {
+                    window.unset_minimized();
+                    window.activate(seat);
                 }
-                Wish::Minimize(number) => {
-                    if let Some((window, _)) = self.windows.get(&number) {
-                        window.set_minimized();
-                    }
+            }
+            Wish::Minimize(number) => {
+                if let Some(window) = window(number) {
+                    window.set_minimized();
                 }
-                Wish::Size(number, size) => {
-                    if let Some((window, _)) = self.windows.get(&number) {
-                        if size == shell::Size::Full {
-                            window.set_fullscreen(None);
-                        } else {
-                            window.unset_fullscreen();
-                        }
-                        match size {
-                            shell::Size::Maximized => window.set_maximized(),
-                            shell::Size::Own => window.unset_maximized(),
-                            shell::Size::Full => {}
-                        }
+            }
+            Wish::Size(number, size) => {
+                if let Some(window) = window(number) {
+                    if size == shell::Size::Full {
+                        window.set_fullscreen(None);
+                    } else {
+                        window.unset_fullscreen();
                     }
-                }
-                Wish::Close(number) => {
-                    if let Some((window, _)) = self.windows.get(&number) {
-                        window.close();
-                    }
-                }
-                Wish::Go(screen, number) => {
-                    let wanted = |space: &Space| space.number == number && space.screen == screen;
-                    let space = self.spaces.iter().find(|(_, space)| wanted(space));
-                    if let (Some((space, _)), Some(manager)) = (space, &self.space_manager) {
-                        space.activate();
-                        manager.commit();
+                    match size {
+                        shell::Size::Maximized => window.set_maximized(),
+                        shell::Size::Own => window.unset_maximized(),
+                        shell::Size::Full => {}
                     }
                 }
             }
+            Wish::Close(number) => {
+                if let Some(window) = window(number) {
+                    window.close();
+                }
+            }
+            Wish::Go(screen, number) => {
+                let wanted = |space: &Space| space.number == number && space.screen == screen;
+                let space = self.spaces.iter().find(|(_, space)| wanted(space));
+                if let (Some((space, _)), Some(manager)) = (space, &self.space_manager) {
+                    space.activate();
+                    manager.commit();
+                }
+            }
         }
-        Ok(())
     }
 
     /// The picture of a window stands above the place on the bar where the pointer is.

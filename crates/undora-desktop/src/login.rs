@@ -51,6 +51,8 @@ const GUEST: &str = "undora-guest";
 /// The face stands on the upper edge of the card, half of it outside.
 const FACE: f32 = 46.0;
 const PADDING: f32 = 26.0;
+/// A row in the list of people, with the gap below it.
+const PERSON: f32 = 50.0;
 
 impl Login {
     pub fn new() -> Self {
@@ -152,7 +154,7 @@ impl Shell {
         }
         let screen = ui.ctx.screen();
         let several = login.people.len() > 1;
-        let height = if several { 182.0 + 50.0 * login.people.len().min(4) as f32 } else { 256.0 };
+        let height = if several { 182.0 + PERSON * login.people.len().min(4) as f32 } else { 256.0 };
         // The clock is above the card, on the wallpaper, unless the screen is too low for both.
         let above = if several { 150.0 } else { 150.0 + FACE };
         let has_clock = above + height + 24.0 < screen.height();
@@ -197,58 +199,87 @@ impl Shell {
 
     fn card_of(&mut self, login: &mut Login, ui: &mut Ui) {
         let area = ui.area();
-        let (color, quiet, accent) = (ui.surface.text(), ui.surface.secondary(), ui.ctx.theme.accent);
         let row = |top: f32, height: f32| rect(area.min.x, area.min.y + top, area.width(), height);
         let mut top = 0.0;
-        let count = login.people.len();
-        if count > 1 {
-            // One row for each of them; more than four can be scrolled.
-            let list = row(top, 50.0 * count.min(4) as f32);
-            ui.at(Id::new("people"), list, |ui| {
-                Scroll::vertical().height(list.height()).show(ui, |ui| {
-                    let place = ui.allocate(vec2(ui.available_width(), 50.0 * count as f32));
-                    for index in 0..count {
-                        let top = place.min.y + 50.0 * index as f32;
-                        let row = rect(place.min.x, top, place.width(), 46.0);
-                        let r = shell::spot(ui, ("person", index), row, false);
-                        if index == login.chosen {
-                            ui.painter().fill(row, 12.0, self.tint());
-                        }
-                        let person = login.people[index].clone();
-                        let face = self.turn(row, rect(row.min.x + 8.0, row.min.y + 6.0, 34.0, 34.0));
-                        show_face(ui, face, [&person.name, &person.full], accent);
-                        let text = rect(row.min.x + 54.0, row.min.y, row.width() - 60.0, 46.0);
-                        let style = TextStyle::new(14.5).max_lines(1);
-                        self.write(ui, self.turn(row, text), &person.full, style, color);
-                        if r.clicked && login.answer.is_none() {
-                            login.chosen = index;
-                            (login.failure, login.password) = (None, String::new());
-                        }
-                    }
-                });
-            });
+        if login.people.len() > 1 {
+            // More than four can be scrolled.
+            let list = row(top, PERSON * login.people.len().min(4) as f32);
+            self.show_people(login, ui, list);
             top += list.height() + 12.0;
         } else if let Some(person) = login.people.first() {
-            // A ring with the colors of the phoenix.
-            let center = vec2(area.center().x, area.min.y - PADDING);
-            let circle = |radius: f32| Rect::from_center_size(center, Vec2::splat(2.0 * radius));
-            ui.painter().shadow(circle(FACE), Corners::Capsule, 16.0, Color::BLACK.fade(0.25));
-            let ring = Paint::diagonal(Color::hex(0xFFB347), Color::hex(0x6A57D5));
-            ui.painter().fill(circle(FACE), Corners::Capsule, ring);
-            ui.painter().fill(circle(FACE - 3.5), Corners::Capsule, Color::WHITE);
-            show_face(ui, circle(FACE - 6.0), [&person.name, &person.full], accent);
-            let greeting = self.say(Now::read().greeting());
-            shell::write(ui, row(28.0, 22.0), greeting, TextStyle::new(13.5).max_lines(1), quiet, 0.5);
-            let bold = TextStyle::new(20.0).weight(Weight::Bold).max_lines(1);
-            shell::write(ui, row(49.0, 30.0), &person.full, bold, color, 0.5);
+            self.show_person(person, ui, area);
             top = 92.0;
         }
-
         let guest = login.people.get(login.chosen).is_some_and(|person| person.name == GUEST);
+        let entered = self.password_field(login, ui, row(top, 48.0), guest);
+        top += 56.0;
+        let clicked = self.enter_button(ui, row(top, 44.0), login.answer.is_some());
+        if (entered || clicked) && login.answer.is_none() {
+            login.enter();
+        }
+        top += 54.0;
+        let (text, color) = match &login.failure {
+            Some(Failure::Other(error)) => (error.clone(), ui.ctx.theme.danger),
+            // This is why a password is wrong, if it is.
+            _ if login.capitals && !guest => (self.say(Word::CapsLockOn).to_string(), ui.surface.text()),
+            Some(Failure::Wrong) => (self.say(Word::WrongPassword).to_string(), ui.ctx.theme.danger),
+            None => return,
+        };
+        shell::write(ui, row(top, 36.0), &text, TextStyle::new(13.0).max_lines(2), color, 0.5);
+    }
+
+    /// Everybody who may log in, one below the other.
+    fn show_people(&self, login: &mut Login, ui: &mut Ui, list: Rect) {
+        let (color, accent, count) = (ui.surface.text(), ui.ctx.theme.accent, login.people.len());
+        ui.at(Id::new("people"), list, |ui| {
+            Scroll::vertical().height(list.height()).show(ui, |ui| {
+                let place = ui.allocate(vec2(ui.available_width(), PERSON * count as f32));
+                for index in 0..count {
+                    let top = place.min.y + PERSON * index as f32;
+                    let row = rect(place.min.x, top, place.width(), PERSON - 4.0);
+                    let r = shell::spot(ui, ("person", index), row, false);
+                    if index == login.chosen {
+                        ui.painter().fill(row, 12.0, self.tint());
+                    }
+                    let person = &login.people[index];
+                    let face = self.turn(row, rect(row.min.x + 8.0, row.min.y + 6.0, 34.0, 34.0));
+                    show_face(ui, face, [&person.name, &person.full], accent);
+                    let text = rect(row.min.x + 54.0, row.min.y, row.width() - 60.0, row.height());
+                    let style = TextStyle::new(14.5).max_lines(1);
+                    self.write(ui, self.turn(row, text), &person.full, style, color);
+                    if r.clicked && login.answer.is_none() {
+                        login.chosen = index;
+                        (login.failure, login.password) = (None, String::new());
+                    }
+                }
+            });
+        });
+    }
+
+    /// The only one who may log in, large, with a greeting.
+    fn show_person(&self, person: &Person, ui: &mut Ui, area: Rect) {
+        let (color, quiet, accent) = (ui.surface.text(), ui.surface.secondary(), ui.ctx.theme.accent);
+        // A ring with the colors of the phoenix.
+        let center = vec2(area.center().x, area.min.y - PADDING);
+        let circle = |radius: f32| Rect::from_center_size(center, Vec2::splat(2.0 * radius));
+        ui.painter().shadow(circle(FACE), Corners::Capsule, 16.0, Color::BLACK.fade(0.25));
+        let ring = Paint::diagonal(Color::hex(0xFFB347), Color::hex(0x6A57D5));
+        ui.painter().fill(circle(FACE), Corners::Capsule, ring);
+        ui.painter().fill(circle(FACE - 3.5), Corners::Capsule, Color::WHITE);
+        show_face(ui, circle(FACE - 6.0), [&person.name, &person.full], accent);
+        let line = |top: f32, height: f32| rect(area.min.x, area.min.y + top, area.width(), height);
+        let greeting = self.say(Now::read().greeting());
+        shell::write(ui, line(28.0, 22.0), greeting, TextStyle::new(13.5).max_lines(1), quiet, 0.5);
+        let bold = TextStyle::new(20.0).weight(Weight::Bold).max_lines(1);
+        shell::write(ui, line(49.0, 30.0), &person.full, bold, color, 0.5);
+    }
+
+    /// The password, and an eye that shows it. The guest has none. Says whether Enter was pressed.
+    fn password_field(&self, login: &mut Login, ui: &mut Ui, row: Rect, guest: bool) -> bool {
         let hint = self.say(if guest { Word::NoPassword } else { Word::Password });
         let mut entered = false;
-        let width = area.width() - if guest { 0.0 } else { 50.0 };
-        let place = self.turn(area, rect(area.min.x, area.min.y + top, width, 48.0));
+        let width = row.width() - if guest { 0.0 } else { 50.0 };
+        let place = self.turn(row, rect(row.min.x, row.min.y, width, row.height()));
         ui.at(Id::new("field"), place, |ui| {
             let field = TextField::new(hint, &mut login.password)
                 .icon(if guest { icons::USER } else { icons::LOCK })
@@ -262,17 +293,21 @@ impl Shell {
             entered = field.submitted(ui);
         });
         if !guest {
-            let eye = self.turn(area, rect(area.max.x - 42.0, area.min.y + top - 2.0, 42.0, 42.0));
+            let eye = self.turn(row, rect(row.max.x - 42.0, row.min.y - 2.0, 42.0, 42.0));
             let r = shell::spot(ui, "eye", eye, login.is_shown);
             let icon = if login.is_shown { icons::EYE_OFF } else { icons::EYE };
+            let quiet = ui.surface.secondary();
             ui.painter().icon(eye.center(), 19.0, icon, quiet);
             if r.clicked {
                 login.is_shown = !login.is_shown;
             }
         }
-        top += 56.0;
-        let place = row(top, 44.0);
-        let busy = login.answer.is_some();
+        entered
+    }
+
+    /// Says whether it was clicked. While a password is checked, it is `busy`.
+    fn enter_button(&self, ui: &mut Ui, place: Rect, busy: bool) -> bool {
+        let accent = ui.ctx.theme.accent;
         let r = shell::spot(ui, "enter", place, false);
         let strength = if busy { 0.55 } else { 1.0 };
         if r.hovered && !busy {
@@ -290,18 +325,7 @@ impl Shell {
             let sign = self.turn(place, rect(place.max.x - 40.0 + lean, place.min.y, 24.0, 44.0));
             ui.painter().icon(sign.center(), 18.0, icon, Color::WHITE);
         }
-        if (entered || r.clicked) && !busy {
-            login.enter();
-        }
-        top += 54.0;
-        let (text, color) = match &login.failure {
-            Some(Failure::Other(error)) => (error.clone(), ui.ctx.theme.danger),
-            // This is why a password is wrong, if it is.
-            _ if login.capitals && !guest => (self.say(Word::CapsLockOn).to_string(), color),
-            Some(Failure::Wrong) => (self.say(Word::WrongPassword).to_string(), ui.ctx.theme.danger),
-            None => return,
-        };
-        shell::write(ui, row(top, 36.0), &text, TextStyle::new(13.0).max_lines(2), color, 0.5);
+        r.clicked
     }
 
     /// The time and the date, large and without a card.

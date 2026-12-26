@@ -54,7 +54,6 @@ impl Shell {
     }
 
     fn show_row(&mut self, ui: &mut Ui, place: Rect, number: (usize, usize), row: Row) {
-        let color = ui.surface.text();
         match row {
             Row::Looks => self.looks(ui, place),
             Row::Papers => self.papers(ui, place),
@@ -62,31 +61,9 @@ impl Shell {
             Row::Screens => self.show_screens(ui, place),
             Row::DatePreview => self.date_preview(ui, place),
             Row::More => self.more(ui, place),
-            Row::Below(page) => {
-                let r = spot(ui, ("below", number), place, false);
-                let all = SECTIONS.iter().flat_map(|(_, pages)| pages.iter());
-                let Some((_, drawing, word)) = all.clone().find(|(known, ..)| *known == page) else { return };
-                let sign = rect(place.min.x + 14.0, place.min.y + 11.0, 30.0, 30.0);
-                show_drawing(ui, self.turn(place, sign), drawing);
-                let text = rect(place.min.x + 58.0, place.min.y, place.width() * 0.6, place.height());
-                let style = TextStyle::new(13.5).max_lines(1);
-                self.write(ui, self.turn(place, text), self.say(*word), style, color);
-                self.arrow(ui, place);
-                if r.clicked {
-                    self.turn_to(page);
-                }
-            }
+            Row::Below(page) => self.below(ui, place, number, page),
             Row::Forms(act) => self.forms(ui, place, act),
-            Row::Logo => {
-                let logo = self.turn(place, rect(place.min.x, place.min.y, 64.0, 64.0));
-                if let Some(picture) = picture(ui, Path::new("/usr/share/undora/logo/undora-128.png")) {
-                    ui.painter().image(logo, 0.0, picture);
-                }
-                let name =
-                    self.turn(place, rect(place.min.x + 80.0, place.min.y, place.width() - 80.0, 64.0));
-                let bold = TextStyle::new(20.0).weight(Weight::Bold).max_lines(1);
-                self.write(ui, name, concat!("Undora OS ", env!("CARGO_PKG_VERSION")), bold, color);
-            }
+            Row::Logo => self.logo(ui, place),
             Row::Switch(word, on, act) => {
                 if self.switch(ui, place, word, on) {
                     self.act(act, 0);
@@ -99,52 +76,15 @@ impl Shell {
                 }
             }
             Row::Slide(word, value, text, act) => {
-                let end = self.name_of(ui, place, self.say(word));
-                self.state_of(
-                    ui,
-                    self.turn(end, rect(end.max.x - 64.0, end.min.y, 64.0, end.height())),
-                    &text,
-                );
-                let (mut now, label) = (value.clamp(0.0, 1.0), self.say(word));
-                let before = now;
-                let slider = self.turn(end, rect(end.min.x, end.min.y, end.width() - 74.0, end.height()));
-                ui.at(Id::new(("slide", number)), slider, |ui| {
-                    ui.add(Slider::new(label, &mut now, 0.0..=1.0))
-                });
-                if now != before {
-                    self.slide(act, now);
+                if let Some(value) = self.show_slider(ui, place, number, (word, value, &text)) {
+                    self.slide(act, value);
                 }
             }
-            Row::List(name, now, act) => {
-                let r = spot(ui, ("list", number), place, false);
-                // What has a picture of its own shows it before its name.
-                let drawing = match act {
-                    Act::Opener(kind) => PICTURES_OF_OPENERS.get(kind).copied(),
-                    Act::Startup => Some("startup"),
-                    _ => None,
-                };
-                let end = if let Some(drawing) = drawing {
-                    let sign = rect(place.min.x + 14.0, place.min.y + 11.0, 30.0, 30.0);
-                    show_drawing(ui, self.turn(place, sign), drawing);
-                    let rest = rect(place.min.x + 42.0, place.min.y, place.width() - 42.0, place.height());
-                    self.name_of(ui, self.turn(place, rest), &name)
-                } else {
-                    self.name_of(ui, place, &name)
-                };
-                let state = rect(end.min.x, end.min.y, end.width() - 26.0, end.height());
-                self.state_of(ui, self.turn(end, state), &now);
-                self.arrow(ui, place);
-                if r.clicked {
-                    self.settings.list = Some(act);
-                    self.settings.has_parts = false;
-                }
-            }
+            Row::List(name, now, act) => self.show_way(ui, place, number, (&name, &now, act)),
             Row::Ask(word, now, act) => {
                 let r = spot(ui, ("ask", number), place, false);
                 let end = self.name_of(ui, place, self.say(word));
-                let state = rect(end.min.x, end.min.y, end.width() - 26.0, end.height());
-                self.state_of(ui, self.turn(end, state), &now);
-                self.arrow(ui, place);
+                self.state_and_arrow(ui, place, end, &now);
                 if r.clicked {
                     self.act(act, 0);
                 }
@@ -154,33 +94,116 @@ impl Shell {
                 let end = self.name_of(ui, place, &name);
                 self.state_of(ui, end, &fact);
             }
-            Row::Level(word, part, text) => {
-                let end = self.name_of(ui, place, self.say(word));
-                let state = self.turn(end, rect(end.max.x - 130.0, end.min.y, 130.0, end.height()));
-                self.state_of(ui, state, &text);
-                let bar = self.turn(end, rect(end.min.x, end.center().y - 4.0, end.width() - 142.0, 8.0));
-                let (ground, accent) = (ui.surface.strong_fill(), ui.ctx.theme.accent);
-                ui.painter().fill(bar, 4.0, ground);
-                let full = rect(bar.min.x, bar.min.y, (bar.width() * part.clamp(0.0, 1.0)).max(8.0), 8.0);
-                ui.painter().fill(self.turn(bar, full), 4.0, accent);
-            }
-            Row::Keep(seconds) => {
-                let text = format!("{} ({seconds})", self.say(Word::KeepScreen));
-                let text_place = rect(place.min.x + 16.0, place.min.y, place.width() - 260.0, place.height());
-                let style = TextStyle::new(13.5).max_lines(2);
-                self.write(ui, self.turn(place, text_place), &text, style, color);
-                let end = self.turn(place, rect(place.max.x - 230.0, place.min.y + 10.0, 216.0, ROW - 20.0));
-                let words = [(self.name(Word::Keep), true), (self.name(Word::Undo), false)];
-                match self.one_of(ui, end, number, &words) {
-                    Some(0) => {
-                        self.settings.before = None;
-                        system::keep_screens(&self.settings.screens);
-                    }
-                    Some(_) => self.undo_screens(),
-                    None => {}
-                }
-            }
+            Row::Level(word, part, text) => self.how_full(ui, place, word, part, &text),
+            Row::Keep(seconds) => self.ask_to_keep(ui, place, number, seconds),
         }
+    }
+
+    /// The way to a page below this one.
+    fn below(&mut self, ui: &mut Ui, row: Rect, number: (usize, usize), page: Page) {
+        let r = spot(ui, ("below", number), row, false);
+        let mut all = SECTIONS.iter().flat_map(|(_, pages)| pages.iter());
+        let Some((_, drawing, word)) = all.find(|(known, ..)| *known == page) else { return };
+        show_drawing(ui, self.sign_of(row), drawing);
+        let text = rect(row.min.x + 58.0, row.min.y, row.width() * 0.6, row.height());
+        let (style, color) = (TextStyle::new(13.5).max_lines(1), ui.surface.text());
+        self.write(ui, self.turn(row, text), self.say(*word), style, color);
+        self.arrow(ui, row);
+        if r.clicked {
+            self.turn_to(page);
+        }
+    }
+
+    fn logo(&self, ui: &mut Ui, row: Rect) {
+        let color = ui.surface.text();
+        let logo = self.turn(row, rect(row.min.x, row.min.y, 64.0, 64.0));
+        if let Some(picture) = picture(ui, Path::new("/usr/share/undora/logo/undora-128.png")) {
+            ui.painter().image(logo, 0.0, picture);
+        }
+        let name = self.turn(row, rect(row.min.x + 80.0, row.min.y, row.width() - 80.0, 64.0));
+        let bold = TextStyle::new(20.0).weight(Weight::Bold).max_lines(1);
+        self.write(ui, name, concat!("Undora OS ", env!("CARGO_PKG_VERSION")), bold, color);
+    }
+
+    /// How far something is, with a text that says what that means. Returns where the hand has put it.
+    fn show_slider(
+        &self,
+        ui: &mut Ui,
+        row: Rect,
+        number: (usize, usize),
+        (word, value, text): (Word, f32, &str),
+    ) -> Option<f32> {
+        let end = self.name_of(ui, row, self.say(word));
+        let state = self.turn(end, rect(end.max.x - 64.0, end.min.y, 64.0, end.height()));
+        self.state_of(ui, state, text);
+        let before = value.clamp(0.0, 1.0);
+        let (mut now, label) = (before, self.say(word));
+        let slider = self.turn(end, rect(end.min.x, end.min.y, end.width() - 74.0, end.height()));
+        ui.at(Id::new(("slide", number)), slider, |ui| ui.add(Slider::new(label, &mut now, 0.0..=1.0)));
+        (now != before).then_some(now)
+    }
+
+    /// The way to a list, with what is chosen in it.
+    fn show_way(
+        &mut self,
+        ui: &mut Ui,
+        row: Rect,
+        number: (usize, usize),
+        (name, now, act): (&str, &str, Act),
+    ) {
+        let r = spot(ui, ("list", number), row, false);
+        // What has a picture of its own shows it before its name.
+        let drawing = match act {
+            Act::Opener(kind) => PICTURES_OF_OPENERS.get(kind).copied(),
+            Act::Startup => Some("startup"),
+            _ => None,
+        };
+        let end = if let Some(drawing) = drawing {
+            show_drawing(ui, self.sign_of(row), drawing);
+            let rest = rect(row.min.x + 42.0, row.min.y, row.width() - 42.0, row.height());
+            self.name_of(ui, self.turn(row, rest), name)
+        } else {
+            self.name_of(ui, row, name)
+        };
+        self.state_and_arrow(ui, row, end, now);
+        if r.clicked {
+            self.settings.list = Some(act);
+            self.settings.has_parts = false;
+        }
+    }
+
+    fn how_full(&self, ui: &mut Ui, row: Rect, word: Word, part: f32, text: &str) {
+        let end = self.name_of(ui, row, self.say(word));
+        let state = self.turn(end, rect(end.max.x - 130.0, end.min.y, 130.0, end.height()));
+        self.state_of(ui, state, text);
+        let bar = self.turn(end, rect(end.min.x, end.center().y - 4.0, end.width() - 142.0, 8.0));
+        let (ground, accent) = (ui.surface.strong_fill(), ui.ctx.theme.accent);
+        ui.painter().fill(bar, 4.0, ground);
+        let full = rect(bar.min.x, bar.min.y, (bar.width() * part.clamp(0.0, 1.0)).max(8.0), 8.0);
+        ui.painter().fill(self.turn(bar, full), 4.0, accent);
+    }
+
+    /// Whether the new picture of the screen is good, for so many seconds.
+    fn ask_to_keep(&mut self, ui: &mut Ui, row: Rect, number: (usize, usize), seconds: u64) {
+        let text = format!("{} ({seconds})", self.say(Word::KeepScreen));
+        let place = rect(row.min.x + 16.0, row.min.y, row.width() - 260.0, row.height());
+        let (style, color) = (TextStyle::new(13.5).max_lines(2), ui.surface.text());
+        self.write(ui, self.turn(row, place), &text, style, color);
+        let end = self.turn(row, rect(row.max.x - 230.0, row.min.y + 10.0, 216.0, ROW - 20.0));
+        let words = [(self.name(Word::Keep), true), (self.name(Word::Undo), false)];
+        match self.one_of(ui, end, number, &words) {
+            Some(0) => {
+                self.settings.before = None;
+                system::keep_screens(&self.settings.screens);
+            }
+            Some(_) => self.undo_screens(),
+            None => {}
+        }
+    }
+
+    /// Where the picture of a row stands.
+    fn sign_of(&self, row: Rect) -> Rect {
+        self.turn(row, rect(row.min.x + 14.0, row.min.y + 11.0, 30.0, 30.0))
     }
 
     /// Writes the name of a row, and returns the room at its end.
@@ -200,6 +223,13 @@ impl Shell {
         let quiet = ui.surface.secondary();
         let side = if self.language.starts_right() { 0.0 } else { 1.0 };
         write(ui, place, text, TextStyle::new(13.0).max_lines(1), quiet, side);
+    }
+
+    /// What is so, in the room behind the name of a row that leads somewhere.
+    fn state_and_arrow(&self, ui: &mut Ui, row: Rect, end: Rect, text: &str) {
+        let state = rect(end.min.x, end.min.y, end.width() - 26.0, end.height());
+        self.state_of(ui, self.turn(end, state), text);
+        self.arrow(ui, row);
     }
 
     fn arrow(&self, ui: &mut Ui, row: Rect) {
@@ -274,7 +304,7 @@ impl Shell {
         let (drawing, word, command) = PAGES[door];
         let color = ui.surface.text();
         let r = spot(ui, ("door", door), row, false);
-        show_drawing(ui, self.turn(row, rect(row.min.x + 14.0, row.min.y + 11.0, 30.0, 30.0)), drawing);
+        show_drawing(ui, self.sign_of(row), drawing);
         let text = self.turn(row, rect(row.min.x + 58.0, row.min.y, row.width() * 0.5, row.height()));
         self.write(ui, text, self.say(word), TextStyle::new(13.5).max_lines(1), color);
         let state = match word {
