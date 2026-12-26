@@ -1,7 +1,7 @@
 //! What has changed on this computer, when, and by whom, and the way back to before it.
 
 use crate::restore::{self, Info};
-use crate::run::output;
+use crate::run::{output, with_rights};
 use crate::words::Word;
 use crate::{dialog, files};
 use std::fs;
@@ -41,7 +41,7 @@ fn events() -> Result<Vec<Event>, String> {
     let points = restore::list()?;
     let mut events = read_history(&format!("{old}\n\n{new}"), &points);
     events.extend(points.iter().filter_map(|point| {
-        let what = point.reason.strip_prefix("before going back to: ")?;
+        let what = point.reason.strip_prefix(restore::WENT_BACK)?;
         Some(Event {
             time: point.created.clone(),
             kind: Kind::WentBack,
@@ -145,10 +145,12 @@ pub fn window() -> Result<String, String> {
         dialog::tell(title, Word::DiaryNothing.say());
         return Ok(String::new());
     }
+    let times = files::local_times(events.iter().map(|event| event.time.as_str()));
     let rows: Vec<Vec<String>> = events
         .iter()
+        .zip(times)
         .enumerate()
-        .map(|(index, event)| {
+        .map(|(index, (event, time))| {
             let word = match event.kind {
                 Kind::Installed => Word::DiaryInstalled,
                 Kind::Removed => Word::DiaryRemoved,
@@ -156,7 +158,7 @@ pub fn window() -> Result<String, String> {
                 Kind::WentBack => Word::DiaryWentBack,
             };
             let who = if event.who.is_empty() { "Undora OS" } else { &event.who };
-            vec![index.to_string(), files::local_time(&event.time), word.with(&event.what), who.to_string()]
+            vec![index.to_string(), time, word.with(&event.what), who.to_string()]
         })
         .collect();
     loop {
@@ -173,8 +175,9 @@ pub fn window() -> Result<String, String> {
         };
         let text = Word::GoBeforeAsk.with(&files::local_time(&event.time));
         if dialog::ask(title, &text, Word::GoBefore.say(), Word::NotNow.say()) {
-            output("pkexec", &["undora", "restore-point", "restore", &number.to_string()])?;
-            dialog::tell(title, Word::RestartNow.say());
+            if with_rights(&["restore-point", "restore", &number.to_string()], b"")?.is_some() {
+                dialog::tell(title, Word::RestartNow.say());
+            }
             return Ok(String::new());
         }
     }
