@@ -143,7 +143,7 @@ impl Shell {
         let Some(before) = self.brightness else { return };
         let (mut level, label) = (before, self.say(Word::Brightness));
         // A black screen would hide the way back.
-        ui.at(Id::new("brightness"), place, |ui| ui.add(Slider::new(label, &mut level, 0.05..=1.0)));
+        ui.at(Id::new("brightness"), place, |ui| ui.add(Slider::new(label, &mut level, DARKEST..=1.0)));
         if level != before {
             self.set_brightness(level);
         }

@@ -20,6 +20,10 @@ impl Power {
 
 /// How full the battery is, in percent, when the rest of it is used slowly.
 const LOW: u32 = 20;
+/// How full it is when the person is told.
+const EMPTY: u32 = 10;
+/// The least light that a slider gives.
+pub(super) const DARKEST: f32 = 0.05;
 
 impl Shell {
     /// Asks the sound system, which is not ready yet when the desktop starts, and what else
@@ -167,7 +171,8 @@ fn battery_in(folder: &Path) -> Option<(u32, bool)> {
 
 /// Once when the battery falls to a tenth, and not again while it falls further.
 pub(super) fn is_warning_due(before: Option<(u32, bool)>, now: Option<(u32, bool)>) -> bool {
-    let is_low = |state: Option<(u32, bool)>| state.is_some_and(|(level, charging)| level <= 10 && !charging);
+    let is_low =
+        |state: Option<(u32, bool)>| state.is_some_and(|(level, charging)| level <= EMPTY && !charging);
     is_low(now) && !is_low(before)
 }
 

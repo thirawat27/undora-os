@@ -2,9 +2,30 @@
 
 use super::*;
 
+/// How long the hand rests before the others hear of a change, and before a screen changes.
+const REST: Duration = Duration::from_millis(250);
+const LONG_REST: Duration = Duration::from_millis(700);
+
+/// The most minutes on the slider for what happens when nobody is there, and the place on it from
+/// which on that is never.
+const LONGEST: f32 = 240.0;
+const NEVER: f32 = 0.985;
+
 impl Shell {
     /// Does what a row is for, with the place of what was chosen.
     pub(in crate::shell) fn act(&mut self, act: Act, index: usize) {
+        if let Some(on) = self.style_switch(act) {
+            *on = !*on;
+            if matches!(act, Act::WarmEvening | Act::DarkEvening) {
+                self.evening = None;
+            }
+            // The windows hear of it when the hand rests.
+            return if is_for_windows(act) { self.later(act) } else { self.style.keep() };
+        }
+        if let Some(on) = self.hand_switch(act) {
+            *on = !*on;
+            return self.later(act);
+        }
         match act {
             Act::Night => self.press_button(1),
             Act::AiConnect => {
@@ -55,16 +76,6 @@ impl Shell {
                 self.settings.icons = index;
                 system::set_icons(index);
             }
-            Act::WarmEvening => {
-                self.style.warm_evening = !self.style.warm_evening;
-                self.style.keep();
-                self.evening = None;
-            }
-            Act::DarkEvening => {
-                self.style.dark_evening = !self.style.dark_evening;
-                self.style.keep();
-                self.evening = None;
-            }
             Act::BarPlace => {
                 self.style.bar_above = index == 1;
                 self.style.keep();
@@ -73,31 +84,12 @@ impl Shell {
                 self.style.bar_middle = index == 1;
                 self.style.keep();
             }
-            Act::BarHides | Act::BarNames | Act::BarDate | Act::BarPercent => {
-                let known = match act {
-                    Act::BarHides => &mut self.style.bar_hides,
-                    Act::BarNames => &mut self.style.bar_names,
-                    Act::BarDate => &mut self.style.bar_date,
-                    _ => &mut self.style.bar_percent,
-                };
-                *known = !*known;
-                self.style.keep();
-            }
             Act::Buttons => {
                 self.style.buttons_left = index == 0;
                 self.later(act);
             }
             Act::NewPlace => {
                 self.style.place = index;
-                self.later(act);
-            }
-            Act::Shadows | Act::Snap | Act::Follow => {
-                let known = match act {
-                    Act::Shadows => &mut self.style.shadows,
-                    Act::Snap => &mut self.style.snap,
-                    _ => &mut self.style.follow,
-                };
-                *known = !*known;
                 self.later(act);
             }
             Act::MessageCorner => {
@@ -132,39 +124,11 @@ impl Shell {
                 self.style.tiling = index;
                 self.later(act);
             }
-            Act::EachScreen => {
-                self.style.screens = !self.style.screens;
-                self.later(act);
-            }
-            Act::Swipe => {
-                self.style.swipe = !self.style.swipe;
-                self.later(act);
-            }
-            Act::DeskClock => {
-                self.style.clock = !self.style.clock;
-                self.style.keep();
-            }
-            Act::Outline => {
-                self.style.outline = !self.style.outline;
-                self.style.keep();
-            }
-            Act::HalfDays => {
-                self.style.half_days = !self.style.half_days;
-                self.style.keep();
-            }
             Act::FormPart(part) => self.set_form_part(part, index),
-            Act::Seconds => {
-                self.style.seconds = !self.style.seconds;
-                self.style.keep();
-            }
             Act::WeekStart => {
                 self.style.week_start = WEEK_STARTS.get(index).copied();
                 self.style.keep();
                 self.follow_calendar();
-            }
-            Act::WeekNumbers => {
-                self.style.weeks = !self.style.weeks;
-                self.style.keep();
             }
             Act::YearCount => {
                 self.style.since_christ = index == 1;
@@ -181,10 +145,6 @@ impl Shell {
                 self.settings.old_trash = !self.settings.old_trash;
                 keep("old-trash", if self.settings.old_trash { "delete\n" } else { "keep\n" });
                 system::delete_old_trash();
-            }
-            Act::VariableRate => {
-                self.style.variable_rate = !self.style.variable_rate;
-                self.later(act);
             }
             Act::AutoLogin => {
                 let name = std::env::var("USER").unwrap_or_default();
@@ -245,13 +205,6 @@ impl Shell {
                     shell.listen();
                 });
             }
-            Act::Natural => self.change_hands(|hands| hands.natural = !hands.natural),
-            Act::Left => self.change_hands(|hands| hands.left = !hands.left),
-            Act::Tap => self.change_hands(|hands| hands.tap = !hands.tap),
-            Act::Faster => self.change_hands(|hands| hands.faster = !hands.faster),
-            Act::Typing => self.change_hands(|hands| hands.typing = !hands.typing),
-            Act::Middle => self.change_hands(|hands| hands.middle = !hands.middle),
-            Act::Numbers => self.change_hands(|hands| hands.numbers = !hands.numbers),
             Act::Caps => self.change_hands(|hands| hands.caps = index),
             Act::ChangeKeys => self.change_hands(|hands| hands.change = index),
             Act::Key(key) => {
@@ -325,6 +278,46 @@ impl Shell {
         }
     }
 
+    /// What a row switches on and off in the style.
+    fn style_switch(&mut self, act: Act) -> Option<&mut bool> {
+        let style = &mut self.style;
+        Some(match act {
+            Act::WarmEvening => &mut style.warm_evening,
+            Act::DarkEvening => &mut style.dark_evening,
+            Act::BarHides => &mut style.bar_hides,
+            Act::BarNames => &mut style.bar_names,
+            Act::BarDate => &mut style.bar_date,
+            Act::BarPercent => &mut style.bar_percent,
+            Act::DeskClock => &mut style.clock,
+            Act::Outline => &mut style.outline,
+            Act::HalfDays => &mut style.half_days,
+            Act::Seconds => &mut style.seconds,
+            Act::WeekNumbers => &mut style.weeks,
+            Act::Shadows => &mut style.shadows,
+            Act::Snap => &mut style.snap,
+            Act::Follow => &mut style.follow,
+            Act::EachScreen => &mut style.screens,
+            Act::Swipe => &mut style.swipe,
+            Act::VariableRate => &mut style.variable_rate,
+            _ => return None,
+        })
+    }
+
+    /// The same for the mouse and the keyboard.
+    fn hand_switch(&mut self, act: Act) -> Option<&mut bool> {
+        let hands = &mut self.settings.hands;
+        Some(match act {
+            Act::Natural => &mut hands.natural,
+            Act::Left => &mut hands.left,
+            Act::Tap => &mut hands.tap,
+            Act::Faster => &mut hands.faster,
+            Act::Typing => &mut hands.typing,
+            Act::Middle => &mut hands.middle,
+            Act::Numbers => &mut hands.numbers,
+            _ => return None,
+        })
+    }
+
     /// The least and the most that a slider gives.
     pub(super) fn span(&self, act: Act) -> (f32, f32) {
         match act {
@@ -357,7 +350,7 @@ impl Shell {
         let known = match act {
             Act::Volume => return self.set_volume(place),
             // A black screen would hide the way back.
-            Act::Brightness => return self.set_brightness(place.max(0.05)),
+            Act::Brightness => return self.set_brightness(place.max(DARKEST)),
             Act::Hearing => {
                 own.hearing = Some(place);
                 return self.worker.tell("hearing", move || {
@@ -424,8 +417,7 @@ impl Shell {
             self.settings.waiting.push(act);
         }
         // A screen that changes takes the slider away from below the pointer.
-        let rest = if act == Act::Scale { 700 } else { 250 };
-        self.settings_due = Some(Instant::now() + Duration::from_millis(rest));
+        self.settings_due = Some(Instant::now() + if act == Act::Scale { LONG_REST } else { REST });
     }
 
     /// Hands over what was changed, once the hand rests or the window is closed.
@@ -465,23 +457,7 @@ impl Shell {
                         self.set_warm(true);
                     }
                 }
-                Act::Corners
-                | Act::Font
-                | Act::PointerColor
-                | Act::Tiling
-                | Act::Gap
-                | Act::Others
-                | Act::Frame
-                | Act::Spaces
-                | Act::Swipe
-                | Act::EachScreen
-                | Act::Buttons
-                | Act::NewPlace
-                | Act::Shadows
-                | Act::Snap
-                | Act::Follow
-                | Act::VariableRate
-                | Act::Animations => windows = true,
+                act if is_for_windows(act) => windows = true,
                 _ => hands = true,
             }
         }
@@ -517,6 +493,30 @@ impl Shell {
     }
 }
 
+/// Whether the compositor has to hear of a change.
+fn is_for_windows(act: Act) -> bool {
+    matches!(
+        act,
+        Act::Corners
+            | Act::Font
+            | Act::PointerColor
+            | Act::Tiling
+            | Act::Gap
+            | Act::Others
+            | Act::Frame
+            | Act::Spaces
+            | Act::Swipe
+            | Act::EachScreen
+            | Act::Buttons
+            | Act::NewPlace
+            | Act::Shadows
+            | Act::Snap
+            | Act::Follow
+            | Act::VariableRate
+            | Act::Animations
+    )
+}
+
 /// Adds a keyboard or takes it away. One always stays, and the compositor knows at most four.
 fn toggle_layout(layouts: &mut Vec<String>, code: &str) {
     match layouts.iter().position(|layout| layout.split('(').next() == Some(code)) {
@@ -529,11 +529,11 @@ fn toggle_layout(layouts: &mut Vec<String>, code: &str) {
 
 /// Few minutes need more room on the slider than many. At its end it never happens.
 fn idle_minutes(place: f32) -> u32 {
-    if place > 0.985 { 0 } else { ((place / 0.985).powi(2) * 240.0).round().max(1.0) as u32 }
+    if place > NEVER { 0 } else { ((place / NEVER).powi(2) * LONGEST).round().max(1.0) as u32 }
 }
 
 pub(super) fn idle_place(minutes: u32) -> f32 {
-    if minutes == 0 { 1.0 } else { (minutes as f32 / 240.0).sqrt().min(1.0) * 0.985 }
+    if minutes == 0 { 1.0 } else { (minutes as f32 / LONGEST).sqrt().min(1.0) * NEVER }
 }
 
 #[cfg(test)]
