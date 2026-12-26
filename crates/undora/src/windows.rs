@@ -256,24 +256,10 @@ pub fn window() -> Result<String, String> {
             return Ok(String::new());
         }
     };
-    let all: Vec<(&Path, String)> = disks
-        .iter()
-        .flat_map(|disk| people(&disk.path).into_iter().map(|name| (disk.path.as_path(), name)))
-        .collect();
-    let chosen = if all.len() == 1 {
-        0
-    } else {
-        let rows: Vec<_> =
-            all.iter().enumerate().map(|(index, (_, name))| vec![index.to_string(), name.clone()]).collect();
-        match dialog::choose(title, Word::WhosePerson.say(), Word::Show.say(), &[""], &rows) {
-            Some(index) => index.parse::<usize>().unwrap_or(0),
-            None => return Ok(String::new()),
-        }
-    };
-    let (windows, name) = &all[chosen];
-    let person = windows.join("Users").join(name);
+    let Some((windows, name)) = whose(&disks) else { return Ok(String::new()) };
+    let person = windows.join("Users").join(&name);
 
-    let mut wait = dialog::wait(title, name);
+    let mut wait = dialog::wait(title, &name);
     let kinds: Vec<_> = FOLDERS
         .iter()
         .map(|(name, kind)| (*name, *kind, sources(&person, name)))
@@ -337,16 +323,40 @@ pub fn window() -> Result<String, String> {
     }
     dialog::tell(title, &text.join("\n\n"));
 
-    let programs = programs(windows, &person);
+    offer(&programs(windows, &person))?;
+    Ok(String::new())
+}
+
+/// Asks whose files to bring, unless there is only one person, and returns the disk with the name.
+fn whose(disks: &[Place]) -> Option<(&Path, String)> {
+    let mut all: Vec<(&Path, String)> = disks
+        .iter()
+        .flat_map(|disk| people(&disk.path).into_iter().map(|name| (disk.path.as_path(), name)))
+        .collect();
+    let chosen = if all.len() == 1 {
+        0
+    } else {
+        let rows: Vec<_> =
+            all.iter().enumerate().map(|(index, (_, name))| vec![index.to_string(), name.clone()]).collect();
+        let title = Word::FromWindows.say();
+        let index = dialog::choose(title, Word::WhosePerson.say(), Word::Show.say(), &[""], &rows)?;
+        index.parse::<usize>().unwrap_or(0)
+    };
+    Some(all.swap_remove(chosen))
+}
+
+/// Installs those of these programs that the person ticks.
+fn offer(programs: &[(&str, &[&str])]) -> Result<(), String> {
+    let title = Word::FromWindows.say();
     if programs.is_empty() {
-        return Ok(String::new());
+        return Ok(());
     }
     let rows: Vec<_> = programs
         .iter()
         .map(|(name, packages)| vec![name.to_string(), name.to_string(), packages[0].to_string()])
         .collect();
     let Some(chosen) = dialog::check(title, Word::SimilarPrograms.say(), Word::Install.say(), &rows) else {
-        return Ok(String::new());
+        return Ok(());
     };
     let packages: Vec<String> = programs
         .iter()
@@ -360,7 +370,7 @@ pub fn window() -> Result<String, String> {
         result?;
         dialog::notify_as("install", title, &Word::Installed.with(&chosen.join(", ")));
     }
-    Ok(String::new())
+    Ok(())
 }
 
 #[cfg(test)]
