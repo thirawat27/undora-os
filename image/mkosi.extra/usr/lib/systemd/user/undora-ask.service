@@ -1,0 +1,6 @@
+[Unit]
+Description=Window that asks about the requests of an AI
+
+[Service]
+ExecStart=/usr/bin/undora ai window
+Slice=session.slice

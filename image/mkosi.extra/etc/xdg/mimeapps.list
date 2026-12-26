@@ -1,0 +1,6 @@
+# A program for Windows asks first whether to install Wine.
+[Default Applications]
+application/x-ms-dos-executable=undora-windows-program.desktop
+application/vnd.microsoft.portable-executable=undora-windows-program.desktop
+application/x-msdownload=undora-windows-program.desktop
+application/x-msi=undora-windows-program.desktop

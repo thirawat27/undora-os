@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Printers
+Name[th]=เครื่องพิมพ์
+Name[ar]=الطابعات
+Name[de]=Drucker
+Name[es]=Impresoras
+Name[fr]=Imprimantes
+Name[id]=Pencetak
+Name[it]=Stampanti
+Name[ja]=プリンター
+Name[ko]=프린터
+Name[pt_BR]=Impressoras
+Name[ru]=Принтеры
+Name[vi]=Máy in
+Name[zh_CN]=打印机
+Icon=printer
+Exec=system-config-printer
+Categories=Settings;

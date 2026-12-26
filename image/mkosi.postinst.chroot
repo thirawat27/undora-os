@@ -1,0 +1,133 @@
+#!/bin/sh
+# Makes the image bootable with the tools that apt uses later on.
+set -eu
+
+mkdir -p /efi /.snapshots
+
+# The identity of the system. The file of Debian stays, under another name, so that its
+# updates do not bring the old identity back.
+dpkg-divert --local --rename --divert /etc/os-release.debian --add /etc/os-release
+cat > /etc/os-release <<'END'
+PRETTY_NAME="Undora OS 0.1"
+NAME="Undora OS"
+VERSION_ID="0.1"
+VERSION="0.1"
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+ID=undora
+ID_LIKE=debian
+END
+echo 'Undora OS 0.1' > /etc/issue
+cat > /etc/motd <<'END'
+
+Undora OS is built on Debian. Its programs are free software, without any warranty:
+their terms are in /usr/share/doc/*/copyright.
+END
+systemd-sysusers undora.conf
+systemctl enable kmsconvt@tty1.service undora-session.service undora-files.timer \
+    undora-started.service undora-fallback.service undora-emergency.service
+systemctl set-default graphical.target
+/usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas /usr/share/glib-2.0/schemas
+chmod 440 /etc/sudoers.d/undora-trial
+visudo --check --quiet
+
+# The languages of the desktop, as in crates/undora-desktop/src/words.rs.
+for language in en_US th_TH ar_EG de_DE es_ES fr_FR id_ID it_IT ja_JP ko_KR pt_BR ru_RU vi_VN zh_CN; do
+    echo "$language.UTF-8 UTF-8"
+done > /etc/locale.gen
+locale-gen
+
+# Nobody has chosen a keyboard yet: undora-session takes that of the language. The installer
+# writes the chosen one here.
+rm -f /etc/default/keyboard
+
+# The pictures come from drawings.
+draw() { rsvg-convert --width "$2" --height "$3" --output "$4" "$1"; }
+for size in 16 24 32 48 64 128 256 512; do
+    folder=/usr/share/icons/hicolor/${size}x${size}/apps
+    mkdir -p "$folder"
+    draw /usr/share/undora/logo/undora.svg "$size" "$size" "$folder/undora.png"
+    ln -s "$folder/undora.png" "/usr/share/undora/logo/undora-$size.png"
+done
+for look in light dark; do
+    draw "/usr/share/backgrounds/undora/undora-$look.svg" 2560 1440 "/usr/share/backgrounds/undora/undora-$look.png"
+done
+cp /usr/share/undora/logo/undora-128.png /etc/calamares/branding/undora/logo.png
+cp /usr/share/undora/logo/undora-256.png /etc/calamares/branding/undora/welcome.png
+
+# The icons of the basic tools, under the names that the programs of Debian ask for.
+# A program with a logo of its own, such as Firefox, is not here and keeps it.
+icons=/usr/share/icons/Undora/scalable
+mkdir -p "$icons/apps" "$icons/places"
+while read -r kind file names; do
+    for name in $names; do
+        ln -s "/usr/share/undora/icons/$file.svg" "$icons/$kind/$name.svg"
+    done
+done <<'END'
+apps files org.xfce.thunar thunar Thunar system-file-manager
+apps terminal foot utilities-terminal org.gnome.Terminal
+apps editor org.xfce.mousepad accessories-text-editor
+apps documents atril x-office-document-viewer
+apps pictures org.xfce.ristretto image-viewer
+apps media io.github.celluloid_player.Celluloid multimedia-video-player multimedia-player
+apps calculator galculator accessories-calculator
+apps archive xarchiver utilities-file-archiver
+apps monitor org.xfce.taskmanager utilities-system-monitor
+apps store org.gnome.Software system-software-install
+apps network preferences-system-network network-workgroup
+apps sound multimedia-volume-control
+apps settings preferences-system preferences-desktop
+apps browser web-browser
+apps install calamares io.calamares.calamares system-os-installer
+apps tools undora-tools zenity
+apps scanner org.gnome.SimpleScan simple-scan scanner
+apps printer printer system-config-printer
+apps bluetooth blueman bluetooth
+apps phone phone
+apps program undora-program application-x-executable
+places folder folder inode-directory folder-templates folder-publicshare
+places folder-documents folder-documents
+places folder-download folder-download
+places folder-music folder-music
+places folder-pictures folder-pictures
+places folder-videos folder-videos
+places folder-desktop user-desktop
+places home user-home go-home
+places trash user-trash user-trash-full
+places computer computer
+places disk drive-harddisk drive-harddisk-system
+places recent document-open-recent folder-recent
+END
+mkdir -p /usr/share/icons/Undora-Dark
+ln -s ../Undora/scalable /usr/share/icons/Undora-Dark/scalable
+
+# Development image only: the person who uses the desktop. The installer makes the real one.
+useradd --no-create-home --shell /bin/bash --groups sudo user
+passwd --delete user
+
+# What `bootctl install` does; it refuses to work because /efi is not a partition yet.
+boot=/usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed
+mkdir -p /efi/EFI/systemd /efi/EFI/BOOT /efi/loader/entries
+cp "$boot" /efi/EFI/systemd/systemd-bootx64.efi
+cp "$boot" /efi/EFI/BOOT/BOOTX64.EFI
+echo type1 > /efi/loader/entries.srel
+printf 'timeout 3\nconsole-mode keep\n' > /efi/loader/loader.conf
+
+export SYSTEMD_RELAX_ESP_CHECKS=1 SYSTEMD_ESP_PATH=/efi
+# The files of Undora came after the packages, one of them belongs into the initramfs.
+chmod 755 /etc/initramfs-tools/scripts/init-bottom/undora
+update-initramfs -u -k all
+for kernel in /boot/vmlinuz-*; do
+    kernel-install --verbose add "${kernel#/boot/vmlinuz-}" "$kernel"
+done
+# /efi is a folder here and a partition later on: the entries must not name it.
+sed -i -E 's#^(linux|initrd)( +)/efi/#\1\2/#' /efi/loader/entries/*.conf
+find /efi -type f
+cat /efi/loader/entries/*.conf
+
+# What `undora state export` leaves out, because every Undora has it.
+mkdir -p /usr/share/undora
+apt-mark showmanual > /usr/share/undora/base-packages
+
+# Nothing in /etc and /var waits for /usr; systemd would look through all of it at the first start.
+touch -r /usr /etc/.updated /var/.updated

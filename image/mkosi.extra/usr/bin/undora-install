@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opens the installer. Only the trial system may do this without a password.
+exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,LANG /usr/libexec/undora-installer

@@ -1,0 +1,29 @@
+---
+componentName: undora
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+# It must fit on a small screen; long pages scroll.
+windowExpanding: noexpand
+windowSize: 960px,620px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Undora OS"
+  shortProductName: "Undora"
+  version: "0.1"
+  shortVersion: "0.1"
+  versionedName: "Undora OS 0.1"
+  shortVersionedName: "Undora 0.1"
+  bootloaderEntryName: "Undora"
+images:
+  productLogo: "logo.png"
+  productIcon: "logo.png"
+  productWelcome: "welcome.png"
+slideshow: "show.qml"
+slideshowAPI: 2
+style:
+  SidebarBackground: "#F0F0F3"
+  SidebarText: "#6B6E78"
+  SidebarTextCurrent: "#26272C"
+  SidebarBackgroundCurrent: "#E2DDFA"

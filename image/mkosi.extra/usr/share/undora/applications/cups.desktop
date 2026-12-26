@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=cups
+NoDisplay=true
+Exec=false

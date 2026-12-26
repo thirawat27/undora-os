@@ -1,0 +1,320 @@
+//! The programs that are installed, from their .desktop files.
+
+use crate::words::{Language, Word};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+#[derive(Clone, Debug)]
+pub struct App {
+    pub id: String,
+    pub name: String,
+    /// The name without a language, by which many people search too.
+    english: String,
+    pub command: Vec<String>,
+    pub terminal: bool,
+    /// The picture of the program, as PNG.
+    pub icon: Option<PathBuf>,
+    pub group: Group,
+}
+
+/// The groups of the start menu.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Group {
+    Office,
+    Media,
+    Tools,
+    System,
+}
+
+impl Group {
+    pub fn name(self) -> Word {
+        match self {
+            Self::Office => Word::Office,
+            Self::Media => Word::Media,
+            Self::Tools => Word::Tools,
+            Self::System => Word::System,
+        }
+    }
+
+    fn of(categories: &str) -> Self {
+        let has = |names: &[&str]| categories.split(';').any(|category| names.contains(&category));
+        if has(&["PackageManager", "Settings", "TerminalEmulator", "Monitor", "Installer"]) {
+            Self::System
+        } else if has(&["AudioVideo", "Audio", "Video", "Graphics", "Player"]) {
+            Self::Media
+        } else if has(&["WebBrowser", "FileManager", "TextEditor", "Office", "Viewer"]) {
+            Self::Office
+        } else if has(&["System"]) {
+            Self::System
+        } else {
+            Self::Tools
+        }
+    }
+}
+
+pub fn installed(language: &Language) -> Vec<App> {
+    let mut found: BTreeMap<String, App> = BTreeMap::new();
+    let home = std::env::var("HOME").unwrap_or_default();
+    // The later folder wins: Undora names and hides programs of Debian, a person has the last word.
+    for folder in [
+        "/var/lib/flatpak/exports/share/applications",
+        &format!("{home}/.local/share/flatpak/exports/share/applications"),
+        "/usr/share/applications",
+        "/usr/share/undora/applications",
+        "/usr/local/share/applications",
+        &format!("{home}/.local/share/applications"),
+    ] {
+        for file in Path::new(folder).read_dir().into_iter().flatten().flatten() {
+            let path = file.path();
+            if path.extension().is_none_or(|end| end != "desktop") {
+                continue;
+            }
+            let Some(id) = path.file_stem().and_then(|name| name.to_str()) else { continue };
+            match std::fs::read_to_string(&path).ok().and_then(|text| parse(id, &text, &language.keys())) {
+                Some(app) => found.insert(id.to_string(), app),
+                None => found.remove(id),
+            };
+        }
+    }
+    let mut apps: Vec<App> = found.into_values().collect();
+    apps.sort_by_cached_key(|app| dictionary(&app.name));
+    apps
+}
+
+fn parse(id: &str, text: &str, languages: &[&str]) -> Option<App> {
+    let mut values = BTreeMap::new();
+    let mut inside = false;
+    for line in text.lines().map(str::trim) {
+        if line.starts_with('[') {
+            inside = line == "[Desktop Entry]";
+        } else if let Some((key, value)) = line.split_once('=').filter(|_| inside) {
+            values.insert(key.trim(), value.trim());
+        }
+    }
+    let yes = |key: &str| values.get(key).is_some_and(|value| *value == "true");
+    if yes("NoDisplay") || yes("Hidden") || values.get("Type") != Some(&"Application") {
+        return None;
+    }
+    let own = languages.iter().find_map(|language| values.get(format!("Name[{language}]").as_str()));
+    let name = own.or(values.get("Name"))?;
+    let command = split(values.get("Exec")?);
+    if command.is_empty() {
+        return None;
+    }
+    let categories = values.get("Categories").copied().unwrap_or_default();
+    let group = Group::of(categories);
+    Some(App {
+        id: id.to_string(),
+        name: name.to_string(),
+        english: values.get("Name").unwrap_or(name).to_string(),
+        command,
+        terminal: yes("Terminal"),
+        icon: icon(values.get("Icon").copied().unwrap_or(id)),
+        group,
+    })
+}
+
+/// The words of a command: quotes hold words together, and fields such as `%U` stay empty,
+/// because no file is opened.
+fn split(command: &str) -> Vec<String> {
+    let (mut words, mut word, mut quoted, mut any) = (Vec::new(), String::new(), false, false);
+    let mut letters = command.chars();
+    while let Some(letter) = letters.next() {
+        match letter {
+            '"' => (quoted, any) = (!quoted, true),
+            '\\' if quoted => word.extend(letters.next()),
+            '%' => {
+                if letters.next() == Some('%') {
+                    word.push('%');
+                }
+            }
+            ' ' if !quoted => {
+                if any || !word.is_empty() {
+                    words.push(std::mem::take(&mut word));
+                }
+                any = false;
+            }
+            _ => word.push(letter),
+        }
+    }
+    if any || !word.is_empty() {
+        words.push(word);
+    }
+    words
+}
+
+/// The name as dictionaries sort it: Thai writes the vowels เ แ โ ใ ไ before the consonant
+/// under which a word stands.
+fn dictionary(name: &str) -> String {
+    let mut letters: Vec<char> = name.to_lowercase().chars().collect();
+    let mut place = 0;
+    while place + 1 < letters.len() {
+        if ('เ'..='ไ').contains(&letters[place]) {
+            letters.swap(place, place + 1);
+            place += 1;
+        }
+        place += 1;
+    }
+    letters.into_iter().collect()
+}
+
+/// Finds the picture of a program. The basic tools that Undora names by what they do have one
+/// of the system; every other program keeps its own.
+fn icon(name: &str) -> Option<PathBuf> {
+    find_icon(name).or_else(|| find_icon("undora-program")).and_then(|file| as_png(&file))
+}
+
+fn find_icon(name: &str) -> Option<PathBuf> {
+    if name.starts_with('/') {
+        return Some(PathBuf::from(name)).filter(|path| path.is_file());
+    }
+    let home = std::env::var("HOME").unwrap_or_default();
+    let system = PathBuf::from("/usr/share/icons/Undora/scalable/apps").join(format!("{name}.svg"));
+    let own = [
+        format!("{home}/.local/share/icons"),
+        "/usr/share/icons".to_string(),
+        "/var/lib/flatpak/exports/share/icons".to_string(),
+        format!("{home}/.local/share/flatpak/exports/share/icons"),
+    ];
+    let sizes = ["scalable", "64x64", "128x128", "256x256", "96x96", "48x48", "512x512", "32x32"];
+    let of_program = own.iter().flat_map(|folder| {
+        sizes.iter().map(move |size| Path::new(folder).join("hicolor").join(size).join("apps"))
+    });
+    let others = ["/usr/share/pixmaps", "/usr/share/icons/Papirus/64x64/apps"].map(PathBuf::from);
+    let files = of_program.chain(others).flat_map(|folder| {
+        // Some names end in the kind of the file already.
+        ["", ".svg", ".png"].map(|end| folder.join(format!("{name}{end}")))
+    });
+    let shown =
+        |path: &PathBuf| path.extension().is_some_and(|end| end == "svg" || end == "png") && path.is_file();
+    std::iter::once(system).chain(files).find(shown)
+}
+
+/// Drawings become pictures once, and again after the program has brought a new one.
+fn as_png(file: &Path) -> Option<PathBuf> {
+    if file.extension().is_some_and(|end| end == "png") {
+        return Some(file.to_path_buf());
+    }
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut key = DefaultHasher::new();
+    (file, file.metadata().ok()?.modified().ok()?).hash(&mut key);
+    let folder = PathBuf::from(std::env::var_os("HOME")?).join(".cache/undora/icons");
+    let picture = folder.join(format!("{:016x}.png", key.finish()));
+    // A computer that lost its power while it drew can leave an empty picture.
+    if !picture.metadata().is_ok_and(|picture| picture.len() > 0) {
+        let new = picture.with_extension("new");
+        std::fs::create_dir_all(&folder).ok()?;
+        let made = Command::new("rsvg-convert")
+            .args(["--width", "96", "--height", "96", "--keep-aspect-ratio", "--output"])
+            .args([&new, file])
+            .status();
+        if !made.is_ok_and(|status| status.success()) || std::fs::rename(&new, &picture).is_err() {
+            eprintln!("{} cannot be drawn", file.display());
+            _ = std::fs::remove_file(&new);
+            return None;
+        }
+    }
+    Some(picture)
+}
+
+impl App {
+    /// A window whose program has no file.
+    pub fn unknown(id: &str, title: &str) -> Self {
+        Self {
+            id: id.to_string(),
+            name: title.to_string(),
+            english: String::new(),
+            command: Vec::new(),
+            terminal: false,
+            icon: icon(id),
+            group: Group::Tools,
+        }
+    }
+
+    /// Whether a window with this name belongs to it. Some programs give the short name
+    /// `mousepad` to a window, although their file is `org.xfce.mousepad`, or the other way.
+    pub fn owns(&self, window: &str) -> bool {
+        let short = |name: &str| name.rsplit('.').next().unwrap_or_default().to_lowercase();
+        // Two long names must be the same: `org.a.Files` is not `org.b.Files`.
+        let long = window.contains('.') && self.id.contains('.');
+        if long { window.eq_ignore_ascii_case(&self.id) } else { short(window) == short(&self.id) }
+    }
+
+    /// Whether a search, in small letters, finds one of its names.
+    pub fn fits(&self, wanted: &str) -> bool {
+        [&self.name, &self.english, &self.id].iter().any(|name| name.to_lowercase().contains(wanted))
+    }
+
+    pub fn start(&self) {
+        let mut words = self.command.clone();
+        if self.terminal {
+            words.insert(0, "foot".to_string());
+        }
+        // In a group of its own: a program that uses up the memory is ended without the desktop.
+        const GROUP: [&str; 6] =
+            ["systemd-run", "--user", "--scope", "--slice=app.slice", "--collect", "--quiet"];
+        start(&GROUP.into_iter().chain(["--"]).map(str::to_string).chain(words).collect::<Vec<_>>());
+    }
+}
+
+/// Starts a program and forgets it; the thread only waits so that no dead process stays.
+pub fn start(words: &[String]) {
+    let mut command = Command::new(&words[0]);
+    command.args(&words[1..]);
+    // Meant for the desktop only; other programs keep the usual ways of the C library.
+    for name in ["MALLOC_ARENA_MAX", "MALLOC_TRIM_THRESHOLD_", "MALLOC_MMAP_THRESHOLD_"] {
+        command.env_remove(name);
+    }
+    if let Some(home) = std::env::var_os("HOME") {
+        command.current_dir(home);
+    }
+    // What it prints does not belong into the journal of the desktop.
+    command.stdout(std::process::Stdio::null());
+    match command.spawn() {
+        Ok(mut child) => _ = std::thread::spawn(move || child.wait()),
+        Err(error) => eprintln!("cannot start {}: {error}", words[0]),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn thai_names_are_sorted_like_in_a_dictionary() {
+        let mut names = ["ไฟล์", "Firefox", "ร้านแอป", "เครือข่าย", "จับภาพ", "เ"];
+        names.sort_by_key(|name| dictionary(name));
+        assert_eq!(names, ["Firefox", "เครือข่าย", "จับภาพ", "ไฟล์", "ร้านแอป", "เ"]);
+    }
+
+    #[test]
+    fn commands_are_split_like_the_standard_says() {
+        assert_eq!(split("foot --title \"a b\" %U"), ["foot", "--title", "a b"]);
+        assert_eq!(split(r#"sh -c "echo \"x\" 100%%""#), ["sh", "-c", "echo \"x\" 100%"]);
+        assert!(split("  %f ").is_empty());
+    }
+
+    #[test]
+    fn names_follow_the_language_and_hidden_programs_stay_hidden() {
+        let text =
+            "[Desktop Entry]\nType=Application\nName=Files\nName[th]=ไฟล์\nExec=files\n[Other]\nName=No\n";
+        assert_eq!(parse("a", text, &["th_TH", "th"]).unwrap().name, "ไฟล์");
+        assert_eq!(parse("a", text, &["de_DE", "de"]).unwrap().name, "Files");
+        assert!(parse("a", &format!("{text}[Desktop Entry]\nNoDisplay=true\n"), &["th"]).is_none());
+        let brazil = "[Desktop Entry]\nType=Application\nName=a\nName[pt]=b\nName[pt_BR]=c\nExec=x\n";
+        assert_eq!(parse("a", brazil, &["pt_BR", "pt"]).unwrap().name, "c");
+        assert!(parse("a", brazil, &["pt"]).unwrap().fits("a"));
+        let editor = parse("org.xfce.mousepad", brazil, &[]).unwrap();
+        assert_eq!(
+            ["Mousepad", "org.xfce.mousepad", "org.other.mousepad", ""].map(|name| editor.owns(name)),
+            [true, true, false, false]
+        );
+        assert!(parse("Mousepad", text, &["th"]).unwrap().fits("mouse"));
+        assert_eq!(Group::of("Graphics;Viewer;"), Group::Media);
+        assert_eq!(Group::of("Office;Viewer;"), Group::Office);
+        assert_eq!(Group::of("System;TerminalEmulator;"), Group::System);
+        assert_eq!(Group::of(""), Group::Tools);
+        assert!(parse("a", "[Desktop Entry]\nType=Application\nName=x\n", &["th"]).is_none());
+    }
+}

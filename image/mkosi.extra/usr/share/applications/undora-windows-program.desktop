@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Windows program
+Name[th]=โปรแกรม Windows
+Name[ar]=برنامج ويندوز
+Name[de]=Windows-Programm
+Name[es]=Programa de Windows
+Name[fr]=Programme Windows
+Name[id]=Program Windows
+Name[it]=Programma Windows
+Name[ja]=Windows プログラム
+Name[ko]=Windows 프로그램
+Name[pt_BR]=Programa do Windows
+Name[ru]=Программа Windows
+Name[vi]=Chương trình Windows
+Name[zh_CN]=Windows 程序
+Icon=application-x-executable
+Exec=undora windows-program %f
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-msi;

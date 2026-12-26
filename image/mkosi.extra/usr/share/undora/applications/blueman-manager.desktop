@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Bluetooth devices
+Name[th]=อุปกรณ์บลูทูธ
+Name[ar]=أجهزة بلوتوث
+Name[de]=Bluetooth-Geräte
+Name[es]=Dispositivos Bluetooth
+Name[fr]=Appareils Bluetooth
+Name[id]=Perangkat Bluetooth
+Name[it]=Dispositivi Bluetooth
+Name[ja]=Bluetooth 機器
+Name[ko]=블루투스 장치
+Name[pt_BR]=Dispositivos Bluetooth
+Name[ru]=Устройства Bluetooth
+Name[vi]=Thiết bị Bluetooth
+Name[zh_CN]=蓝牙设备
+Icon=blueman
+Exec=blueman-manager
+Categories=Settings;

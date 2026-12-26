@@ -1,0 +1,22 @@
+# Windows of Undora OS: light.
+border.width: 1
+window.active.border.color: #dcdce3
+window.inactive.border.color: #dcdce3
+window.active.title.bg.color: #f0f0f3
+window.inactive.title.bg.color: #f0f0f3
+window.active.label.text.color: #26272c
+window.inactive.label.text.color: #6b6e78
+window.active.button.unpressed.image.color: #26272c
+window.inactive.button.unpressed.image.color: #6b6e78
+window.label.text.justify: left
+window.titlebar.padding.width: 8
+window.titlebar.padding.height: 5
+window.active.shadow.size: 28
+window.inactive.shadow.size: 18
+window.active.shadow.color: #1e1c3c40
+window.inactive.shadow.color: #1e1c3c28
+menu.border.color: #dcdce3
+menu.items.bg.color: #ffffff
+menu.items.text.color: #26272c
+menu.items.active.bg.color: #e2ddfa
+menu.items.active.text.color: #26272c

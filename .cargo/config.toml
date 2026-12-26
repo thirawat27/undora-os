@@ -1,0 +1,6 @@
+[alias]
+undora = "run --quiet --package undora-dev --"
+
+# The programs of the image are static: they build on every system, without a Linux toolchain.
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"

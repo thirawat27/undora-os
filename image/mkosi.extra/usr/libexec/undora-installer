@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs the installer as root. It copies the running system, without what is mounted in it.
+set -eu
+source=/run/undora/source
+mkdir -p "$source"
+mountpoint -q "$source" || mount --bind / "$source"
+export QT_QPA_PLATFORM=wayland HOME=/root
+status=0
+calamares || status=$?
+umount "$source" || true
+exit "$status"

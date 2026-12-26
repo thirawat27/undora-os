@@ -1,0 +1,28 @@
+# Messages, in the look of the desktop. `undora-session-look` chooses between light and dark.
+anchor=top-right
+layer=overlay
+font=Noto Sans 10.5
+background-color=#42434E
+text-color=#F4F4F7
+border-color=#5A5B68
+progress-color=over #5A5491
+border-size=1
+border-radius=14
+padding=14,18
+margin=6
+outer-margin=6
+width=380
+height=160
+icon-location=left
+max-icon-size=40
+max-visible=4
+default-timeout=6000
+group-by=app-name,summary
+on-notify=exec undora sound message-new-instant
+
+[app-name=battery]
+on-notify=exec undora sound battery-low
+
+[urgency=critical]
+border-color=#D6455D
+default-timeout=0

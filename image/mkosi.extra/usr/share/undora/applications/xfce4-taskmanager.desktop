@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Name[th]=ดูการทำงานของเครื่อง
+Name[ar]=مدير المهام
+Name[de]=Taskmanager
+Name[es]=Administrador de tareas
+Name[fr]=Gestionnaire de tâches
+Name[id]=Pengelola tugas
+Name[it]=Gestione attività
+Name[ja]=タスクマネージャー
+Name[ko]=작업 관리자
+Name[pt_BR]=Gerenciador de tarefas
+Name[ru]=Диспетчер задач
+Name[vi]=Quản lý tác vụ
+Name[zh_CN]=任务管理器
+Icon=org.xfce.taskmanager
+Exec=xfce4-taskmanager
+Categories=System;Monitor;

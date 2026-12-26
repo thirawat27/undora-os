@@ -1,0 +1,5 @@
+// A restore point before every change of packages. If none can be made, apt says why and goes on.
+DPkg::Pre-Invoke { "undora restore-point before-apt || true"; };
+// Then the next starts are on trial: if none reaches the desktop, the computer goes back to that
+// point by itself. To turn this off, remove the line.
+DPkg::Post-Invoke { "undora restore-point after-apt || true"; };

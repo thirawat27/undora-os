@@ -1,0 +1,7 @@
+# The kernel command line chooses the root subvolume, so that a restore point can start
+# with this file unchanged.
+LABEL=undora      /            btrfs  compress=zstd:1,noatime           0 0
+LABEL=undora      /home        btrfs  subvol=@home,compress=zstd:1,noatime       0 0
+LABEL=undora      /var/log     btrfs  subvol=@log,compress=zstd:1,noatime        0 0
+LABEL=undora      /.snapshots  btrfs  subvol=@snapshots,compress=zstd:1,noatime,nosuid,nodev  0 0
+LABEL=UNDORA-ESP  /efi         vfat   umask=0077                                 0 2

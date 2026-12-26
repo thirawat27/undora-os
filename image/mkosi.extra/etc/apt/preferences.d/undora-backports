@@ -1,0 +1,8 @@
+Explanation: The console comes from the backports of Debian. Nothing else does by itself.
+Package: *
+Pin: release n=trixie-backports
+Pin-Priority: 100
+
+Package: kmscon libtsm4
+Pin: release n=trixie-backports
+Pin-Priority: 500

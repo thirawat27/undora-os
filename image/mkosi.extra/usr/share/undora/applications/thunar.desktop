@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[th]=ไฟล์
+Name[ar]=الملفات
+Name[de]=Dateien
+Name[es]=Archivos
+Name[fr]=Fichiers
+Name[id]=File
+Name[it]=File
+Name[ja]=ファイル
+Name[ko]=파일
+Name[pt_BR]=Arquivos
+Name[ru]=Файлы
+Name[vi]=Tệp
+Name[zh_CN]=文件
+Icon=org.xfce.thunar
+Exec=thunar
+Categories=FileManager;

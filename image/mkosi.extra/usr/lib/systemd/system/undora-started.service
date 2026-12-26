@@ -1,0 +1,15 @@
+[Unit]
+Description=Whether this start has reached the login or the desktop
+Documentation=man:systemd-bless-boot.service(8)
+# Only while systemd-boot counts, which is after a change of packages.
+ConditionPathExists=/sys/firmware/efi/efivars/LoaderBootCountPath-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+Before=boot-complete.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/undora boot check
+TimeoutStartSec=300
+
+[Install]
+RequiredBy=boot-complete.target

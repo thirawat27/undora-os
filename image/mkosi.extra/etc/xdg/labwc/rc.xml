@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><gap>8</gap></core>
+  <theme>
+    <name>Undora</name>
+    <icon>Undora</icon>
+    <titlebar><layout>icon:iconify,max,close</layout><showTitle>yes</showTitle></titlebar>
+    <cornerRadius>12</cornerRadius>
+    <dropShadows>yes</dropShadows>
+    <font><name>Noto Sans</name><size>10</size></font>
+  </theme>
+  <!-- The keys that people know from Windows. -->
+  <keyboard>
+    <default/>
+    <keybind key="A-F4"><action name="Close"/></keybind>
+    <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+    <keybind key="W-Left"><action name="SnapToEdge" direction="left"/></keybind>
+    <keybind key="W-Right"><action name="SnapToEdge" direction="right"/></keybind>
+    <keybind key="W-Up"><action name="Maximize"/></keybind>
+    <keybind key="W-Down"><action name="Iconify"/></keybind>
+    <keybind key="Super_L" onRelease="yes"><action name="Execute" command="undora-desktop menu"/></keybind>
+    <keybind key="W-a"><action name="Execute" command="undora-desktop panel"/></keybind>
+    <keybind key="W-e"><action name="Execute" command="thunar"/></keybind>
+    <keybind key="W-l"><action name="Execute" command="undora-lock"/></keybind>
+    <keybind key="W-v"><action name="Execute" command="undora clipboard"/></keybind>
+    <!-- Types the selected text again, as it was meant: l;ylfu becomes สวัสดี. -->
+    <keybind key="W-BackSpace"><action name="Execute" command="undora-desktop fix-typing"/></keybind>
+    <keybind key="W-S-t"><action name="Execute" command="undora copy-text"/></keybind>
+    <keybind key="W-S-s"><action name="Execute" command="undora picture"/></keybind>
+    <keybind key="W-S-r"><action name="Execute" command="undora record"/></keybind>
+    <keybind key="Print"><action name="Execute" command="undora picture all"/></keybind>
+    <keybind key="XF86_AudioRaiseVolume"><action name="Execute" command="sh -c 'wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; undora sound audio-volume-change'"/></keybind>
+    <keybind key="XF86_AudioLowerVolume"><action name="Execute" command="sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; undora sound audio-volume-change'"/></keybind>
+    <keybind key="XF86_AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"/></keybind>
+    <keybind key="XF86_MonBrightnessUp"><action name="Execute" command="brightnessctl --quiet set 10%+"/></keybind>
+    <keybind key="XF86_MonBrightnessDown"><action name="Execute" command="brightnessctl --quiet --min-value=1 set 10%-"/></keybind>
+    <keybind key="C-A-t"><action name="Execute" command="foot"/></keybind>
+  </keyboard>
+</labwc_config>

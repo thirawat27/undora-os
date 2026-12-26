@@ -1,0 +1,27 @@
+# Programs that others start, such as the portal, find the screen through this.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE LANG
+# The folders Documents, Pictures and so on, in the language of the first session.
+xdg-user-dirs-update
+# Asks for the password when a program needs more rights.
+/usr/libexec/polkit-mate-authentication-agent-1 >/dev/null 2>&1 &
+# The desktop starts again if it ends, for example after the screen was removed. It must not
+# outlive this session: it would show a second bar in the next one.
+# The settings make it give back what it needed only for a moment, a third of its memory.
+(export MALLOC_ARENA_MAX=1 MALLOC_TRIM_THRESHOLD_=65536 MALLOC_MMAP_THRESHOLD_=65536
+while kill -0 "$LABWC_PID" 2>/dev/null && ! undora-desktop; do sleep 1; done) >/dev/null &
+# Opens a window when an AI asks for something. The service of the system may start later.
+systemctl --user start undora-ask.path &
+# Once in a session; a desktop that starts again stays quiet. The sound system needs a moment.
+(sleep 1.5; undora sound service-login) >/dev/null 2>&1 &
+# Messages of programs.
+undora-notify >/dev/null 2>&1 &
+# What was copied stays there after its program has ended, but only on this computer and only the
+# last 200. Password managers mark what is secret with a type of its own; that is left out.
+wl-paste --watch sh -c 'types=$(wl-paste --list-types </dev/null) || exit 0
+case $types in *x-kde-passwordManagerHint*) ;; *) exec cliphist -max-items 200 store ;; esac' >/dev/null 2>&1 &
+# The screen locks after ten minutes, and before the computer sleeps.
+swayidle -w timeout 600 undora-lock before-sleep undora-lock lock undora-lock >/dev/null 2>&1 &
+# Typing Chinese, Japanese or Korean, for those who have set it up.
+[ ! -r "$HOME/.config/fcitx5/profile" ] || ! command -v fcitx5 >/dev/null || fcitx5 -d >/dev/null 2>&1
+# Says so if an update did not start and the computer went back.
+[ ! -r /run/undora-fallback ] || undora boot tell >/dev/null 2>&1 &

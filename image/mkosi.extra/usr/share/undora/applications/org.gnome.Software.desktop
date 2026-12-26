@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Store
+Name[th]=ร้านแอป
+Name[ar]=المتجر
+Name[de]=App Store
+Name[es]=Tienda
+Name[fr]=Boutique
+Name[id]=Toko
+Name[it]=Negozio
+Name[ja]=ストア
+Name[ko]=스토어
+Name[pt_BR]=Loja
+Name[ru]=Магазин
+Name[vi]=Cửa hàng
+Name[zh_CN]=应用商店
+Icon=org.gnome.Software
+Exec=gnome-software
+Categories=PackageManager;

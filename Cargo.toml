@@ -1,0 +1,11 @@
+[workspace]
+resolver = "3"
+members = ["crates/undora", "crates/undora-desktop", "crates/undora-sounds", "tools/undora-dev"]
+# The programs `undora` and `undora-desktop` run on Linux only: `cargo undora unit` tests the first.
+default-members = ["crates/undora-sounds", "tools/undora-dev"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+rust-version = "1.92"

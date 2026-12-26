@@ -1,0 +1,12 @@
+[Unit]
+Description=Whether the computer went back to a restore point by itself
+RequiresMountsFor=/efi /.snapshots
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/undora boot note
+
+[Install]
+WantedBy=multi-user.target

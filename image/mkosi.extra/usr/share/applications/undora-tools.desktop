@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Undora tools
+Name[th]=เครื่องมือ Undora
+Name[ar]=أدوات Undora
+Name[de]=Undora-Werkzeuge
+Name[es]=Herramientas de Undora
+Name[fr]=Outils Undora
+Name[id]=Alat Undora
+Name[it]=Strumenti di Undora
+Name[ja]=Undora ツール
+Name[ko]=Undora 도구
+Name[pt_BR]=Ferramentas do Undora
+Name[ru]=Инструменты Undora
+Name[vi]=Công cụ Undora
+Name[zh_CN]=Undora 工具
+Icon=undora-tools
+Exec=undora tools
+Categories=Settings;

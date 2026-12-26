@@ -1,0 +1,52 @@
+#!/bin/sh
+# The desktop: labwc puts the windows on the screen, undora-desktop is everything around them.
+export XDG_CURRENT_DESKTOP=Undora:labwc:wlroots XDG_SESSION_TYPE=wayland
+# Thai, unless the installer or the person has chosen another language, such as en_US.UTF-8.
+LANG=
+[ ! -r /etc/locale.conf ] || . /etc/locale.conf
+case $LANG in "" | C*) LANG=th_TH.UTF-8 ;; esac
+[ ! -r "$HOME/.config/undora/language" ] || read -r LANG < "$HOME/.config/undora/language"
+export LANG
+# The keyboard that the installer or the person has chosen, or the usual one of the language.
+XKBLAYOUT= XKBVARIANT= XKBMODEL=
+[ ! -r /etc/default/keyboard ] || . /etc/default/keyboard
+case ${XKBLAYOUT:-us} in us)
+    case $LANG in
+        th*) XKBLAYOUT=th ;; ar*) XKBLAYOUT=ara ;; ru*) XKBLAYOUT=ru ;; vi*) XKBLAYOUT=vn ;;
+        de*) XKBLAYOUT=${XKBLAYOUT:-de} ;; es*) XKBLAYOUT=${XKBLAYOUT:-es} ;;
+        fr*) XKBLAYOUT=${XKBLAYOUT:-fr} ;; it*) XKBLAYOUT=${XKBLAYOUT:-it} ;;
+        ja*) XKBLAYOUT=${XKBLAYOUT:-jp} ;; ko*) XKBLAYOUT=${XKBLAYOUT:-kr} ;;
+        pt*) XKBLAYOUT=${XKBLAYOUT:-br} ;; *) XKBLAYOUT=us ;;
+    esac ;;
+esac
+# English beside letters that are not Latin; Windows+Space changes between them.
+case $XKBLAYOUT in th | ara | ru | vn | gr | il | ua | bg | in | ir)
+    XKBLAYOUT=us,$XKBLAYOUT XKBVARIANT=,$XKBVARIANT ;;
+esac
+export XKB_DEFAULT_LAYOUT="$XKBLAYOUT" XKB_DEFAULT_VARIANT="$XKBVARIANT" XKB_DEFAULT_MODEL="$XKBMODEL"
+export XKB_DEFAULT_OPTIONS=grp:win_space_toggle
+# Programs of the toolkits GTK, Qt and SDL as real Wayland programs.
+export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb"
+# Programs of Qt take the colors, the font and the dark look from the settings of GTK.
+export QT_QPA_PLATFORMTHEME=gtk3
+# The new programs of GNOME read the dark look and the accent from the same settings.
+export ADW_DISABLE_PORTAL=1
+# Programs in windows of X11 find the way to type Chinese, Japanese and Korean through this.
+export XMODIFIERS=@im=fcitx QT_IM_MODULES="wayland;fcitx"
+# Programs of Flathub, if somebody has turned it on.
+export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+# A graphics card that cannot draw in 3D, as in many virtual machines: plain drawing by the
+# processor needs less than half the memory of OpenGL by the processor, and leaves no holes.
+draws_3d() {
+    [ -n "$(find /dev/dri -name 'renderD*' 2>/dev/null)" ] || return 1
+    for features in /sys/bus/virtio/drivers/virtio_gpu/virtio*/features; do
+        [ -r "$features" ] || return 0
+        # The first bit says whether the host draws in 3D.
+        case $(cat "$features") in 1*) return 0 ;; esac
+    done
+    return 1
+}
+draws_3d || export WLR_RENDERER="${WLR_RENDERER:-pixman}"
+# Before a session there is only the question who comes.
+[ "${1:-}" != login ] || exec labwc -C /etc/undora/login
+exec labwc

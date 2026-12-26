@@ -1,0 +1,18 @@
+[Unit]
+Description=Start again when a start on trial ends in the emergency mode
+# Only after a change of packages; the boot menu goes back to the restore point after two tries.
+ConditionPathExists=/sys/firmware/efi/efivars/LoaderBootCountPath-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/echo The start has failed after a change of packages. The computer starts again in 20 seconds.
+ExecStart=/bin/sleep 20
+# An orderly restart waits for units that the emergency mode never started.
+ExecStart=/usr/bin/systemctl reboot --force
+StandardOutput=journal+console
+
+[Install]
+WantedBy=emergency.target

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ends the session with its sound: the command that ends it stops the sound system too.
+undora sound service-logout &
+sleep 1.6
+exec "$@"

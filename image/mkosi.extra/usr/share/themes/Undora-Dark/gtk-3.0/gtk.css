@@ -1,0 +1,51 @@
+/* Adwaita, which knows every widget, in the colors and the shapes of Undora OS. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@define-color accent #8576ea;
+@define-color tint #5a5491;
+@define-color line #565866;
+@define-color theme_bg_color #3a3b45;
+@define-color theme_base_color #33343d;
+@define-color theme_fg_color #f7f7fa;
+@define-color theme_text_color #f7f7fa;
+@define-color theme_selected_bg_color #8576ea;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #565866;
+
+window, .background, dialog, notebook > stack, notebook > header { background-color: #3a3b45; color: #f7f7fa; }
+.view, iconview, treeview.view, textview text, list, .content-view { background-color: #33343d; color: #f7f7fa; }
+menubar, toolbar, .primary-toolbar, headerbar, .titlebar, statusbar, actionbar > revealer > box, searchbar > revealer > box { background-image: none; background-color: #3a3b45; border-color: #565866; box-shadow: none; color: #f7f7fa; }
+headerbar, .titlebar { background-color: #42434e; }
+.sidebar, .sidebar .view, .sidebar treeview.view, placessidebar, placessidebar list, stacksidebar list { background-color: #42434e; }
+separator { background-color: #565866; }
+paned > separator { background-image: none; background-color: #565866; }
+
+button { background-image: none; background-color: #484955; border-color: #565866; border-radius: 9px; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; color: #f7f7fa; }
+button:hover { background-color: #545664; }
+button:active, button:checked { background-color: @tint; }
+button:disabled { opacity: 0.55; }
+button.flat, toolbar button, headerbar button.titlebutton, .sidebar button { background-color: transparent; border-color: transparent; }
+button.flat:hover, toolbar button:hover, .sidebar button:hover { background-color: #545664; }
+toolbar button:checked { background-color: @tint; }
+button.suggested-action { background-color: @accent; border-color: @accent; color: #ffffff; }
+.linked > button:not(:first-child), .linked > entry:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.linked > button:not(:last-child), .linked > entry:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+entry, spinbutton:not(.vertical) { background-image: none; background-color: #33343d; border-color: #565866; border-radius: 9px; box-shadow: none; color: #f7f7fa; }
+entry:focus, spinbutton:focus { border-color: @accent; box-shadow: inset 0 0 0 1px @accent; }
+spinbutton button { border-radius: 0; }
+
+menu, .menu, .context-menu, popover, popover.background { background-color: #484955; border-color: #565866; color: #f7f7fa; }
+popover.background { border-radius: 12px; }
+menuitem:hover, modelbutton:hover, menubar > menuitem:hover { background-color: @tint; color: #f7f7fa; box-shadow: none; }
+
+/* What is chosen: a quiet tint in lists, the full color only for text. */
+.view:selected, iconview:selected, treeview.view:selected, list row:selected, placessidebar row:selected, stacksidebar row:selected { background-color: @tint; color: #f7f7fa; }
+iconview:selected, .view.cell:selected { border-radius: 9px; }
+list row:selected label, list row:selected image { color: #f7f7fa; }
+entry selection, textview text selection, label selection { background-color: @accent; color: #ffffff; }
+
+check:checked, radio:checked, check:indeterminate, switch:checked { background-image: none; background-color: @accent; border-color: @accent; color: #ffffff; }
+scale highlight, progressbar progress, levelbar block.filled { background-image: none; background-color: @accent; border-color: @accent; }
+notebook > header > tabs > tab:checked { box-shadow: inset 0 -3px @accent; }
+scrollbar, scrollbar trough { background-color: transparent; border: none; }
+*:link { color: @accent; }

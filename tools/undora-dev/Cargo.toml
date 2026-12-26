@@ -1,0 +1,7 @@
+[package]
+name = "undora-dev"
+description = "Builds, runs and tests the Undora OS image"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true

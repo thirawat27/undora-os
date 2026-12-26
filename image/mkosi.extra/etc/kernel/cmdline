@@ -1,0 +1,1 @@
+root=LABEL=undora rootflags=subvol=@ rw panic=30 console=tty0 console=ttyS0

@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Archives
+Name[th]=ไฟล์บีบอัด
+Name[ar]=الأرشيفات
+Name[de]=Archive
+Name[es]=Archivos comprimidos
+Name[fr]=Archives
+Name[id]=Arsip
+Name[it]=Archivi
+Name[ja]=圧縮ファイル
+Name[ko]=압축 파일
+Name[pt_BR]=Arquivos compactados
+Name[ru]=Архивы
+Name[vi]=Tệp nén
+Name[zh_CN]=压缩文件
+Icon=xarchiver
+Exec=xarchiver
+Categories=Utility;Archiving;

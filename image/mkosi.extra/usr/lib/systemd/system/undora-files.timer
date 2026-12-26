@@ -1,0 +1,11 @@
+[Unit]
+Description=Earlier versions of the files in /home, every hour
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+# Beside other work, not at the full hour of everybody.
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

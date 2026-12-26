@@ -1,0 +1,6 @@
+/* The accent of Undora in the new programs of GNOME, which offer only nine colors of their own.
+   This file is yours. Without it they take the color of:
+   gsettings set org.gnome.desktop.interface accent-color blue */
+:root { --accent-bg-color: #6a57d5; --accent-fg-color: #ffffff;
+  /* Lists are a little lighter than their window, not nearly black in the dark look. */
+  --view-bg-color: color-mix(in srgb, var(--window-bg-color) 92%, white); }

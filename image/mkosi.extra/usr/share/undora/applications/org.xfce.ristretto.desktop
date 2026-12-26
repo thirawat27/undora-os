@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Pictures
+Name[th]=ดูรูปภาพ
+Name[ar]=الصور
+Name[de]=Bilder
+Name[es]=Imágenes
+Name[fr]=Images
+Name[id]=Gambar
+Name[it]=Immagini
+Name[ja]=画像
+Name[ko]=사진
+Name[pt_BR]=Imagens
+Name[ru]=Изображения
+Name[vi]=Hình ảnh
+Name[zh_CN]=图片
+Icon=org.xfce.ristretto
+Exec=ristretto
+Categories=Graphics;

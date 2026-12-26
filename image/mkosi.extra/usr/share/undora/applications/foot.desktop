@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Name[th]=เทอร์มินัล
+Name[ar]=الطرفية
+Name[de]=Terminal
+Name[es]=Terminal
+Name[fr]=Terminal
+Name[id]=Terminal
+Name[it]=Terminale
+Name[ja]=ターミナル
+Name[ko]=터미널
+Name[pt_BR]=Terminal
+Name[ru]=Терминал
+Name[vi]=Terminal
+Name[zh_CN]=终端
+Icon=foot
+Exec=foot
+Categories=System;TerminalEmulator;

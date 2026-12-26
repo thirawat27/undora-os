@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Network
+Name[th]=เครือข่าย
+Name[ar]=الشبكة
+Name[de]=Netzwerk
+Name[es]=Red
+Name[fr]=Réseau
+Name[id]=Jaringan
+Name[it]=Rete
+Name[ja]=ネットワーク
+Name[ko]=네트워크
+Name[pt_BR]=Rede
+Name[ru]=Сеть
+Name[vi]=Mạng
+Name[zh_CN]=网络
+Icon=preferences-system-network
+Exec=nm-connection-editor
+Categories=Settings;Network;

@@ -1,0 +1,48 @@
+#!/bin/sh
+# The last steps of the installation. The installer runs this inside of the new system.
+set -eu
+
+prepare() {
+    # The trial system lets everybody in. The new one must not.
+    userdel --force user
+    passwd --lock root
+    rm -f /etc/sudoers.d/undora-trial /usr/lib/tmpfiles.d/undora-user.conf
+    rm -f /etc/systemd/system/*getty@*.service.d/autologin.conf \
+        /etc/systemd/system/kmsconvt@tty1.service.d/autologin.conf \
+        /usr/lib/systemd/system/*getty@*.service.d/autologin.conf
+    systemctl disable undora-session.service
+    systemctl enable greetd.service
+}
+
+finish() {
+    root=$(findmnt --noheadings --first-only --output UUID /)
+    esp=$(findmnt --noheadings --first-only --output UUID /efi)
+    [ -n "$root" ] && [ -n "$esp" ]
+    options=compress=zstd:1,noatime
+    cat > /etc/fstab <<END
+# The kernel command line chooses the root subvolume, so that a restore point can start
+# with this file unchanged.
+UUID=$root /           btrfs $options                   0 0
+UUID=$root /home       btrfs subvol=@home,$options      0 0
+UUID=$root /var/log    btrfs subvol=@log,$options       0 0
+UUID=$root /.snapshots btrfs subvol=@snapshots,$options,nosuid,nodev 0 0
+UUID=$esp  /efi        vfat  umask=0077                 0 2
+END
+    echo "root=UUID=$root rootflags=subvol=@ rw quiet panic=30" > /etc/kernel/cmdline
+
+    bootctl install --esp-path=/efi
+    printf 'timeout 3\nconsole-mode keep\n' > /efi/loader/loader.conf
+    for kernel in /boot/vmlinuz-*; do
+        kernel-install add "${kernel#/boot/vmlinuz-}" "$kernel"
+    done
+    ls /efi/loader/entries/*.conf
+
+    dpkg --purge calamares
+    rm -rf /etc/calamares /usr/bin/undora-install /usr/libexec/undora-installer \
+        /usr/share/undora/applications/calamares.desktop
+}
+
+case ${1:-} in
+prepare | finish) "$1" ;;
+*) echo "usage: undora-setup prepare|finish" >&2; exit 2 ;;
+esac

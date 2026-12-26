@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Install Undora OS
+Name[th]=ติดตั้ง Undora OS
+Name[ar]=تثبيت Undora OS
+Name[de]=Undora OS installieren
+Name[es]=Instalar Undora OS
+Name[fr]=Installer Undora OS
+Name[id]=Pasang Undora OS
+Name[it]=Installa Undora OS
+Name[ja]=Undora OS をインストール
+Name[ko]=Undora OS 설치
+Name[pt_BR]=Instalar Undora OS
+Name[ru]=Установить Undora OS
+Name[vi]=Cài đặt Undora OS
+Name[zh_CN]=安装 Undora OS
+Icon=calamares
+Exec=undora-install
+Categories=System;Installer;

@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Sound
+Name[th]=เสียง
+Name[ar]=الصوت
+Name[de]=Klang
+Name[es]=Sonido
+Name[fr]=Son
+Name[id]=Suara
+Name[it]=Audio
+Name[ja]=サウンド
+Name[ko]=소리
+Name[pt_BR]=Som
+Name[ru]=Звук
+Name[vi]=Âm thanh
+Name[zh_CN]=声音
+Icon=multimedia-volume-control
+Exec=pavucontrol
+Categories=Settings;Audio;System;

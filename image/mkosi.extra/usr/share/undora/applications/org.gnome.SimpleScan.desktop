@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Scanner
+Name[th]=สแกนเอกสาร
+Name[ar]=الماسح الضوئي
+Name[de]=Scanner
+Name[es]=Escáner
+Name[fr]=Numériseur
+Name[id]=Pemindai
+Name[it]=Scanner
+Name[ja]=スキャナー
+Name[ko]=스캐너
+Name[pt_BR]=Digitalizador
+Name[ru]=Сканер
+Name[vi]=Máy quét
+Name[zh_CN]=扫描仪
+Icon=org.gnome.SimpleScan
+Exec=simple-scan
+Categories=Graphics;Scanning;

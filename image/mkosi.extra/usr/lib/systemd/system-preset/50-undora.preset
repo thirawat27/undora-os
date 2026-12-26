@@ -1,0 +1,17 @@
+# AI control is off until someone runs `undora ai on`. Debian would start every service.
+disable undorad.service
+# The login screen of an installed system. The installer turns it on.
+disable greetd.service
+# NetworkManager looks after the network; two programs would work against each other.
+disable systemd-networkd.service
+disable systemd-networkd.socket
+disable systemd-networkd-wait-online.service
+enable fstrim.timer
+# D-Bus starts it when somebody opens the Bluetooth window.
+disable blueman-mechanism.service
+# kmscon draws the console, with a font of its own.
+disable console-setup.service
+disable keyboard-setup.service
+# CUPS starts when something is printed.
+disable cups.service
+disable cups-browsed.service

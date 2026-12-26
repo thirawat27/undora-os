@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Text Editor
+Name[th]=แก้ไขข้อความ
+Name[ar]=محرر النصوص
+Name[de]=Texteditor
+Name[es]=Editor de texto
+Name[fr]=Éditeur de texte
+Name[id]=Penyunting teks
+Name[it]=Editor di testo
+Name[ja]=テキストエディター
+Name[ko]=텍스트 편집기
+Name[pt_BR]=Editor de texto
+Name[ru]=Текстовый редактор
+Name[vi]=Trình soạn thảo
+Name[zh_CN]=文本编辑器
+Icon=org.xfce.mousepad
+Exec=mousepad
+Categories=TextEditor;

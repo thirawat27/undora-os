@@ -1,0 +1,2 @@
+# Only in the trial system; the installer removes this file.
+user ALL=(root) NOPASSWD:SETENV: /usr/libexec/undora-installer

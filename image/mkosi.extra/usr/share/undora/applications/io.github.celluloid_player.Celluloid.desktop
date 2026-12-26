@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Music and Video
+Name[th]=เพลงและวิดีโอ
+Name[ar]=الموسيقى والفيديو
+Name[de]=Musik und Video
+Name[es]=Música y vídeo
+Name[fr]=Musique et vidéo
+Name[id]=Musik dan video
+Name[it]=Musica e video
+Name[ja]=音楽とビデオ
+Name[ko]=음악과 비디오
+Name[pt_BR]=Música e vídeo
+Name[ru]=Музыка и видео
+Name[vi]=Nhạc và video
+Name[zh_CN]=音乐和视频
+Icon=io.github.celluloid_player.Celluloid
+Exec=celluloid
+Categories=AudioVideo;Video;

@@ -1,0 +1,10 @@
+[Unit]
+Description=Earlier versions of the files in /home
+ConditionPathExists=/.snapshots
+RequiresMountsFor=/home /.snapshots
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/undora files keep
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Shows messages in the light or dark look of the desktop, or as the person has set mako up.
+if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/mako/config" ]; then exec mako; fi
+look=light
+case $(gsettings get org.gnome.desktop.interface color-scheme) in *dark*) look=dark ;; esac
+pkill -x -U "$(id -u)" mako
+exec mako -c "/etc/xdg/mako/undora-$look"
