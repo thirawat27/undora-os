@@ -16,23 +16,30 @@ const NIGHT: ([u32; 3], [u32; 3]) = ([0xB9C3EE, 0xCFC8F3, 0xDCCDEE], [0x4A5A96, 
 /// As in the files.
 const DAY: ([u32; 3], [u32; 3]) = ([0xCFDCFB, 0xE9E2FA, 0xF7E4EC], [0x6F86C4, 0x8F86C9, 0xB18FC0]);
 
-/// Gives the drawing the sky of this minute.
-pub fn paint(drawing: &str, dark: bool, minute: u32) -> String {
-    let colors = |sky: &(u32, [u32; 3], [u32; 3])| if dark { sky.2 } else { sky.1 };
+/// The three colors of the sky, from above to below.
+pub type Sky = [u32; 3];
+
+/// The sky of this minute of the day.
+pub fn at(dark: bool, minute: u32) -> Sky {
+    let colors = |sky: &(u32, Sky, Sky)| if dark { sky.2 } else { sky.1 };
     let next = SKIES.iter().position(|sky| sky.0 > minute).unwrap_or(SKIES.len() - 1);
     let (from, to) = (&SKIES[next - 1], &SKIES[next]);
     let part = f64::from(minute.min(to.0) - from.0) / f64::from(to.0 - from.0);
-    let mut drawing = drawing.to_string();
+    let (from, to) = (colors(from), colors(to));
+    std::array::from_fn(|index| {
+        [16, 8, 0].into_iter().fold(0, |all, place| {
+            let [from, to] = [from, to].map(|sky| f64::from(sky[index] >> place & 0xFF));
+            (all << 8) | (from + (to - from) * part).round() as u32
+        })
+    })
+}
+
+/// Gives the drawing, which has the sky of the day, another one.
+pub fn paint(drawing: &str, dark: bool, sky: Sky) -> String {
     let files = if dark { DAY.1 } else { DAY.0 };
-    for ((old, from), to) in files.into_iter().zip(colors(from)).zip(colors(to)) {
-        let new = [16, 8, 0].map(|place| {
-            let [from, to] = [from, to].map(|color| f64::from(color >> place & 0xFF));
-            format!("{:02x}", (from + (to - from) * part).round() as u8)
-        });
-        let old = format!("stop-color=\"#{old:06x}\"");
-        drawing = drawing.replace(&old, &format!("stop-color=\"#{}\"", new.concat()));
-    }
-    drawing
+    files.into_iter().zip(sky).fold(drawing.to_string(), |drawing, (old, new)| {
+        drawing.replace(&format!("stop-color=\"#{old:06x}\""), &format!("stop-color=\"#{new:06x}\""))
+    })
 }
 
 #[cfg(test)]
@@ -46,6 +53,7 @@ mod tests {
             (true, include_str!("../../../../assets/wallpaper/undora-dark.svg")),
         ];
         for (dark, drawing) in files {
+            let paint = |drawing: &str, dark: bool, minute: u32| paint(drawing, dark, at(dark, minute));
             assert_eq!(paint(drawing, dark, 12 * 60), drawing);
             let night = paint(drawing, dark, 0);
             assert_ne!(night, drawing);

@@ -2,7 +2,7 @@
 
 use crate::keys::Keys;
 use crate::pictures::Pictures;
-use crate::shell::{self, BAR_ZONE, Face, Now, Shell, Space, View, Window, Wish};
+use crate::shell::{self, BAR_ZONE, Face, Now, Painted, Paper, Shell, Space, View, Window, Wish};
 use alovira::context::{Repaint, Viewport};
 use alovira::input::Event;
 use alovira::prelude::*;
@@ -331,10 +331,11 @@ impl Desktop {
         if self.staged != self.shell.stage {
             self.set_stage(handle);
         }
-        let look = (self.shell.dark, self.shell.sky, self.shell.paper);
-        let old = self.panes.iter().filter_map(|pane| Some((pane.spot, pane.wallpaper?)));
-        let old: Vec<_> = old.filter(|(_, (_, dark, sky, paper))| (*dark, *sky, *paper) != look).collect();
-        for (spot, (size, ..)) in old {
+        self.show_papers(handle)?;
+        let wanted = self.shell.paper();
+        let old = self.panes.iter().filter_map(|pane| Some((pane.spot, pane.wallpaper.as_ref()?)));
+        let old = old.filter(|(_, (_, paper))| *paper != wanted).map(|(spot, (size, _))| (spot, *size));
+        for (spot, size) in old.collect::<Vec<_>>() {
             self.paint(spot, size, handle)?;
         }
         if self.shell.open != Some(View::Settings) {

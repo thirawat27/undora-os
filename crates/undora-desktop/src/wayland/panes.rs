@@ -37,7 +37,7 @@ pub(super) struct Pane {
     pub(super) drawn: Option<(Instant, bool)>,
     /// Whether it is no longer wanted, and only still on its way out.
     pub(super) leaving: bool,
-    /// The wallpaper that it shows.
+    /// The wallpaper that it shows, or that is being drawn for it.
     pub(super) wallpaper: Option<Wallpaper>,
 }
 
@@ -50,8 +50,8 @@ impl Pane {
     }
 }
 
-/// The size, whether it is dark, the minute of its sky, and how many pictures there were before.
-pub(super) type Wallpaper = ((u32, u32), bool, Option<u32>, u32);
+/// The size, and what it is drawn from.
+pub(super) type Wallpaper = ((u32, u32), Paper);
 
 /// What a view is drawn with, once its size is known.
 pub(super) struct Canvas {
@@ -230,9 +230,40 @@ impl Desktop {
         handle: &QueueHandle<Self>,
     ) -> Result<(), Box<dyn Error>> {
         let Some(pane) = self.panes.iter_mut().find(|pane| pane.spot == spot) else { return Ok(()) };
-        pane.wallpaper = Some((size, self.shell.dark, self.shell.sky, self.shell.paper));
+        let paper = self.shell.paper();
+        let before = pane.wallpaper.replace((size, paper.clone()));
+        if before.is_none_or(|(before, _)| before != size) {
+            // There is nothing yet that fits this screen.
+            return self.show_paper(spot, size, paper.draw(size), handle);
+        }
+        self.shell.draw_paper(spot.screen, size);
+        Ok(())
+    }
+
+    /// Puts the wallpapers on their screens that were drawn meanwhile.
+    pub(super) fn show_papers(&mut self, handle: &QueueHandle<Self>) -> Result<(), Box<dyn Error>> {
+        for Painted { screen, size, paper, pixels } in std::mem::take(&mut self.shell.papers) {
+            let spot = Spot { view: View::Wallpaper, screen };
+            let wanted = Some((size, paper));
+            if self.panes.iter().any(|pane| pane.spot == spot && pane.wallpaper == wanted) {
+                self.show_paper(spot, size, pixels, handle)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn show_paper(
+        &mut self,
+        spot: Spot,
+        size: (u32, u32),
+        pixels: Option<Vec<u8>>,
+        handle: &QueueHandle<Self>,
+    ) -> Result<(), Box<dyn Error>> {
+        let Some(pane) = self.panes.iter_mut().find(|pane| pane.spot == spot) else { return Ok(()) };
+        let Some(pixels) = pixels else { return Ok(()) };
         let scale = pane.scale as u32;
-        let Some(pixels) = self.shell.wallpaper(size) else { return Ok(()) };
+        // The compositor takes only a picture that fits its scale.
+        pane.surface.set_buffer_scale(pane.scale);
         self.shell.bright = shell::is_bright(&pixels, size, scale);
         // The icons are on the first screen.
         if self.screens.first().is_some_and(|(first, ..)| *first == spot.screen) {
@@ -269,7 +300,7 @@ impl Desktop {
         pane.surface.set_buffer_scale(pane.scale);
         if spot.view == View::Wallpaper {
             // At the start the same size is told several times, and the drawing takes a moment.
-            if pane.wallpaper == Some((pixels, self.shell.dark, self.shell.sky, self.shell.paper)) {
+            if pane.wallpaper == Some((pixels, self.shell.paper())) {
                 pane.surface.commit();
             } else {
                 self.paint(spot, pixels, handle)?;

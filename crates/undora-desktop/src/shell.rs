@@ -48,7 +48,7 @@ pub use kept::{keep, kept};
 use messages::*;
 use motion::{lively, presence};
 pub use overview::Space;
-pub use paper::{is_bright, is_bright_below_icons};
+pub use paper::{Painted, Paper, is_bright, is_bright_below_icons};
 use parts::*;
 pub use parts::{picture, spot, width_of, write};
 pub use peek::Peek;
@@ -157,7 +157,7 @@ pub struct Shell {
     /// When a timer has ended, for a moment of joy.
     cheer: Option<std::time::Instant>,
     /// The minute of the day that the sky of the wallpaper shows, or that of noon.
-    pub sky: Option<u32>,
+    sky: Option<u32>,
     /// Where the sound and the programs are on the bar, for the wheel of the mouse.
     sound_place: Rect,
     places: HashMap<u32, Vec<(Rect, App)>>,
@@ -212,7 +212,9 @@ pub struct Shell {
     /// When the picture of the wallpaper came, for the next one.
     changed: Option<std::time::Instant>,
     /// How often the picture of the wallpaper has changed.
-    pub paper: u32,
+    turn_of_paper: u32,
+    /// The wallpapers that were drawn and are not on their screens yet.
+    pub papers: Vec<Painted>,
     /// Whether the wallpaper is bright where the large clock stands.
     pub bright: bool,
     /// Whether everything has to stand out more.

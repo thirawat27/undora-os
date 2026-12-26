@@ -498,7 +498,7 @@ impl Shell {
     /// Keeps what was changed about the wallpaper, and draws it again.
     pub(super) fn show_paper(&mut self) {
         self.style.keep();
-        self.paper += 1;
+        self.turn_of_paper += 1;
     }
 
     /// Something for which the system asks who one is. The question would be behind this window.

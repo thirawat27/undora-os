@@ -2,11 +2,32 @@
 
 use super::*;
 
-impl Shell {
+/// What a wallpaper is drawn from. It is drawn again only when something of this changes.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Paper {
+    dark: bool,
+    sky: Option<sky::Sky>,
+    /// What the person has chosen for it.
+    style: (Option<PathBuf>, Option<u32>, u32, bool),
+    /// How often the picture has changed: another one can be in the same file.
+    turn: u32,
+}
+
+/// A wallpaper that is ready, for the screen with this number.
+pub struct Painted {
+    pub screen: u32,
+    pub size: (u32, u32),
+    pub paper: Paper,
+    pub pixels: Option<Vec<u8>>,
+}
+
+impl Paper {
     /// Ours if there is something wrong with the picture of the person.
-    pub fn wallpaper(&self, size: (u32, u32)) -> Option<Vec<u8>> {
-        let own = self.style.picture.as_deref();
-        let (dark, style) = (self.dark, &self.style);
+    pub fn draw(&self, size: (u32, u32)) -> Option<Vec<u8>> {
+        let (picture, ground, dim, whole) = self.style.clone();
+        let style = &Style { picture, ground, dim, whole, ..Style::default() };
+        let own = style.picture.as_deref();
+        let dark = self.dark;
         let mut pixels = match (own, style.ground) {
             (None, Some(color)) => plain(color, size),
             _ => own
@@ -18,11 +39,33 @@ impl Shell {
         }
         Some(pixels)
     }
+}
+
+impl Shell {
+    pub fn paper(&self) -> Paper {
+        let style = &self.style;
+        // Only ours has a sky. Without a time it is that of the day, as in the file.
+        let is_ours = style.picture.is_none() && style.ground.is_none();
+        let sky = self.sky.filter(|_| is_ours).map(|minute| sky::at(self.dark, minute));
+        let style = (style.picture.clone(), style.ground, style.dim, style.whole);
+        Paper { dark: self.dark, sky, style, turn: self.turn_of_paper }
+    }
+
+    /// Draws a wallpaper while everything else goes on.
+    pub fn draw_paper(&self, screen: u32, size: (u32, u32)) {
+        let paper = self.paper();
+        let draw = move || {
+            let pixels = paper.draw(size);
+            Painted { screen, size, paper, pixels }
+        };
+        let tell = |shell: &mut Self, painted| shell.papers.push(painted);
+        self.worker.ask(&format!("paper-{screen}"), draw, tell);
+    }
 
     pub fn set_picture(&mut self, path: &str) {
         self.style.picture = Some(PathBuf::from(path)).filter(|path| path.is_absolute());
         self.style.keep();
-        self.paper += 1;
+        self.turn_of_paper += 1;
     }
 }
 
@@ -63,7 +106,7 @@ pub(super) fn plain(color: u32, (width, height): (u32, u32)) -> Vec<u8> {
 /// the middle is taken. The bytes of a pixel are blue, green, red and one that means nothing.
 fn draw_wallpaper(
     dark: bool,
-    sky: Option<u32>,
+    sky: Option<sky::Sky>,
     picture: Option<(&Path, &Style)>,
     (width, height): (u32, u32),
 ) -> Option<Vec<u8>> {
@@ -77,7 +120,7 @@ fn draw_wallpaper(
             Some((picture, style)) => style::frame(picture, (width, height), style)?,
             None => {
                 let drawing = std::fs::read_to_string(&file)?;
-                sky.map_or(drawing.clone(), |minute| sky::paint(&drawing, dark, minute))
+                sky.map_or(drawing.clone(), |sky| sky::paint(&drawing, dark, sky))
             }
         };
         let pipe = std::process::Stdio::piped;
@@ -128,6 +171,28 @@ mod tests {
         assert_eq!(plain(0x112233, (2, 1)), [0x33, 0x22, 0x11, 255, 0x33, 0x22, 0x11, 255]);
         let style = Style { ground: Some(0xFFFFFF), dim: 50, ..Style::default() };
         let shell = Shell { style, ..Default::default() };
-        assert_eq!(shell.wallpaper((1, 1)).unwrap()[..3], [127; 3]);
+        assert_eq!(shell.paper().draw((1, 1)).unwrap()[..3], [127; 3]);
+    }
+
+    #[test]
+    fn a_wallpaper_is_drawn_again_only_when_it_looks_different() {
+        let mut shell = Shell::default();
+        let mut paintings = |style: Style| {
+            shell.style = style;
+            let papers = (0..96).map(|quarter| {
+                shell.sky = Some(quarter * 15);
+                shell.paper()
+            });
+            let mut papers: Vec<Paper> = papers.collect();
+            papers.dedup();
+            papers.len()
+        };
+        assert!((20..40).contains(&paintings(Style::default())));
+        assert_eq!(paintings(Style { picture: Some("/a.png".into()), ..Style::default() }), 1);
+        assert_eq!(paintings(Style { ground: Some(0), ..Style::default() }), 1);
+        // Another picture can have the name of the last one.
+        let before = shell.paper();
+        shell.turn_of_paper += 1;
+        assert_ne!(shell.paper(), before);
     }
 }
