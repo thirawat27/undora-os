@@ -10,6 +10,13 @@ const INPUT: &str = "input-";
 const OTHERS: [&str; 7] =
     ["quiet", "night", "animations", "sounds", "contrast", "text-size", "message-corner"];
 
+/// Those that are in one.
+fn kept_text() -> String {
+    let hands = Hands::read().text();
+    let hands: String = hands.lines().map(|line| format!("{INPUT}{line}\n")).collect();
+    Style::read().text() + &hands
+}
+
 fn other(name: &str) -> String {
     let yes = |on: bool| if on { "yes" } else { "no" }.to_string();
     match name {
@@ -28,10 +35,8 @@ fn other(name: &str) -> String {
 
 /// Each as `name=value`.
 pub fn all() -> String {
-    let hands = Hands::read().text();
-    let hands: String = hands.lines().map(|line| format!("{INPUT}{line}\n")).collect();
     let others: String = OTHERS.iter().map(|name| format!("{name}={}\n", other(name))).collect();
-    Style::read().text() + &hands + &others
+    kept_text() + &others
 }
 
 /// The text with another value at a name that it has. `read` gives back what is understood of it.
@@ -53,8 +58,10 @@ pub fn replaced(text: &str, name: &str, value: &str, read: impl Fn(&str) -> Stri
 
 /// Whether a setting can have this value.
 pub fn check(name: &str, value: &str) -> Result<(), String> {
-    let is_known = all().lines().any(|line| line.split_once('=').is_some_and(|(known, _)| known == name));
-    if !is_known {
+    // Not `all`: the desktop, which draws meanwhile, would wait for the programs that know the others.
+    let is_kept =
+        || kept_text().lines().any(|line| line.split_once('=').is_some_and(|(known, _)| known == name));
+    if !OTHERS.contains(&name) && !is_kept() {
         return Err(format!("there is no setting {name}"));
     }
     let is_possible = match name {
@@ -99,10 +106,7 @@ impl Shell {
                         CORNERS.iter().position(|corner| *corner == value).unwrap_or(1),
                     );
                 }
-                "quiet" if is_quiet() != on => {
-                    self.quiet = !on;
-                    self.act(Act::Quiet, 0);
-                }
+                "quiet" => self.set_quiet(on),
                 "sounds" => {
                     self.settings.sounds = !on;
                     self.act(Act::Sounds, 0);

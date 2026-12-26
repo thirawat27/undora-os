@@ -383,6 +383,18 @@ pub fn start(words: &[String]) {
     }
 }
 
+/// Starts a program and waits until it ends, away from the thread that draws. Whether it could do it.
+pub fn call(words: &[&str]) -> bool {
+    match Command::new(words[0]).args(&words[1..]).stdout(std::process::Stdio::null()).status() {
+        Ok(status) => status.success(),
+        Err(error) => {
+            eprintln!("cannot start {}: {error}", words[0]);
+            tell_missing(words[0]);
+            false
+        }
+    }
+}
+
 /// Whether there is a program with this name, or at this place.
 fn is_there(program: &str) -> bool {
     let is_program = |path: &Path| {

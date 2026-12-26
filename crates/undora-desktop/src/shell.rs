@@ -7,6 +7,7 @@ use crate::login::Login;
 use crate::look;
 use crate::style::{self, Style};
 use crate::words::{LANGUAGES, Language, Word};
+use crate::worker::Worker;
 use alovira::icons;
 use alovira::prelude::*;
 use std::collections::HashMap;
@@ -198,6 +199,8 @@ pub struct Shell {
     power: Option<Power>,
     /// Whether a low battery has changed that, and what it was before.
     saved_power: Option<Power>,
+    /// Whether that was done for the battery as it is now.
+    saves: bool,
     settings: settings::Settings,
     /// What an open list of the settings offers.
     choices_now: Vec<settings::Choice>,
@@ -223,6 +226,8 @@ pub struct Shell {
     card: Option<(PathBuf, String)>,
     /// There before a session, and then it is all there is.
     pub login: Option<Login>,
+    /// Asks other programs, for which nobody who draws can wait.
+    pub worker: Worker,
 }
 
 impl Shell {
@@ -375,15 +380,22 @@ impl Shell {
             (self.shelf, self.ending, self.asked) = (Shelf::Favorites, false, None);
             self.files.read();
             // Programs may have come or gone since the last time.
-            self.apps = apps::installed(&self.language);
+            self.read_apps();
         } else if self.open == Some(View::Quick) {
             (self.choosing, self.reading, self.turned) = (false, false, 0);
-            (self.messages, self.quiet) = (messages(), is_quiet());
+            self.worker.ask("messages", messages, |shell, messages| shell.messages = messages);
+            self.ask_quiet();
             self.listen();
         } else if self.open == Some(View::Settings) {
             self.listen();
             self.read_settings();
         }
+    }
+
+    /// Some need a picture that has to be drawn first, which takes a moment.
+    fn read_apps(&mut self) {
+        let language = self.language.clone();
+        self.worker.ask("apps", move || apps::installed(&language), |shell, apps| shell.apps = apps);
     }
 
     pub fn set_dark(&mut self, on: bool) {

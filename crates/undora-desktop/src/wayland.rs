@@ -183,6 +183,9 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         while let Some(length) = wishes.as_ref().ok().and_then(|socket| socket.recv(&mut word).ok()) {
             desktop.wish(&word[..length]);
         }
+        if desktop.shell.hear() {
+            desktop.refresh();
+        }
         queue.dispatch_pending(&mut desktop)?;
         desktop.follow(&handle)?;
         desktop.draw(&handle)?;
@@ -210,6 +213,7 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         let ready = {
             let mut files = vec![PollFd::from_borrowed_fd(guard.connection_fd(), PollFlags::IN)];
             files.extend(wishes.as_ref().ok().map(|socket| PollFd::new(socket, PollFlags::IN)));
+            files.extend(desktop.shell.worker.bell().map(|bell| PollFd::new(bell, PollFlags::IN)));
             match poll(&mut files, wait.as_ref()) {
                 Ok(_) => !files[0].revents().is_empty(),
                 Err(rustix::io::Errno::INTR) => false,

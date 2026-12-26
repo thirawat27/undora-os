@@ -118,11 +118,14 @@ impl Shell {
                 run(if tile == 0 { &["nm-connection-editor"] } else { &["blueman-manager"] });
             }
             2 => {
-                // Not every computer has all three.
-                let there = powers();
-                let now = there.iter().position(|power| Some(*power) == self.power);
-                let Some(next) = now.map(|now| there[(now + 1) % there.len()]) else { return };
-                self.set_power(next);
+                let now = self.power;
+                let next = move || {
+                    // Not every computer has all three.
+                    let there = powers();
+                    let now = there.iter().position(|power| Some(*power) == now)?;
+                    Some(there[(now + 1) % there.len()]).filter(|next| tell_power(*next))
+                };
+                self.worker.ask("power", next, |shell, next| shell.power = next.or(shell.power));
             }
             _ => (self.choosing, self.reading) = (!self.choosing, false),
         }
@@ -214,7 +217,7 @@ impl Shell {
         } else if let Some(index) = chosen {
             self.language = Language::new(index);
             self.follow_calendar();
-            self.apps = apps::installed(&self.language);
+            self.read_apps();
             remember_language(self.language.locale());
             // Chinese, Japanese and Korean need more than a keyboard.
             run(&["undora", "input", self.language.code()]);

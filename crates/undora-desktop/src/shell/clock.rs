@@ -158,7 +158,7 @@ impl Now {
     }
 }
 
-/// Seconds between local time and UTC, which `date` knows from the time zone. It is asked again
+/// Seconds between local time and UTC, from the file of the time zone. It is read again
 /// when another zone was chosen, and every quarter of an hour: summer time begins at one.
 pub(super) fn offset() -> i64 {
     use std::path::PathBuf;
@@ -173,23 +173,10 @@ pub(super) fn offset() -> i64 {
     {
         return *offset;
     }
-    let zone = std::process::Command::new("date").arg("+%z").output();
-    let zone =
-        zone.map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string()).unwrap_or_default();
-    let offset = parse_offset(&zone).unwrap_or(0);
+    // This name of a zone is a path of its own.
+    let offset = crate::system::offset_of("/etc/localtime").unwrap_or(0);
     *known = Some((asked, offset));
     offset
-}
-
-/// `+0730` as seconds.
-fn parse_offset(zone: &str) -> Option<i64> {
-    let sign = match zone.as_bytes().first()? {
-        b'+' => 1,
-        b'-' => -1,
-        _ => return None,
-    };
-    let (hours, minutes) = zone.get(1..)?.split_at_checked(2)?;
-    Some(sign * (hours.parse::<i64>().ok()? * 3600 + minutes.parse::<i64>().ok()? * 60))
 }
 
 #[cfg(test)]
@@ -219,9 +206,13 @@ mod tests {
     }
 
     #[test]
-    fn time_zones_are_read() {
-        assert_eq!(parse_offset("+0700"), Some(25_200));
-        assert_eq!(parse_offset("-0330"), Some(-12_600));
-        assert_eq!(parse_offset(""), None);
+    fn the_time_is_that_of_the_system() {
+        // `TZ` is for one program; the desktop goes with the file, as the time zone in the settings does.
+        let answer = std::process::Command::new("date").arg("+%z").env_remove("TZ").output().unwrap();
+        let answer = String::from_utf8(answer.stdout).unwrap();
+        let number = |part: &str| part.parse::<i64>().unwrap();
+        let (hours, minutes) = (number(&answer[1..3]), number(&answer[3..5]));
+        let sign = if answer.starts_with('-') { -1 } else { 1 };
+        assert_eq!(offset(), sign * (hours * 3600 + minutes * 60));
     }
 }

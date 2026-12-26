@@ -18,15 +18,27 @@ impl Power {
     ];
 }
 
+/// How full the battery is, in percent, when the rest of it is used slowly.
+const LOW: u32 = 20;
+
 impl Shell {
     /// Asks the sound system, which is not ready yet when the desktop starts, and what else
     /// other programs may have changed.
     pub fn listen(&mut self) {
-        (self.volume, self.muted) = sound().unwrap_or((self.volume, self.muted));
-        self.brightness = brightness();
-        self.bluetooth = bluetooth();
-        self.power = power();
-        self.warm = is_running("gammastep");
+        // What the person is changing now is known here first.
+        if !self.worker.is_busy("sound") {
+            self.worker.ask("sound", sound, |shell, sound| {
+                (shell.volume, shell.muted) = sound.unwrap_or((shell.volume, shell.muted));
+            });
+        }
+        if !self.worker.is_busy("brightness") {
+            self.brightness = brightness();
+        }
+        if !self.worker.is_busy("power") {
+            self.worker.ask("power", power, |shell, power| shell.power = power);
+        }
+        self.worker.ask("bluetooth", bluetooth, |shell, bluetooth| shell.bluetooth = bluetooth);
+        self.worker.ask("night", || is_running("gammastep"), |shell, warm| shell.warm = warm);
         self.recording = is_recording();
     }
 
@@ -55,6 +67,7 @@ impl Shell {
     /// The light of the night. It keeps its color for as long as its program runs.
     pub(super) fn set_warm(&mut self, on: bool) {
         self.warm = on;
+        self.worker.forget("night");
         let words = if on { "pkill -x gammastep; exec gammastep -P -O \"$0\"" } else { "pkill -x gammastep" };
         run(&["sh", "-c", words, &self.style.warmth.to_string()]);
     }
@@ -64,32 +77,49 @@ impl Shell {
         let Some((level, charging)) = self.battery.filter(|_| self.smart) else { return };
         if charging {
             if let Some(before) = self.saved_power.take() {
+                self.saves = false;
                 self.set_power(before);
             }
-        } else if level <= 20 && self.saved_power.is_none() {
-            let now = power().unwrap_or(Power::Balanced);
-            self.saved_power = Some(now);
-            if now != Power::Saver {
-                self.set_power(Power::Saver);
-            }
+        } else if level <= LOW && !self.saves {
+            self.saves = true;
+            let save = || {
+                let now = power().unwrap_or(Power::Balanced);
+                (now, now != Power::Saver && tell_power(Power::Saver))
+            };
+            // In a lane of its own: a click on the power must not make it forget what was before.
+            self.worker.ask("energy", save, |shell, (before, is_saved)| {
+                shell.saved_power = Some(before);
+                if is_saved {
+                    shell.power = Some(Power::Saver);
+                }
+            });
         }
     }
 
     pub(super) fn set_power(&mut self, power: Power) {
-        let name = Power::ALL.iter().find(|(known, ..)| *known == power).map_or("", |(_, name, _)| name);
-        if ask_system(&["set-property"], POWER, &["ActiveProfile", "s", name]).is_some() {
-            self.power = Some(power);
-        }
+        self.worker.ask(
+            "power",
+            move || tell_power(power),
+            move |shell, is_done| {
+                if is_done {
+                    shell.power = Some(power);
+                }
+            },
+        );
     }
 
     pub(super) fn set_volume(&mut self, level: f32) {
         self.volume = level;
-        run(&["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", &format!("{level:.2}")]);
+        self.worker.tell("sound", move || {
+            apps::call(&["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", &format!("{level:.2}")]);
+        });
     }
 
     pub(super) fn set_brightness(&mut self, level: f32) {
         self.brightness = Some(level);
-        run(&["brightnessctl", "--quiet", "set", &format!("{:.0}%", level * 100.0)]);
+        self.worker.tell("brightness", move || {
+            apps::call(&["brightnessctl", "--quiet", "set", &format!("{:.0}%", level * 100.0)]);
+        });
     }
 }
 
@@ -156,6 +186,12 @@ fn ask_system(verb: &[&str], service: [&str; 3], words: &[&str]) -> Option<Strin
 pub(super) fn power() -> Option<Power> {
     let answer = ask_system(&["get-property"], POWER, &["ActiveProfile"])?;
     Power::ALL.iter().find(|(_, name, _)| answer.contains(&format!("\"{name}\""))).map(|(power, ..)| *power)
+}
+
+/// Whether it is so now.
+pub(super) fn tell_power(power: Power) -> bool {
+    let name = Power::ALL.iter().find(|(known, ..)| *known == power).map_or("", |(_, name, _)| name);
+    ask_system(&["set-property"], POWER, &["ActiveProfile", "s", name]).is_some()
 }
 
 /// The profiles that this computer has.

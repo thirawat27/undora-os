@@ -37,15 +37,36 @@ impl Shell {
     pub fn start_timer(&mut self, length: u64, focus: bool) {
         // One that takes the place of another also takes over its silence.
         let before = self.timer.take().is_some_and(|timer| timer.quiet);
-        let quiet = focus && (before || !is_quiet());
-        if quiet != before {
-            silence(quiet);
+        let timer = Timer { end: now().as_secs() + length, length, quiet: focus && before };
+        self.set_timer(timer);
+        if before && !focus {
+            self.set_quiet(false);
+        } else if focus && !before {
+            // Messages that the person has silenced stay so at the end.
+            let quieten = || {
+                !is_quiet() && {
+                    silence(true);
+                    true
+                }
+            };
+            self.worker.ask("quiet", quieten, move |shell, has_silenced| {
+                if !has_silenced {
+                    return;
+                }
+                match shell.timer {
+                    Some(now) if now == timer => shell.set_timer(Timer { quiet: true, ..timer }),
+                    // It was stopped meanwhile.
+                    _ => shell.set_quiet(false),
+                }
+            });
         }
-        let timer = Timer { end: now().as_secs() + length, length, quiet };
+    }
+
+    fn set_timer(&mut self, timer: Timer) {
         self.timer = Some(timer);
         if let Some(file) = file() {
-            let text = format!("{} {} {}\n", timer.end, length, if quiet { "quiet" } else { "loud" });
-            if let Err(error) = std::fs::write(file, text) {
+            let quiet = if timer.quiet { "quiet" } else { "loud" };
+            if let Err(error) = std::fs::write(file, format!("{} {} {quiet}\n", timer.end, timer.length)) {
                 eprintln!("the timer was not kept: {error}");
             }
         }
@@ -91,15 +112,11 @@ impl Shell {
         let whole = left.as_secs() + u64::from(left.subsec_nanos() > 0);
         self.write(ui, self.turn(place, text), &clock(whole), style, color);
         if r.clicked && self.stop_timer().is_some_and(|timer| timer.quiet) {
-            silence(false);
+            self.set_quiet(false);
         }
         let next = Duration::from_nanos(u64::from(left.subsec_nanos()) + 1_000_000);
         ui.ctx.request_repaint_after(next);
     }
-}
-
-fn silence(on: bool) {
-    run(&["makoctl", "mode", if on { "-a" } else { "-r" }, "do-not-disturb"]);
 }
 
 pub(super) fn clock(seconds: u64) -> String {

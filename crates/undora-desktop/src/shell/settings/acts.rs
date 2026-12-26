@@ -204,8 +204,7 @@ impl Shell {
                 run(&["sh", "-c", words, "sh", texts[0], texts[1], texts[2]]);
             }
             Act::Quiet => {
-                self.quiet = !self.quiet;
-                run(&["makoctl", "mode", if self.quiet { "-a" } else { "-r" }, "do-not-disturb"]);
+                self.set_quiet(!self.quiet);
             }
             Act::Sounds => {
                 self.settings.sounds = !self.settings.sounds;
@@ -237,9 +236,14 @@ impl Shell {
                 let devices = &mut self.settings.sound[usize::from(act == Act::Input)];
                 let Some(number) = devices.get(index).map(|device| device.number.clone()) else { return };
                 devices.iter_mut().enumerate().for_each(|(place, device)| device.chosen = place == index);
-                _ = system::ask(&["wpctl", "set-default", &number]);
-                self.listen();
-                self.settings.hearing = system::hearing();
+                let choose = move || {
+                    apps::call(&["wpctl", "set-default", &number]);
+                    system::hearing()
+                };
+                self.worker.ask("device", choose, |shell, hearing| {
+                    shell.settings.hearing = hearing;
+                    shell.listen();
+                });
             }
             Act::Natural => self.change_hands(|hands| hands.natural = !hands.natural),
             Act::Left => self.change_hands(|hands| hands.left = !hands.left),
@@ -356,7 +360,9 @@ impl Shell {
             Act::Brightness => return self.set_brightness(place.max(0.05)),
             Act::Hearing => {
                 own.hearing = Some(place);
-                return run(&["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", &format!("{place:.2}")]);
+                return self.worker.tell("hearing", move || {
+                    apps::call(&["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", &format!("{place:.2}")]);
+                });
             }
             Act::Speed => {
                 own.hands.speed = place * 2.0 - 1.0;

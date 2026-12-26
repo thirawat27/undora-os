@@ -8,6 +8,19 @@ pub(super) struct Message {
 }
 
 impl Shell {
+    /// Whether messages wait without showing up.
+    pub(super) fn set_quiet(&mut self, on: bool) {
+        self.quiet = on;
+        self.worker.tell("quiet", move || silence(on));
+    }
+
+    /// Another program may have changed that.
+    pub(super) fn ask_quiet(&mut self) {
+        if !self.worker.is_busy("quiet") {
+            self.worker.ask("quiet", is_quiet, |shell, quiet| shell.quiet = quiet);
+        }
+    }
+
     /// The last messages, the newest first, and a way back to the calendar.
     pub(super) fn read(&mut self, ui: &mut Ui, area: Rect, has_back: bool) {
         let (color, quiet) = (ui.surface.text(), ui.surface.secondary());
@@ -31,6 +44,7 @@ impl Shell {
             ui.painter().icon(place.center(), 17.0, icons::TRASH, color);
             if r.clicked {
                 self.messages.clear();
+                self.worker.forget("messages");
                 // Mako has no other way to forget them.
                 run(&["undora-notify"]);
             }
@@ -45,8 +59,7 @@ impl Shell {
         let style = TextStyle::new(13.5).max_lines(1);
         self.write(ui, self.turn(switch, text), self.say(Word::DoNotDisturb), style, on);
         if r.clicked {
-            self.quiet = !self.quiet;
-            run(&["makoctl", "mode", if self.quiet { "-a" } else { "-r" }, "do-not-disturb"]);
+            self.set_quiet(!self.quiet);
         }
 
         let list = Rect::from_min_max(area.min + vec2(0.0, 38.0), vec2(area.max.x, switch.min.y - 8.0));
@@ -96,6 +109,11 @@ fn read_messages(answer: &[u8]) -> Vec<Message> {
         .iter()
         .map(|message| Message { title: text(message, "summary"), text: text(message, "body") })
         .collect()
+}
+
+/// For the worker: it waits until mako knows it.
+pub(super) fn silence(on: bool) {
+    apps::call(&["makoctl", "mode", if on { "-a" } else { "-r" }, "do-not-disturb"]);
 }
 
 pub(super) fn is_quiet() -> bool {
