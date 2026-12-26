@@ -2,10 +2,11 @@
 //!
 //! The disk of Windows is only read. Passwords that a browser has kept are left alone.
 
+use crate::disk::Place;
 use crate::files::readable;
-use crate::run::output;
+use crate::run::{home, output};
 use crate::words::Word;
-use crate::{dialog, state};
+use crate::{apt, dialog, doctor, state};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -50,10 +51,13 @@ const PROGRAMS: [(&str, &str, &[&str]); 12] = [
     ("telegram desktop", "Telegram", &["telegram-desktop"]),
 ];
 
+/// So much stays free for the system.
+const ROOM: u64 = 1_000_000_000;
+
 enum Found {
     Nothing,
     Encrypted,
-    Disks(Vec<PathBuf>),
+    Disks(Vec<Place>),
 }
 
 /// The disks with Windows. Reading one that is part of this computer needs the password.
@@ -68,13 +72,10 @@ fn find() -> Result<Found, String> {
             Some("ntfs") => {
                 let places = disk["mountpoints"].as_array().into_iter().flatten();
                 let place = match places.filter_map(Value::as_str).next() {
-                    Some(place) => PathBuf::from(place),
-                    None => {
-                        output("udisksctl", &["mount", "--options", "ro", "--block-device", path])?;
-                        PathBuf::from(output("findmnt", &["-no", "TARGET", "--source", path])?)
-                    }
+                    Some(place) => Place::there(place),
+                    None => Place::mount(path, &["--options", "ro"])?,
                 };
-                if !people(&place).is_empty() {
+                if !people(&place.path).is_empty() {
                     found.push(place);
                 }
             }
@@ -229,11 +230,7 @@ fn programs(windows: &Path, person: &Path) -> Vec<(&'static str, &'static [&'sta
             }
         }
     }
-    let there = |package: &str| {
-        output("dpkg-query", &["-W", "-f", "${db:Status-Abbrev}", package])
-            .is_ok_and(|state| state.starts_with("ii"))
-    };
-    similar(&names).into_iter().filter(|(_, packages)| !there(packages[0])).collect()
+    similar(&names).into_iter().filter(|(_, packages)| !apt::has(packages[0])).collect()
 }
 
 fn similar(names: &[String]) -> Vec<(&'static str, &'static [&'static str])> {
@@ -259,8 +256,10 @@ pub fn window() -> Result<String, String> {
             return Ok(String::new());
         }
     };
-    let all: Vec<(PathBuf, String)> =
-        disks.iter().flat_map(|disk| people(disk).into_iter().map(|name| (disk.clone(), name))).collect();
+    let all: Vec<(&Path, String)> = disks
+        .iter()
+        .flat_map(|disk| people(&disk.path).into_iter().map(|name| (disk.path.as_path(), name)))
+        .collect();
     let chosen = if all.len() == 1 {
         0
     } else {
@@ -311,11 +310,8 @@ pub fn window() -> Result<String, String> {
         .filter(|((_, kind, _), _)| chosen.iter().any(|one| one == kind))
         .map(|(_, size)| size)
         .sum();
-    let home = std::env::var("HOME").map_err(|_| "HOME is not set")?;
-    let free = output("df", &["--output=avail", "-B1", &home])?;
-    let free = free.lines().last().and_then(|line| line.trim().parse::<u64>().ok()).unwrap_or(0);
-    // One gigabyte stays for the system.
-    if wanted + 1_000_000_000 > free {
+    let free = doctor::space(&home()?.to_string_lossy()).map_or(0, |(_, free)| free);
+    if wanted.saturating_add(ROOM) > free {
         return Err(Word::NoSpace.with(&readable(wanted)));
     }
     let mut lost = 0;

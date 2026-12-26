@@ -4,8 +4,9 @@
 //! come back into a new folder, so nothing of a person is written over.
 
 use crate::dialog;
-use crate::files::{local_time, readable};
-use crate::run::output;
+use crate::disk::{self, Place};
+use crate::files::{local_times, readable};
+use crate::run::{home, now as seconds, output, start_alone};
 use crate::words::Word;
 use serde_json::Value;
 use std::fs::{self, OpenOptions};
@@ -17,6 +18,9 @@ use std::process::{Command, Stdio};
 const FOLDER: &str = "Undora backup";
 /// Smaller sticks are not asked about: they hardly hold a home folder.
 const SMALLEST: u64 = 8_000_000_000;
+/// A disk that stays plugged in is seen at every login. It gets no new backup before this time, in
+/// seconds.
+const PAUSE: u64 = 3600;
 
 /// A partition of a disk that can be unplugged.
 #[derive(Clone, Debug, PartialEq)]
@@ -28,16 +32,51 @@ struct Disk {
     place: Option<PathBuf>,
 }
 
+/// How much of the files a backup has.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Made {
+    Whole,
+    /// Some files could not be read.
+    InPart,
+}
+
+impl Made {
+    pub fn say(self) -> &'static str {
+        match self {
+            Self::Whole => "done",
+            Self::InPart => "done; some files could not be read",
+        }
+    }
+}
+
+/// Why restic did not work. Only a wrong password is worth another try.
+#[derive(Debug, PartialEq)]
+enum Trouble {
+    Password,
+    Other(String),
+}
+
+impl From<String> for Trouble {
+    fn from(error: String) -> Self {
+        Self::Other(error)
+    }
+}
+
+impl From<Trouble> for String {
+    fn from(trouble: Trouble) -> Self {
+        match trouble {
+            Trouble::Password => Word::WrongPassword.say().to_string(),
+            Trouble::Other(error) => error,
+        }
+    }
+}
+
 /// What this person has chosen: the disk, the folder on it, and the password, which may be empty.
 #[derive(Clone, Debug, PartialEq)]
 struct Choice {
     id: String,
     folder: PathBuf,
     password: String,
-}
-
-fn home() -> Result<PathBuf, String> {
-    std::env::var_os("HOME").map(PathBuf::from).ok_or("HOME is not set".to_string())
 }
 
 fn settings() -> Result<PathBuf, String> {
@@ -71,6 +110,11 @@ fn remember(choice: &Choice) -> Result<(), String> {
 
 pub fn is_on() -> bool {
     choice().is_some()
+}
+
+/// Whether nobody can read the backup without a password. `None` is no backup at all.
+pub fn has_password() -> Option<bool> {
+    choice().map(|choice| !choice.password.is_empty())
 }
 
 pub fn forget() -> Result<String, String> {
@@ -116,38 +160,31 @@ fn read_disks(text: &str) -> Result<Vec<Disk>, String> {
     Ok(found.collect())
 }
 
-/// Where a disk is, and whether it was put there now.
-fn mount(disk: &Disk) -> Result<(PathBuf, bool), String> {
-    if let Some(place) = &disk.place {
-        return Ok((place.clone(), false));
+fn mount(disk: &Disk) -> Result<Place, String> {
+    match &disk.place {
+        Some(place) => Ok(Place::there(place)),
+        None => Place::mount(&disk.path, &["--no-user-interaction"]),
     }
-    output("udisksctl", &["mount", "--no-user-interaction", "--block-device", &disk.path])?;
-    let place = output("findmnt", &["-rno", "TARGET", "--source", &disk.path])?;
-    Ok((PathBuf::from(place.replace("\\x20", " ")), true))
 }
 
-/// The folder of the chosen disk, if it is plugged in, and the disk if it has to be put away again.
-fn find(choice: &Choice) -> Result<Option<(PathBuf, Option<Disk>)>, String> {
-    let mounted = output("findmnt", &["-no", "TARGET", "--source", &format!("UUID={}", choice.id)]);
-    if let Some(place) = mounted.ok().and_then(|text| text.lines().next().map(str::to_string)) {
-        return Ok(Some((Path::new(&place).join(&choice.folder), None)));
+/// The folder of the chosen disk, if it is plugged in.
+fn find(choice: &Choice) -> Result<Option<Place>, String> {
+    if let Some(place) = disk::target(&format!("UUID={}", choice.id))? {
+        return Ok(Some(Place::there(place.join(&choice.folder))));
     }
     let Some(disk) = disks()?.into_iter().find(|disk| disk.id == choice.id) else { return Ok(None) };
-    let (place, now) = mount(&disk)?;
-    Ok(Some((place.join(&choice.folder), now.then_some(disk))))
+    Ok(Some(mount(&disk)?.join(&choice.folder)))
 }
 
-fn put_away(disk: Option<Disk>) {
-    if let Some(disk) = disk
-        && let Err(error) =
-            output("udisksctl", &["unmount", "--no-user-interaction", "--block-device", &disk.path])
-    {
-        eprintln!("undora: {error}");
-    }
+/// What was chosen, and its folder, for a command.
+fn open() -> Result<(Choice, Place), String> {
+    let choice = choice().ok_or("no disk is chosen yet: undora backup use <folder>")?;
+    let place = find(&choice)?.ok_or("the disk for the backup is not plugged in")?;
+    Ok((choice, place))
 }
 
 /// Runs restic. The password goes through the environment, which other people cannot read.
-fn restic(folder: &Path, password: &str, words: &[&str]) -> Result<(String, i32), String> {
+fn restic(folder: &Path, password: &str, words: &[&str]) -> Result<(String, Made), Trouble> {
     let mut command = Command::new("restic");
     command.env_remove("RESTIC_PASSWORD").env_remove("RESTIC_REPOSITORY").env("LC_ALL", "C.UTF-8");
     if password.is_empty() {
@@ -162,31 +199,42 @@ fn restic(folder: &Path, password: &str, words: &[&str]) -> Result<(String, i32)
         .stdin(Stdio::null())
         .output()
         .map_err(|error| format!("cannot run restic: {error}"))?;
-    let code = output.status.code().unwrap_or(1);
-    // 3: the backup is made, but some files could not be read.
-    if code == 0 || code == 3 {
-        return Ok((String::from_utf8_lossy(&output.stdout).into_owned(), code));
+    match meaning(output.status.code()) {
+        Ok(made) => Ok((String::from_utf8_lossy(&output.stdout).into_owned(), made)),
+        Err(Trouble::Other(error)) if error.is_empty() => {
+            Err(Trouble::Other(String::from_utf8_lossy(&output.stderr).trim().to_string()))
+        }
+        Err(trouble) => Err(trouble),
     }
-    Err(match code {
-        11 => "another backup is running".to_string(),
-        12 => Word::WrongPassword.say().to_string(),
-        _ => String::from_utf8_lossy(&output.stderr).trim().to_string(),
-    })
+}
+
+/// How restic has ended, by its number. An empty error is one that it explains itself.
+fn meaning(code: Option<i32>) -> Result<Made, Trouble> {
+    match code {
+        Some(0) => Ok(Made::Whole),
+        Some(3) => Ok(Made::InPart),
+        Some(11) => Err(Trouble::Other("another backup is running".to_string())),
+        Some(12) => Err(Trouble::Password),
+        _ => Err(Trouble::Other(String::new())),
+    }
 }
 
 /// Chooses a folder of a mounted disk. An earlier backup there is used on, if the password fits.
 pub fn choose(folder: &str, password: &str) -> Result<String, String> {
+    take(folder, password).map_err(String::from)
+}
+
+fn take(folder: &str, password: &str) -> Result<String, Trouble> {
     let place = fs::canonicalize(folder).map_err(|error| format!("{folder}: {error}"))?;
     let text = place.to_string_lossy();
     let all = output("findmnt", &["--json", "--output", "UUID,TARGET", "--target", &text])?;
-    let all: Value = serde_json::from_str(&all).map_err(|error| error.to_string())?;
-    let word = |name: &str| all["filesystems"][0][name].as_str().unwrap_or_default().to_string();
-    let (id, target) = (word("uuid"), word("target"));
+    let word = |name: &str| disk::field(&all, name).map(Option::unwrap_or_default);
+    let (id, target) = (word("uuid")?, word("target")?);
     if id.is_empty() || output("findmnt", &["-no", "UUID", "--target", &home()?.to_string_lossy()])? == id {
-        return Err("this is the disk of your files; a backup belongs on another one".to_string());
+        return Err("this is the disk of your files; a backup belongs on another one".to_string().into());
     }
     if password.contains('\n') {
-        return Err("a password is one line".to_string());
+        return Err("a password is one line".to_string().into());
     }
     let inside = place.strip_prefix(&target).map_err(|error| error.to_string())?.join(FOLDER);
     let folder = Path::new(&target).join(&inside);
@@ -200,16 +248,14 @@ pub fn choose(folder: &str, password: &str) -> Result<String, String> {
 }
 
 /// Makes a backup now. Old ones of this computer go: 14 days, 8 weeks and 12 months stay.
-pub fn now() -> Result<String, String> {
-    let choice = choice().ok_or("no disk is chosen yet: undora backup use <folder>")?;
-    let (folder, disk) = find(&choice)?.ok_or("the disk for the backup is not plugged in")?;
-    let result = make(&folder, &choice.password);
-    let _ = output("sync", &["-f", &folder.to_string_lossy()]);
-    put_away(disk);
+pub fn now() -> Result<Made, String> {
+    let (choice, place) = open()?;
+    let result = make(&place.path, &choice.password);
+    let _ = output("sync", &["-f", &place.path.to_string_lossy()]);
     result
 }
 
-fn make(folder: &Path, password: &str) -> Result<String, String> {
+fn make(folder: &Path, password: &str) -> Result<Made, String> {
     if !folder.join("config").exists() {
         return Err(format!("the backup is gone from {}", folder.display()));
     }
@@ -219,7 +265,7 @@ fn make(folder: &Path, password: &str) -> Result<String, String> {
     // Only what a computer that lost its power has left behind.
     restic(folder, password, &["unlock"])?;
     let words = [&exclude(".cache"), &exclude(".local/share/Trash"), "--exclude-caches", "--one-file-system"];
-    let (_, code) =
+    let (_, made) =
         restic(folder, password, &[&["backup", "--tag=undora"], &words[..], &["--", &home]].concat())?;
     let keep = ["--keep-daily=14", "--keep-weekly=8", "--keep-monthly=12", "--group-by=host,paths"];
     let host = fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
@@ -227,8 +273,8 @@ fn make(folder: &Path, password: &str) -> Result<String, String> {
     let own = ["--tag=undora", host.as_str(), path.as_str(), "--prune"];
     restic(folder, password, &[&["forget"], &keep[..], &own[..]].concat())?;
     let file = settings()?.join("backup-time");
-    fs::write(&file, output("date", &["+%s"])?).map_err(|error| format!("{}: {error}", file.display()))?;
-    Ok(if code == 3 { "done; some files could not be read" } else { "done" }.to_string())
+    fs::write(&file, seconds().to_string()).map_err(|error| format!("{}: {error}", file.display()))?;
+    Ok(made)
 }
 
 struct Backup {
@@ -262,24 +308,19 @@ fn read_backups(text: &str) -> Result<Vec<Backup>, String> {
 }
 
 pub fn list() -> Result<String, String> {
-    let choice = choice().ok_or("no disk is chosen yet: undora backup use <folder>")?;
-    let (folder, disk) = find(&choice)?.ok_or("the disk for the backup is not plugged in")?;
-    let result = backups(&folder, &choice.password);
-    put_away(disk);
-    let lines = result?
-        .iter()
-        .map(|one| format!("{}  {}  {}:{}", one.id, local_time(&one.time), one.host, one.path))
-        .collect::<Vec<_>>();
+    let (choice, place) = open()?;
+    let all = backups(&place.path, &choice.password)?;
+    let times = local_times(all.iter().map(|one| one.time.as_str()));
+    let lines = all.iter().zip(times);
+    let lines: Vec<String> =
+        lines.map(|(one, time)| format!("{}  {time}  {}:{}", one.id, one.host, one.path)).collect();
     Ok(if lines.is_empty() { "there are none yet".to_string() } else { lines.join("\n") })
 }
 
 /// Brings a backup, or a part of it, back into a new folder of the home folder.
 pub fn restore(id: &str, part: &str) -> Result<PathBuf, String> {
-    let choice = choice().ok_or("no disk is chosen yet: undora backup use <folder>")?;
-    let (folder, disk) = find(&choice)?.ok_or("the disk for the backup is not plugged in")?;
-    let result = bring_back(&folder, &choice.password, id, part);
-    put_away(disk);
-    result
+    let (choice, place) = open()?;
+    bring_back(&place.path, &choice.password, id, part)
 }
 
 fn bring_back(folder: &Path, password: &str, id: &str, part: &str) -> Result<PathBuf, String> {
@@ -335,23 +376,25 @@ pub fn plugged_in() -> Result<String, String> {
     if !disks()?.iter().any(|disk| disk.id == choice.id) {
         return Ok(String::new());
     }
-    // A disk that stays plugged in is seen at every login.
-    let last = fs::read_to_string(settings()?.join("backup-time"))
-        .ok()
-        .and_then(|text| text.trim().parse::<u64>().ok());
-    let time = output("date", &["+%s"])?.parse::<u64>().unwrap_or(0);
-    if last.is_some_and(|last| time.saturating_sub(last) < 3600) {
-        return Ok(String::new());
+    let last = fs::read_to_string(settings()?.join("backup-time"));
+    if !is_just_made(&last.unwrap_or_default(), seconds()) {
+        now_with_messages();
     }
-    now_with_messages();
     Ok(String::new())
+}
+
+/// Whether the last backup is only a moment old. One in the future is from a clock that was wrong.
+fn is_just_made(last: &str, now: u64) -> bool {
+    let last = last.trim().parse::<u64>().ok();
+    last.and_then(|last| now.checked_sub(last)).is_some_and(|passed| passed < PAUSE)
 }
 
 pub fn now_with_messages() {
     let title = Word::Backup.say();
     dialog::notify(title, Word::BackingUp.say());
     match now() {
-        Ok(_) => dialog::notify(title, Word::BackedUp.say()),
+        Ok(Made::Whole) => dialog::notify(title, Word::BackedUp.say()),
+        Ok(Made::InPart) => dialog::notify(title, Word::BackedUpPart.say()),
         Err(error) => dialog::fail(title, &error),
     }
 }
@@ -359,30 +402,23 @@ pub fn now_with_messages() {
 /// Asks for the password and makes the first backup.
 fn set_up(disk: &Disk) -> Result<(), String> {
     let title = Word::Backup.say();
-    let (place, now) = mount(disk)?;
-    let there = place.join(FOLDER).join("config").exists();
-    let result = loop {
+    let place = mount(disk)?;
+    let there = place.path.join(FOLDER).join("config").exists();
+    loop {
         let text = if there { Word::BackupThere } else { Word::BackupPassword }.say();
-        let Some(password) = dialog::password(title, text, !there) else { break Ok(false) };
+        let Some(password) = dialog::password(title, text, !there) else { return Ok(()) };
         let Some(password) = password else {
             dialog::tell(title, Word::NotTheSame.say());
             continue;
         };
-        match choose(&place.to_string_lossy(), &password) {
-            Ok(_) => break Ok(true),
-            Err(error) if error == Word::WrongPassword.say() => dialog::tell(title, &error),
-            Err(error) => break Err(error),
+        match take(&place.path.to_string_lossy(), &password) {
+            Ok(_) => break,
+            Err(Trouble::Password) => dialog::tell(title, Word::WrongPassword.say()),
+            Err(trouble) => return Err(trouble.into()),
         }
-    };
-    let result = match result {
-        Ok(true) => {
-            now_with_messages();
-            Ok(())
-        }
-        other => other.map(|_| ()),
-    };
-    put_away(now.then(|| disk.clone()));
-    result
+    }
+    now_with_messages();
+    Ok(())
 }
 
 /// The part of the tools window.
@@ -416,31 +452,28 @@ pub fn window() -> Result<(), String> {
 fn restore_window() -> Result<(), String> {
     let title = Word::FilesBack.say();
     let choice = choice().ok_or(Word::PlugIn.say())?;
-    let (folder, disk) = find(&choice)?.ok_or(Word::PlugIn.say())?;
-    let result = (|| {
-        let all = backups(&folder, &choice.password)?;
-        let rows: Vec<_> =
-            all.iter().map(|one| vec![one.id.clone(), local_time(&one.time), one.host.clone()]).collect();
-        let Some(id) = dialog::choose(title, "", Word::Show.say(), &[Word::Time.say(), ""], &rows) else {
-            return Ok(());
-        };
-        let Some(one) = all.iter().find(|one| one.id == id) else { return Ok(()) };
-        let (text, _) = restic(&folder, &choice.password, &["ls", "--no-lock", "--json", &id, &one.path])?;
-        let mut rows = vec![vec!["/".to_string(), Word::Everything.say().to_string()]];
-        rows.extend(names(&text, &one.path).into_iter().map(|name| vec![name.clone(), name]));
-        let Some(part) = dialog::choose(title, "", Word::BringBack.say(), &[""], &rows) else {
-            return Ok(());
-        };
-        let mut window = dialog::wait(title, &part);
-        let result = bring_back(&folder, &choice.password, &id, part.trim_start_matches('/'));
-        dialog::done(&mut window);
-        let target = result?;
-        let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
-        dialog::notify(title, &Word::BroughtBack.with(&name));
-        crate::run::start("thunar", &[&target.to_string_lossy()]).map(|_| ())
-    })();
-    put_away(disk);
-    result
+    let place = find(&choice)?.ok_or(Word::PlugIn.say())?;
+    let all = backups(&place.path, &choice.password)?;
+    let times = local_times(all.iter().map(|one| one.time.as_str()));
+    let rows = all.iter().zip(times).map(|(one, time)| vec![one.id.clone(), time, one.host.clone()]);
+    let rows: Vec<_> = rows.collect();
+    let Some(id) = dialog::choose(title, "", Word::Show.say(), &[Word::Time.say(), ""], &rows) else {
+        return Ok(());
+    };
+    let Some(one) = all.iter().find(|one| one.id == id) else { return Ok(()) };
+    let (text, _) = restic(&place.path, &choice.password, &["ls", "--no-lock", "--json", &id, &one.path])?;
+    let mut rows = vec![vec!["/".to_string(), Word::Everything.say().to_string()]];
+    rows.extend(names(&text, &one.path).into_iter().map(|name| vec![name.clone(), name]));
+    let Some(part) = dialog::choose(title, "", Word::BringBack.say(), &[""], &rows) else {
+        return Ok(());
+    };
+    let mut window = dialog::wait(title, &part);
+    let result = bring_back(&place.path, &choice.password, &id, part.trim_start_matches('/'));
+    dialog::done(&mut window);
+    let target = result?;
+    let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    dialog::notify(title, &Word::BroughtBack.with(&name));
+    start_alone("thunar", &[&target.to_string_lossy()])
 }
 
 /// What is directly in a folder, from the JSON lines of `restic ls`.
@@ -480,6 +513,20 @@ mod tests {
         assert_eq!((choice.id.as_str(), choice.password.as_str()), ("A-1", ""));
         assert_eq!(read_choice("A\nb\n pass word \n").unwrap().password, " pass word ");
         assert_eq!(read_choice(""), None);
+    }
+
+    #[test]
+    fn a_clock_that_was_wrong_stops_no_backup() {
+        assert!(is_just_made("1000\n", 1000) && is_just_made("1000", 1000 + PAUSE - 1));
+        assert!(!is_just_made("1000", 1000 + PAUSE) && !is_just_made("", 1000));
+        assert!(!is_just_made("99999999999", 1000), "the last one is in the future");
+    }
+
+    #[test]
+    fn a_backup_in_part_is_not_a_whole_one() {
+        assert_eq!([meaning(Some(0)), meaning(Some(3))], [Ok(Made::Whole), Ok(Made::InPart)]);
+        assert_eq!(meaning(Some(12)), Err(Trouble::Password));
+        assert!(meaning(Some(1)).is_err() && meaning(None).is_err());
     }
 
     #[test]

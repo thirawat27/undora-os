@@ -8,6 +8,7 @@ mod backup;
 mod boot;
 mod daemon;
 mod dialog;
+mod disk;
 mod diary;
 mod doctor;
 mod files;
@@ -187,7 +188,7 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         }
         ["files", "versions", file] => tools::or_tell(files::window(file)),
         ["backup", "use", folder] => backup::choose(folder, &password()?),
-        ["backup", "now"] => backup::now(),
+        ["backup", "now"] => backup::now().map(|made| made.say().to_string()),
         ["backup", "now", "--window"] => {
             backup::now_with_messages();
             Ok(String::new())

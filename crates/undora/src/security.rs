@@ -13,7 +13,11 @@ fn examine() -> Vec<(bool, Word)> {
         either(is_quantum_safe(&groups), Word::QuantumSafe, Word::NotQuantumSafe),
         either(firewall::is_on(), Word::FirewallOn, Word::FirewallOff),
         either(is_disk_locked(), Word::DiskLocked, Word::DiskOpen),
-        either(backup::is_on(), Word::BackupLocked, Word::NoBackup),
+        match backup::has_password() {
+            Some(true) => (true, Word::BackupLocked),
+            Some(false) => (false, Word::BackupOpen),
+            None => (false, Word::NoBackup),
+        },
         either(is_start_checked(), Word::StartChecked, Word::StartOpen),
     ]
 }
