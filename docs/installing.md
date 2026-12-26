@@ -1,6 +1,6 @@
 # Install Undora OS
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 > [!WARNING]
 > **Undora has never run on a real computer.** The ISO and the installer have only been tested in virtual machines.
@@ -70,3 +70,58 @@ sudo systemctl set-default graphical.target    # the desktop
 ```
 
 [Going back by itself](tools.md) after an update that does not start works with both.
+
+## Install only the desktop on Debian 13
+
+> [!IMPORTANT]
+> **This does not work yet.** The packages can be downloaded only after the first release, and there is none so far. The
+> desktop has been installed and removed on a plain Debian in a folder, but nobody has logged in to it there.
+
+A computer with Debian 13 (trixie), for amd64 or arm64, can have the desktop beside the ones it has. The package
+`undora-desktop` changes no files of the other desktops, the login screen or the start. One thing is still open: our desktop
+writes its theme into your settings, which GNOME reads too.
+
+1. Get the key with which the packages are signed, and the source for `apt`:
+
+   ```sh
+   sudo apt install ca-certificates wget
+   sudo wget -O /usr/share/keyrings/undora-archive-keyring.asc \
+       https://thirawat27.github.io/undora-os/undora-archive-keyring.asc
+   sudo wget -O /etc/apt/sources.list.d/undora.sources https://thirawat27.github.io/undora-os/undora.sources
+   ```
+
+   `cat /etc/apt/sources.list.d/undora.sources` now shows this. `Signed-By` means that `apt` takes this key for this source
+   only, and nothing from it without the key:
+
+   ```
+   # The updates of Undora itself. Everything else comes from Debian.
+   Types: deb
+   URIs: https://thirawat27.github.io/undora-os
+   Suites: trixie
+   Components: main
+   Signed-By: /usr/share/keyrings/undora-archive-keyring.asc
+   ```
+
+2. Install the desktop:
+
+   ```sh
+   sudo apt update
+   sudo apt install undora-desktop
+   ```
+
+3. Log out, and choose "Undora" at the login screen.
+
+Updates come with all others through `sudo apt update` and `sudo apt upgrade`. Do not install the package `undora` for this:
+it makes the whole computer Undora OS.
+
+**To remove it again**, log in to another desktop first. The second command lists what came with the desktop and is not
+needed any more; read the list before you say yes:
+
+```sh
+sudo apt purge undora-desktop
+sudo apt autoremove --purge
+sudo rm /etc/apt/sources.list.d/undora.sources /usr/share/keyrings/undora-archive-keyring.asc
+sudo apt update
+```
+
+What you have set in the desktop stays in your home folder, for example in `~/.config/undora`.
