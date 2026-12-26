@@ -13,7 +13,7 @@ const USAGE: &str = "\
 Usage: cargo undora <command> [amd64 | arm64]
 
   build         builds the image
-  package       builds the package `undora`, with which installed systems are updated
+  package       builds the packages, with which installed systems are updated
   release       builds the image for a USB stick: nobody gets in as root
   unit          runs the tests of the programs that need Linux
   run           boots the image in this terminal; changes are thrown away

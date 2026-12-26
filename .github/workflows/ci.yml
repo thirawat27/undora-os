@@ -56,6 +56,8 @@ jobs:
       - uses: ./.github/actions/tools
       - name: Build the image
         run: cargo undora build
+      - name: Install the desktop alone on a plain Debian, and remove it
+        run: sh tools/check-desktop-package.sh ~/.cache/undora/undora-desktop_*_amd64.deb ~/plain ~/.cache/undora/packages
       # One at a time: each machine takes 2 GB of the 16 GB of the runner, and the times count.
       - name: Test the image
         run: |

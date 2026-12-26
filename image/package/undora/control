@@ -1,0 +1,17 @@
+Package: undora
+Version: @VERSION@
+Architecture: @ARCHITECTURE@
+Section: metapackages
+Priority: optional
+Protected: yes
+Maintainer: Thirawat27 <96830223+thirawat27@users.noreply.github.com>
+Homepage: https://github.com/thirawat27/undora-os
+Installed-Size: @SIZE@
+Depends: undora-desktop (= @VERSION@), btrfs-progs, cryptsetup-initramfs, efibootmgr, flatpak,
+ fonts-noto-core, fonts-noto-mono, fonts-tlwg-mono-otf, greetd, initramfs-tools, iproute2, kmscon, locales,
+ network-manager, nftables, openssl, restic, rsync, shim-signed, sudo, systemd, systemd-boot, systemd-oomd,
+ systemd-resolved, systemd-timesyncd, systemd-zram-generator, udisks2
+Description: Undora OS around its desktop
+ Restore points, the way back after a bad start, the login screen, the console, the firewall and the
+ settings of Undora OS. It makes the whole computer Undora OS: to have only the desktop on another
+ Debian, install undora-desktop. An update makes a restore point first, as every change of packages does.

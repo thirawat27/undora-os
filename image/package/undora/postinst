@@ -1,0 +1,58 @@
+#!/bin/sh
+# Runs after the files of Undora OS were unpacked, for the first time or as an update.
+set -eu
+
+case $1 in
+configure) ;;
+*) exit 0 ;;
+esac
+before=${2:-}
+
+# The identity of the system.
+cat > /etc/os-release <<'END'
+PRETTY_NAME="Undora OS @VERSION@"
+NAME="Undora OS"
+VERSION_ID="@VERSION@"
+VERSION="@VERSION@"
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+ID=undora
+ID_LIKE=debian
+HOME_URL="https://github.com/thirawat27/undora-os"
+END
+
+# The settings of Undora in the place of those of Debian. A file that is there already is one that
+# the person has written, perhaps with an editor that replaced the link.
+while read -r file; do
+    [ ! -f "$file.undora" ] || [ -e "$file" ] || ln -s "${file##*/}.undora" "$file"
+done <<'END'
+@DIVERTED@
+END
+
+systemd-sysusers undora.conf
+if [ -z "$before" ]; then
+    echo 'Undora OS' > /etc/issue
+    cat > /etc/motd <<'END'
+
+Undora OS is built on Debian. Its programs are free software, without any warranty:
+their terms are in /usr/share/doc/*/copyright.
+END
+fi
+# Each of them only once, also one that comes with an update: what the person turned off stays off.
+mkdir -p /var/lib/undora/enabled
+for unit in kmsconvt@tty1.service undora-files.timer undora-firewall.service undora-started.service \
+    undora-fallback.service undora-emergency.service; do
+    [ ! -e "/var/lib/undora/enabled/$unit" ] || continue
+    systemctl enable "$unit"
+    : > "/var/lib/undora/enabled/$unit"
+done
+
+if [ -n "$before" ]; then
+    # Undora has a part in the initramfs, which takes long to make again.
+    part=/etc/initramfs-tools/scripts/init-bottom/undora
+    if ! cmp -s "$part" /var/lib/undora/initramfs-part; then
+        dpkg-trigger --no-await update-initramfs
+        cp "$part" /var/lib/undora/initramfs-part
+    fi
+    [ ! -d /run/systemd/system ] || systemctl daemon-reload
+fi

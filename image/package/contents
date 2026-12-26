@@ -1,0 +1,76 @@
+# Which package a file belongs to: the package, then a file or a folder with all that is in it. The build
+# fails if a file is in no line or in two, and if a line is about nothing. `?` stands behind the package
+# where a file is not always there.
+#
+# undora-desktop must leave the other desktops of a Debian as they are. What works on the whole computer
+# belongs to undora, also if the desktop looks better with it.
+
+undora-desktop etc/xdg/fuzzel
+undora-desktop etc/xdg/mako
+undora-desktop etc/xdg/undora
+undora-desktop usr/bin/undora
+undora-desktop usr/bin/undora-desktop
+undora-desktop usr/bin/undora-leave
+undora-desktop usr/bin/undora-lock
+undora-desktop usr/bin/undora-notify
+undora-desktop usr/bin/undora-session
+undora-desktop usr/lib/systemd/user/mako.service.d
+undora-desktop usr/lib/undora
+undora-desktop usr/libexec/undora-idle
+undora-desktop usr/libexec/undora-keyboard
+undora-desktop usr/share/backgrounds/undora
+undora-desktop usr/share/doc/undora-desktop
+undora-desktop usr/share/glib-2.0/schemas/90_undora.gschema.override
+undora-desktop usr/share/icons
+undora-desktop usr/share/sounds
+undora-desktop usr/share/themes
+undora-desktop usr/share/undora/applications
+undora-desktop usr/share/undora/icons
+undora-desktop usr/share/undora/logo
+undora-desktop usr/share/undora/message-icons
+undora-desktop usr/share/undora/notices
+undora-desktop usr/share/undora/papers
+undora-desktop usr/share/undora/pictures
+undora-desktop usr/share/wayland-sessions
+undora-desktop usr/share/xdg-desktop-portal
+
+undora etc/apt/apt.conf.d
+undora etc/apt/preferences.d
+undora etc/apt/sources.list.d/undora-backports.sources
+undora? etc/apt/sources.list.d/undora.sources
+undora etc/fonts
+undora etc/greetd
+undora etc/initramfs-tools
+undora etc/kernel
+undora etc/kmscon
+undora etc/profile.d
+undora etc/skel
+undora etc/systemd
+undora etc/undora
+# The settings of the desktop, also for programs that run outside of it.
+undora etc/xdg/gtk-3.0
+undora etc/xdg/gtklock
+undora etc/xdg/mimeapps.list
+undora usr/lib/sysctl.d
+undora usr/lib/systemd/logind.conf.d
+undora usr/lib/systemd/resolved.conf.d
+undora usr/lib/systemd/system
+undora usr/lib/systemd/system-preset
+undora usr/lib/systemd/user/undora-ask.path
+undora usr/lib/systemd/user/undora-ask.service
+undora usr/lib/systemd/user/undora-backup.service
+undora usr/lib/systemd/user/undora-level.path
+undora usr/lib/systemd/user/undora-level.service
+undora usr/lib/sysusers.d
+undora usr/lib/tmpfiles.d
+undora usr/lib/udev
+undora usr/libexec/undora-desktop-icons
+undora usr/libexec/undora-with-system
+undora usr/share/applications
+undora usr/share/backgrounds/xfce
+undora usr/share/doc/undora
+undora usr/share/glib-2.0/schemas/91_undora-system.gschema.override
+undora? usr/share/keyrings
+undora usr/share/locale
+undora usr/share/undora/mcp.json
+undora usr/share/undora/system

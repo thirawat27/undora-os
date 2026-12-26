@@ -29,7 +29,7 @@ computer as a whole.
 5. **Release:** real computers and updates
 6. **Final polish:** performance, and then tools that set Undora apart. It begins when stages 1–4 have passed all
    checks, and comes before the release ([details](#final-polish))
-7. **The desktop on its own:** packages with which a plain Debian 13 gets only the desktop. Planned, after everything else
+7. **The desktop on its own:** packages with which a plain Debian 13 gets only the desktop. They are split, but not finished
    ([details](#the-desktop-on-its-own))
 
 On 2026-12-26, stages 1–4 and 6 work in a virtual machine. The way of updates and releases is written
@@ -331,27 +331,28 @@ work, and Rust connects them.
 
 ## The desktop on its own
 
-Planned by the wish of the owner, as the last stage and after everything else: somebody with a plain Debian 13 installs
-only the desktop of Undora, and the rest of the system stays that of Debian. Nothing of it is there yet.
+By the wish of the owner: somebody with a plain Debian 13 installs only the desktop of Undora, and the rest of the system
+stays that of Debian. The packages are split, but no desktop has been started on another Debian yet.
 
-Today one package, `undora` (`image/package`), holds everything. It has to be split:
-
-| Part | What belongs to it |
+| Package | What belongs to it |
 |---|---|
-| Desktop | `undora-desktop`, `undora-session`, `undora-lock`, our labwc in `/usr/lib/undora/labwc`, and the settings in `/etc/xdg` |
-| Look | The themes, icons, mouse pointers, sounds and wallpapers |
-| Tools | The `undora` command and the `undorad` service |
-| The whole system | Restore points on Btrfs with the hook of `apt`, the start of the computer and its way back, the login screen (greetd), the console (kmscon), `/etc/os-release`, the firewall and the settings of the memory |
+| `undora-desktop` | The desktop, our labwc, the session for the login screen, the `undora` command, the look, and the settings of programs in `/etc/xdg/undora` |
+| `undora` | Restore points on Btrfs with the hook of `apt`, the start of the computer and its way back, `undorad`, the login screen (greetd), the console (kmscon), `/etc/os-release`, the firewall and the settings of the memory |
 
-- **Diversions:** `image/package/diverted` moves six files of Debian aside. Those of greetd, kmscon and `os-release`
-  belong to the whole system; those of foot, Thunar and the empty wallpaper of Xfce to the desktop.
-- **`postinst`** writes the identity of the system and turns on services. A package for the desktop must do neither.
-- **`Protected: yes`** in `image/package/control` keeps `apt` from removing Undora. A desktop on a plain Debian must be
-  easy to remove.
-- **Complete `Depends`:** the package names five packages now, because `image/mkosi.conf` installs all others. Each new
-  package has to name what it needs, such as `xfdesktop4`, `mako-notifier`, `zenity` and `wl-clipboard`.
-- **The `undora` command** holds the tools and the restore points in one program. Without Btrfs the tools must still
-  work, and the others must say why they cannot.
+- `image/package/contents` gives each file to one of them.
+- The settings in `/etc/xdg/undora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
+  where `XDG_CURRENT_DESKTOP` is `Undora`.
+- `/usr/share/undora/system` is there only on Undora OS. The session asks for it before it takes Thai as the language.
+- `tools/check-desktop-package.sh` installs the desktop on a plain Debian in a folder, removes it, and compares.
+
+What is still missing:
+
+- **The settings** show pages that need the whole system, such as restore points, AI control and the firewall. Without
+  the file above they must be hidden, and the `undora` command must say why it cannot do these things.
+- **The icons on the desktop** are only there on Undora OS. `xfdesktop` paints the wallpaper of Xfce over ours, unless its
+  file is replaced, and that belongs to the people who use Xfce.
+- **The look of other desktops:** ours writes the theme into the settings of the person, which GNOME reads too.
+- **A test** with the login screens of GNOME and KDE.
 
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a
 trace in the rest of the system.

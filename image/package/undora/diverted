@@ -1,6 +1,4 @@
 /etc/greetd/config.toml
 /etc/kmscon/kmscon.conf
 /etc/os-release
-/etc/xdg/Thunar/uca.xml
-/etc/xdg/foot/foot.ini
 /usr/share/backgrounds/xfce/xfce-x.svg

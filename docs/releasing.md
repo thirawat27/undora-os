@@ -3,8 +3,16 @@
 Installed systems get two kinds of updates through `apt` and the app store, in one step:
 
 - everything from Debian, as before
-- the package `undora`, which holds the desktop, the tools, the look and the settings of Undora OS. It comes from our
-  own `apt` repository on GitHub Pages.
+- two packages from our own `apt` repository on GitHub Pages, always with the same version:
+  - `undora-desktop`: the desktop, the `undora` command, the look, and the settings of our session. It must not change
+    anything for other desktops, because any Debian 13 can have it.
+  - `undora`: the rest, which makes the computer Undora OS: restore points, the start, the login screen, the console, the
+    firewall. `apt` does not remove it by accident.
+
+The list `image/package/contents` says which file belongs to which package. The build fails if a file is in no line or in
+two. When a file moves from one package to the other after a release, the package that gets it needs
+`Replaces: <the other> (<< <this version>)` and the same as `Breaks`. `undora` is protected, and `dpkg` may refuse to
+deconfigure it for a `Breaks`: try such an update with the packages of the last release first.
 
 Every update makes a restore point first. If the system then does not reach the desktop, it goes back by itself.
 

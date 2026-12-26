@@ -4,9 +4,9 @@ set -eu
 
 mkdir -p /efi /.snapshots
 
-# The part of the system that is Undora, in the package that also brings its updates.
-dpkg --install /undora.deb
-rm /undora.deb
+# The part of the system that is Undora, in the packages that also bring its updates.
+dpkg --install /undora-packages/*.deb
+rm -r /undora-packages
 systemctl enable undora-session.service
 systemctl set-default graphical.target
 chmod 440 /etc/sudoers.d/undora-trial

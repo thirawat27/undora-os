@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use std::process::Stdio;
 
 /// Programs the build and every virtual machine need, with their Debian packages.
-const PROGRAMS: [(&str, &str); 3] = [("curl", "curl"), ("mkosi", "mkosi"), ("qemu-img", "qemu-utils")];
+const PROGRAMS: [(&str, &str); 4] =
+    [("curl", "curl"), ("mkosi", "mkosi"), ("qemu-img", "qemu-utils"), ("rsvg-convert", "librsvg2-bin")];
 
 /// Where the image and the caches are, on the Linux side.
 pub struct Paths {
@@ -66,15 +67,32 @@ pub fn require_image(paths: &Paths) -> Result<(), String> {
     })
 }
 
-/// Puts the parts of Undora together, in `$cache/source`: the package `undora` with all that an
-/// update may replace, and the description of the image with the rest.
-fn package_script(paths: &Paths) -> Result<String, String> {
+/// The folders with what cargo builds and makes, as the Linux side sees them.
+struct Parts {
+    programs: String,
+    desktop: String,
+    sounds: String,
+    cursors: String,
+    wallpapers: String,
+}
+
+fn build_parts(arch: &Arch) -> Result<Parts, String> {
+    Ok(Parts {
+        programs: linux::path(&build_programs(arch)?)?,
+        desktop: linux::path(&build_desktop(arch)?)?,
+        sounds: linux::path(&make("sounds")?)?,
+        cursors: linux::path(&make("cursors")?)?,
+        wallpapers: linux::path(&make("wallpapers")?)?,
+    })
+}
+
+/// The packages of Undora: the desktop, which any Debian can have, and the rest of the system.
+const PACKAGES: [&str; 2] = ["undora-desktop", "undora"];
+
+/// Puts the parts of Undora together, in `$cache/source`: the packages with all that an update may
+/// replace, and the description of the image with the rest.
+fn package_script(paths: &Paths, parts: &Parts) -> Result<String, String> {
     let arch = paths.arch;
-    let programs = linux::path(&build_programs(arch)?)?;
-    let desktop = linux::path(&build_desktop(arch)?)?;
-    let sounds = linux::path(&make("sounds")?)?;
-    let cursors = linux::path(&make("cursors")?)?;
-    let wallpapers = linux::path(&make("wallpapers")?)?;
     let assets = linux::path(&project().join("assets"))?;
     let source = linux::path(&project().join("image"))?;
     Ok(format!(
@@ -100,6 +118,8 @@ done
 (cd "$root" && find . -type f -print0) | (cd "$extra" && xargs -0 rm)
 find "$root" "$extra" -type d -empty -delete
 cp -r "$cache/labwc/usr" "$root/"
+mkdir "$root/usr/share/doc/undora-desktop"
+mv "$root/usr/share/doc/undora/labwc" "$root/usr/share/doc/undora-desktop/labwc"
 install -D -m 755 {programs}/undora "$root/usr/bin/undora"
 install -D -m 755 {desktop}/undora-desktop "$root/usr/bin/undora-desktop"
 install -D -m 644 {desktop}/libundora_icons_screen.so "$root/usr/lib/undora/icons-screen.so"
@@ -115,7 +135,10 @@ install -D -m 644 -t "$pointer/cursors" {cursors}/cursors/*
 while read -r name other; do ln -s "$name" "$pointer/cursors/$other"; done < {cursors}/links
 install -D -m 644 -t "$root/usr/share/undora/icons" {assets}/icons/*.svg
 install -D -m 644 -t "$root/usr/share/undora/notices" {assets}/notices/*.svg
-install -D -m 644 {license} "$root/usr/share/doc/undora/copyright"
+for package in {packages}; do
+    install -D -m 644 {license} "$root/usr/share/doc/$package/copyright"
+done
+sh "$parts/generate" "$root"
 # Without the key of the person who publishes Undora there is no place for updates yet.
 if [ -f "$parts/undora-archive-keyring.asc" ]; then
     install -D -m 644 -t "$root/usr/share/keyrings" "$parts/undora-archive-keyring.asc"
@@ -125,36 +148,40 @@ else
 fi
 # For dpkg, a settings file of Debian that was moved aside is one that a person deleted, and it
 # would ask about ours. So ours has a name of its own, and postinst puts a link in the old place.
-grep '^/etc/' "$parts/diverted" | while read -r file; do
+grep '^/etc/' "$parts/undora/diverted" | while read -r file; do
     [ -f "$root$file" ] || continue
     mv "$root$file" "$root$file.undora"
 done
-size=$(du -sk "$root" | cut -f1)
-mkdir "$root/DEBIAN"
-for part in control triggers preinst postinst postrm; do
-    sed -e "/^@DIVERTED@$/{{r $parts/diverted" -e "d}}" -e "s/@VERSION@/{version}/" -e "s/@SIZE@/$size/" \
-        -e "s/@ARCHITECTURE@/{debian}/" -e "s/@LIBRARIES@/{libraries}/" \
-        "$parts/$part" > "$root/DEBIAN/$part"
+rm -rf "$cache/split" "$cache"/undora_*.deb "$cache"/undora-desktop_*.deb
+sh "$parts/split" "$root" "$cache/split"
+for package in {packages}; do
+    root="$cache/split/$package"
+    size=$(du -sk "$root" | cut -f1)
+    mkdir "$root/DEBIAN"
+    for part in "$parts/$package"/*; do
+        [ "${{part##*/}}" != diverted ] || continue
+        sed -e "/^@DIVERTED@$/{{r $parts/undora/diverted" -e "d}}" -e "s/@VERSION@/{version}/" \
+            -e "s/@SIZE@/$size/" -e "s/@ARCHITECTURE@/{debian}/" "$part" > "$root/DEBIAN/${{part##*/}}"
+    done
+    chmod 755 "$root"/DEBIAN/p*
+    (cd "$root" && find etc -type f | sed 's|^|/|' | sort) > "$root/DEBIAN/conffiles"
+    dpkg-deb --root-owner-group -Zxz --build "$root" "$cache/${{package}}_{version}_{debian}.deb"
 done
-chmod 755 "$root"/DEBIAN/p*
-(cd "$root" && find etc -type f | sed 's|^|/|' | sort) > "$root/DEBIAN/conffiles"
-rm -f "$cache"/undora_*.deb
-dpkg-deb --root-owner-group -Zxz --build "$root" "$cache/undora_{version}_{debian}.deb"
-rm -rf "$root"
+rm -rf "$cache/undora" "$cache/split"
 "#,
         cache = quote(&paths.cache),
         license = quote(&linux::path(&project().join("LICENSE"))?),
         source = quote(&source),
-        programs = quote(&programs),
-        desktop = quote(&desktop),
-        sounds = quote(&sounds),
-        cursors = quote(&cursors),
-        wallpapers = quote(&wallpapers),
+        programs = quote(&parts.programs),
+        desktop = quote(&parts.desktop),
+        sounds = quote(&parts.sounds),
+        cursors = quote(&parts.cursors),
+        wallpapers = quote(&parts.wallpapers),
         assets = quote(&assets),
+        packages = PACKAGES.join(" "),
         version = env!("CARGO_PKG_VERSION"),
         mkosi = arch.mkosi,
         debian = arch.debian,
-        libraries = arch.libraries(),
         serial = serial_script(arch),
     ))
 }
@@ -173,13 +200,15 @@ mv "${{getty}}ttyS0.service.d" "${{getty}}{port}.service.d"
     )
 }
 
-/// Builds only the package, which is all that an update needs.
+/// Builds only the packages, which are all that an update needs.
 pub fn package(arch: &'static Arch) -> Result<(), String> {
     check_programs(arch)?;
     check_emulation(arch)?;
     let paths = paths(arch)?;
-    execute(&package_script(&paths)?, "the package was not built")?;
-    println!("built {}/undora_{}_{}.deb", paths.cache, env!("CARGO_PKG_VERSION"), arch.debian);
+    execute(&package_script(&paths, &build_parts(arch)?)?, "the packages were not built")?;
+    for package in PACKAGES {
+        println!("built {}/{package}_{}_{}.deb", paths.cache, env!("CARGO_PKG_VERSION"), arch.debian);
+    }
     Ok(())
 }
 
@@ -192,7 +221,10 @@ pub fn build(release: bool, arch: &'static Arch) -> Result<(), String> {
     let script = format!(
         r#"{package}
 mkdir -p "$cache/{output}"
-cp "$cache/undora_{version}_{debian}.deb" "$extra/undora.deb"
+mkdir "$extra/undora-packages"
+for package in {packages}; do
+    cp "$cache/${{package}}_{version}_{debian}.deb" "$extra/undora-packages/"
+done
 cd "$cache/source"
 # The files of the image would fill the memory of WSL as a cache, up to more than Windows can
 # give: then WSL stops as a whole. The limit counts this cache too.
@@ -202,7 +234,8 @@ $limit mkosi --force --architecture={mkosi} --output-directory="$cache/{output}"
     --package-cache-directory="$cache/packages" --workspace-directory="$cache/work" build
 {after}
 "#,
-        package = package_script(&paths)?,
+        package = package_script(&paths, &build_parts(arch)?)?,
+        packages = PACKAGES.join(" "),
         version = env!("CARGO_PKG_VERSION"),
         debian = arch.debian,
         mkosi = arch.mkosi,

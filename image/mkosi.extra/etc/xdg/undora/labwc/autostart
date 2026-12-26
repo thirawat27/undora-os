@@ -1,5 +1,6 @@
-# Programs that others start, such as the portal, find the screen through this.
-dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE LANG
+# Programs that others start, such as the portal, find the screen through this, and the settings.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE LANG \
+    XDG_CONFIG_DIRS
 # The folders Documents, Pictures and so on, in the language of the first session.
 xdg-user-dirs-update
 # Asks for the password when a program needs more rights.
@@ -11,7 +12,9 @@ xdg-user-dirs-update
 while kill -0 "$LABWC_PID" 2>/dev/null && ! undora-desktop; do sleep 1; done) >/dev/null &
 # The icons on the desktop, over the wallpaper of undora-desktop. The library repairs what
 # Debian's libxfce4windowing 4.20 does with labwc; without it the wallpaper is black.
-(until pgrep -U "$USER" -x undora-desktop >/dev/null; do sleep 0.2; done; sleep 1
+# On another Debian the wallpaper of Xfce would cover ours, and it belongs to Xfce: see
+# image/package/undora/diverted. There the desktop has no icons yet.
+[ ! -e /usr/share/undora/system ] || (until pgrep -U "$USER" -x undora-desktop >/dev/null; do sleep 0.2; done; sleep 1
 /usr/libexec/undora-desktop-icons
 # undora-desktop ends it when the names of the icons need another color, so it always starts again.
 # One that crashes at once, again and again, waits longer each time.
@@ -25,8 +28,6 @@ while kill -0 "$LABWC_PID" 2>/dev/null; do
     fi
     sleep "$pause"
 done) >/dev/null 2>&1 &
-# Opens a window when an AI asks for something. The service of the system may start later.
-systemctl --user start undora-ask.path undora-level.path &
 # Once in a session; a desktop that starts again stays quiet. The sound system needs a moment.
 (sleep 1.5; undora sound service-login) >/dev/null 2>&1 &
 # Messages of programs.
@@ -40,11 +41,5 @@ case $types in *x-kde-passwordManagerHint*) ;; *) exec cliphist -max-items 200 s
 /usr/libexec/undora-idle &
 # Typing Chinese, Japanese or Korean, for those who have set it up.
 [ ! -r "$HOME/.config/fcitx5/profile" ] || ! command -v fcitx5 >/dev/null || fcitx5 -d >/dev/null 2>&1
-# Says so if an update did not start and the computer went back.
-[ ! -r /run/undora-fallback ] || undora boot tell >/dev/null 2>&1 &
-# After the installation: the programs and settings of an earlier computer, if there were any.
-[ ! -e "$HOME/.config/undora/take-over" ] || (sleep 4; undora state first-session) >/dev/null 2>&1 &
-# Tells a guest that nothing stays.
-[ "$USER" != undora-guest ] || (sleep 3; undora guest hello) >/dev/null 2>&1 &
-# A disk for backups that was plugged in before the login.
-systemctl --user start --no-block undora-backup.service
+# What belongs to Undora OS and not to the desktop alone.
+[ ! -x /usr/libexec/undora-with-system ] || /usr/libexec/undora-with-system
