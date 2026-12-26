@@ -90,7 +90,11 @@ fn read_messages(answer: &[u8]) -> Vec<Message> {
         let text = ["<b>", "</b>", "<i>", "</i>", "<u>", "</u>"]
             .iter()
             .fold(text.to_string(), |text, mark| text.replace(mark, ""));
-        let text = text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+        // The sign for `&` comes last, or it would make new ones.
+        let text =
+            [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&#39;", "'"), ("&amp;", "&")]
+                .iter()
+                .fold(text, |text, (code, sign)| text.replace(code, sign));
         text.split_whitespace().collect::<Vec<_>>().join(" ")
     };
     messages
@@ -118,11 +122,14 @@ mod tests {
     #[test]
     fn messages_are_read() {
         let answer = r#"{"type":"aa{sv}","data":[[
-            {"summary":{"type":"s","data":"สำรองแล้ว"},"body":{"type":"s","data":"<b>2</b>\nfiles &amp; more"}},
+            {"summary":{"type":"s","data":"สำรองแล้ว"},"body":{"type":"s","data":"<b>2</b>\nfiles &amp; more &quot;it&apos;s&#39;&quot; &amp;lt;"}},
             {"summary":{"type":"s","data":"Second"}}]]}"#;
         let messages = read_messages(answer.as_bytes());
         assert_eq!(messages.len(), 2);
-        assert_eq!((messages[0].title.as_str(), messages[0].text.as_str()), ("สำรองแล้ว", "2 files & more"));
+        assert_eq!(
+            (messages[0].title.as_str(), messages[0].text.as_str()),
+            ("สำรองแล้ว", "2 files & more \"it's'\" &lt;")
+        );
         assert_eq!((messages[1].title.as_str(), messages[1].text.as_str()), ("Second", ""));
         assert!(read_messages(b"").is_empty());
         assert!(read_messages(b"[]").is_empty());
