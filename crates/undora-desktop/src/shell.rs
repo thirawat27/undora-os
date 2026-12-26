@@ -145,6 +145,8 @@ pub struct Shell {
     pub wishes: Vec<Wish>,
     pub open: Option<View>,
     pub dark: bool,
+    /// Whether the rest of Undora OS is there, and not only its desktop on another Debian.
+    whole: bool,
     pub language: Language,
     /// The size of the screen, in points.
     pub screen: (u32, u32),
@@ -271,6 +273,7 @@ impl Shell {
         let mut shell = Self {
             language: Language::of_session(),
             dark: look::is_dark(),
+            whole: crate::system::is_whole(),
             still: settings::is_still(),
             contrast: settings::is_strong(),
             style: Style::read(),

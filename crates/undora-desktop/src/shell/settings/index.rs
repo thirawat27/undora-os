@@ -73,6 +73,24 @@ pub(super) const SECTIONS: [Section; 3] = [
 pub(super) const BELOW: [(Page, Page); 3] =
     [(Page::Keys, Page::Keyboard), (Page::Phones, Page::Connections), (Page::Resources, Page::Storage)];
 
+/// What only the whole system can do, by the names of the pages and rows. The desktop alone hides it.
+const OF_THE_SYSTEM: [Word; 14] = [
+    Word::AiPrograms,
+    Word::AiConnect,
+    Word::CopyConnection,
+    Word::AiLevel,
+    Word::StopAi,
+    Word::AutoLogin,
+    Word::Guest,
+    Word::People,
+    Word::Firewall,
+    Word::Security,
+    Word::LidClosed,
+    Word::PowerButton,
+    Word::Tools,
+    Word::Health,
+];
+
 /// What a page changes itself, for the search.
 const INSIDE: [(Page, &[Word]); 22] = [
     (
@@ -271,7 +289,18 @@ impl Shell {
 
     fn is_page_for(&self, (page, _, word): &(Page, &str, Word), wanted: &str) -> bool {
         let inside = INSIDE.iter().find(|(known, _)| known == page).map_or(&[][..], |(_, words)| words);
-        std::iter::once(word).chain(inside).any(|word| self.say(*word).to_lowercase().contains(wanted))
+        let mut words = std::iter::once(word).chain(inside).filter(|word| self.is_there(**word));
+        self.is_there(*word) && words.any(|word| self.say(*word).to_lowercase().contains(wanted))
+    }
+
+    /// Whether this computer has what a page or a row with this name is for.
+    pub(super) fn is_there(&self, word: Word) -> bool {
+        self.whole || !OF_THE_SYSTEM.contains(&word)
+    }
+
+    pub(super) fn has_page(&self, page: Page) -> bool {
+        let mut all = SECTIONS.iter().flat_map(|(_, pages)| pages.iter());
+        all.any(|(known, _, word)| *known == page && self.is_there(*word))
     }
 
     /// The pages for the search of the start menu: the picture and the name of each.

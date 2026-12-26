@@ -380,6 +380,8 @@ impl Shell {
     }
 
     pub(super) fn turn_to(&mut self, page: Page) {
+        // A command can ask for a page that is not there.
+        let page = if self.has_page(page) { page } else { Page::default() };
         (self.settings.page, self.settings.list) = (page, None);
         // Somebody who searches does not have to look for the rest as well.
         self.settings.is_open = !self.settings.search.trim().is_empty();

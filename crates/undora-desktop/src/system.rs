@@ -3,13 +3,22 @@
 
 use crate::shell::{keep, kept, run};
 use crate::style::{PLACES, Style, TILINGS, pointer_theme};
+use crate::words::LANGUAGES;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::LazyLock;
 
 /// What a program answers, in the words that it has for other programs.
 pub fn ask(words: &[&str]) -> Option<String> {
     let output = Command::new(words[0]).args(&words[1..]).env("LC_ALL", "C").output().ok()?;
     output.status.success().then(|| String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// Whether the rest of Undora OS is there, and not only its desktop on another Debian. The package
+/// `undora` brings this file.
+pub fn is_whole() -> bool {
+    static WHOLE: LazyLock<bool> = LazyLock::new(|| Path::new("/usr/share/undora/system").exists());
+    *WHOLE
 }
 
 fn is_done(command: &mut Command) -> bool {
@@ -617,6 +626,21 @@ pub fn is_clock_right() -> bool {
     ask(&["timedatectl", "show", "--property=NTP", "--value"]).is_some_and(|text| text.trim() == "yes")
 }
 
+// ---- Languages
+
+/// The places in `LANGUAGES` of those that the system has built. The list of the languages needs it
+/// where there is only the desktop: Undora OS has them all.
+#[cfg_attr(not(test), expect(dead_code, reason = "the page of the languages does not ask yet"))]
+pub fn languages() -> Vec<usize> {
+    read_languages(&ask(&["locale", "-a"]).unwrap_or_default())
+}
+
+/// `locale` writes `th_TH.utf8` for `th_TH.UTF-8`.
+fn read_languages(text: &str) -> Vec<usize> {
+    let is_built = |name: &str| text.lines().any(|line| line.trim() == name.replace(".UTF-8", ".utf8"));
+    (0..LANGUAGES.len()).filter(|index| is_built(LANGUAGES[*index].0)).collect()
+}
+
 // ---- Programs
 
 /// What people open, and the kinds of files that belong to it. The first one tells who does it now.
@@ -948,6 +972,13 @@ mod tests {
             ara             Arabic\n  custom          A user-defined custom Layout\n\n! variant\n  chr us: Cherokee\n";
         let names = [("ara", "Arabic"), ("us", "English (US)")];
         assert_eq!(read_layouts(text), names.map(|(a, b)| (a.to_string(), b.to_string())));
+    }
+
+    #[test]
+    fn only_languages_of_the_system_are_known() {
+        assert_eq!(read_languages("C\nC.utf8\nde_AT.utf8\nen_US.utf8\nPOSIX\nth_TH.utf8\n"), [0, 1]);
+        assert!(read_languages("").is_empty());
+        assert!(languages().iter().all(|index| *index < LANGUAGES.len()));
     }
 
     #[test]

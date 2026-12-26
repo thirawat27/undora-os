@@ -92,7 +92,14 @@ impl Shell {
             return self.form_cards(act);
         }
         let mut cards = Vec::new();
-        let mut card = |rows: Vec<Row>, note: Option<Word>| cards.push(Card { rows, note });
+        let mut card = |mut rows: Vec<Row>, note: Option<Word>| {
+            let count = rows.len();
+            rows.retain(|row| self.has_row(row));
+            // Nothing is left to say about rows that are not there.
+            if !rows.is_empty() || count == 0 {
+                cards.push(Card { rows, note });
+            }
+        };
         match self.settings.page {
             Page::Look => self.look_page(&mut card),
             Page::Desk => self.desk_page(&mut card),
@@ -120,6 +127,14 @@ impl Shell {
             Page::About => self.about_page(&mut card),
         }
         cards
+    }
+
+    fn has_row(&self, row: &Row) -> bool {
+        match row {
+            Row::Switch(word, ..) | Row::Pick(word, ..) => self.is_there(*word),
+            Row::Door(door) => self.is_there(PAGES[*door].1),
+            _ => true,
+        }
     }
 
     fn look_page(&self, card: Add) {
@@ -720,8 +735,8 @@ fn part((used, all): (u64, u64)) -> f32 {
 mod tests {
     use super::*;
 
-    fn all_rows() -> Vec<Row> {
-        let mut shell = Shell { language: Language::new(0), ..Default::default() };
+    fn all_rows(whole: bool) -> Vec<Row> {
+        let mut shell = Shell { language: Language::new(0), whole, ..Default::default() };
         shell.settings.phones = Some(true);
         shell.settings.ai = true;
         shell.style.picture = Some("/a.png".into());
@@ -737,7 +752,7 @@ mod tests {
 
     #[test]
     fn a_page_begins_with_what_most_people_come_for() {
-        let mut shell = Shell { language: Language::new(0), ..Default::default() };
+        let mut shell = Shell { language: Language::new(0), whole: true, ..Default::default() };
         let count = |shell: &Shell| shell.cards().iter().map(|card| card.rows.len()).sum::<usize>();
         for (page, ..) in SECTIONS.iter().flat_map(|(_, pages)| pages.iter()) {
             shell.turn_to(*page);
@@ -776,7 +791,7 @@ mod tests {
 
     #[test]
     fn every_program_has_a_page() {
-        let doors: Vec<usize> = all_rows()
+        let doors: Vec<usize> = all_rows(true)
             .iter()
             .filter_map(|row| if let Row::Door(door) = row { Some(*door) } else { None })
             .collect();
@@ -787,14 +802,56 @@ mod tests {
     }
 
     #[test]
+    fn the_desktop_alone_hides_what_needs_the_system() {
+        let mut shell = Shell { language: Language::new(0), ..Default::default() };
+        let names = |rows: &[Row]| -> Vec<Word> {
+            let name = |row: &Row| match row {
+                Row::Switch(word, ..) | Row::Pick(word, ..) => Some(*word),
+                Row::Door(door) => Some(PAGES[*door].1),
+                _ => None,
+            };
+            rows.iter().filter_map(name).collect()
+        };
+        let (alone, whole) = (names(&all_rows(false)), names(&all_rows(true)));
+        let mut hidden: Vec<Word> = whole.into_iter().filter(|word| !alone.contains(word)).collect();
+        hidden.dedup();
+        let wanted = [
+            Word::PowerButton,
+            Word::Tools,
+            Word::AutoLogin,
+            Word::People,
+            Word::Guest,
+            Word::Firewall,
+            Word::Security,
+            Word::AiConnect,
+            Word::AiLevel,
+        ];
+        assert_eq!(hidden.iter().filter(|word| !wanted.contains(word)).collect::<Vec<_>>(), [&Word::Health]);
+        assert!(wanted.iter().all(|word| hidden.contains(word)));
+        assert!(alone.contains(&Word::ChangePassword) && alone.contains(&Word::MyPicture));
+        // The search finds none of them, and still everything else.
+        for text in ["guest", "firewall", "ai programs", "lid", "power button", "without a password"] {
+            shell.whole = true;
+            let all = shell.pages_for(text).len();
+            shell.whole = false;
+            assert!(shell.pages_for(text).len() < all, "{text}");
+        }
+        assert!(shell.pages_for("").iter().all(|(page, ..)| *page != Page::Ai));
+        assert_eq!(shell.pages_for("time zone").len(), 1);
+        // A command cannot open the page either.
+        shell.turn_to(Page::Ai);
+        assert!(shell.settings.is_at(Page::Look));
+    }
+
+    #[test]
     fn everything_can_be_found() {
-        let shell = Shell::default();
+        let shell = Shell { whole: true, ..Default::default() };
         let found = |text: &str| shell.pages_for(text).iter().map(|(page, ..)| *page).collect::<Vec<_>>();
         assert_eq!(found("time zone"), [Page::Time]);
         assert_eq!(found("mirror"), [Page::Display]);
         assert!(found("no such thing").is_empty());
         // Every switch and every choice, by its own name.
-        for row in all_rows() {
+        for row in all_rows(true) {
             if let Row::Switch(word, ..)
             | Row::Pick(word, ..)
             | Row::Slide(word, ..)
