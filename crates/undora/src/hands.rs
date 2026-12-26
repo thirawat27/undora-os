@@ -448,7 +448,7 @@ impl Deed {
                     return Err("text is missing".to_string());
                 }
                 let how =
-                    run(&["notify-send", "--app-name=AI", "--icon=undora", "--", "AI", &no_markup(&text)]);
+                    run(&["notify-send", "--app-name=AI", "--icon=undora-ai", "--", "AI", &no_markup(&text)]);
                 Deed::new(Word::DoLook, "", how)
             }
             "open_app" => {

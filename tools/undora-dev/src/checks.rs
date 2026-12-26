@@ -705,6 +705,11 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     ] {
         expect(machine.run(command).is_err(), || format!("this was done: {command}"))?;
     }
+    // Terminals speak English on a Thai system, but not the desktop, which greetd starts by this file.
+    let speaks = machine.run(
+        r#"for sh in "dash -c" "bash -ic"; do env -i LANG=th_TH.UTF-8 $sh '. /etc/profile.d/undora-language.sh; echo "[$LC_MESSAGES]"' 2> /dev/null; done"#,
+    )?;
+    expect(speaks.split_whitespace().eq(["[]", "[en_US.UTF-8]"]), || speaks.clone())?;
     // The desktop has its own fourteen, and each of them is built.
     let missing = machine.run("grep -vc '^#' /etc/locale.gen; locale -a | grep -ci utf8")?;
     expect(missing.split_whitespace().next() == Some("14"), || format!("built: {missing}"))?;

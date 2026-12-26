@@ -8,7 +8,8 @@ from=/var/lib/undora/from
 rm -rf "$from"
 if [ "${1:-}" = --text ]; then
     status=0
-    /usr/libexec/undora-install-text "$source" || status=$?
+    # What it mounts stays its own: services of this system would hold the new disk open.
+    unshare --mount /usr/libexec/undora-install-text "$source" || status=$?
     umount "$source" || true
     exit "$status"
 fi

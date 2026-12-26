@@ -209,7 +209,7 @@ pub fn end(arguments: &Value) -> Result<String, String> {
     let result = plain(arguments["result"].as_str().unwrap_or_default(), 600);
     let text = if result.is_empty() { &task.goal } else { &result };
     let words =
-        ["--app-name=AI", "--icon=undora", "--", Word::TaskDone.say(), &crate::hands::no_markup(text)];
+        ["--app-name=AI", "--icon=undora-ai", "--", Word::TaskDone.say(), &crate::hands::no_markup(text)];
     output_for_person("notify-send", &words).map(|_| "the person was told".to_string())
 }
 

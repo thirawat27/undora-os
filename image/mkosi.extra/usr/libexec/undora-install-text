@@ -7,14 +7,26 @@ mapper=undora-new
 least=16 # GB, as in the settings of Calamares
 
 say() { printf '%s\n' "$*"; }
+# Runs a command, and shows what it said only if it fails.
+quiet() { "$@" > /run/undora/install.log 2>&1 || { cat /run/undora/install.log >&2; return 1; }; }
 stop() { say "$*" >&2; exit 1; }
 
+ended='
+Nothing was changed.'
 # ask <question> <answer for Enter alone>: the answer is in $answer.
 ask() {
     if [ -n "$2" ]; then printf '%s [%s]: ' "$1" "$2"; else printf '%s: ' "$1"; fi
-    IFS= read -r answer || stop "
-Nothing was changed."
+    IFS= read -r answer || stop "$ended"
     [ -n "$answer" ] || answer=$2
+}
+
+# choose <question> <answer for Enter alone> <the other answer>: nothing else is taken for one of them.
+choose() {
+    while :; do
+        ask "$1 ($2/$3)" "$2"
+        case $answer in "$2" | "$3") return 0 ;; esac
+        say "Type $2 or $3."
+    done
 }
 
 # ask_secret <question> <least length>: asks twice, and shows nothing.
@@ -22,16 +34,14 @@ ask_secret() {
     while :; do
         printf '%s: ' "$1"
         stty -echo 2>/dev/null || true
-        IFS= read -r answer || stop "
-Nothing was changed."
+        IFS= read -r answer || stop "$ended"
         printf '\nOnce more: '
-        IFS= read -r again || stop "
-Nothing was changed."
+        IFS= read -r again || stop "$ended"
         stty echo 2>/dev/null || true
         say
         if [ "$answer" != "$again" ]; then say "The two are not the same."
         elif [ "$(printf %s "$answer" | LC_ALL=C.UTF-8 wc -m)" -lt "$2" ]; then say "It needs at least $2 characters."
-        else return; fi
+        else return 0; fi
     done
 }
 
@@ -123,9 +133,9 @@ while :; do
 done
 chosen=$(identity "$disk")
 say
-ask "Encrypt the disk? Without the password nobody can read it, not even you (yes/no)" "no"
+choose "Encrypt the disk? Without the password nobody can read it, not even you" no yes
 secret=
-case $answer in y | Y | yes | Yes | YES)
+case $answer in yes)
     say "This password is shown, so that you see what the keys write. When the computer starts, the keyboard is: ${layout%%,*}"
     while :; do
         ask "Password of the disk, with letters, digits and signs of English" ""
@@ -157,8 +167,8 @@ while :; do
     [ "${#host}" -gt 63 ] || ! say "$host" | grep -qxE '[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?' || break
     say "Only letters, digits and -."
 done
-ask "Start with the desktop, or with the terminal only (desktop/terminal)" "desktop"
-case $answer in t* | T*) start=terminal ;; *) start=desktop ;; esac
+choose "Start with the desktop, or with the terminal only" desktop terminal
+start=$answer
 
 say
 say "  Language   $language"
@@ -236,7 +246,7 @@ mkdir -p "$target/etc/default"
 say "LANG=$language" > "$target/etc/default/locale"
 if ! grep -qx "$language UTF-8" "$target/etc/locale.gen"; then
     say "$language UTF-8" >> "$target/etc/locale.gen"
-    chroot "$target" locale-gen --keep-existing >/dev/null
+    quiet chroot "$target" locale-gen --keep-existing
 fi
 cat > "$target/etc/default/keyboard" <<END
 XKBMODEL=pc105
@@ -247,7 +257,7 @@ BACKSPACE=guess
 END
 
 say "[4/5] Making the account"
-chroot "$target" /usr/libexec/undora-setup prepare
+quiet chroot "$target" /usr/libexec/undora-setup prepare
 # The groups are those of users.conf of Calamares.
 chroot "$target" useradd --create-home --shell /bin/bash --comment "$full" \
     --groups users,sudo,audio,video,lpadmin,netdev,bluetooth,plugdev "$login"
@@ -263,10 +273,12 @@ END
 [ "$start" != terminal ] || chroot "$target" systemctl --quiet set-default multi-user.target
 
 say "[5/5] Making the computer start Undora OS"
-chroot "$target" /usr/libexec/undora-setup finish
+quiet chroot "$target" /usr/libexec/undora-setup finish
 sync
 umount --recursive "$target"
 [ -z "$secret" ] || cryptsetup close "$mapper"
-begun=
+begun= ended=
 say
-say "Undora OS is installed. Take out the stick and start again with: systemctl reboot"
+say "Undora OS is installed. Take out the stick when the screen goes dark."
+choose "Start again now?" yes no
+case $answer in yes) systemctl reboot ;; *) say "Later: systemctl reboot" ;; esac
