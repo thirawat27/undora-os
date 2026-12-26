@@ -73,7 +73,8 @@ Usage: undora <command>
   people remove <name>            takes an account away; the files stay
   auto-login on <name> | off      lets somebody in without a password after the start
   button lid | power <action>     what the lid and the power button do: suspend, lock, poweroff, ignore
-  language                        lists all languages of Debian; --window chooses one
+  language                        lists all languages of Debian
+  language use <name>             speaks one after the next login
   language add <name>             builds one, with the words of the programs, such as: he_IL.UTF-8
   firewall [on | off]             shows the firewall, or turns it on or off
   firewall open | close <port>    lets the network reach a port, such as 22/tcp, or stops that
@@ -223,7 +224,7 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["diary", "--window"] => tools::or_tell(diary::window()),
         ["doctor"] => Ok(doctor::report()),
         ["language"] => language::list(),
-        ["language", "--window"] => tools::or_tell(language::window()),
+        ["language", "use", name] => tools::or_tell(language::choose(name)),
         ["language", "add", name] => language::add(name),
         ["firewall"] => Ok(firewall::report()),
         ["firewall", "on"] => firewall::turn(true),

@@ -12,6 +12,28 @@ const LONGEST: f32 = 240.0;
 const NEVER: f32 = 0.985;
 
 impl Shell {
+    /// First come those of the desktop, then all others of Debian.
+    fn choose_language(&mut self, index: usize) {
+        if index >= LANGUAGES.len() {
+            if let Some((locale, ..)) = self.settings.languages.get(index - LANGUAGES.len()) {
+                run(&["undora", "language", "use", locale]);
+            }
+            return;
+        }
+        self.worker.ask(
+            "language",
+            move || Language::new(index),
+            |shell, language| {
+                shell.language = language;
+                shell.follow_calendar();
+                shell.read_apps();
+                remember_language(shell.language.locale());
+                // Chinese, Japanese and Korean need more than a keyboard.
+                run(&["undora", "input", shell.language.code()]);
+            },
+        );
+    }
+
     /// Does what a row is for, with the place of what was chosen.
     pub(in crate::shell) fn act(&mut self, act: Act, index: usize) {
         if let Some(on) = self.style_switch(act) {
@@ -120,6 +142,7 @@ impl Shell {
                     self.later(act);
                 }
             }
+            Act::Language => self.choose_language(index),
             Act::Tiling => {
                 self.style.tiling = index;
                 self.later(act);
@@ -534,6 +557,11 @@ fn idle_minutes(place: f32) -> u32 {
 
 pub(super) fn idle_place(minutes: u32) -> f32 {
     if minutes == 0 { 1.0 } else { (minutes as f32 / LONGEST).sqrt().min(1.0) * NEVER }
+}
+
+/// Programs speak the new language after the next login.
+fn remember_language(locale: &str) {
+    keep("language", &format!("{locale}\n"));
 }
 
 #[cfg(test)]

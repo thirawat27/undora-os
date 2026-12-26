@@ -107,6 +107,21 @@ impl Shell {
                     })
                     .collect()
             }
+            Act::Language => {
+                let foreign = self.language.is_foreign();
+                let ours = LANGUAGES.iter().zip(IN_ENGLISH).enumerate();
+                let ours = ours.map(|(index, ((locale, name), english))| {
+                    let on = !foreign && index == self.language.index;
+                    let look = Look::Letters(locale[..2].to_uppercase());
+                    Choice::new(name.to_string(), on).with(look, english)
+                });
+                let others = own.languages.iter().map(|(locale, name, english)| {
+                    let code = locale.split(['_', '.', '@']).next().unwrap_or_default();
+                    let on = foreign && locale == self.language.locale();
+                    Choice::new(name.clone(), on).with(Look::Letters(code.to_uppercase()), english)
+                });
+                ours.chain(others).collect()
+            }
             Act::Startup => self.apps.iter().map(|app| program(app, own.startup.contains(&app.id))).collect(),
             Act::Key(index) => {
                 let now = &own.hands.keys[index];
@@ -129,16 +144,27 @@ impl Shell {
         }
     }
 
+    /// The list on the screen. The languages are a page that is nothing else.
+    pub(super) fn open_list(&self) -> Option<Act> {
+        self.settings.list.or((self.settings.page == Page::Language).then_some(Act::Language))
+    }
+
     /// Puts the choices together when a list opens. Reading the names of all places at every picture
     /// would be too much; one that opens again reads them anew, because they may have changed.
     pub(super) fn follow_list(&mut self) {
-        let now = self.settings.list.map(|act| (act, self.language.index, self.settings.screen));
-        if std::mem::replace(&mut self.settings.listed, now) == now {
+        let now = self.open_list().map(|act| (act, self.language.index, self.settings.screen));
+        let before = std::mem::replace(&mut self.settings.listed, now);
+        if before == now {
             return;
         }
         self.choices_now = now.map_or(Vec::new(), |(act, ..)| self.offers(act));
         self.settings.order = in_order(&self.choices_now);
-        self.settings.filter.clear();
+        // One that only reads its choices anew keeps what somebody types.
+        let act = |list: Option<(Act, usize, usize)>| list.map(|(act, ..)| act);
+        if act(before) != act(now) {
+            self.settings.filter.clear();
+            self.settings.is_new = true;
+        }
     }
 
     pub(super) fn show_list(&mut self, ui: &mut Ui, area: Rect, act: Act) {
@@ -149,9 +175,18 @@ impl Shell {
             ui.at(Id::new("filter"), place, |ui| {
                 ui.surface.glass = true;
                 let field = TextField::new(hint, &mut self.settings.filter).search().width(place.width());
-                ui.add(field)
+                let field = ui.add(field);
+                if std::mem::take(&mut self.settings.is_new) {
+                    ui.ctx.set_focus(Some(field.id));
+                }
             });
             area.min.y += 48.0;
+        }
+        if act == Act::Language {
+            let note = rect(area.min.x, area.max.y - 34.0, area.width(), 34.0);
+            let quiet = ui.surface.secondary();
+            self.write(ui, note, self.say(Word::AfterLogin), TextStyle::new(12.0).max_lines(2), quiet);
+            area.max.y = note.min.y - 6.0;
         }
         let wanted = self.settings.filter.trim().to_lowercase();
         let (order, first) = self.settings.order.clone();

@@ -36,7 +36,12 @@ impl Shell {
                     }
                 });
             }
-            Page::Bar | Page::Language | Page::Connections | Page::Care => {}
+            Page::Language => self.worker.ask("languages", more_languages, |shell, languages| {
+                if shell.settings.languages != languages {
+                    (shell.settings.languages, shell.settings.listed) = (languages, None);
+                }
+            }),
+            Page::Bar | Page::Connections | Page::Care => {}
             Page::Desk => {
                 return asked(self, page, system::icons, |shell, icons| shell.settings.icons = icons);
             }
@@ -175,6 +180,21 @@ pub(super) fn facts() -> Vec<(Option<Word>, String)> {
     .collect()
 }
 
+/// What Debian has beside the languages of the desktop: the locale, the name, and that in English.
+fn more_languages() -> Vec<(String, String, String)> {
+    let all = std::process::Command::new("undora").arg("language").output();
+    all.map_or(Vec::new(), |all| other_languages(&String::from_utf8_lossy(&all.stdout)))
+}
+
+fn other_languages(text: &str) -> Vec<(String, String, String)> {
+    let lines = text.lines().filter_map(|line| {
+        let (locale, names) = line.split_once('\t')?;
+        let (name, english) = names.split_once('\t')?;
+        Some((locale.to_string(), name.to_string(), english.to_string()))
+    });
+    lines.filter(|(locale, ..)| LANGUAGES.iter().all(|(ours, _)| ours != locale)).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -217,5 +237,12 @@ mod tests {
         assert_eq!(name("processor\t: 0\nCPU part\t: 0xd0b\n"), "");
         assert_eq!(name("Vendor ID:     ARM\n  Model name:  Cortex-A76\n    Model:     1\n"), "Cortex-A76");
         assert_eq!(name("  Model name:  -\n"), "");
+    }
+
+    #[test]
+    fn a_language_of_the_desktop_is_not_offered_twice() {
+        let text = "fa_IR\tفارسی (Iran)\tPersian\nth_TH.UTF-8\tไทย (Thailand)\tThai\nbroken\n";
+        let persian = ("fa_IR".to_string(), "فارسی (Iran)".to_string(), "Persian".to_string());
+        assert_eq!(other_languages(text), [persian]);
     }
 }

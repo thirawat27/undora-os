@@ -289,8 +289,6 @@ pub enum Word {
     CapsLockOn,
     Checking,
     WrongPassword,
-    MoreLanguages,
-    AllOfDebian,
     AfterLogin,
     Messages,
     DoNotDisturb,
@@ -584,8 +582,6 @@ impl Word {
             Self::NothingNew => ["No notifications", "ไม่มีการแจ้งเตือน", "لا إشعارات", "Keine Benachrichtigungen", "Sin notificaciones", "Aucune notification", "Tidak ada notifikasi", "Nessuna notifica", "通知はありません", "알림 없음", "Sem notificações", "Нет уведомлений", "Không có thông báo", "没有通知"],
             Self::Checking => ["Checking…", "กำลังตรวจสอบ…", "جارٍ التحقق…", "Wird geprüft…", "Comprobando…", "Vérification…", "Memeriksa…", "Verifica…", "確認中…", "확인 중…", "Verificando…", "Проверка…", "Đang kiểm tra…", "正在验证…"],
             Self::WrongPassword => ["The password is wrong. Try again.", "รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง", "كلمة المرور غير صحيحة. حاول مرة أخرى.", "Das Passwort ist falsch. Bitte noch einmal.", "La contraseña es incorrecta. Inténtalo de nuevo.", "Mot de passe incorrect. Réessayez.", "Kata sandi salah. Coba lagi.", "Password errata. Riprova.", "パスワードが違います。もう一度入力してください。", "암호가 틀렸습니다. 다시 시도하세요.", "Senha incorreta. Tente de novo.", "Неверный пароль. Попробуйте ещё раз.", "Sai mật khẩu. Hãy thử lại.", "密码错误，请重试。"],
-            Self::MoreLanguages => ["More languages", "ภาษาอื่นๆ", "لغات أخرى", "Weitere Sprachen", "Más idiomas", "Autres langues", "Bahasa lainnya", "Altre lingue", "その他の言語", "다른 언어", "Mais idiomas", "Другие языки", "Ngôn ngữ khác", "更多语言"],
-            Self::AllOfDebian => ["All that Debian has", "ทุกภาษาที่ Debian มี", "كل ما في Debian", "Alle, die Debian hat", "Todos los de Debian", "Toutes celles de Debian", "Semua yang ada di Debian", "Tutte quelle di Debian", "Debian のすべての言語", "Debian의 모든 언어", "Todos os do Debian", "Все языки Debian", "Mọi ngôn ngữ của Debian", "Debian 的所有语言"],
             Self::AfterLogin => ["Apps change after you log in again", "แอปจะเปลี่ยนภาษาหลังเข้าสู่ระบบใหม่", "تتغير التطبيقات بعد تسجيل الدخول مجددا", "Apps wechseln nach erneuter Anmeldung", "Las aplicaciones cambian al iniciar sesión de nuevo", "Les applis changent à la prochaine connexion", "Aplikasi berubah setelah masuk lagi", "Le app cambiano al prossimo accesso", "アプリには次回ログイン後に反映されます", "앱은 다시 로그인하면 바뀝니다", "Os aplicativos mudam no próximo login", "Приложения сменят язык после входа", "Ứng dụng đổi sau khi đăng nhập lại", "重新登录后应用会切换语言"],
             Self::NewWindow => ["New window", "เปิดหน้าต่างใหม่", "نافذة جديدة", "Neues Fenster", "Ventana nueva", "Nouvelle fenêtre", "Jendela baru", "Nuova finestra", "新しいウィンドウ", "새 창", "Nova janela", "Новое окно", "Cửa sổ mới", "新窗口"],
             Self::Pin => ["Keep on the bar", "ปักหมุดบนแถบ", "تثبيت في الشريط", "An Leiste anheften", "Anclar a la barra", "Épingler à la barre", "Sematkan di bilah", "Fissa sulla barra", "バーに固定", "표시줄에 고정", "Fixar na barra", "Закрепить на панели", "Ghim vào thanh", "固定到任务栏"],
@@ -609,8 +605,6 @@ pub struct Language {
     pub index: usize,
     /// Such as `th_TH.UTF-8`, also one that is not in `LANGUAGES`.
     locale: String,
-    /// As its people call it.
-    name: String,
     /// From Monday.
     short_days: Vec<String>,
     days: Vec<String>,
@@ -641,15 +635,10 @@ impl Language {
     }
 
     fn of(index: usize, locale: &str) -> Self {
-        let output =
-            Command::new("locale").args(["-k", "LC_TIME", "LC_ADDRESS"]).env("LC_ALL", locale).output();
+        let output = Command::new("locale").args(["-k", "LC_TIME"]).env("LC_ALL", locale).output();
         let text =
             output.map(|output| String::from_utf8_lossy(&output.stdout).into_owned()).unwrap_or_default();
         let mut language = Self::from_calendar(index, &text);
-        if parts(locale).0 != parts(LANGUAGES[index].0).0 {
-            let name = text.lines().find_map(|line| line.strip_prefix("lang_name=")).unwrap_or_default();
-            language.name = name.trim_matches('"').to_string();
-        }
         language.locale = locale.to_string();
         language
     }
@@ -680,7 +669,6 @@ impl Language {
         Self {
             index,
             locale: LANGUAGES[index].0.to_string(),
-            name: LANGUAGES[index].1.to_string(),
             short_days,
             days,
             short_months: list("abmon", 12, MONTHS),
@@ -708,10 +696,6 @@ impl Language {
     /// Such as `th`.
     pub fn code(&self) -> &str {
         parts(&self.locale).0
-    }
-
-    pub fn name(&self) -> &str {
-        &self.name
     }
 
     /// Whether the words of the desktop are read from the right. In Hebrew they are English.
@@ -816,7 +800,7 @@ mod tests {
         assert_eq!((hebrew.code(), hebrew.keys(), hebrew.say(Word::Close)), ("he", ["he_IL", "he"], "Close"));
         assert!(hebrew.is_foreign() && !hebrew.starts_right());
         let austrian = Language::of(find("de_AT.UTF-8"), "de_AT.UTF-8");
-        assert_eq!((austrian.name(), austrian.locale()), ("Deutsch", "de_AT.UTF-8"));
+        assert_eq!((LANGUAGES[austrian.index].1, austrian.locale()), ("Deutsch", "de_AT.UTF-8"));
         assert!(!austrian.is_foreign());
     }
 

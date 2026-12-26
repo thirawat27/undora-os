@@ -1,4 +1,4 @@
-//! The panel: the switches and the sound. The settings take the list of the languages from here.
+//! The panel: the switches and the sound.
 
 use super::*;
 
@@ -173,77 +173,4 @@ impl Shell {
         self.open = None;
         run(tool);
     }
-
-    pub(super) fn languages(&mut self, ui: &mut Ui, area: Rect) {
-        let (color, quiet) = (ui.surface.text(), ui.surface.secondary());
-        let note = rect(area.min.x, area.max.y - 34.0, area.width(), 34.0);
-        self.write(ui, note, self.say(Word::AfterLogin), TextStyle::new(12.0).max_lines(2), quiet);
-        let list = Rect::from_min_max(area.min, vec2(area.max.x, note.min.y - 6.0));
-        let mut chosen = None;
-        ui.at(Id::new("languages"), list, |ui| {
-            Scroll::vertical().height(list.height()).show(ui, |ui| {
-                const HIGH: f32 = 54.0;
-                // The last place leads to all others.
-                let rows = (LANGUAGES.len() + 1).div_ceil(2);
-                let all = ui.allocate(vec2(ui.available_width(), (HIGH + 6.0) * rows as f32));
-                let width = (all.width() - 10.0) / 2.0;
-                let foreign = self.language.is_foreign();
-                let (more, about) = (self.say(Word::MoreLanguages), self.say(Word::AllOfDebian));
-                let more = if foreign { self.language.name() } else { more };
-                for index in 0..=LANGUAGES.len() {
-                    let (letters, name, small_name) = match LANGUAGES.get(index) {
-                        Some((locale, name)) => {
-                            (locale[..2].to_uppercase(), *name, crate::words::IN_ENGLISH[index])
-                        }
-                        None => ("…".to_string(), more, about),
-                    };
-                    let corner =
-                        all.min + vec2((width + 6.0) * (index % 2) as f32, (HIGH + 6.0) * (index / 2) as f32);
-                    let place = self.turn(all, rect(corner.x, corner.y, width, HIGH));
-                    let r = spot(ui, ("language", index), place, true);
-                    let is_on = if foreign { index == LANGUAGES.len() } else { index == self.language.index };
-                    if is_on {
-                        let (tint, accent) = (self.tint(), ui.ctx.theme.accent);
-                        ui.painter().fill(place, 12.0, tint);
-                        ui.painter().stroke(place.shrink(1.0), 12.0, 2.0, accent);
-                    }
-                    let sign = self.turn(place, rect(place.min.x + 10.0, place.min.y + 12.0, 30.0, 30.0));
-                    let ground = ui.surface.fill();
-                    show_letters(ui, sign, &letters, ground);
-                    let line = |top: f32, height: f32| {
-                        self.turn(place, rect(place.min.x + 50.0, place.min.y + top, width - 60.0, height))
-                    };
-                    let bold = TextStyle::new(13.5).weight(Weight::Bold).max_lines(1);
-                    self.write(ui, line(8.0, 20.0), name, bold, color);
-                    let small = TextStyle::new(11.5).max_lines(1);
-                    self.write(ui, line(28.0, 17.0), small_name, small, quiet);
-                    if r.clicked {
-                        chosen = Some(index);
-                    }
-                }
-            });
-        });
-        if chosen == Some(LANGUAGES.len()) {
-            self.open = None;
-            run(&["undora", "language", "--window"]);
-        } else if let Some(index) = chosen {
-            self.worker.ask(
-                "language",
-                move || Language::new(index),
-                |shell, language| {
-                    shell.language = language;
-                    shell.follow_calendar();
-                    shell.read_apps();
-                    remember_language(shell.language.locale());
-                    // Chinese, Japanese and Korean need more than a keyboard.
-                    run(&["undora", "input", shell.language.code()]);
-                },
-            );
-        }
-    }
-}
-
-/// Programs speak the new language after the next login.
-fn remember_language(locale: &str) {
-    keep("language", &format!("{locale}\n"));
 }

@@ -23,6 +23,7 @@ use super::*;
 use crate::resources;
 use crate::style::{ACCENTS, GROUNDS, POINTERS, Style, TILINGS, fonts, read_color, to_hex, write_color};
 use crate::system::{self, CAPS, CHANGES, Device, Hands, Screen};
+use crate::words::IN_ENGLISH;
 use std::time::Instant;
 
 /// The pages, with the picture of each and the group in which it is.
@@ -151,6 +152,7 @@ pub(super) enum Act {
     Rate,
     Delay,
     Layout,
+    Language,
     Power,
     /// The place in `system::idle`.
     Idle(usize),
@@ -242,6 +244,8 @@ pub(super) struct Settings {
     hands: Hands,
     idle: [u32; 3],
     openers: Vec<(Option<String>, Vec<String>)>,
+    /// Those of Debian in which the desktop itself has no words: the locale, the name, and that in English.
+    languages: Vec<(String, String, String)>,
     startup: Vec<String>,
     pub(super) text_size: u32,
     pub(super) contrast: bool,
@@ -261,6 +265,8 @@ pub(super) struct Settings {
     /// What is searched in an open list, the order of its choices, and how many stand in front.
     filter: String,
     order: (Vec<usize>, usize),
+    /// Whether the list has just opened, and what is typed shall go into its search.
+    is_new: bool,
     /// How large the icons on the desktop are; 0 is hidden.
     icons: usize,
     host: String,
@@ -348,7 +354,7 @@ impl Shell {
         }
         let rest = Rect::from_min_max(vec2(body.min.x, body.min.y + 50.0), body.max);
         self.follow_list();
-        if let Some(act) = self.settings.list {
+        if let Some(act) = self.open_list() {
             if matches!(act, Act::Accent | Act::PointerColor | Act::Ground) {
                 return self.choose_color(ui, rest, act);
             }
@@ -358,9 +364,6 @@ impl Shell {
         }
         if self.settings.read != Some(self.settings.page) {
             return;
-        }
-        if self.settings.page == Page::Language && self.settings.list.is_none() {
-            return self.languages(ui, rest);
         }
         ui.at(Id::new(("page", self.settings.page as usize, self.settings.list.is_some())), rest, |ui| {
             Scroll::vertical().height(rest.height()).show(ui, |ui| self.show_page(ui));

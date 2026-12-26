@@ -166,23 +166,14 @@ fn is_ready(name: &str) -> bool {
         && (parts(name).0 == "en" || !packages(name, &installed.lines().collect::<Vec<_>>()).is_empty())
 }
 
-/// The table for a person, from the menu with the languages.
-pub fn window() -> Result<String, String> {
-    let all = all()?;
-    let row = |it: &Locale| {
-        let own = if it.country.is_empty() { it.own.clone() } else { format!("{} ({})", it.own, it.country) };
-        vec![it.name.clone(), own, it.english.clone()]
-    };
-    let rows: Vec<Vec<String>> = all.iter().map(row).collect();
+/// Takes a language for the one who asks, and first gets what is missing of it.
+pub fn choose(name: &str) -> Result<String, String> {
     let title = Word::Languages.say();
-    let Some(name) = dialog::choose(title, Word::LanguagesAbout.say(), Word::Use.say(), &["", ""], &rows)
-    else {
-        return Ok(String::new());
-    };
+    let all = all()?;
     let it = all.iter().find(|it| it.name == name).ok_or("this language is not known")?;
-    if !is_ready(&name) {
+    if !is_ready(name) {
         let mut wait = dialog::wait(title, &Word::Installing.with(&it.own));
-        let result = with_rights(&["language", "add", &name], b"");
+        let result = with_rights(&["language", "add", name], b"");
         dialog::done(&mut wait);
         match result {
             Ok(Some(())) => {}
@@ -199,7 +190,7 @@ pub fn window() -> Result<String, String> {
         .map_err(|error| format!("{}: {error}", file.display()))?;
     dialog::notify(title, &Word::LanguageLater.with(&it.own));
     // Chinese, Japanese and Korean need more than a keyboard.
-    let _ = start_alone("undora", &["input", &parts(&name).0]);
+    let _ = start_alone("undora", &["input", &parts(name).0]);
     tools::sound("complete");
     Ok(String::new())
 }
