@@ -8,8 +8,8 @@ mod backup;
 mod boot;
 mod daemon;
 mod dialog;
-mod disk;
 mod diary;
+mod disk;
 mod doctor;
 mod files;
 mod firewall;
@@ -32,6 +32,7 @@ mod windows;
 mod words;
 
 use serde_json::json;
+use std::ffi::OsString;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -86,9 +87,11 @@ Usage: undora <command>
   fix-layout <text>               repairs text that was typed with the wrong keyboard layout";
 
 fn main() -> ExitCode {
-    let arguments: Vec<String> = std::env::args().skip(1).collect();
-    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    match command(&arguments) {
+    let result = texts(std::env::args_os().skip(1)).and_then(|arguments| {
+        let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
+        command(&arguments)
+    });
+    match result {
         Ok(text) => {
             if !text.is_empty() {
                 println!("{text}");
@@ -100,6 +103,16 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// The arguments as texts. The name of a file can be other bytes, such as one from an old disk.
+fn texts(arguments: impl Iterator<Item = OsString>) -> Result<Vec<String>, String> {
+    let text = |argument: OsString| {
+        argument.into_string().map_err(|argument| {
+            format!("{}: this name is not valid Unicode; rename it first", argument.display())
+        })
+    };
+    arguments.map(text).collect()
 }
 
 fn command(arguments: &[&str]) -> Result<String, String> {
@@ -159,10 +172,9 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         }
         ["ai", decision @ ("approve" | "deny"), number] => {
             let message = json!({ "number": parse(number)?, "approve": *decision == "approve" });
-            let answer = daemon::send(daemon::DECIDE, &json!({ "list": true }))?;
-            let requests: Vec<String> =
-                answer["requests"].as_array().into_iter().flatten().map(ai::report).collect();
-            Ok(if requests.is_empty() { "nothing is waiting".to_string() } else { requests.join("\n\n") })
+            let answer = daemon::send(daemon::DECIDE, &message)?;
+            // Whoever has said yes, and the window that did it for them, hear that it did not work.
+            if answer["state"] == "failed" { Err(ai::report(&answer)) } else { Ok(ai::report(&answer)) }
         }
         ["ai", "level"] => {
             daemon::send(daemon::ASK, &json!({ "level": true })).map(|answer| ai::level(&answer))
@@ -289,17 +301,13 @@ fn password() -> Result<String, String> {
 fn prompt(status: &str, time: &str, columns: &str) -> String {
     let variable = |name: &str| std::env::var(name).unwrap_or_default();
     let (home, folder, terminal) = (variable("HOME"), variable("PWD"), variable("TERM"));
-    let read = |program: &str, arguments: &[&str]| run::output(program, arguments).unwrap_or_default();
-    let user = read("id", &["-un"]);
     let host = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
-    let clock = read("date", &["+%H:%M"]);
     let facts = prompt::Facts {
-        user: &user,
+        is_root: run::is_root(),
         host: host.trim(),
         folder: &folder,
         home: &home,
         branch: prompt::branch(Path::new(&folder)),
-        time: &clock,
         milliseconds: time.parse().unwrap_or(0),
         status: status.parse().unwrap_or(0),
         columns: columns.parse().unwrap_or(80),
@@ -347,6 +355,19 @@ fn without_settings(words: &[String]) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_name_that_is_no_text_is_an_error() {
+        use std::os::unix::ffi::OsStringExt;
+        let argument = |bytes: &[u8]| std::ffi::OsString::from_vec(bytes.to_vec());
+        assert_eq!(
+            super::texts([argument(b"send"), argument("ก".as_bytes())].into_iter()).unwrap(),
+            ["send", "ก"]
+        );
+        assert!(
+            super::texts([argument(b"a\xff.txt")].into_iter()).unwrap_err().contains("not valid Unicode")
+        );
+    }
+
     #[test]
     fn a_restore_point_names_the_packages() {
         let line = "-q -y -o Undora::By=AI -o DPkg::Lock::Timeout=120 --no-remove install -- sl";
