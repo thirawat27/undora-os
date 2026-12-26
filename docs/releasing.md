@@ -56,6 +56,9 @@ sudo sh tools/make-iso.sh ~/.cache/undora/release/undora.raw ~/undora.iso
 - The start menu has a second entry, "Undora OS without the desktop".
 - `undora.iso.sha256` is written beside it.
 
+The one for ARM64 is made in the same way out of `~/.cache/undora/arm64/release/undora.raw`, best on a computer with ARM64:
+elsewhere it needs `qemu-user-binfmt`, because it installs `live-boot` into a copy of the system.
+
 [Install Undora OS](installing.md) says how to use it.
 
 ## Going back

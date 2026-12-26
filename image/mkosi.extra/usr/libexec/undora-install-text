@@ -175,11 +175,16 @@ ask "Type ${disk#/dev/} to begin" ""
 
 [ "$(identity "$disk")" = "$chosen" ] || stop "$disk is another disk now. Nothing was changed."
 say "[1/5] Preparing the disk"
+# The kind of the partition says for which processor the system is.
+case $(uname -m) in
+aarch64) kind=B921B045-1DF0-41C3-AF44-4C6F280D3FAE ;;
+*) kind=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709 ;;
+esac
 # It refuses, and changes nothing, if something uses the disk.
 sfdisk --quiet --wipe always --wipe-partitions always "$disk" <<END
 label: gpt
 size=1GiB, type=uefi, name="UNDORA-ESP"
-type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, name="undora"
+type=$kind, name="undora"
 END
 begun=1
 udevadm settle
