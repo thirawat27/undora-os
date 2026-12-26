@@ -1,0 +1,23 @@
+Package: undora-desktop
+Version: @VERSION@
+Architecture: @ARCHITECTURE@
+Section: x11
+Priority: optional
+Maintainer: Thirawat27 <96830223+thirawat27@users.noreply.github.com>
+Homepage: https://github.com/thirawat27/undora-os
+Installed-Size: @SIZE@
+Depends: cliphist, dbus-user-session, dconf-gsettings-backend, fontconfig, fonts-noto-core, foot, fuzzel, grim,
+ gsettings-desktop-schemas, gtklock, labwc, libc6, libegl1, libglib2.0-bin, libnotify-bin, libpam-systemd,
+ librsvg2-bin, librsvg2-common, libvulkan1, libwayland-client0, libwlroots-0.18, libxkbcommon0, mako-notifier,
+ mate-polkit, papirus-icon-theme, pipewire-bin, pipewire-pulse, pkexec, procps, slurp, swayidle, thunar,
+ tzdata, wireplumber, wl-clipboard, wlopm, wlr-randr, wtype, xdg-desktop-portal-gtk, xdg-desktop-portal-wlr,
+ xdg-user-dirs, xdg-utils, xfconf, xfdesktop4, xkb-data, xwayland, zenity
+Recommends: 7zip, atril, brightnessctl, celluloid, firefox-esr, fonts-font-awesome, fonts-noto-cjk,
+ fonts-noto-color-emoji, fonts-noto-mono, fonts-powerline, fonts-tlwg-mono-otf, galculator, gammastep,
+ gnome-themes-extra, gvfs, gvfs-backends, mesa-vulkan-drivers, mousepad, network-manager,
+ nm-connection-editor, pavucontrol, power-profiles-daemon, qrencode, qt6-gtk-platformtheme, qt6-wayland,
+ ristretto, tesseract-ocr, thunar-volman, tumbler, wf-recorder, wl-mirror, xarchiver, xfce4-taskmanager
+Suggests: blueman, gnome-software, kdeconnect, simple-scan, system-config-printer
+Description: the desktop of Undora OS
+ A bar, a start menu, settings and tools around labwc, with a look of their own. The login screen
+ offers it as "Undora", beside the desktops that are there already. These stay as they are.

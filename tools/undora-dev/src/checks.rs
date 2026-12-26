@@ -943,13 +943,18 @@ mkdir -m 700 "$work/key"
 export GNUPGHOME="$work/key"
 gpg --batch --quiet --passphrase '' --quick-generate-key 'Undora test' ed25519 sign never
 gpg --batch --armor --export > {folder}/key.asc
-dpkg-deb --raw-extract {cache}/undora_*_{debian}.deb "$work/undora"
-sed -i 's/^Version: .*/Version: 99.0/' "$work/undora/DEBIAN/control"
+for package in undora undora-desktop; do
+    dpkg-deb --raw-extract {cache}/"$package"_*_{debian}.deb "$work/$package"
+    sed -i -e 's/^Version: .*/Version: 99.0/' -e 's/undora-desktop (= [^)]*)/undora-desktop (= 99.0)/' \
+        "$work/$package/DEBIAN/control"
+done
 sed -i 's/VERSION_ID=".*"/VERSION_ID="99.0"/' "$work/undora/DEBIAN/postinst"
-echo '# new' >> "$work/undora/etc/xdg/undora/foot/foot.ini"
-echo '# new' >> "$work/undora/etc/xdg/undora/labwc/autostart"
-dpkg-deb --root-owner-group -Zxz --build "$work/undora" "$work/undora_99.0_{debian}.deb" >/dev/null
-sh {tool} {folder}/good "$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {{ print $10; exit }}')" "$work"/undora_99.0_{debian}.deb
+echo '# new' >> "$work/undora-desktop/etc/xdg/undora/foot/foot.ini"
+echo '# new' >> "$work/undora-desktop/etc/xdg/undora/labwc/autostart"
+for package in undora undora-desktop; do
+    dpkg-deb --root-owner-group -Zxz --build "$work/$package" "$work/${{package}}_99.0_{debian}.deb" >/dev/null
+done
+sh {tool} {folder}/good "$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {{ print $10; exit }}')" "$work"/*_99.0_{debian}.deb
 cp -r {folder}/good {folder}/changed
 echo >> {folder}/changed/dists/trixie/InRelease
 sed -i 's/^Version: .*/Version: 100.0/' {folder}/changed/dists/trixie/main/binary-{debian}/Packages
@@ -984,7 +989,9 @@ rm {folder}/changed/dists/trixie/main/binary-{debian}/Packages.gz"#,
 
     let old = machine.run("dpkg-query -W -f '${Version}' undora")?;
     // What a person changed must survive.
-    machine.run("systemctl disable --now undora-files.timer && echo '# mine' >> /etc/xdg/undora/foot/foot.ini")?;
+    machine.run(
+        "systemctl disable --now undora-files.timer && echo '# mine' >> /etc/xdg/undora/foot/foot.ini",
+    )?;
     // `sed -i` replaces the link by a file of its own.
     machine.run("sed -i '$a# mine' /etc/greetd/config.toml && test ! -L /etc/greetd/config.toml")?;
     machine.run(&source("good"))?;
@@ -994,9 +1001,10 @@ rm {folder}/changed/dists/trixie/main/binary-{debian}/Packages.gz"#,
          -o Dpkg::Options::=--force-confold -y upgrade",
         DOWNLOAD,
     )?;
-    let version = "dpkg-query -W -f '${Version}' undora; . /etc/os-release; echo \" $VERSION_ID\"";
+    let version =
+        "dpkg-query -W -f '${Version}' undora undora-desktop; . /etc/os-release; echo \" $VERSION_ID\"";
     let now = machine.run(version)?;
-    expect(now == "99.0 99.0", || format!("after the update it is {now}"))?;
+    expect(now == "99.099.0 99.0", || format!("after the update it is {now}"))?;
     machine.run("cd /etc/xdg/undora/foot && grep -q '# mine' foot.ini && ! grep -q '# new' foot.ini")?;
     machine.run("grep -q '# mine' /etc/greetd/config.toml")?;
     machine.run("grep -q '# new' /etc/xdg/undora/labwc/autostart && test -z \"$(dpkg --audit)\"")?;
@@ -1005,7 +1013,11 @@ rm {folder}/changed/dists/trixie/main/binary-{debian}/Packages.gz"#,
     })?;
     // Debian's files wait beside those of Undora, and nobody removes the desktop by accident.
     machine.run("test -s /etc/greetd/config.toml.debian && grep -q '^ID=debian' /etc/os-release.debian")?;
-    expect(machine.run("apt-get remove -y undora").is_err(), || "apt removed Undora".to_string())?;
+    for package in ["undora", "undora-desktop"] {
+        expect(machine.run(&format!("apt-get remove -y {package}")).is_err(), || {
+            format!("apt removed {package}")
+        })?;
+    }
 
     let points = machine.run("undora restore-point list")?;
     let point = points

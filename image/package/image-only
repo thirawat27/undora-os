@@ -1,4 +1,4 @@
-# What belongs to the trial system or to one computer, and so not to the package `undora`: an
+# What belongs to the trial system or to one computer, and so not to the packages of Undora: an
 # update would bring it back to installed systems, or undo what the installer wrote there.
 etc/apt/sources.list.d/trixie.sources
 etc/calamares

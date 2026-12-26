@@ -1,34 +1,9 @@
 #!/bin/sh
-# Runs after the files of Undora were unpacked, for the first time or as an update.
+# Runs after the files of Undora OS were unpacked, for the first time or as an update.
 set -eu
-
-# Zenity shows the picture of a message beside the text. The tools use this copy of its layout,
-# where the picture is above it: see crates/undora/src/dialog.rs. It is made again when Zenity
-# is updated, and without it the windows are those of Zenity.
-zenity_layout() {
-    [ -x /usr/bin/zenity ] || return 0
-    mkdir -p /usr/share/undora/zenity
-    gresource extract /usr/bin/zenity /org/gnome/Zenity/zenity.ui | awk '
-        /<object class="GtkBox"/ { box = NR }
-        { line[NR] = $0 }
-        /<object class="GtkImage" id="zenity_(info|question|warning|error)_image"/ { above[box] = 1 }
-        END {
-            for (i = 1; i <= NR; i++) {
-                if (line[i] ~ /id="zenity_(info|question|warning|error)_text"/)
-                    line[i] = line[i] "<property name=\"justify\">center</property>"
-                print line[i] (above[i] ? "<property name=\"orientation\">vertical</property>" : "")
-            }
-        }' > /usr/share/undora/zenity/zenity.new
-    if grep -q zenity_info_image /usr/share/undora/zenity/zenity.new; then
-        mv /usr/share/undora/zenity/zenity.new /usr/share/undora/zenity/zenity.ui
-    else
-        rm -rf /usr/share/undora/zenity
-    fi
-}
 
 case $1 in
 configure) ;;
-triggered) zenity_layout; exit 0 ;;
 *) exit 0 ;;
 esac
 before=${2:-}
@@ -55,8 +30,6 @@ done <<'END'
 END
 
 systemd-sysusers undora.conf
-undora-desktop lock-words /usr/share/locale
-zenity_layout
 if [ -z "$before" ]; then
     echo 'Undora OS' > /etc/issue
     cat > /etc/motd <<'END'

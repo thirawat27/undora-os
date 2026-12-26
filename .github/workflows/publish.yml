@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName' |
-            while read -r tag; do gh release download "$tag" --pattern 'undora_*.deb' --dir packages; done
+            while read -r tag; do gh release download "$tag" --pattern 'undora*.deb' --dir packages; done
           ls -l packages
           # The source code here can be newer than the last release.
           newest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName')
@@ -83,8 +83,9 @@ jobs:
           cp image/package/undora.sources /etc/apt/sources.list.d/
           # What was there before stays in the caches of GitHub for ten minutes.
           for try in $(seq 15); do
-            apt-get update --error-on=any && apt-cache madison undora | grep -F " $version " && exit 0
+            apt-get update --error-on=any && apt-cache madison undora | grep -F " $version " &&
+              apt-cache madison undora-desktop | grep -F " $version " && exit 0
             sleep 60
           done
-          echo "::error::apt does not see undora $version"
+          echo "::error::apt does not see undora and undora-desktop $version"
           exit 1

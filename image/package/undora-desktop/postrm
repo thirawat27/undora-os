@@ -1,8 +1,7 @@
 #!/bin/sh
-# Gives the files of Debian their names back.
+# Leaves nothing behind.
 set -eu
 case $1 in
-# The others: an installation that failed half-way, and a package that takes the place of this one.
 remove | abort-install | disappear)
     # What postinst has made; dpkg removes the rest. The words of the lock may also be those of Debian.
     rm -rf /usr/share/undora/zenity
@@ -10,12 +9,5 @@ remove | abort-install | disappear)
         [ ! -e "$words" ] || dpkg --search "$words" >/dev/null 2>&1 || rm "$words"
         rmdir --parents --ignore-fail-on-non-empty "${words%/*}" 2>/dev/null || true
     done
-    rm -f /etc/os-release
-    while read -r file; do
-        [ ! -L "$file" ] || [ "$(readlink "$file")" != "${file##*/}.undora" ] || rm "$file"
-        dpkg-divert --quiet --package undora --rename --remove "$file"
-    done <<'END'
-@DIVERTED@
-END
     ;;
 esac
