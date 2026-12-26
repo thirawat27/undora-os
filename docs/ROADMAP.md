@@ -356,6 +356,24 @@ What is still missing:
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a
 trace in the rest of the system.
 
+## A newer kernel in version 0.2
+
+Decided by the owner on 2026-12-27, not started: Linux 7.3 from the backports of Debian becomes the main kernel, for newer
+graphics cards, Wi-Fi and laptops, and 6.12 of Debian 13 stays beside it as the spare one in the boot menu. On that day the
+backports had 7.3.8, signed by Debian for Secure Boot.
+
+- **Computers that are installed already** get it with an update: the package `undora` tells `apt` to take the kernel from
+  the backports.
+- **The spare kernel needs its own way to updates.** `linux-image-amd64` follows the newest kernel, and there is no such
+  package for 6.12 alone, so the spare one would stay as old as it is.
+- **The firmware** may have to come from the backports too, and drivers that are built on the computer, such as that of
+  NVIDIA, must be tried with the new kernel.
+- **The EFI partition** has 1 GB for both kernels and those of the restore points. This must be measured.
+- The backports move on to 7.4 and later. All checks run again before each of these steps.
+
+It is done when all checks pass with 7.3, an installed computer has moved to it and back, and the spare kernel starts. If
+7.3 breaks something that cannot be repaired here, 6.12 stays the main one.
+
 ## Not planned
 - A modified kernel, or a new package system in place of `apt`
 - Sharing code or apps with other projects of the owner, except the published Alovira library

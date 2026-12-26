@@ -1182,7 +1182,7 @@ fn accidents(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("test -z \"$(dpkg --audit)\" && test -x /usr/bin/gimp")?;
 
     // A full disk: the settings stay whole, and there is a way out.
-    let settings = "md5sum /home/user/.config/undora/* /etc/passwd /etc/undora/*";
+    let settings = "find /home/user/.config/undora /etc/passwd /etc/undora -type f -exec md5sum {} + | sort";
     let before = machine.run(settings)?;
     let _ = machine.run_for("cat /dev/zero > /home/user/large; sync", DOWNLOAD);
     let _ = machine.run("undora restore-point create on a full disk");
