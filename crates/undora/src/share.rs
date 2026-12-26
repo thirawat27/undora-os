@@ -5,7 +5,7 @@
 
 use crate::dialog;
 use crate::files::readable;
-use crate::run::{self, output};
+use crate::run::{self, filter, output};
 use crate::words::Word;
 use std::fs::File;
 use std::io::{self, Read, Write};
@@ -92,7 +92,8 @@ fn pack(paths: &[&str]) -> Result<PathBuf, String> {
     let archive = cache.join(format!("{name}.zip"));
     let _ = std::fs::remove_file(&archive);
     let target = archive.to_string_lossy().into_owned();
-    let mut words = vec!["a", "-tzip", "-bd", "-y", "--", &target];
+    // A file may be called `a?.txt`, which must not bring `ab.txt` along.
+    let mut words = vec!["a", "-tzip", "-bd", "-y", "-spd", "--", &target];
     words.extend(paths);
     output("7z", &words)?;
     Ok(archive)
@@ -268,20 +269,18 @@ fn is_reachable(address: &IpAddr) -> bool {
 struct Card(Option<PathBuf>);
 
 impl Card {
+    /// The address goes through a pipe: everybody can read the words of a command, and it opens the file.
     fn show(name: &str, address: &str) -> Result<Self, String> {
         let folder =
             std::env::var_os("XDG_RUNTIME_DIR").filter(|_| std::env::var_os("WAYLAND_DISPLAY").is_some());
         let Some(folder) = folder else {
-            println!(
-                "{}\n{address}\n{}",
-                output("qrencode", &["-t", "ANSIUTF8", address])?,
-                Word::OnlyOnce.say()
-            );
+            let code = filter("qrencode", &["-t", "ANSIUTF8"], address.as_bytes())?;
+            println!("{}\n{address}\n{}", String::from_utf8_lossy(&code).trim_end(), Word::OnlyOnce.say());
             return Ok(Self(None));
         };
         let picture = Path::new(&folder).join(format!("undora-send-{}.png", std::process::id()));
         let place = picture.to_string_lossy();
-        output("qrencode", &["-s", "10", "-m", "2", "-o", &place, address])?;
+        filter("qrencode", &["-s", "10", "-m", "2", "-o", &place], address.as_bytes())?;
         let card = Self(Some(picture.clone()));
         let text = format!("{}\n{}\n{}", Word::ScanMe.say(), name, Word::OnlyOnce.say());
         run::output("undora-desktop", &["card", &place, &text])?;
