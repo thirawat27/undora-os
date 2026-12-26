@@ -4,6 +4,8 @@
   <theme>
     <name>Undora</name>
     <icon>Undora</icon>
+    <!-- For a window whose program has none. -->
+    <fallbackAppIcon>undora</fallbackAppIcon>
     <titlebar><layout>icon:iconify,max,close</layout><showTitle>yes</showTitle></titlebar>
     <cornerRadius>12</cornerRadius>
     <dropShadows>yes</dropShadows>
