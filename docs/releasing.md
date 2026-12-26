@@ -68,7 +68,8 @@ Undora, and without it nobody can update them any more.
 2. Push, and wait until CI is green.
 3. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
 4. GitHub runs all checks again, builds the images for amd64 and arm64 and leaves a **draft** with the images, the
-   packages and `SHA256SUMS`. Only the image for amd64 was started and checked; try the other one on a computer with ARM64.
+   packages and `SHA256SUMS`. Only the image for amd64 was started and checked there; try the other one on a computer with
+   ARM64, or at least run `cargo undora test system arm64`, which emulates one.
 5. Try the image. Then publish the draft. Only now do installed systems get the update.
 6. Wait for "Publish updates" under *Actions*. It puts both packages of the last three releases, for both architectures, into
    the repository, signs it, and then asks `apt` on both architectures for the new version. If it fails, repair the cause and

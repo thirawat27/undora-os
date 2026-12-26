@@ -211,8 +211,8 @@ sudo apt install --no-install-recommends ca-certificates curl librsvg2-bin mkosi
 rustup target add x86_64-unknown-linux-musl x86_64-unknown-linux-gnu
 ```
 
-For ARM64 computers with UEFI, the same with other names. This image has not been started yet. It is built best on such
-a computer:
+For ARM64 computers with UEFI, the same with other names. This image was started and checked in an emulated
+computer only, not on a real one. It is built best on such a computer:
 
 ```sh
 sudo apt install --no-install-recommends librsvg2-bin mkosi qemu-system-arm qemu-utils qemu-efi-aarch64 ipxe-qemu
