@@ -1,0 +1,22 @@
+name: Tools
+description: Installs what builds and tests the image, in a container of Debian trixie
+runs:
+  using: composite
+  steps:
+    - name: Make room on the disk
+      shell: bash
+      run: find /unused -mindepth 2 -delete && df -h /
+    - name: Install the tools
+      shell: bash
+      env:
+        ZIG: zig-x86_64-linux-0.16.0
+        ZIG_SHA256: 70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00
+      run: |
+        apt-get install -y --no-install-recommends apt-utils curl gcc gnupg libc6-dev mkosi ovmf \
+          qemu-system-x86 qemu-utils rustup xz-utils
+        rustup toolchain install stable --profile minimal \
+          --target x86_64-unknown-linux-musl --target x86_64-unknown-linux-gnu
+        rustup default stable
+        curl -fsSL -o /tmp/zig.tar.xz "https://ziglang.org/download/0.16.0/$ZIG.tar.xz"
+        echo "$ZIG_SHA256  /tmp/zig.tar.xz" | sha256sum --check
+        tar -xJf /tmp/zig.tar.xz -C /opt && ln -s "/opt/$ZIG/zig" /usr/local/bin/zig

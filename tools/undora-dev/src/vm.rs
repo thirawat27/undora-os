@@ -32,6 +32,15 @@ pub struct Vm {
 impl Vm {
     /// Switches a machine on, with a throwaway copy of the image; `log_in` comes next.
     pub fn start(paths: &Paths, network: bool) -> Result<Vm, String> {
+        Self::start_on(paths, network, MACHINE, "OVMF_VARS_4M.fd")
+    }
+
+    /// The same on a machine with Secure Boot, which knows the keys of Microsoft as most computers do.
+    pub fn start_checked(paths: &Paths) -> Result<Vm, String> {
+        Self::start_on(paths, false, CHECKED_MACHINE, "OVMF_VARS_4M.ms.fd")
+    }
+
+    fn start_on(paths: &Paths, network: bool, machine: &str, memory: &str) -> Result<Vm, String> {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let number = NEXT.fetch_add(1, Ordering::Relaxed);
         let name = format!("undora-test-{}-{number}", std::process::id());
@@ -40,8 +49,8 @@ impl Vm {
         let script = format!(
             "set -e; mkdir -p {dir} {packages}/lists {packages}/archives; cd {dir}
 qemu-img create -q -f qcow2 -b {image} -F raw disk.qcow2
-cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-exec timeout -k 5 {HARD_LIMIT} qemu-system-x86_64 {MACHINE} -name {name} -nic {network} \
+cp /usr/share/OVMF/{memory} vars.fd
+exec timeout -k 5 {HARD_LIMIT} qemu-system-x86_64 {machine} -name {name} -nic {network} \
 -drive if=pflash,format=raw,file=vars.fd -drive if=virtio,format=qcow2,file=disk.qcow2 \
 -virtfs local,path={packages},mount_tag=packages,security_model=none \
 -display none -monitor none -serial stdio",
@@ -221,6 +230,11 @@ impl Drop for Vm {
 /// The options that `run` and `test` share.
 pub const MACHINE: &str = "-machine q35,accel=kvm:tcg -cpu max -smp 2 -m 2048 \
 -device virtio-rng-pci -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd";
+
+/// Only its firmware may write into the memory with the keys.
+const CHECKED_MACHINE: &str = "-machine q35,accel=kvm:tcg,smm=on -cpu max -smp 2 -m 2048 \
+-global driver=cfi.pflash01,property=secure,value=on \
+-device virtio-rng-pci -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd";
 
 /// Boots the image for a person, in this terminal. Changes are thrown away.
 pub fn run(paths: &Paths) -> Result<(), String> {

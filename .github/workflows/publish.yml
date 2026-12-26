@@ -1,0 +1,79 @@
+# After a person has published a release, installed systems get it through apt. A release that is
+# marked as a pre-release stays out of the repository.
+name: Publish updates
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+
+jobs:
+  repository:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      # The three newest ones: enough to go back by one or two versions with apt.
+      - name: Get the packages of the last releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName' |
+            while read -r tag; do gh release download "$tag" --pattern 'undora_*_amd64.deb' --dir packages; done
+          ls -l packages
+      - name: Make and sign the repository
+        env:
+          SIGNING_KEY: ${{ secrets.UNDORA_SIGNING_KEY }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils gnupg
+          export GNUPGHOME=$(mktemp -d)
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          key=$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          sh tools/make-repository.sh "$PWD/site" "$key" packages/*.deb
+          rm -rf "$GNUPGHOME"
+          # Installed systems know only the key in the source code. Another one would lock them out.
+          GNUPGHOME=$(mktemp -d)
+          gpg --batch --import image/package/undora-archive-keyring.asc
+          gpg --batch --verify site/dists/trixie/InRelease
+          cp image/package/undora-archive-keyring.asc site/
+          echo '<!doctype html><title>Undora OS</title><p>The apt repository of <a href="https://github.com/thirawat27/undora-os">Undora OS</a>.' > site/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  # Does what an installed system does, with the repository that everybody sees now.
+  verify:
+    needs: repository
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git
+      - uses: actions/checkout@v7
+      - name: Ask apt for the newest version
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          cp image/package/undora-archive-keyring.asc /usr/share/keyrings/
+          cp image/package/undora.sources /etc/apt/sources.list.d/
+          # What was there before stays in the caches of GitHub for ten minutes.
+          for try in $(seq 15); do
+            apt-get update --error-on=any && apt-cache madison undora | grep -F " $version " && exit 0
+            sleep 60
+          done
+          echo "::error::apt does not see undora $version"
+          exit 1

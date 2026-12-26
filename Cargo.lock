@@ -2787,6 +2787,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "undora-cursors"
+version = "0.1.0"
+
+[[package]]
 name = "undora-desktop"
 version = "0.1.0"
 dependencies = [
@@ -2798,6 +2802,7 @@ dependencies = [
  "serde_json",
  "wayland-backend",
  "wayland-client",
+ "wayland-protocols",
  "wayland-protocols-wlr",
  "xkbcommon-dl",
 ]
@@ -2807,8 +2812,19 @@ name = "undora-dev"
 version = "0.1.0"
 
 [[package]]
+name = "undora-icons-screen"
+version = "0.1.0"
+
+[[package]]
 name = "undora-sounds"
 version = "0.1.0"
+
+[[package]]
+name = "undora-wallpapers"
+version = "0.1.0"
+dependencies = [
+ "png",
+]
 
 [[package]]
 name = "unicode-bidi"

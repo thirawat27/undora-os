@@ -1,0 +1,69 @@
+# Checks every change: first the code, then an image that is built and started in virtual machines.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # release.yml runs the same checks.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the toolchain
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --target x86_64-unknown-linux-musl && rustup default stable
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: code-${{ hashFiles('Cargo.lock') }}
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --exclude undora --locked
+      - run: cargo undora unit
+
+  image:
+    needs: code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    # The image is made with the tools of Debian trixie, whatever the runner is.
+    container:
+      image: debian:trixie
+      options: --privileged --device /dev/kvm --volume /dev:/dev --volume /usr/local/lib/android:/unused/android --volume /usr/share/dotnet:/unused/dotnet
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install git
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/tools
+      - name: Build the image
+        run: cargo undora build
+      # One at a time: each machine takes 2 GB of the 16 GB of the runner, and the times count.
+      - name: Test the image
+        run: |
+          failed=0
+          for check in system kernel rollback offline ai state files fallback tools speed wifi \
+            non-free backup windows guest people icons desktop trial security updates; do
+            echo "::group::$check"
+            cargo undora test "$check" || { failed=1; echo "::error::the check $check failed"; }
+            echo "::endgroup::"
+          done
+          exit "$failed"

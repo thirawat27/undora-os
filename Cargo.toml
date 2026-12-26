@@ -1,8 +1,16 @@
 [workspace]
 resolver = "3"
-members = ["crates/undora", "crates/undora-desktop", "crates/undora-sounds", "tools/undora-dev"]
-# The programs `undora` and `undora-desktop` run on Linux only: `cargo undora unit` tests the first.
-default-members = ["crates/undora-sounds", "tools/undora-dev"]
+members = [
+    "crates/undora",
+    "crates/undora-cursors",
+    "crates/undora-desktop",
+    "crates/undora-icons-screen",
+    "crates/undora-sounds",
+    "crates/undora-wallpapers",
+    "tools/undora-dev",
+]
+# `undora`, `undora-desktop` and `undora-icons-screen` run on Linux only: `cargo undora unit` tests the first.
+default-members = ["crates/undora-cursors", "crates/undora-sounds", "crates/undora-wallpapers", "tools/undora-dev"]
 
 [workspace.package]
 version = "0.1.0"

@@ -11,6 +11,8 @@ const USAGE: &str = "\
 Usage: cargo undora <command>
 
   build         builds the image
+  package       builds the package `undora`, with which installed systems are updated
+  release       builds the image for a USB stick: nobody gets in as root
   unit          runs the tests of the programs that need Linux
   run           boots the image in this terminal; changes are thrown away
   test [name]   boots the image and checks it, or only the checks with this name";
@@ -22,7 +24,9 @@ fn main() -> ExitCode {
     }
     let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
     let result = match arguments[..] {
-        ["build"] => image::build(),
+        ["build"] => image::build(false),
+        ["package"] => image::package(),
+        ["release"] => image::build(true),
         ["unit"] => image::unit_tests(),
         ["exec", program, ref rest @ ..] => linux::execute(program, rest),
         ["run"] => ready().and_then(|paths| vm::run(&paths)),

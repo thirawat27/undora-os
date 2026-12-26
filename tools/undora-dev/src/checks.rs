@@ -1,13 +1,14 @@
 //! The checks an image has to pass, as listed in the design of stage 1.
 
 use crate::image::Paths;
+use crate::linux::{self, quote};
 use crate::vm::Vm;
 use std::time::{Duration, Instant};
 
 type Check = fn(&Paths, &mut Option<Vm>) -> Result<(), String>;
 
 /// Checks do not share a machine, so they run at the same time.
-const CHECKS: [(&str, Check); 10] = [
+const CHECKS: [(&str, Check); 21] = [
     ("system", system),
     ("kernel", kernel),
     ("rollback", rollback),
@@ -18,6 +19,17 @@ const CHECKS: [(&str, Check); 10] = [
     ("fallback", fallback),
     ("tools", tools),
     ("speed", speed),
+    ("wifi", wifi),
+    ("non-free", non_free),
+    ("backup", backup),
+    ("windows", windows),
+    ("guest", guest),
+    ("people", people),
+    ("icons", icons),
+    ("desktop", desktop),
+    ("trial", trial),
+    ("security", security),
+    ("updates", updates),
 ];
 
 const DOWNLOAD: Duration = Duration::from_secs(400);
@@ -250,7 +262,8 @@ fn state(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let diff = machine.run("undora state diff /tmp/state")?;
     expect(diff == "this computer has everything", || diff.clone())?;
 
-    machine.run("apt-get purge -y hello; timedatectl set-timezone UTC; echo two > ~/.config/a/b")?;
+    // A new computer has no lists of packages.
+    machine.run("apt-get purge -y hello; rm -rf /var/lib/apt/lists/*; timedatectl set-timezone UTC; echo two > ~/.config/a/b")?;
     expect(machine.run("echo n | undora state apply /tmp/state").is_err(), || {
         "no was taken as yes".to_string()
     })?;
@@ -419,6 +432,498 @@ fn tools(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     vm.take().unwrap().power_off()
 }
 
+/// Two radios that exist only in the kernel: one makes a network, the other joins it.
+fn wifi(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine
+        .run("modprobe mac80211_hwsim radios=2; until test -d /sys/class/net/wlan1; do sleep 0.2; done")?;
+    machine.run("until nmcli -g GENERAL.STATE device show wlan1 | grep -q '^30'; do sleep 0.5; done")?;
+    let network = |device: &str, name: &str, address: &str, more: &str| {
+        format!(
+            "nmcli connection add type wifi ifname {device} con-name {name} autoconnect no ssid Undora \
+             ipv4.method manual ipv4.addresses {address}/24 ipv6.method disabled wifi-sec.key-mgmt wpa-psk \
+             wifi-sec.psk 'sawasdee' {more}"
+        )
+    };
+    machine.run(&network("wlan0", "place", "10.8.7.1", "802-11-wireless.mode ap 802-11-wireless.band bg"))?;
+    machine.run("nmcli connection up place")?;
+    let seen = machine.run(
+        "for i in 1 2 3 4 5 6 7 8; do nmcli device wifi rescan ifname wlan1 || true; sleep 2; \
+         nmcli -g SSID device wifi list ifname wlan1 | grep -x Undora && break; done",
+    )?;
+    expect(seen.contains("Undora"), || format!("the network was not found: {seen}"))?;
+    machine.run(&network("wlan1", "guest", "10.8.7.2", ""))?;
+    machine.run("nmcli connection up guest")?;
+    let state = machine.run("nmcli -g GENERAL.STATE device show wlan1")?;
+    expect(state.starts_with("100"), || format!("the state is {state}"))?;
+    // A real card needs these files; the radios above do not.
+    machine.run("ls /lib/firmware/iwlwifi-*.ucode* /lib/firmware/rtw89 /lib/firmware/ath11k /lib/firmware/amdgpu > /dev/null")?;
+    vm.take().unwrap().power_off()
+}
+
+/// A backup to a disk with another file system, and what goes wrong with such disks.
+fn backup(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run(
+        "truncate -s 300M /var/tmp/disk && mkfs.vfat -n WORK /var/tmp/disk && mkdir -p /mnt/disk && \
+         mount -o uid=user,gid=user /var/tmp/disk /mnt/disk && echo mine > /mnt/disk/before.txt",
+    )?;
+    let user = |command: &str| format!("su - user -c \"{command}\"");
+    machine.run(&user(
+        "mkdir -p a/[b]; echo one > 'a/[b]/จดหมาย.txt'; echo x > other; mkdir -p .cache; echo no > .cache/x",
+    ))?;
+    expect(machine.run(&user("undora backup now")).is_err(), || "a backup without a disk".to_string())?;
+    expect(machine.run(&user("echo | undora backup use /home/user")).is_err(), || {
+        "the disk of the files themselves was taken".to_string()
+    })?;
+    machine.run(&user("echo 'pass word' | undora backup use /mnt/disk"))?;
+    let mode = machine.run("stat -c %a /home/user/.config/undora/backup")?;
+    expect(mode == "600", || format!("the password has the mode {mode}"))?;
+    machine.run(&user("undora backup now"))?;
+    let list = machine.run(&user("undora backup list"))?;
+    let id = list.split(' ').next().unwrap_or_default().to_string();
+    expect(list.lines().count() == 1 && id.len() == 8, || list.clone())?;
+    expect(machine.run("grep -r one /mnt/disk").is_err(), || "the backup is not encrypted".to_string())?;
+
+    machine.run(&user("echo two > 'a/[b]/จดหมาย.txt'"))?;
+    let part = machine.run(&user(&format!("undora backup restore {id} a")))?;
+    let all = machine.run(&user(&format!("undora backup restore {id}")))?;
+    expect(part != all && part.starts_with("/home/user/"), || format!("{part}, {all}"))?;
+    let contents =
+        machine.run(&format!("cat '/home/user/a/[b]/จดหมาย.txt' '{part}/a/[b]/จดหมาย.txt' '{all}/other'"))?;
+    expect(contents == "two\none\nx", || format!("the files have: {contents}"))?;
+    machine.run(&format!("test ! -e '{part}/other' && test ! -e '{all}/.cache'"))?;
+    expect(machine.run(&user(&format!("undora backup restore {id} ../etc"))).is_err(), || {
+        "a part outside of the home folder".to_string()
+    })?;
+
+    // Another person, or a new computer: only the password opens it, and a wrong one changes nothing.
+    machine.run("rm /home/user/.config/undora/backup")?;
+    expect(machine.run(&user("echo wrong | undora backup use /mnt/disk")).is_err(), || {
+        "a wrong password was taken".to_string()
+    })?;
+    machine.run("test ! -e /home/user/.config/undora/backup")?;
+    machine.run(&user("echo 'pass word' | undora backup use /mnt/disk && undora backup list"))?;
+    // The disk is full: it says so, and what was kept before is still good.
+    machine.run(&user("head -c 400M /dev/urandom > big"))?;
+    expect(machine.run_for(&user("undora backup now"), DOWNLOAD).is_err(), || {
+        "a full disk was no failure".to_string()
+    })?;
+    machine.run("rm /home/user/big")?;
+    machine.run(&user(&format!("undora backup restore {id} other")))?;
+    machine.run("umount /mnt/disk")?;
+    expect(machine.run(&user("undora backup now")).is_err(), || {
+        "a backup to a disk that is gone".to_string()
+    })?;
+    machine.run("mount /var/tmp/disk /mnt/disk && test \"$(cat /mnt/disk/before.txt)\" = mine")?;
+    machine.run(&user("undora backup off"))?;
+    machine.run(
+        "systemctl cat user@60000.service > /dev/null; test -e /usr/lib/systemd/user/undora-backup.service",
+    )?;
+    vm.take().unwrap().power_off()
+}
+
+/// A folder that looks like the disk of Windows. The windows of the tool are tried by hand.
+fn windows(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    let none = machine.run("lsblk -rno FSTYPE | grep -c ntfs || true")?;
+    expect(none == "0", || format!("{none} disks with Windows in an empty machine"))?;
+    // The driver is there and reads only. Without it nothing can be brought over.
+    machine.run(
+        "modprobe ntfs3 && grep -qw ntfs3 /proc/filesystems && command -v rsync udisksctl xdg-user-dir",
+    )?;
+    vm.take().unwrap().power_off()
+}
+
+/// A guest gets in without a password and leaves nothing behind.
+fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    let home = "/var/lib/undora/guest";
+    expect(machine.run("su user -c 'undora guest on'").is_err(), || {
+        "a person without rights did it".to_string()
+    })?;
+    machine.run("chmod 755 /home/user")?;
+    expect(machine.run("undora guest on").is_err(), || {
+        "a home that others can read was accepted".to_string()
+    })?;
+    machine.run("chmod 700 /home/user; echo secret > /home/user/secret; undora guest on; undora guest on")?;
+    let groups = machine.run("id -nG undora-guest")?;
+    expect(groups == "undora-guest", || format!("a guest is in {groups}"))?;
+    // PAM starts a session, as the login screen does.
+    let session = |command: &str| {
+        format!(
+            "systemd-run --quiet --wait --pipe --uid=undora-guest --property=PAMName=login sh -c '{command}'"
+        )
+    };
+    machine.run(&session(
+        "test -O $HOME && touch $HOME/mine /tmp/mine /var/tmp/mine /dev/shm/mine && (setsid sleep 900 > /dev/null 2>&1 &)",
+    ))?;
+    expect(machine.run(&session("cat /home/user/secret")).is_err(), || {
+        "a guest reads the files of others".to_string()
+    })?;
+    expect(machine.run(&session("sudo -n true")).is_err(), || "a guest has the rights of root".to_string())?;
+    // The logout alone ends all of it, also the program in the background.
+    machine.run(
+        "timeout 60 sh -c 'until [ \"$(systemctl show -P ActiveState user@60000)\" = inactive ]; do sleep 1; done'",
+    )?;
+    machine.run(&format!(
+        "test ! -e {home} && test ! -e /tmp/mine && test ! -e /var/tmp/mine && test ! -e /dev/shm/mine"
+    ))?;
+    expect(machine.run("pgrep -U 60000").is_err(), || "a program of the guest still runs".to_string())?;
+    // The next one begins with an empty folder, also after the power went away.
+    machine.run(&format!("mkdir -p {home}; touch {home}/old"))?;
+    machine.run(&session("test -O $HOME/.bashrc && test ! -e $HOME/old"))?;
+    // The next person gets the usual number.
+    machine.run("useradd -m next")?;
+    let number = machine.run("id -u next")?;
+    expect(number == "1001", || format!("the next person has the number {number}"))?;
+    machine.run("undora guest off; ! id undora-guest 2> /dev/null; cat /home/user/secret")?;
+    vm.take().unwrap().power_off()
+}
+
+/// Other people on the computer, the start without a password, and the buttons of the computer.
+fn people(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    let refused = [
+        "su user -c \"printf 'x\\n' | undora people add other Other\"",
+        "printf 'x\\n' | undora people add 'Bad Name' Bad",
+        "printf '\\n' | undora people add other Other",
+        "undora people remove user",
+        "undora auto-login on nobody-here",
+        "undora button lid reboot",
+        "su user -c 'undora auto-login on user'",
+    ];
+    for command in refused {
+        expect(machine.run(command).is_err(), || format!("this was done: {command}"))?;
+    }
+    machine.run("printf 'orange tree\\n' | undora people add mali 'Mali Srisuk'")?;
+    let rights = machine.run("stat -c %a /home/mali; getent shadow mali | cut -d : -f 2 | cut -c 1-2")?;
+    expect(rights.split_whitespace().eq(["700", "$y"]), || format!("the home and the password: {rights}"))?;
+    expect(machine.run("id -nG mali | grep -w sudo").is_err(), || "mali may change the system".to_string())?;
+
+    // As in an installation, where the login screen stands at the start.
+    machine.run("systemctl disable undora-session; systemctl enable greetd; undora auto-login on mali")?;
+    machine.run("undora button lid lock; undora button power ignore")?;
+    let lid =
+        "busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager";
+    machine.reboot()?;
+    let comes = |name: &str| {
+        format!("timeout 60 sh -c 'until pgrep -u {name} -x undora-desktop; do sleep 0.5; done' > /dev/null")
+    };
+    machine.run(&comes("mali"))?;
+    let said = machine.run(&format!("{lid} HandleLidSwitch HandlePowerKey"))?;
+    expect(said.contains("lock") && said.contains("ignore"), || format!("the buttons do {said}"))?;
+
+    // Who goes takes the start without a password along, and the files stay.
+    machine.run("loginctl terminate-user mali; sleep 3; undora people remove mali; test -d /home/mali")?;
+    machine.reboot()?;
+    machine.run(&comes("_greetd"))?;
+    expect(machine.run("pgrep -u user -x undora-desktop").is_err(), || {
+        "somebody came in without a password".to_string()
+    })?;
+    vm.take().unwrap().power_off()
+}
+
+/// The icons on the desktop: there from the start, and gone for good when the person removes them.
+fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    let wait = "until pgrep -x xfdesktop; do sleep 0.2; done; sleep 3";
+    machine.run(wait)?;
+    machine.run("grep -q icons-screen.so /proc/$(pgrep -x xfdesktop)/maps")?;
+    let desktop = machine.run("su - user -c 'xdg-user-dir DESKTOP'")?;
+    for program in ["firefox-esr", "org.gnome.Software", "org.xfce.mousepad", "undora-tools", "calamares"] {
+        machine.run(&format!("test -x '{desktop}/{program}.desktop'"))?;
+    }
+    machine.run(&format!("rm '{desktop}/firefox-esr.desktop'; systemctl restart undora-session; {wait}"))?;
+    machine.run(&format!(
+        "test ! -e '{desktop}/firefox-esr.desktop' && test -e '{desktop}/undora-tools.desktop'"
+    ))?;
+    // It starts again after a crash, and does not outlive its session.
+    machine.run(&format!("pkill -SEGV -x xfdesktop; sleep 0.5; {wait}"))?;
+    machine.run("systemctl stop undora-session; sleep 3; ! pgrep -x xfdesktop")?;
+    vm.take().unwrap().power_off()
+}
+
+/// The desktop answers while a window covers it. A card shows that: its picture is deleted when
+/// something else opens.
+fn desktop(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run("until pgrep -x undora-desktop; do sleep 0.2; done; sleep 5")?;
+    let person = "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) \
+                  WAYLAND_DISPLAY=wayland-0";
+    let before = machine.run("pgrep -x undora-desktop")?;
+    let answers = format!(
+        "for view in menu panel overview settings languages menu; do \
+         {person} sh -c 'cp /usr/share/undora/logo/undora-64.png $XDG_RUNTIME_DIR/card.png; \
+         undora-desktop card $XDG_RUNTIME_DIR/card.png Card; sleep 1; \
+         test -e $XDG_RUNTIME_DIR/card.png && undora-desktop '$view'; sleep 1; \
+         ! test -e $XDG_RUNTIME_DIR/card.png' || {{ echo $view does not open; exit 1; }}; done"
+    );
+    machine.run(&format!("({answers})"))?;
+    machine.run(&format!("{person} sh -c 'foot --maximized >/dev/null 2>&1 </dev/null &'; sleep 3"))?;
+    machine.run(&format!("({answers})"))?;
+    machine.run(&format!("{person} sh -c 'wlr-randr --output $(wlr-randr | sed \"s/ .*//;q\") --scale 1.25'; sleep 3; ({answers})"))?;
+    // The portal, with which programs open files, refuses those that may do more than itself.
+    machine.run("grep -q '^CapPrm:\t0*$' /proc/$(pgrep -x undora-desktop)/status || { echo The session has capabilities; exit 1; }")?;
+    // Windows that arrange themselves share the screen: the first one gets narrower.
+    let columns = "tail -n 1 /home/user/size | cut -d ' ' -f 2";
+    machine.run(&format!(
+        "pkill -x foot; {person} sh -c 'wlr-randr --output $(wlr-randr | sed \"s/ .*//;q\") --scale 1; \
+         undora-desktop tiling; cd; foot sh -c \"while sleep 0.2; do stty size > /home/user/size; done\" >/dev/null 2>&1 </dev/null &'; sleep 4"
+    ))?;
+    let alone = machine.run(columns)?;
+    machine.run(&format!("{person} sh -c 'cd; foot >/dev/null 2>&1 </dev/null &'; sleep 4"))?;
+    let shared = machine.run(columns)?;
+    let number = |text: &str| text.trim().parse::<u32>().unwrap_or(0);
+    expect(number(&shared) > 0 && number(&shared) * 3 < number(&alone) * 2, || {
+        format!("the windows do not arrange themselves: {alone} and then {shared} columns")
+    })?;
+    let after = machine.run("pgrep -x undora-desktop")?;
+    expect(before == after, || "the desktop has ended and started again".to_string())?;
+    vm.take().unwrap().power_off()
+}
+
+/// Connections resist quantum computers without any setting, nothing but the search for printers
+/// listens to the network, and the pictures and pointers of the windows are there.
+fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run(
+        "cd /tmp && openssl req -x509 -newkey ML-DSA-65 -nodes -keyout key -out sign -days 2 -subj /CN=localhost && \
+         (openssl s_server -accept 4433 -key key -cert sign -tls1_3 -quiet > /dev/null 2>&1 &) && \
+         until ss -tln | grep -q :4433; do sleep 0.1; done",
+    )?;
+    let said = machine.run("echo | openssl s_client -connect localhost:4433 -CAfile /tmp/sign 2>&1")?;
+    for wanted in ["group: X25519MLKEM768", "signature type: mldsa65", "Verify return code: 0"] {
+        expect(said.contains(wanted), || format!("the connection has no {wanted}: {said}"))?;
+    }
+    machine.run("ldd /usr/lib/apt/methods/https | grep -q libssl.so.3 && pkill openssl")?;
+
+    let open = "ss -tulnpH | grep -v avahi-daemon | awk '{ print $5 }' | grep -v '^127\\.' || true";
+    let open = machine.run(open)?;
+    expect(open.is_empty(), || format!("the network can reach {open}"))?;
+
+    let said = machine.run("undora security")?;
+    let wanted = said.starts_with("+ ")
+        && said.contains("+ The firewall is on")
+        && said.contains("! The disk is not encrypted")
+        && said.contains("! Secure Boot is off");
+    expect(wanted, || format!("undora security says: {said}"))?;
+
+    // Another computer, which is a network of its own here, asks for a port on which something waits.
+    machine.run(
+        "ip netns add other && ip link add near type veth peer name far netns other && \
+         ip address add 10.98.0.1/24 dev near && ip link set near up && \
+         ip -n other address add 10.98.0.2/24 dev far && ip -n other link set far up && \
+         (cd /tmp && openssl s_server -accept 4433 -key key -cert sign -quiet > /dev/null 2>&1 &) && \
+         until ss -tln | grep -q :4433; do sleep 0.1; done",
+    )?;
+    let reach = |machine: &mut Vm, what: &str, wanted: bool| {
+        let ask = "ip netns exec other timeout 2 bash -c '</dev/tcp/10.98.0.1/4433' 2>/dev/null";
+        let reached = machine.run(ask).is_ok();
+        expect(reached == wanted, || format!("{what}: another computer reaches the port: {reached}"))
+    };
+    reach(machine, "at first", false)?;
+    machine.run("undora firewall open 4433")?;
+    reach(machine, "open", true)?;
+    machine.run("undora firewall close 4433/tcp")?;
+    reach(machine, "closed again", false)?;
+    machine.run("undora firewall off && ! systemctl is-enabled undora-firewall")?;
+    reach(machine, "off", true)?;
+    machine.run("undora firewall on && systemctl is-enabled undora-firewall")?;
+    reach(machine, "on again", false)?;
+    expect(machine.run("undora firewall open '22 accept'").is_err(), || {
+        "a port can be anything".to_string()
+    })?;
+    expect(machine.run("runuser -u user -- undora firewall off").is_err(), || {
+        "everybody can turn the firewall off".to_string()
+    })?;
+
+    // What Debian confines stays confined, and the kernel keeps its places to itself.
+    machine.run(
+        "grep -q '(enforce)' /sys/kernel/security/apparmor/profiles && \
+         test \"$(sysctl -n kernel.yama.ptrace_scope kernel.kptr_restrict fs.protected_regular | xargs)\" = '1 1 2'",
+    )?;
+
+    machine.run(
+        "cd /usr/share && for name in $(ls undora/icons); do test -s undora/pictures/${name%.svg}.png && \
+         test -e icons/Undora/scalable/apps/undora-$name || exit 1; done && \
+         test -z \"$(find -L icons/Undora icons/Undora-Pointer -type l)\" && \
+         test -s icons/Undora-Pointer/cursors/left_ptr && \
+         for name in plume geode tide ember pebbles mist; do test -s backgrounds/undora/more/$name.png && \
+         test -s undora/papers/$name.png || exit 1; done",
+    )?;
+    vm.take().unwrap().power_off()?;
+
+    // A computer that starts only what is signed.
+    let machine = vm.insert(Vm::start_checked(paths)?);
+    machine.log_in()?;
+    let said = machine.run("undora security")?;
+    expect(said.contains("+ Secure Boot is on"), || format!("undora security says: {said}"))?;
+    machine.run("dmesg | grep -qi 'secure boot enabled'")?;
+    vm.take().unwrap().power_off()
+}
+
+/// A program is tried out in a copy of the system: nothing of it is left, unless it is kept, and the
+/// diary knows about it.
+fn trial(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run("until pgrep -x undora-desktop; do sleep 0.2; done")?;
+    let program = "#!/bin/sh\\nset -e\\ntest ! -e $HOME/own.txt\\ntouch $HOME/left\\nfoot true\\n\
+                   id -un > $XDG_RUNTIME_DIR/try-me\\n";
+    machine.run(&format!(
+        "cd /srv && mkdir -p new/DEBIAN new/usr/bin new/usr/share/applications && \
+         printf 'Package: try-me\\nVersion: 1\\nArchitecture: all\\nMaintainer: a <a@example.org>\\nDescription: A test\\n' > new/DEBIAN/control && \
+         printf '[Desktop Entry]\\nType=Application\\nName=Try me\\nExec=try-me %%U\\n' > new/usr/share/applications/try-me.desktop && \
+         printf '{program}' > new/usr/bin/try-me && chmod 755 new/usr/bin/try-me && \
+         dpkg-deb --root-owner-group --build new try-me.deb && \
+         (cat new/DEBIAN/control; echo Filename: ./try-me.deb; echo Size: $(stat -c %s try-me.deb); \
+          echo SHA256: $(sha256sum try-me.deb | cut -d ' ' -f 1)) > Packages && \
+         rm /etc/apt/sources.list.d/* && \
+         echo 'deb [trusted=yes] file:/srv ./' > /etc/apt/sources.list.d/test.list && \
+         touch /home/user/own.txt"
+    ))?;
+    let serve = "PKEXEC_UID=$(id -u user) undora try --serve try-me wayland-0 :0 C.UTF-8";
+    let nothing = "test ! -e /.snapshots/try && test ! -e /home/user/left";
+    // Someone who logs out meanwhile gives no answer, which keeps nothing.
+    for answer in ["discard\\n", ""] {
+        let said = machine.run(&format!("printf '{answer}' | {serve}"))?;
+        expect(said == "ready\nended", || format!("the trial said: {said}"))?;
+        let ran = machine.run("cat /run/user/$(id -u user)/try-me; rm /run/user/$(id -u user)/try-me")?;
+        expect(ran == "user", || format!("it ran as {ran}"))?;
+        machine.run(&format!("{nothing} && ! test -e /usr/bin/try-me && ! dpkg -s try-me"))?;
+    }
+    expect(machine.run(&serve.replace("try-me", "no-such-program")).is_err(), || {
+        "a trial of nothing goes well".to_string()
+    })?;
+    machine.run(nothing)?;
+
+    let said = machine.run(&format!("printf 'keep\\n' | {serve}"))?;
+    expect(said == "ready\nended\nkept", || format!("the trial said: {said}"))?;
+    machine.run(&format!("{nothing} && dpkg -s try-me"))?;
+    let diary = machine.run("runuser -u user -- undora diary")?;
+    let newest = diary.lines().next().unwrap_or_default();
+    expect(newest.contains("installed try-me") && newest.contains("[restore point "), || {
+        format!("the diary says: {diary}")
+    })?;
+    vm.take().unwrap().power_off()
+}
+
+/// A newer Undora comes through apt from a signed repository, and the way back works. The key and
+/// the newer version are made up for this; apart from that it is what a release does.
+fn updates(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let folder = format!("{}/test-packages/updates", paths.cache);
+    linux::script(&format!(
+        r#"set -eu
+rm -rf {folder}
+mkdir -p {folder}
+work=$(mktemp -d)
+trap 'gpgconf --homedir "$work/key" --kill all; rm -rf "$work"' EXIT
+mkdir -m 700 "$work/key"
+export GNUPGHOME="$work/key"
+gpg --batch --quiet --passphrase '' --quick-generate-key 'Undora test' ed25519 sign never
+gpg --batch --armor --export > {folder}/key.asc
+dpkg-deb --raw-extract {cache}/undora_*_amd64.deb "$work/undora"
+sed -i 's/^Version: .*/Version: 99.0/' "$work/undora/DEBIAN/control"
+sed -i 's/VERSION_ID=".*"/VERSION_ID="99.0"/' "$work/undora/DEBIAN/postinst"
+echo '# new' >> "$work/undora/etc/xdg/foot/foot.ini.undora"
+echo '# new' >> "$work/undora/etc/xdg/labwc/autostart"
+dpkg-deb --root-owner-group -Zxz --build "$work/undora" "$work/undora_99.0_amd64.deb" >/dev/null
+sh {tool} {folder}/good "$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {{ print $10; exit }}')" "$work"/undora_99.0_amd64.deb
+cp -r {folder}/good {folder}/changed
+echo >> {folder}/changed/dists/trixie/InRelease
+sed -i 's/^Version: .*/Version: 100.0/' {folder}/changed/dists/trixie/main/binary-amd64/Packages
+rm {folder}/changed/dists/trixie/main/binary-amd64/Packages.gz"#,
+        folder = quote(&folder),
+        cache = quote(&paths.cache),
+        tool = quote(&linux::path(&crate::image::project().join("tools/make-repository.sh"))?),
+    ))?;
+    let machine = start(paths, vm, false)?;
+    machine.run(
+        "mkdir -p /run/packages && modprobe 9pnet_virtio && \
+         mount -t 9p -o trans=virtio,version=9p2000.L,ro packages /run/packages && \
+         cp -r /run/packages/updates /srv/updates && umount /run/packages && \
+         cp /srv/updates/key.asc /usr/share/keyrings/undora-archive-keyring.asc && \
+         rm /etc/apt/sources.list.d/*",
+    )?;
+    let source = |place: &str| {
+        format!(
+            "printf 'Types: deb\\nURIs: file:/srv/updates/{place}\\nSuites: trixie\\nComponents: main\\n\
+             Signed-By: /usr/share/keyrings/undora-archive-keyring.asc\\n' > /etc/apt/sources.list.d/undora.sources"
+        )
+    };
+    // Someone who changes the repository gets nowhere without the key.
+    machine.run(&source("changed"))?;
+    expect(machine.run("apt-get update --error-on=any").is_err(), || {
+        "apt took a repository that was changed".to_string()
+    })?;
+    expect(machine.run("apt-cache madison undora | grep 100.0").is_err(), || {
+        "apt offers a version nobody signed".to_string()
+    })?;
+
+    let old = machine.run("dpkg-query -W -f '${Version}' undora")?;
+    // What a person changed must survive.
+    machine.run("systemctl disable --now undora-files.timer && echo '# mine' >> /etc/xdg/foot/foot.ini")?;
+    // `sed -i` replaces the link by a file of its own.
+    machine.run("sed -i '$a# mine' /etc/xdg/Thunar/uca.xml && test ! -L /etc/xdg/Thunar/uca.xml")?;
+    machine.run(&source("good"))?;
+    machine.run("apt-get update --error-on=any")?;
+    machine.run_for(
+        "DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef \
+         -o Dpkg::Options::=--force-confold -y upgrade",
+        DOWNLOAD,
+    )?;
+    let version = "dpkg-query -W -f '${Version}' undora; . /etc/os-release; echo \" $VERSION_ID\"";
+    let now = machine.run(version)?;
+    expect(now == "99.0 99.0", || format!("after the update it is {now}"))?;
+    machine.run("grep -q '# mine' /etc/xdg/foot/foot.ini && ! grep -q '# new' /etc/xdg/foot/foot.ini")?;
+    machine.run("grep -q '# mine' /etc/xdg/Thunar/uca.xml")?;
+    machine.run("grep -q '# new' /etc/xdg/labwc/autostart && test -z \"$(dpkg --audit)\"")?;
+    expect(machine.run("systemctl is-enabled undora-files.timer").is_err(), || {
+        "the update turned on what the person had turned off".to_string()
+    })?;
+    // Debian's files wait beside those of Undora, and nobody removes the desktop by accident.
+    machine.run("test -s /etc/xdg/foot/foot.ini.debian && grep -q '^ID=debian' /etc/os-release.debian")?;
+    expect(machine.run("apt-get remove -y undora").is_err(), || "apt removed Undora".to_string())?;
+
+    let points = machine.run("undora restore-point list")?;
+    let point = points
+        .lines()
+        .find(|line| line.contains("apt-get"))
+        .and_then(|line| line.split_whitespace().next())
+        .ok_or_else(|| format!("the update made no restore point:\n{points}"))?
+        .to_string();
+    let desktop = "systemctl is-system-running --wait; until pgrep -x undora-desktop; do sleep 0.2; done";
+    machine.reboot()?;
+    machine.run(desktop)?;
+    machine.run(&format!("undora restore-point restore {point}"))?;
+    machine.reboot()?;
+    machine.run(desktop)?;
+    let now = machine.run("dpkg-query -W -f '${Version}' undora")?;
+    expect(now == old, || format!("after going back it is {now} instead of {old}"))?;
+    vm.take().unwrap().power_off()
+}
+
+/// The programs that Debian keeps apart can be found only after a person has turned them on.
+fn non_free(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, true)?;
+    machine.run_for("apt-get update", DOWNLOAD)?;
+    // `apt-cache show` also succeeds for a name without any version.
+    let known = "apt-cache madison unrar | grep -q . && apt-cache madison steam-installer | grep -q .";
+    expect(machine.run(known).is_err(), || "they are there from the start".to_string())?;
+    machine.run_for("undora non-free on", DOWNLOAD)?;
+    machine.run(known)?;
+    machine.run_for("apt-get install -y unrar && command -v unrar", DOWNLOAD)?;
+    machine.run("undora non-free off && ! test -e /etc/apt/sources.list.d/undora-non-free.sources")?;
+    machine.run("undora non-free off")?;
+    // Without a network nothing is left half done.
+    machine.run("ip link set $(ip -o route get 10.0.2.2 | sed -E 's/.* dev ([^ ]+).*/\\1/') down")?;
+    expect(machine.run_for("undora non-free on", DOWNLOAD).is_err(), || {
+        "it did not say that it failed".to_string()
+    })?;
+    machine.run("! test -e /etc/apt/sources.list.d/undora-non-free.sources")?;
+    vm.take().unwrap().power_off()
+}
+
 /// What a person feels: how long the start takes, and what is left for their programs.
 fn speed(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
@@ -430,16 +935,30 @@ fn speed(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         let text = machine.run(command)?;
         text.parse::<u64>().map_err(|_| format!("{command} said: {text}"))
     };
-    let desktop = kilobytes(
-        machine,
-        // What only this program has and Linux cannot take back; pages of files on the disk it can.
-        "awk '/^Private_Dirty:/ {print $2}' /proc/$(pgrep -x undora-desktop)/smaps_rollup",
-    )?;
+    // What only this program has and Linux cannot take back; pages of files on the disk it can.
+    let own = "awk '/^Private_Dirty:/ {print $2}' /proc/$(pgrep -x undora-desktop)/smaps_rollup";
+    let desktop = kilobytes(machine, own)?;
     let used = kilobytes(machine, "awk '/^MemTotal/ {t=$2} /^MemAvailable/ {print t-$2}' /proc/meminfo")?;
-    println!("        {time}\n        desktop {} MB, everything {} MB", desktop / 1024, used / 1024);
+    let before = machine.run("pgrep -x undora-desktop")?;
+    // Views that are closed give back what they took.
+    machine.run(
+        "for view in menu panel overview settings; do for _ in 1 2; do runuser -u user -- env HOME=/home/user \
+         XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0 undora-desktop $view; sleep 1; done; done; sleep 5",
+    )?;
+    let later = kilobytes(machine, own)?;
+    // One that has started again would look as small as before.
+    let after = machine.run("pgrep -x undora-desktop")?;
+    expect(before == after, || "the desktop has ended and started again".to_string())?;
+    println!(
+        "        {time}\n        desktop {} MB, after its views {} MB, everything {} MB",
+        desktop / 1024,
+        later / 1024,
+        used / 1024
+    );
     machine
         .run("systemctl is-active systemd-oomd fstrim.timer; swapon --show=NAME --noheadings | grep zram")?;
     expect(desktop < 100 * 1024, || format!("the desktop takes {} MB", desktop / 1024))?;
+    expect(later < 130 * 1024, || format!("the desktop keeps {} MB after its views", later / 1024))?;
     expect(used < 700 * 1024, || format!("{} MB are in use without any program", used / 1024))?;
     vm.take().unwrap().power_off()
 }
