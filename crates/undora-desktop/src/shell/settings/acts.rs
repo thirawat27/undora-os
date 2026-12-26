@@ -27,7 +27,7 @@ impl Shell {
             return self.later(act);
         }
         match act {
-            Act::Night => self.press_button(1),
+            Act::Night => self.set_warm(!self.warm),
             Act::AiConnect => {
                 let way = if self.settings.ai { "off" } else { "on" };
                 self.ask_right(&["pkexec", "undora", "ai", way]);

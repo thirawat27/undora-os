@@ -1,6 +1,7 @@
 //! What the computer is like now, and what the person changes in it.
 
 use super::*;
+use std::io::Write;
 
 /// How the computer uses its energy, in the words of power-profiles-daemon.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -44,6 +45,15 @@ impl Shell {
         self.worker.ask("bluetooth", bluetooth, |shell, bluetooth| shell.bluetooth = bluetooth);
         self.worker.ask("night", || is_running("gammastep"), |shell, warm| shell.warm = warm);
         self.recording = is_recording();
+        self.flying = is_flying(Path::new("/sys/class/rfkill"));
+    }
+
+    /// Turns all radios off, or on again.
+    pub(super) fn set_flying(&mut self, on: bool) {
+        match block_radios(on) {
+            Ok(()) => self.flying = Some(on),
+            Err(error) => eprintln!("the radios stay as they are: {error}"),
+        }
     }
 
     /// The next picture of the folder, and what the evening brings. The bar asks every minute.
@@ -62,7 +72,7 @@ impl Shell {
                 self.set_warm(evening);
             }
             if self.style.dark_evening && self.dark != evening {
-                self.press_button(0);
+                self.set_dark(!self.dark);
             }
         }
     }
@@ -208,6 +218,24 @@ pub(super) fn powers() -> Vec<Power> {
         .collect()
 }
 
+/// Whether every radio is turned off. `None` is a computer without one.
+fn is_flying(folder: &Path) -> Option<bool> {
+    let radios = folder.read_dir().ok()?.flatten();
+    let is_off = |radio: std::fs::DirEntry| {
+        std::fs::read_to_string(radio.path().join("soft")).is_ok_and(|text| text.trim() == "1")
+    };
+    radios.map(is_off).reduce(|all, one| all && one)
+}
+
+/// The kernel lets whoever sits at the computer do this. NetworkManager and BlueZ see it by themselves.
+fn block_radios(on: bool) -> std::io::Result<()> {
+    const ALL_KINDS: u8 = 0;
+    const CHANGE_ALL: u8 = 3;
+    // The number of one radio, which counts for nothing here, the kind, what to do, and two states.
+    let event = [0, 0, 0, 0, ALL_KINDS, CHANGE_ALL, u8::from(on), 0];
+    std::fs::OpenOptions::new().write(true).open("/dev/rfkill")?.write_all(&event)
+}
+
 /// The first adapter. One that is plugged in again can be `hci1`, and `hci0:42` is a connection.
 fn adapter_in(folder: &Path) -> Option<String> {
     let names =
@@ -289,6 +317,21 @@ mod tests {
         assert!(connected(&[("ppp0", false, "unknown", "1", "512")]));
         assert!(!connected(&[("usb0", true, "unknown", "0", "1"), ("eth0", true, "down", "0", "1")]));
         std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn all_radios_are_off_in_a_flight() {
+        let folder = std::env::temp_dir().join(format!("undora-radios-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        assert_eq!(is_flying(&folder), None);
+        for (name, state) in [("rfkill0", "1\n"), ("rfkill1", "0\n")] {
+            std::fs::create_dir_all(folder.join(name)).unwrap();
+            std::fs::write(folder.join(name).join("soft"), state).unwrap();
+        }
+        assert_eq!(is_flying(&folder), Some(false));
+        std::fs::write(folder.join("rfkill1/soft"), "1\n").unwrap();
+        assert_eq!(is_flying(&folder), Some(true));
+        std::fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

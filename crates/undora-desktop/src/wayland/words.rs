@@ -33,7 +33,7 @@ impl Desktop {
             ["settings"] => self.shell.toggle(View::Settings),
             ["rebirth"] => self.shell.rebirth(),
             ["usual"] => self.shell.usual_look(),
-            ["languages"] => self.shell.choose_language(),
+            ["languages"] => self.shell.show_languages(),
             ["level", kind, value, muted] => self.shell.show_level(kind, value, muted),
             ["fix-typing"] => {
                 let layouts = self.keys.as_ref().map(Keys::layouts).unwrap_or_default();

@@ -191,11 +191,11 @@ pub struct Shell {
     shelf: Shelf,
     /// Whether the start menu asks how to end.
     ending: bool,
-    /// Whether the panel lists the languages in place of the calendar.
-    choosing: bool,
     /// Whether the panel lists the messages in place of the calendar.
     reading: bool,
     messages: Vec<Message>,
+    /// Whether all radios are off. `None` is a computer without one.
+    flying: Option<bool>,
     /// Whether messages wait there without showing up.
     quiet: bool,
     /// The month in the panel, counted from this one.
@@ -251,7 +251,7 @@ pub struct Shell {
 impl Shell {
     pub fn new() -> Self {
         let language = Language::of_session();
-        Self {
+        let shell = Self {
             apps: apps::installed(&language),
             pins: choices::pins(),
             smart: settings::is_smart(),
@@ -260,7 +260,10 @@ impl Shell {
             connected: is_connected(),
             battery: battery(),
             ..Self::before_login()
-        }
+        };
+        let (dark, style) = (shell.dark, shell.style.clone());
+        shell.worker.tell("look", move || look::keep_together(dark, &style));
+        shell
     }
 
     /// Without the programs and what else only a session needs.
@@ -342,7 +345,7 @@ impl Shell {
         let app = owner.or_else(|| self.apps.iter().find(|app| app.runs_as(&window.app))).cloned();
         app.unwrap_or_else(|| {
             let mut icons = self.strangers.borrow_mut();
-            let icon = icons.entry(window.app.clone()).or_insert_with(|| apps::icon(&window.app));
+            let icon = icons.entry(window.app.clone()).or_insert_with(|| apps::icon_of_window(&window.app));
             App::unknown(&window.app, &window.title, icon.clone())
         })
     }
@@ -425,7 +428,7 @@ impl Shell {
             // Programs may have come or gone since the last time.
             self.read_apps();
         } else if self.open == Some(View::Quick) {
-            (self.choosing, self.reading, self.turned) = (false, false, 0);
+            (self.reading, self.turned) = (false, 0);
             self.worker.ask("messages", messages, |shell, messages| shell.messages = messages);
             self.ask_quiet();
             self.listen();

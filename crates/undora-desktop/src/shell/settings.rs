@@ -367,6 +367,18 @@ impl Shell {
         });
     }
 
+    pub fn show_languages(&mut self) {
+        self.show_settings(Page::Language);
+    }
+
+    /// Opens the settings on a page, or turns to it if they are open.
+    pub(super) fn show_settings(&mut self, page: Page) {
+        if self.open != Some(View::Settings) {
+            self.toggle(View::Settings);
+        }
+        self.turn_to(page);
+    }
+
     pub(super) fn turn_to(&mut self, page: Page) {
         (self.settings.page, self.settings.list) = (page, None);
         // Somebody who searches does not have to look for the rest as well.

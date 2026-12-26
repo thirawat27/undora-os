@@ -109,7 +109,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   icons and the wallpaper.
 
 ### Languages
-- The desktop has 14 languages and changes at once from the panel on the right. Apps follow after the next login.
+- The desktop has 14 languages and changes at once from the settings. Apps follow after the next login.
 - On a Thai system the commands in a terminal speak English, because Thai does not fit the cells of a terminal well. Thai
   names and texts are still shown. `touch ~/.config/undora-thai-terminal` brings Thai back there.
 - A click with the other button on a program of the bar opens another window, closes the window, or keeps the program there.

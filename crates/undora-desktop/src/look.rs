@@ -158,6 +158,21 @@ pub fn tell_programs(dark: bool, style: &Style) {
     crate::apps::start(&["labwc", "--reconfigure"].map(str::to_string));
 }
 
+/// A program can change the light alone, without the theme. Then dark names of icons lie on a dark
+/// wallpaper. A theme that is not ours is a choice of the person.
+pub fn keep_together(dark: bool, style: &Style) {
+    let output = std::process::Command::new("gsettings").args(["get", SETTINGS, "gtk-theme"]).output();
+    let Ok(output) = output else { return };
+    if is_apart(&String::from_utf8_lossy(&output.stdout), dark) {
+        tell_programs(dark, style);
+    }
+}
+
+fn is_apart(theme: &str, dark: bool) -> bool {
+    let theme = theme.trim().trim_matches('\'');
+    theme.starts_with("Undora") && theme.ends_with("-Dark") != dark
+}
+
 const MADE: &str = "# Made by the settings of Undora OS";
 
 /// The frames of the windows follow through two places in which labwc looks before the theme of
@@ -218,5 +233,12 @@ mod tests {
         assert_eq!(with_ours(&first, "b"), first.replace("\na\n", "\nb\n"));
         assert_eq!(with_ours(&first, "").trim_end(), own);
         assert_eq!(with_ours("", ""), "");
+    }
+
+    #[test]
+    fn only_our_theme_follows_the_light() {
+        assert!(is_apart("'Undora'\n", true) && is_apart("'Undora-0f8a8a-Dark'\n", false));
+        assert!(!is_apart("'Undora'\n", false) && !is_apart("'Undora-Dark'\n", true));
+        assert!(!is_apart("'Adwaita'\n", true));
     }
 }

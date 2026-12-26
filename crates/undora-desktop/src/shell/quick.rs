@@ -1,15 +1,20 @@
-//! The panel: the switches, the sound, and the languages.
+//! The panel: the switches and the sound. The settings take the list of the languages from here.
 
 use super::*;
 
-impl Shell {
-    /// The panel with the languages.
-    pub fn choose_language(&mut self) {
-        self.open = None;
-        self.toggle(View::Quick);
-        self.choosing = true;
-    }
+/// The small ones below the four large switches.
+#[derive(Clone, Copy)]
+enum Button {
+    Dark,
+    Night,
+    Airplane,
+    Health,
+    Picture,
+    Record,
+    CopyText,
+}
 
+impl Shell {
     pub(super) fn quick(&mut self, ui: &mut Ui) {
         let area = ui.area();
         let (color, line) = (ui.surface.text(), ui.surface.separator());
@@ -26,7 +31,6 @@ impl Shell {
             Some((level, _)) => format!("{level}%"),
             None => energy.to_string(),
         };
-        let language = self.language.name().to_string();
         let tiles = [
             (self.network_icon(), Word::Network, self.say(connected), self.connected),
             (
@@ -36,7 +40,12 @@ impl Shell {
                 self.bluetooth == Some(true),
             ),
             (icons::BOLT, Word::Power, &energy, self.power.is_some_and(|power| power != Power::Balanced)),
-            (icons::TRANSLATE, Word::Language, &language, self.choosing),
+            (
+                if self.quiet { icons::BELL_OFF } else { icons::BELL },
+                Word::DoNotDisturb,
+                self.say(on(self.quiet)),
+                self.quiet,
+            ),
         ];
         let width = (area.width() - 8.0) / 2.0;
         for (index, (icon, name, state, on)) in tiles.into_iter().enumerate() {
@@ -55,17 +64,23 @@ impl Shell {
             }
         }
 
+        let record = if self.recording { Word::StopRecording } else { Word::Record };
+        // A computer without a radio has nothing to turn off before a flight.
+        let third = match self.flying {
+            Some(on) => (icons::AIRPLANE, Word::AirplaneMode, on, Button::Airplane),
+            None => (icons::HEART_PULSE, Word::Health, false, Button::Health),
+        };
         let buttons = [
-            (icons::MOON, Word::DarkMode, self.dark),
-            (icons::SUNSET, Word::NightLight, self.warm),
-            (icons::HEART_PULSE, Word::Health, false),
-            (icons::CAMERA, Word::Screenshot, false),
-            (icons::RECORD, if self.recording { Word::StopRecording } else { Word::Record }, self.recording),
-            (icons::SCAN, Word::CopyText, false),
+            (icons::MOON, Word::DarkMode, self.dark, Button::Dark),
+            (icons::SUNSET, Word::NightLight, self.warm, Button::Night),
+            third,
+            (icons::CAMERA, Word::Screenshot, false, Button::Picture),
+            (icons::RECORD, record, self.recording, Button::Record),
+            (icons::SCAN, Word::CopyText, false, Button::CopyText),
         ];
         let top = area.min.y + 122.0;
         let width = (area.width() - 16.0) / 3.0;
-        for (index, (icon, name, on)) in buttons.into_iter().enumerate() {
+        for (index, (icon, name, on, button)) in buttons.into_iter().enumerate() {
             let corner = vec2((width + 8.0) * (index % 3) as f32, 66.0 * (index / 3) as f32);
             let place = self.turn(area, rect(area.min.x + corner.x, top + corner.y, width, 58.0));
             let (r, color) = tile(ui, ("button", index), place, on);
@@ -73,7 +88,7 @@ impl Shell {
             let text = rect(place.min.x + 4.0, place.min.y + 34.0, width - 8.0, 18.0);
             write(ui, text, self.say(name), TextStyle::new(12.0).max_lines(1), color, 0.5);
             if r.clicked {
-                self.press_button(index);
+                self.press_button(button);
             }
         }
 
@@ -98,16 +113,12 @@ impl Shell {
         let top = top + 48.0;
         ui.painter().line(vec2(area.min.x, top), vec2(area.max.x, top), 1.0, line);
         let rest = Rect::from_min_max(vec2(area.min.x, top + 10.0), area.max);
-        if self.choosing {
-            self.languages(ui, rest);
+        // On a low screen the calendar has no room, and the messages are there from the start.
+        let has_room = rest.height() > 210.0;
+        if self.reading || !has_room {
+            self.read(ui, rest, has_room);
         } else {
-            // On a low screen the calendar has no room, and the messages are there from the start.
-            let has_room = rest.height() > 210.0;
-            if self.reading || !has_room {
-                self.read(ui, rest, has_room);
-            } else {
-                self.month(ui, rest);
-            }
+            self.month(ui, rest);
         }
     }
 
@@ -127,7 +138,7 @@ impl Shell {
                 };
                 self.worker.ask("power", next, |shell, next| shell.power = next.or(shell.power));
             }
-            _ => (self.choosing, self.reading) = (!self.choosing, false),
+            _ => self.set_quiet(!self.quiet),
         }
     }
 
@@ -149,14 +160,15 @@ impl Shell {
         }
     }
 
-    pub(super) fn press_button(&mut self, button: usize) {
+    fn press_button(&mut self, button: Button) {
         let tool: &[&str] = match button {
-            0 => return self.set_dark(!self.dark),
-            1 => return self.set_warm(!self.warm),
-            2 => &["undora", "doctor", "--window"],
-            3 => &["undora", "picture"],
-            4 => &["undora", "record"],
-            _ => &["undora", "copy-text"],
+            Button::Dark => return self.set_dark(!self.dark),
+            Button::Night => return self.set_warm(!self.warm),
+            Button::Airplane => return self.set_flying(self.flying != Some(true)),
+            Button::Health => &["undora", "doctor", "--window"],
+            Button::Picture => &["undora", "picture"],
+            Button::Record => &["undora", "record"],
+            Button::CopyText => &["undora", "copy-text"],
         };
         self.open = None;
         run(tool);

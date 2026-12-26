@@ -270,7 +270,10 @@ impl Desktop {
             let style = &self.shell.style;
             let is_ours = style.picture.is_none() && style.ground.is_none() && style.dim == 0;
             let bright = shell::is_bright_below_icons(&pixels, size, scale);
-            crate::look::tell_icons((!is_ours).then_some(!bright));
+            // The theme of the programs has the right ink for ours, except when the hour or a
+            // program that has changed the setting alone makes the two differ.
+            let fits = is_ours && bright != self.shell.dark;
+            crate::look::tell_icons((!fits).then_some(!bright));
         }
         let file = std::fs::File::from(memfd_create("undora-wallpaper", MemfdFlags::CLOEXEC)?);
         file.write_all_at(&pixels, 0)?;

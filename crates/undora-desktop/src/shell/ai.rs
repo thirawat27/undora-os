@@ -94,10 +94,7 @@ fn last(text: &str) -> Vec<(String, String)> {
 
 impl Shell {
     pub fn show_ai_settings(&mut self) {
-        if self.open != Some(View::Settings) {
-            self.toggle(View::Settings);
-        }
-        self.turn_to(Page::Ai);
+        self.show_settings(Page::Ai);
     }
 
     /// The level has changed. The bar reads it while it is drawn, an open page does not.

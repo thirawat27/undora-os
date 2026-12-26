@@ -21,7 +21,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Bring files from Windows | Undora tools | `undora from-windows` | Runs only when you call it |
 | Guest login | Undora tools | `sudo undora guest on` | `sudo undora guest off` |
 | Move to another computer | Undora tools | `undora state export`, `undora state apply` | Runs only when you call it |
-| Type Chinese, Japanese and Korean | Choose the language in the panel on the right, then "Install" | `undora input ja`, `ko`, `zh` | Remove `fcitx5` |
+| Type Chinese, Japanese and Korean | Choose the language in the settings, then "Install" | `undora input ja`, `ko`, `zh` | Remove `fcitx5` |
 | Flathub | Undora tools | `sudo undora flathub on` | `sudo undora flathub off` |
 | Programs that are not free, from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
 | Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |

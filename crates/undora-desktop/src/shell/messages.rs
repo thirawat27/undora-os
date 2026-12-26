@@ -50,19 +50,7 @@ impl Shell {
             }
         }
 
-        let switch = rect(area.min.x, area.max.y - 40.0, area.width(), 40.0);
-        let (r, on) = tile(ui, "quiet", switch, self.quiet);
-        let icon = if self.quiet { icons::BELL_OFF } else { icons::BELL };
-        let sign = self.turn(switch, rect(switch.min.x + 12.0, switch.min.y, 18.0, 40.0));
-        ui.painter().icon(sign.center(), 18.0, icon, on);
-        let text = rect(switch.min.x + 42.0, switch.min.y, switch.width() - 54.0, 40.0);
-        let style = TextStyle::new(13.5).max_lines(1);
-        self.write(ui, self.turn(switch, text), self.say(Word::DoNotDisturb), style, on);
-        if r.clicked {
-            self.set_quiet(!self.quiet);
-        }
-
-        let list = Rect::from_min_max(area.min + vec2(0.0, 38.0), vec2(area.max.x, switch.min.y - 8.0));
+        let list = Rect::from_min_max(area.min + vec2(0.0, 38.0), area.max);
         if self.messages.is_empty() {
             let place = rect(list.min.x, list.min.y, list.width(), list.height().min(120.0));
             return write(ui, place, self.say(Word::NothingNew), TextStyle::new(13.0), quiet, 0.5);

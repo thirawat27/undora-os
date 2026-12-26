@@ -247,7 +247,16 @@ fn dictionary(name: &str) -> String {
 /// Finds the picture of a program. The basic tools that Undora names by what they do have one
 /// of the system; every other program keeps its own.
 pub fn icon(name: &str) -> Option<PathBuf> {
-    find_icon(name).or_else(|| find_icon("undora-program")).and_then(|file| as_png(&file))
+    icon_or(name, "undora-program")
+}
+
+/// The same for a window whose program is unknown. Its frame shows this logo, too.
+pub fn icon_of_window(name: &str) -> Option<PathBuf> {
+    icon_or(name, "/usr/share/undora/logo/undora.svg")
+}
+
+fn icon_or(name: &str, other: &str) -> Option<PathBuf> {
+    find_icon(name).or_else(|| find_icon(other)).and_then(|file| as_png(&file))
 }
 
 fn find_icon(name: &str) -> Option<PathBuf> {

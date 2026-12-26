@@ -30,7 +30,7 @@ impl Shell {
             let bold = TextStyle::new(13.5).weight(Weight::Bold).max_lines(1);
             self.write(ui, text, self.say(word), bold, color);
             if r.clicked && dark != self.dark {
-                self.press_button(0);
+                self.set_dark(!self.dark);
             }
         }
     }
