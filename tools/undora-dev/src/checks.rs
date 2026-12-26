@@ -109,7 +109,10 @@ fn system(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 /// A newer kernel from apt starts, the old one can still be chosen, and removal cleans up.
 fn kernel(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, true)?;
-    let old = machine.run("uname -r")?;
+    // The new one starts by itself, and the spare one is beside it.
+    let main = machine.run("uname -r")?;
+    let old = only_spare_kernel(machine, paths.arch.debian)?;
+    expect(main != old, || format!("{main} is the only kernel"))?;
     let new = install_other_kernel(machine, paths.arch.debian)?;
     machine.reboot()?;
     expect_kernel(machine, &new)?;
@@ -130,7 +133,7 @@ fn kernel(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 /// First it is tried from the boot menu, then made permanent, and then that is undone.
 fn rollback(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, true)?;
-    let old = machine.run("uname -r")?;
+    let old = only_spare_kernel(machine, paths.arch.debian)?;
     machine.run("undora restore-point create clean system")?;
     let size = machine.run("du -sm /efi/undora-restore | cut -f1")?;
     println!("        the kernel of a restore point takes {size} MB on the EFI partition");
@@ -1230,6 +1233,26 @@ fn online(machine: &mut Vm) -> Result<(), String> {
 fn expect_kernel(machine: &mut Vm, version: &str) -> Result<(), String> {
     let running = machine.run("uname -r")?;
     expect(running == version, || format!("kernel {running} runs instead of {version}"))
+}
+
+/// Takes the main kernel away, as on a computer that has not got it yet, and returns the other one.
+/// Debian does not let go of a kernel that runs, so the spare one starts first.
+fn only_spare_kernel(machine: &mut Vm, debian: &str) -> Result<String, String> {
+    let main = machine.run("uname -r")?;
+    let spare = machine.run(&format!("ls /boot/vmlinuz-* | sed 's|.*/vmlinuz-||' | grep -vxF '{main}'"))?;
+    machine.run(&format!("bootctl set-oneshot undora-{spare}.conf"))?;
+    machine.reboot()?;
+    expect_kernel(machine, &spare)?;
+    machine.run_for(
+        &format!("DEBIAN_FRONTEND=noninteractive apt-get purge -y linux-image-{debian} linux-image-{main}"),
+        DOWNLOAD,
+    )?;
+    machine.reboot()?;
+    machine.run("systemctl is-system-running --wait")?;
+    machine
+        .run("undora restore-point list | awk '{ print $1 }' | xargs -r -n 1 undora restore-point delete")?;
+    expect_kernel(machine, &spare)?;
+    Ok(spare)
 }
 
 /// Installs a kernel of another version and returns that version.

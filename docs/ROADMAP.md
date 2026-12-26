@@ -294,6 +294,7 @@ settings were opened and closed.
 | Keep one interface ready for the next view | 110–151 ms to make it for each view | Under 0.01 ms | Kept, although it holds about 30 MB |
 | The large clock borrows that interface and has none of its own | 107–108 MB, then 126 MB | 73–78 MB, then 98 MB | Kept: it pays for the line above. At first it ended the desktop when the overview opened, and `speed` now fails when that happens |
 | One unit of code with link-time optimization | 2.4 s of processor time for the same views, 99–100 MB | 2.5 s, 99–100 MB | Taken back: 2 MB less on the disk, but no faster |
+| Let `labwc` give free memory back at once | 59 MB after 32 rounds of opening every view, 77 MB after 65 | 37 MB after 22 rounds, 54 MB after 55 | Kept |
 | Read the keys that came before a view is drawn again | A key pressed while a view opens was seen after 500–1,000 ms at a scale of 125 % | At most 56 ms | Kept |
 
 ### Tools that set it apart
@@ -356,23 +357,25 @@ What is still missing:
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a
 trace in the rest of the system.
 
-## A newer kernel in version 0.2
+## The kernels
 
-Decided by the owner on 2026-12-27, not started: Linux 7.3 from the backports of Debian becomes the main kernel, for newer
-graphics cards, Wi-Fi and laptops, and 6.12 of Debian 13 stays beside it as the spare one in the boot menu. On that day the
-backports had 7.3.8, signed by Debian for Secure Boot.
+Decided by the owner on 2026-12-27: the main kernel is the newest one from the backports of Debian, for newer graphics
+cards, Wi-Fi and laptops, with the firmware from there. On that day it was Linux 7.3.8. Both come with `apt`, and the
+kernel is signed by Debian for Secure Boot. 6.12 of Debian 13 stays beside it in the boot menu.
 
-- **Computers that are installed already** get it with an update: the package `undora` tells `apt` to take the kernel from
-  the backports.
-- **The spare kernel needs its own way to updates.** `linux-image-amd64` follows the newest kernel, and there is no such
-  package for 6.12 alone, so the spare one would stay as old as it is.
-- **The firmware** may have to come from the backports too, and drivers that are built on the computer, such as that of
-  NVIDIA, must be tried with the new kernel.
-- **The EFI partition** has 1 GB for both kernels and those of the restore points. This must be measured.
-- The backports move on to 7.4 and later. All checks run again before each of these steps.
+- **Installed computers** get it with an update, because the package `undora` has the setting of `apt` for it.
+- **The spare kernel is a duty of this project.** `linux-image-amd64` follows only the newest kernel, so the package
+  `undora` recommends one version of 6.12. `image/package/spare-kernel` names it; before each release the newest one of
+  `trixie-security` goes in there.
+- **When an update does not start**, the new kernel gets two tries and the spare one a single try before the computer goes
+  back to the restore point.
+- The backports move on to 7.4 and later by themselves. All checks run before each release, with what is there then.
+- **Not tried:** real computers, and drivers that are built on the computer, such as that of NVIDIA.
 
-It is done when all checks pass with 7.3, an installed computer has moved to it and back, and the spare kernel starts. If
-7.3 breaks something that cannot be repaired here, 6.12 stays the main one.
+## Known limits
+
+- `labwc` keeps about 40 KB each time the start menu has opened and closed (measured 2026-12-27, 270 times). A logout
+  gives it back. The cause is not found yet.
 
 ## Not planned
 - A modified kernel, or a new package system in place of `apt`

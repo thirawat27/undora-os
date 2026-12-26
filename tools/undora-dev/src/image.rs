@@ -161,7 +161,8 @@ for package in {packages}; do
     for part in "$parts/$package"/*; do
         [ "${{part##*/}}" != diverted ] || continue
         sed -e "/^@DIVERTED@$/{{r $parts/undora/diverted" -e "d}}" -e "s/@VERSION@/{ordered}/" \
-            -e "s/@SIZE@/$size/" -e "s/@ARCHITECTURE@/{debian}/" "$part" > "$root/DEBIAN/${{part##*/}}"
+            -e "s/@SIZE@/$size/" -e "s/@ARCHITECTURE@/{debian}/" \
+            -e "s/@SPARE_KERNEL@/$(cat "$parts/spare-kernel")/" "$part" > "$root/DEBIAN/${{part##*/}}"
     done
     chmod 755 "$root"/DEBIAN/p*
     (cd "$root" && find etc -type f | sed 's|^|/|' | sort) > "$root/DEBIAN/conffiles"
@@ -233,6 +234,7 @@ cd "$cache/source"
 limit=
 [ ! -d /run/systemd/system ] || limit="systemd-run --quiet --scope --property=MemoryMax=5G"
 $limit mkosi --force --architecture={mkosi} --output-directory="$cache/{output}" {options} \
+    --package="linux-image-$(cat package/spare-kernel)-{debian}" \
     --package-cache-directory="$cache/packages" --workspace-directory="$cache/work" build
 {after}
 "#,

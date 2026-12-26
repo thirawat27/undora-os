@@ -63,6 +63,8 @@ Undora, and without it nobody can update them any more.
 ## Each release
 
 1. Set `version` in `Cargo.toml`, and describe the version in `CHANGELOG.md` under the same number.
+   Write the newest 6.12 of `trixie-security` into `image/package/spare-kernel`, as `apt-cache policy` shows it in the name
+   of `linux-image-6.12…`: installed systems get their spare kernel through this.
 2. Push, and wait until CI is green.
 3. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
 4. GitHub runs all checks again, builds the images for amd64 and arm64 and leaves a **draft** with the images, the

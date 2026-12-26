@@ -70,5 +70,7 @@ newer=/usr/lib/undora/labwc/bin
 plain="setpriv --ambient-caps -all --inh-caps -all"
 # Before a session there is only the question who comes.
 [ "${1:-}" != login ] || exec $plain labwc -C /etc/undora/login
+# Memory that was needed only for a moment goes back to the system; autostart takes this away again.
+export MALLOC_TRIM_THRESHOLD_=65536 MALLOC_MMAP_THRESHOLD_=65536
 # With the settings of the person beside those of the system.
 exec $plain labwc -m

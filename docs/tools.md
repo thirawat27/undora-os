@@ -54,8 +54,8 @@ When the disk is more than 90 % full, it keeps 6 versions and 3 days.
 An old version always comes back as a new file next to the present one. Nothing is written over.
 The copies are on the same disk, so they are no backup when the disk fails.
 
-**Updates that cannot break the computer:** after `apt` has changed packages, the next start gets two tries for
-each kernel. If the login screen or the desktop is not reached, the computer starts the restore point from before
+**Updates that cannot break the computer:** after `apt` has changed packages, the next start gets two tries,
+and one more with the older kernel that is there as a spare. If the login screen or the desktop is not reached, the computer starts the restore point from before
 that change by itself. That covers a kernel that stops, a missing systemd, a systemd that fails, and the
 emergency mode, where a computer usually waits for a person.
 The new system is not deleted until a person has answered. Files in `/home` are not taken back.

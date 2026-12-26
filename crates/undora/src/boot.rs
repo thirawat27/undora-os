@@ -5,6 +5,7 @@
 //! systemd-boot counts: `undora-6.12+2.conf` has two tries left, `undora-6.12+0-2.conf` has
 //! none and goes to the end of the menu. A good start takes the count away again.
 
+use crate::kernels::version_key;
 use crate::run::{output, with_rights};
 use crate::words::Word;
 use crate::{dialog, files, restore};
@@ -16,6 +17,8 @@ use std::time::{Duration, Instant};
 /// The boot menu.
 pub const ENTRIES: &str = "/efi/loader/entries";
 const TRIES: u32 = 2;
+/// The same for the older kernels beside the newest one.
+const TRIES_OF_SPARE: u32 = 1;
 /// Written at the start of a restore point that the computer has chosen by itself.
 const FALLBACK: &str = "/run/undora-fallback";
 /// So long may a start take until the desktop or the login is there.
@@ -65,13 +68,15 @@ pub fn after_change() -> Result<(), String> {
     }
     let entries = entries()?;
     let mut kernels: Vec<&String> = entries.iter().map(|entry| &entry.kernel).collect();
-    kernels.sort_unstable();
+    kernels.sort_by_cached_key(|kernel| version_key(kernel));
     kernels.dedup();
+    let newest = kernels.last().copied();
     for kernel in kernels {
         // kernel-install writes an entry without a count beside one that has a count.
         let mut same: Vec<&Entry> = entries.iter().filter(|entry| entry.kernel == *kernel).collect();
         same.sort_by_key(|entry| entry.left.is_some());
-        let target = PathBuf::from(ENTRIES).join(format!("undora-{kernel}+{TRIES}.conf"));
+        let tries = if newest == Some(kernel) { TRIES } else { TRIES_OF_SPARE };
+        let target = PathBuf::from(ENTRIES).join(format!("undora-{kernel}+{tries}.conf"));
         for old in &same[1..] {
             if old.file != target {
                 fs::remove_file(&old.file).map_err(|error| format!("{}: {error}", old.file.display()))?;

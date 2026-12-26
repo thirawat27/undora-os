@@ -19,6 +19,7 @@ The first version. It has run only in virtual machines so far, never on a real c
 - Programs can be tried out in a copy of the system before they are installed, and a diary shows what has changed on the
   computer, who did it, and the way back
 - Closed programs come back with Super+Z, nests open programs that belong together, and the start menu has a timer
+- The newest kernel and firmware from the backports of Debian, now Linux 7.3, with 6.12 beside it as a spare one
 - Windows in the overview and at Alt+Tab as they look now, with labwc 0.20.3 instead of the one of Debian 13
 - Every screen has workspaces, a bar and an overview of its own, with one mouse and one keyboard for all
 - A stage: a screen for others without bar, icons and messages, whose picture can be held

@@ -25,7 +25,7 @@ pub fn list(system: &Path) -> Result<Vec<String>, String> {
 }
 
 /// Numbers in a version compare as numbers: 6.9 is older than 6.12.
-fn version_key(version: &str) -> Vec<u64> {
+pub fn version_key(version: &str) -> Vec<u64> {
     version.split(|c: char| !c.is_ascii_digit()).filter_map(|part| part.parse().ok()).collect()
 }
 
