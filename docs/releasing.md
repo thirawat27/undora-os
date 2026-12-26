@@ -1,0 +1,49 @@
+# Updates and releases
+
+Installed systems get two kinds of updates through `apt` and the app store, in one step:
+
+- everything from Debian, as before
+- the package `undora`, which holds the desktop, the tools, the look and the settings of Undora OS. It comes from our
+  own `apt` repository on GitHub Pages.
+
+Every update makes a restore point first. If the system then does not reach the desktop, it goes back by itself.
+
+## Once: the signing key
+
+`apt` accepts an update only if it was signed with this key. Whoever has the secret part can change every installed
+Undora, and without it nobody can update them any more. Make it yourself, on your own computer:
+
+```sh
+gpg --quick-generate-key "Undora OS archive" ed25519 sign never
+gpg --armor --export "Undora OS archive" > image/package/undora-archive-keyring.asc
+gpg --armor --export-secret-keys "Undora OS archive" > undora-secret-key.asc
+gh secret set UNDORA_SIGNING_KEY < undora-secret-key.asc
+```
+
+`UNDORA_SIGNING_KEY` must be a key without a passphrase, because nobody is there to type one. Keep
+`undora-secret-key.asc` offline, for example on a USB stick in a drawer, and delete it from the computer. Never commit
+it. The file in `image/package` is the public part and belongs into the source code.
+
+On GitHub, choose *Settings → Pages → Source: GitHub Actions*, and in *Settings → Environments → github-pages* allow
+the tags `v*`.
+
+## Each release
+
+1. Set `version` in `Cargo.toml`, and describe the version in `CHANGELOG.md` under the same number.
+2. Push, and wait until CI is green.
+3. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
+4. GitHub runs all checks again, builds the image and leaves a **draft** with the image, the package and `SHA256SUMS`.
+5. Try the image. Then publish the draft. Only now do installed systems get the update.
+
+A pre-release can be downloaded, but it does not go into the `apt` repository.
+
+## Going back
+
+- On one computer: `undora restore-point list` and `undora restore-point restore <number>`.
+- For everybody: publish a version with a higher number that undoes the change. `apt` never goes back to a lower one by
+  itself.
+
+## Limits
+
+- GitHub Pages: 1 GB in total and about 100 GB of downloads a month. The repository keeps the last three packages.
+- GitHub Releases: less than 2 GB for each file, which is why the image is compressed.

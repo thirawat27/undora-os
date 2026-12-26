@@ -1,0 +1,38 @@
+# Changelog
+
+The release on GitHub takes its text from the section with the same version.
+
+## 0.1.0
+
+The first version. It has run only in virtual machines so far, never on a real computer.
+
+- Debian 13 with a desktop, tools and a look of its own, in 14 languages
+- Restore points before every change of packages, and a way back by itself if an update does not start
+- An installer that can begin with the programs and settings of an earlier computer
+- Backups to an external disk, files from Windows, and a guest without a password
+- An AI may ask for changes over MCP; a person approves each one
+- An overview of all windows, up to nine workspaces, programs that can be kept on the bar, a window for the settings, and a
+  start menu that also finds files and does sums
+- Programs can be tried out in a copy of the system before they are installed, and a diary shows what has changed on the
+  computer, who did it, and the way back
+- Closed programs come back with Super+Z, nests open programs that belong together, and the start menu has a timer
+- Windows in the overview and at Alt+Tab as they look now, with labwc 0.20.3 instead of the one of Debian 13
+- Every screen has workspaces, a bar and an overview of its own, with one mouse and one keyboard for all
+- A stage: a screen for others without bar, icons and messages, whose picture can be held
+- Windows that arrange themselves if you want, a stash for windows, and movement when they open, close and change places
+- Any color for the accent and the pointer, an own picture as the wallpaper, and round corners as you like them
+- Mouse pointers of its own in fire orange, and more icons: one for each kind of file, device and tool
+- Keys that also resist quantum computers (ML-KEM), checked in every build, and a window that shows what protects the
+  computer
+- Six more wallpapers to choose from: Plume, Geode, Tide, Ember, Pebbles and Mist
+- The date in full on the desktop, the bar, the login and the lock, or in a form that you put together with buttons
+- Settings for the lid and the power button, other people, your picture, a start without a password, a magnifier, a trash
+  that empties itself, a variable refresh rate, and the way back to the usual look
+- A login screen with a clock, a greeting, the keyboard layout, the battery and a warning about Caps Lock, and a lock
+  screen that looks the same, with your picture, wallpaper and accent colour
+- A large clock on the desktop, with an edge that fits the wallpaper; it goes when a window covers it
+- The messages of the day in the panel, and "Do not disturb"
+- A firewall that is on from the start, an installer that can encrypt the disk, and a start with Secure Boot on
+- A window with 23 pages of settings and a search, phones over KDE Connect, and processor time that goes to the program in
+  front
+- Updates of Undora itself through `apt`

@@ -1,31 +1,85 @@
 <p align="center"><img src="assets/logo/undora.svg" width="128" alt="The logo of Undora OS"></p>
 <h1 align="center">Undora OS</h1>
 <p align="center">A Linux desktop that speaks Thai from the start, comes back when it breaks, and moves to a new computer with you.</p>
+<p align="center">Made by <a href="https://github.com/thirawat27">Thirawat27</a></p>
 
 ![The desktop of Undora OS](docs/screenshots/desktop-light.png)
 
 Undora OS is based on Debian 13 (trixie), with its Linux kernel and the usual `apt`.
-Its own parts are written in Rust: the desktop, the `undora` command, the services behind it and the sounds.
+Its own parts are written in Rust: the desktop, the `undora` command, the services behind it, the mouse pointers and the sounds.
 
 > [!WARNING]
-> **Still in development.** It has been tested in virtual machines only, never on a real computer, and does not
-> support Secure Boot yet. The image from `cargo undora build` has the accounts `root` and `user` without a
+> **Still in development.** It has been tested in virtual machines only, never on a real computer.
+> The image from `cargo undora build` has the accounts `root` and `user` without a
 > password. **Do not hand it out, and do not use it for real work.**
 
 ## Highlights
 
 - **Updates that cannot break the computer:** a restore point is made before each change by `apt`. If the
   computer does not start, it goes back by itself.
+- **Try before you install:** type the name of a program in the start menu and run it in a copy of the system.
+  Afterwards you keep it, or nothing of it is left.
+- **A diary of the computer:** what changed, when, and whether you or an AI did it, with the way back beside it.
+- **Every screen is a desktop of its own:** each one has its own workspaces, bar and overview, with one mouse and one
+  keyboard for all. Change the workspace on one screen, and the others stay as they are.
+- **A stage for others:** Super+P keeps the bar, icons and messages off the projector, and Super+Shift+P holds its
+  picture while you prepare what comes next.
+- **Windows that arrange themselves:** Super+T shares the screen between them.
+- **Programs rise again:** Super+Z brings back what you closed last. A nest opens a whole set of programs together.
 - **Earlier versions of files:** right-click a file and choose "Earlier versions".
+- **Backup by plugging a disk in:** the home folder is kept encrypted on any USB disk, which keeps its own files.
+- **Come from Windows with your files:** copy folders and bookmarks from the Windows on the same computer.
+- **A guest login:** anyone can use the computer without a password, and nothing they save stays.
 - **Move with one file:** `undora.toml` lists your programs, your settings and the dotfiles you choose.
 - **Repair text typed in the wrong layout:** select `l;ylfu`, press Super+Backspace and get `สวัสดี`.
 - **One theme for all apps:** switch between light and dark once. GTK, Qt and window frames follow.
+- **Ready for quantum computers:** `apt` and other programs with OpenSSL agree on keys with ML-KEM where the other side
+  can. [Security](docs/security.md) says what is protected and what is not yet.
 - **AI on your terms:** AI programs connect through MCP and must ask before every change. Off at first.
 - **Thai from the first start:** the desktop has 14 languages. In Thai it uses the Buddhist calendar, with
   weeks that begin on Monday.
 
-There is more, such as copying text out of pictures, sending files to a phone and opening Windows programs.
-[The tools](docs/tools.md) lists all of it, with how to use it and how to turn it off.
+## Everything it can do
+
+| | |
+|---|---|
+| **Desktop** | Floating bar with previews of windows, start menu with search, panel, overview, icons, a clock that fits the wallpaper, a sky that follows the time of day ([guide](docs/desktop.md)) |
+| **Windows** | Arranged freely, in halves or as main and side, up to nine workspaces, a place to put windows aside, swipes with three fingers, movement, and frames in the accent colour |
+| **Several screens** | A desktop for each screen, jumping between them, swapping them, a stage with a held picture, mirroring, and windows that return when a screen is plugged in again |
+| **Your own look** | Light and dark, also by the time of day, any colour for accent, pointer and background, own pictures that change by themselves, the bar above or below, hidden or in the middle, fonts, round corners, solid or clear panels, text size, and contrast |
+| **Settings** | 23 pages with a search: where windows open and their buttons go, six keys for your own programs, what Caps Lock does, double click and wheel, night light, messages, and the name of the computer |
+| **Search** | Programs, files, settings, sums, units, timers, and programs that are not installed yet |
+| **Safety net** | Restore points before each change, going back by itself, earlier versions of files, encrypted backups, a diary, and a health check |
+| **Programs** | `apt` and the store with everything in Debian, a trial before installing, and on request Flathub, non-free programs and Windows programs through Wine |
+| **Moving in** | Files and bookmarks from Windows, the programs and settings of an earlier computer, and an installer that lets you try first |
+| **Devices** | Firmware for Wi-Fi and graphics, printers, scanners, Bluetooth, files to a phone by QR code, and KDE Connect |
+| **Tools** | Screenshots, screen recording, text out of pictures in 14 languages, clipboard history, repair of the wrong layout, timer and focus |
+| **Resources** | The program in front goes first, compressed memory, energy modes, and if the memory is full, only the program that fills it is closed |
+| **Privacy** | Nothing is sent anywhere by itself, a guest login that leaves nothing, a lock screen, and keys that resist quantum computers |
+| **AI** | An MCP server with fixed tools, where a person approves every change |
+| **Languages** | 14, with Arabic from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
+
+[The desktop](docs/desktop.md) has all keys and every page of the settings, [The tools](docs/tools.md) says how to use each
+tool and how to turn it off, and [The commands](docs/commands.md) lists what works in a terminal.
+
+### The keys to know first
+
+| Key | What it does | Key | What it does |
+|---|---|---|---|
+| Super | Start menu and search | Super+T | Arrange the windows |
+| Super+Tab | Overview | Super+1 to 9 | Workspace |
+| Super+A | Panel | Super+\` | Next screen |
+| Super+I | Settings | Super+P | Stage for others |
+| Super+V | Clipboard history | Super+Z | Bring back what was closed |
+| Super+Shift+S | Screenshot | Super+Backspace | Repair the wrong layout |
+
+### What it cannot do yet
+
+- It has not run on a real computer. Secure Boot, the encrypted disk and the firewall have been tested in virtual
+  machines only.
+- There is no screen reader, no on-screen keyboard and no sticky keys yet.
+- There is no blur behind windows, no tabs for windows, and there are no plugins.
+- The graphics card should support Vulkan. Without one, the processor draws and everything moves less smoothly.
 
 ## Pictures of the real system
 
@@ -39,6 +93,10 @@ All of them were taken in a virtual machine. Most show the system in Thai.
 <tr>
 <td width="50%"><img src="docs/screenshots/search.png" alt="Press Super and type to find an app"><br>Press Super and type to find an app</td>
 <td width="50%"><img src="docs/screenshots/panel.png" alt="The control panel, with the Thai calendar"><br>The control panel, with the Thai calendar</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/overview.png" alt="All windows at once as they look now, and four workspaces"><br>All windows at once as they look now, and four workspaces</td>
+<td width="50%"><img src="docs/screenshots/settings.png" alt="The settings in one place"><br>The settings in one place</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/versions.png" alt="Earlier versions of a file"><br>Earlier versions of a file</td>
@@ -88,6 +146,8 @@ You can build it on Windows through WSL2 with Debian, or directly on Debian. Tes
 ### 1. Prepare
 
 - [Rust](https://rustup.rs/) 1.92 or newer, and [Zig](https://ziglang.org/download/) (0.16.0 is used here)
+  - Nothing here is written in Zig. `zig cc` only links the Rust desktop for Linux, so that it can be built on Windows
+    without a separate Linux toolchain. It is not part of the system
 - In Debian, the programs that build and run the image:
 
 ```sh
@@ -107,6 +167,8 @@ If WSL has more than one system, set `UNDORA_WSL_DISTRO` to the one to use, such
 | Command | What it does |
 |---|---|
 | `cargo undora build` | Builds the image. The first time it downloads more than 1 GB of packages |
+| `cargo undora package` | Builds only the package `undora`, with which installed systems are updated |
+| `cargo undora release` | Builds the image for a USB stick, in which nobody can log in as `root` without a password |
 | `cargo undora run` | Starts the image in the terminal. Changes are gone when it ends |
 | `cargo undora unit` | Runs the unit tests of the `undora` command |
 | `cargo undora test` | Starts the image and checks the whole system |
@@ -122,10 +184,13 @@ undora doctor                       # what is wrong, and how to repair it
 sudo undora restore-point create    # keep the present system
 sudo undora restore-point list      # where you can go back to
 sudo undora restore-point restore 3 # go back to number 3, at the next start
+undora try gimp                     # run a program before you install it
+undora diary                        # what has changed, and who did it
 undora state export ~/my-computer   # write down this computer into a folder
 ```
 
 Restore points leave out the files in `/home` and are on the same disk, so they do not replace a backup.
+For that, plug a USB disk in or see [Backup to another disk](docs/tools.md).
 
 ## What is where
 
@@ -133,6 +198,9 @@ Restore points leave out the files in `/home` and are on the same disk, so they 
 |---|---|
 | `crates/undora` | The `undora` command and the `undorad` service |
 | `crates/undora-desktop` | The bar, the menu, the control panel and the login screen |
+| `crates/undora-icons-screen` | A small library that lets the desktop icons of Xfce work with labwc |
+| `crates/undora-cursors` | Draws the mouse pointers from code |
+| `crates/undora-wallpapers` | Draws the six wallpapers beside the usual one from code |
 | `crates/undora-sounds` | Makes the sounds of the system from code |
 | `tools/undora-dev` | `cargo undora`, which builds and checks the image |
 | `image` | The settings of `mkosi` and the files that go into the system |
@@ -141,10 +209,19 @@ Restore points leave out the files in `/home` and are on the same disk, so they 
 
 ## Documents
 
+- [The desktop](docs/desktop.md): windows, screens, every page of the settings, and all keys
 - [The tools](docs/tools.md): how to use each one and how to turn it off
+- [The commands](docs/commands.md): what works in a terminal
+- [Security](docs/security.md): quantum computers, the network, and what is missing
 - [What an AI can do](docs/ai.md): the MCP tools, the approval and the limits
+- [Updates and releases](docs/releasing.md): the signing key, how a version is made, and the way back
+- [Changelog](CHANGELOG.md)
 - [Roadmap](docs/ROADMAP.md): the state, what is missing, the rules of the design, and measurements
 - [Design of stage 1](docs/superpowers/specs/2026-12-25-undora-stage1-bootable-image-design.md): the image and going back
+
+## Author
+
+Undora OS is made by [Thirawat27](https://github.com/thirawat27). Follow the profile on GitHub to hear about new versions.
 
 ## License
 

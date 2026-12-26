@@ -1,23 +1,46 @@
 # The tools of Undora OS
 
-Last updated: 2026-12-26. Everything runs on your computer and sends nothing anywhere, except where it says so.
+Last updated: 2026-12-26. [The desktop](desktop.md) has the settings and all keys, and [The commands](commands.md) what works
+in a terminal. Everything runs on your computer and sends nothing anywhere, except where it says so.
 
 | Tool | On the screen | Command | How to turn it off |
 |---|---|---|---|
 | Repair text typed in the wrong layout | Select the text, then press Super+Backspace | `undora fix-layout <text>` | Remove the shortcut from `~/.config/labwc/rc.xml` |
 | Earlier versions of files | Right-click in the file manager, "Earlier versions" | `undora files list`, `undora files restore <file> <time>` | `sudo undora files off`, or in Undora tools |
 | Updates that cannot break the computer | Works by itself, and asks after you log in | `undora restore-point list` | Remove the `Post-Invoke` line from `/etc/apt/apt.conf.d/80undora` |
+| Try a program out before you install it | Type its name in the start menu, or Undora tools | `undora try <package>` | Runs only when you call it |
+| Diary of the computer | Undora tools | `undora diary` | Runs only when you call it |
 | Computer health | Panel on the right, "Health" | `undora doctor` | Runs only when you call it |
+| Security: what protects the computer, and what does not | Undora tools | `undora security` | Runs only when you call it |
 | Copy text out of a picture | Panel on the right, or Super+Shift+T | `undora copy-text` | Runs only when you call it |
 | Screenshots | Panel on the right, Super+Shift+S or Print | `undora picture`, `undora picture all` | Runs only when you call it |
 | Record the screen | Panel on the right, or Super+Shift+R; again to stop | `undora record` | Runs only when you call it |
 | Send a file to a phone | Right-click, "Send to a phone", then scan the QR code | `undora send <file>` | Close the window with the QR code |
-| Clipboard history | Super+V | `undora clipboard` | Remove the `wl-paste` lines from the autostart of labwc |
+| Clipboard history | Super+V | `undora clipboard` | "Remember what was copied" under "Privacy" in the settings |
+| Backup to another disk | Plug a USB disk in and answer once, or Undora tools | `undora backup use <folder>`, `undora backup now`, `undora backup restore <id>` | `undora backup off`, or in Undora tools |
+| Bring files from Windows | Undora tools | `undora from-windows` | Runs only when you call it |
+| Guest login | Undora tools | `sudo undora guest on` | `sudo undora guest off` |
 | Move to another computer | Undora tools | `undora state export`, `undora state apply` | Runs only when you call it |
 | Type Chinese, Japanese and Korean | Choose the language in the panel on the right, then "Install" | `undora input ja`, `ko`, `zh` | Remove `fcitx5` |
 | Flathub | Undora tools | `sudo undora flathub on` | `sudo undora flathub off` |
+| Programs that are not free, from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
 | Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |
-| Lock the screen | Super+L, or the menu for shutting down | `undora-lock` | Remove the `swayidle` line from the autostart of labwc |
+| All open windows, and the workspaces | The button beside the start menu, or Super+Tab. Super+1 to 9 changes the workspace, with Shift the window goes along; so does a swipe with three fingers | `undora-desktop overview` | Remove the shortcuts from `~/.config/labwc/rc.xml` |
+| Windows that arrange themselves | Super+T: freely, in halves, or a large one with the others beside it. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `undora-desktop tiling` | Super+T again, or "Windows and workspaces" in the settings |
+| Every screen on its own | With two screens, Super+1 to 9 and a swipe change only the screen with the pointer. Super+` goes to the next screen, Super+O sends a window there, Super+Shift+O swaps what two screens show | - | "Each screen has its own workspaces" in the settings |
+| A stage for others | Super+P on the screen that others look at: the bar, the icons and messages leave it. Super+Shift+P holds its picture while you prepare the next window. A sign on your own bar shows both | - | Super+P again, or click the sign |
+| Put a window aside | Super+Alt+S puts it aside or takes it back, Super+S shows it on any workspace and hides it again | - | Runs only when you do it |
+| Bring back the program closed last | Super+Z, or "Just closed" at the bottom of the overview | `undora-desktop rebirth` | Remove the shortcut from `~/.config/labwc/rc.xml` |
+| Nests: open programs that belong together | At the bottom of the overview | The list is in `~/.config/undora/nests` | The cross on a nest forgets it |
+| Timer, and time to focus | Type `25m` or `1h 30m` in the start menu. "Focus" also holds messages back | - | Click the time on the bar |
+| Change the volume or the workspace with the wheel | Turn the wheel on the speaker, or on the rest of the bar. Press it on a program for another window | - | Runs only when you do it |
+| Keep a program on the bar | Right-click it on the bar or in the start menu | The list is in `~/.config/undora/bar` | Right-click it again |
+| Find files, settings, sums and units | Type in the start menu, such as `12*3`, `5 km in mi` or `2 ไร่`. Enter copies the result | - | Runs only when you type |
+| Settings | The gear in the start menu, or Super+I | `undora-desktop settings` | Runs only when you call it |
+| Change your password | "Account" in the settings | `undora password` | Runs only when you call it |
+| Connect my devices, with KDE Connect | "Phones and devices" under "Connections" in the settings | `kdeconnect-app` | The same switch; off at first |
+| Share the processor and memory by itself | "Resources" under "Storage" in the settings | - | The same switch |
+| Lock the screen | Super+L, or the menu for shutting down | `undora-lock` | "Power" in the settings: never |
 | Requests of an AI | A window asks by itself | `sudo undora ai requests` | `sudo undora ai off` |
 
 What an AI can and cannot do has [a page of its own](ai.md).
@@ -36,10 +59,44 @@ that change by itself. That covers a kernel that stops, a missing systemd, a sys
 emergency mode, where a computer usually waits for a person.
 The new system is not deleted until a person has answered. Files in `/home` are not taken back.
 
+**Try a program out:** `apt` puts the program into a copy of the system, which takes hardly any space, and it runs there
+with an empty home folder. When you close it you are asked whether to keep it. If not, the copy is deleted with everything
+the program has written. The system itself is not touched meanwhile, and no service of the program is started, so programs
+that need one cannot be tried this way. **This keeps the computer clean; it does not protect it from harmful programs:** a
+trial talks to the same desktop as every other program, and only programs from the sources of `apt` can be tried.
+
+**Diary of the computer** reads what `apt` has written down this month and the month before, and the restore points. "Go
+back to before this" needs the restore point from right before the change; only the five newest automatic ones are kept.
+
+**The wallpaper** changes the colours of its sky from morning to night. The switch "Animations" in the settings stops
+that together with all other motion.
+
+**Backup to another disk** copies your home folder each time the chosen disk is plugged in, at most once an hour, and
+only what has changed. The disk keeps its format (FAT, exFAT, NTFS, ext4, Btrfs or XFS) and everything on it: the backup
+is one folder, `Undora backup`. Old backups go after 14 days, 8 weeks and 12 months. The cache and the trash are left out.
+Files come back into a new folder and never replace the present ones.
+[restic](https://restic.net/) makes the backup, and it is encrypted with your password. **Without the password nobody can
+open it.** On this computer the password is kept in `~/.config/undora/backup`, which only you can read. If you choose no
+password, anyone who has the disk can read your files.
+To use a backup on a new computer, choose the same disk there and type the password.
+
+**Bring files from Windows** reads the Windows on the same computer and changes nothing there. It copies the folders you
+tick into a folder "From Windows" inside your own ones, writes the bookmarks of Chrome, Edge and Brave as a page that
+Firefox can import, and offers programs like those you had. Saved passwords are not copied, and neither are the bookmarks
+of Firefox. A disk with BitLocker has to be decrypted in Windows first. Files that are only in OneDrive cannot be copied.
+
+**Guest login** lets anyone in without a password. A guest has no administrator rights and cannot open the home folders
+of others. At the logout, the programs of the guest end and everything saved on the computer is deleted; the next guest
+starts with an empty folder even if the power went out. Files that a guest saves on a USB disk stay there, and so does a
+Wi-Fi network they have joined.
+
 **Send a file to a phone:** the phone must be in the same network. The link holds a random code, works once, and
 ends after 10 minutes. It uses HTTP without encryption, so do not send secret files in a public network.
 
 **Clipboard history** keeps the last 200 entries in `~/.cache/cliphist`. It leaves out what a password manager
 marks as secret.
+
+**Programs that are not free** turns on the parts `contrib` and `non-free` of Debian, for programs such as Steam and the
+driver of NVIDIA. Firmware for Wi-Fi and graphics cards is there from the start.
 
 **Flathub, Wine and the input methods** are downloaded from the internet only after a person has agreed.

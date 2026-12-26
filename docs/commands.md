@@ -1,0 +1,94 @@
+# The commands of Undora OS
+
+Last updated: 2026-12-26. Everything here can be done on the screen too; [The tools](tools.md) says where.
+`undora` without anything shows this list in the terminal.
+
+`sudo` stands before the commands that change the system for everyone.
+
+## Go back
+
+| Command | What it does |
+|---|---|
+| `sudo undora restore-point create [reason]` | Keeps the system as it is now |
+| `undora restore-point list` | Shows what you can go back to |
+| `sudo undora restore-point restore <number>` | Goes back, with the next start. Files in `/home` stay as they are |
+| `sudo undora restore-point delete <number>` | Forgets one |
+| `undora diary` | What has changed, when, by whom, and the way back |
+
+## Your files
+
+| Command | What it does |
+|---|---|
+| `undora files list` | The earlier versions of `/home` |
+| `undora files restore <file> <time>` | Puts a version beside the present file |
+| `sudo undora files on`, `off` | Keeps a version every hour, or no new ones |
+| `undora backup use <folder>` | Backs your files up to that disk; asks for a password |
+| `undora backup now`, `list`, `off` | Backs up at once, shows the backups, stops |
+| `undora backup restore <id> [name]` | Brings a backup, or a part of it, into a new folder |
+| `undora from-windows` | Copies files from a Windows on this computer |
+| `undora send <file...>` | Shows a QR code with which a phone loads the file, once |
+
+## Programs
+
+| Command | What it does |
+|---|---|
+| `undora try <package>` | Runs a program in a copy of the system, before you install it |
+| `sudo undora flathub on`, `off` | Shows the programs of Flathub in the store |
+| `sudo undora non-free on`, `off` | Lets `apt` install what Debian keeps apart, such as Steam |
+| `undora windows-program <file>` | Opens an `.exe` or `.msi` file, and offers to install Wine first |
+| `undora input ja`, `ko`, `zh` | Installs the input method of that language |
+
+## Move to another computer
+
+| Command | What it does |
+|---|---|
+| `undora state export <folder> [file...]` | Writes the programs, the settings and these dotfiles down |
+| `undora state diff <folder>` | Shows what this computer lacks |
+| `undora state apply <folder> [--yes]` | Makes this computer the same |
+
+## The computer and its people
+
+| Command | What it does |
+|---|---|
+| `undora doctor` | Says what is wrong, and what helps |
+| `undora security` | What protects this computer, and what does not |
+| `undora password` | Changes your own password |
+| `undora people` | Lists who uses this computer; `--window` adds and removes people |
+| `sudo undora people add <name> <full name>` | Makes an account. The password is the first line of the input. `add-administrator` also lets them manage the computer, and `remove` takes the account away but keeps the files |
+| `sudo undora auto-login on <name>`, `off` | Lets one person in without a password after the start. Whoever starts the computer can then read their files |
+| `sudo undora button lid\|power <action>` | What the lid and the power button do: `suspend`, `lock`, `poweroff` or `ignore` |
+| `sudo undora guest on`, `off` | Lets anyone in without a password; nothing they save stays |
+
+## Text, pictures and the clipboard
+
+| Command | What it does |
+|---|---|
+| `undora fix-layout <text>` | Repairs text that was typed with the wrong keyboard layout |
+| `undora copy-text [picture]` | Copies the text in a part of the screen, or prints that of a picture |
+| `undora picture [all]` | A picture of a part of the screen, or of everything |
+| `undora record` | Records a part of the screen; the second time ends it |
+| `undora clipboard` | Shows what was copied before |
+
+## An AI
+
+| Command | What it does |
+|---|---|
+| `sudo undora ai on`, `off` | Lets an AI ask for changes, or stops that. Off at first |
+| `undora ai serve` | The connection for an AI program, which starts it by itself |
+| `sudo undora ai requests` | Shows what the AI asks for |
+| `sudo undora ai approve <number>`, `deny <number>` | Answers it |
+
+[What an AI can do](ai.md) has the details.
+
+## The desktop
+
+These speak to the desktop that is running, so that you can put them on keys of your own.
+
+| Command | What it opens or changes |
+|---|---|
+| `undora-desktop menu`, `panel`, `overview`, `settings`, `languages` | That part of the desktop |
+| `undora-desktop tiling` | The next way to arrange windows |
+| `undora-desktop rebirth` | Brings back the program closed last |
+| `undora-desktop wallpaper <picture>` | The wallpaper |
+| `undora-desktop louder`, `quieter`, `mute`, `brighter`, `darker` | Sound and brightness |
+| `undora-lock` | Locks the screen, with your picture, wallpaper and accent colour |

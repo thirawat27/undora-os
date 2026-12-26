@@ -10,11 +10,12 @@ computer as a whole.
 | Selling point | State | Stage |
 |---|---|---|
 | Going back to an earlier system | Done | Base in 1, automatic in 2 |
-| Portable state of the computer | Command and screen done, installer not yet | 2 (command), 3 (screen), 4 (installer) |
+| Portable state of the computer | Done | 2 (command), 3 (screen), 4 (installer) |
 | One theme for all apps | Done | 3 |
 | Easy like Windows, but more flexible | Done | 3 |
 | Any AI can control the computer, with a person who approves | Done | 2 (command), 3 (screen) |
 | Sounds of its own | Done | 3 |
+| Mouse pointers of its own | Done | 3 |
 | Thai works well from the first start | Done | 2 and 3 |
 | Says in Thai what will happen before something is installed | Proposal | 3 |
 
@@ -25,13 +26,14 @@ computer as a whole.
 2. **Identity and state:** name, logo, Thai, our own `apt` repository, automatic restore points and the portable state
 3. **Desktop:** bar, launcher, settings, app store and one theme for all apps
 4. **Installer:** try it first and then install it, as Ubuntu does, optionally from the state of an earlier computer
-5. **Release:** real computers, Secure Boot and updates
+5. **Release:** real computers and updates
 6. **Final polish:** performance, and then tools that set Undora apart. It begins when stages 1–4 have passed all
    checks, and comes before the release ([details](#final-polish))
 
-On 2026-12-26, stages 1–4 and 6 work in a virtual machine. Still missing: our own `apt` repository, installing from
-the state of an earlier computer, and all of stage 5. It has never run on a real computer. The image that is built now
-is for development only. Do not hand it out: `root` and `user` can log in without a password.
+On 2026-12-26, stages 1–4 and 6 work in a virtual machine. The way of updates and releases is written
+([how](releasing.md)), but nothing has been released with it yet. Still missing: tests on real
+computers. The image of `cargo undora build` is for development only. Do not hand it out: `root` and `user` can log in
+without a password.
 
 ## Portable state (Declarative Dotfiles & Portable OS State)
 
@@ -82,16 +84,22 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 | Familiar at once | Flexible when wanted |
 |---|---|
 | Bar at the bottom, start menu and system tray | Move the bar to any edge and choose what it shows |
+| Icons on the desktop: home, trash, Firefox, the store and more | Put any file or program there, or remove them |
 | Super opens the menu, and typing searches | Change every shortcut |
 | Snap windows to the edge, Alt+Tab, Super+E, Super+L | Several workspaces, and automatic tiling |
 | One settings page with a search | All settings in `undora.toml`, ready to move |
 
 ### Look: Float + Solid Minimal
 - The bar, the menu and the panels float a little away from the edge, with round corners and a thin shadow.
-- Backgrounds are solid, without glass or transparency, so text is always easy to read.
+- Backgrounds are solid at first, so text is always easy to read. The settings can make the panels clearer.
 - One accent colour, only for what can be pressed or is selected.
 - Plain, but nothing hidden: important buttons have a label, and it is clear what can be pressed. Where plain would
   make it hard to use, easy wins.
+- The desktop shows the time and the date large at the lower right. It goes when a window covers it, and its
+  letters have an edge that fits the wallpaper.
+- Messages that went by are kept in the panel on the right. "Do not disturb" holds back all but the critical ones.
+- Messages and questions are as large as their text, with the picture above it.
+- The bar shows the network, the volume and, on a laptop, how full the battery is.
 - When a window fills the screen, the bar moves to the edge so that no space is lost.
 - The chosen layout is B in `docs/mockups/redesign.html`: one floating bar at the bottom, open apps with their names,
   a menu with categories, and a panel on the right.
@@ -100,6 +108,25 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 
 ### Languages
 - The desktop has 14 languages and changes at once from the panel on the right. Apps follow after the next login.
+- On a Thai system the commands in a terminal speak English, because Thai does not fit the cells of a terminal well. Thai
+  names and texts are still shown. `touch ~/.config/undora-thai-terminal` brings Thai back there.
+- A click with the other button on a program of the bar opens another window, closes the window, or keeps the program there.
+- The overview shows all windows and the workspaces. Each window is shown as it looks now. The labwc
+  of Debian 13 cannot do that, so the package `undora` brings labwc 0.20.3 with the libraries it needs, built from the sources
+  of Debian forky (`image/labwc`). **Their security updates are therefore a duty of this project:** a new version goes into
+  `image/labwc/sources`. If this labwc does not start, the session uses the one of Debian and the overview shows icons.
+  labwc does not tell which workspace a window is on.
+- Every screen has workspaces of its own. For programs, each one is a group of `ext-workspace`, so that other bars
+  understand it too. A window that crosses to another screen joins what that screen shows. If a screen is unplugged, its
+  windows go to another one, and come back to their workspace with it.
+- That labwc also has what we added to it, modelled on Hyprland: windows that arrange themselves, a stash for windows,
+  movement and fading, windows without the focus that are less solid, and a swipe with three fingers. The two patches are
+  in `image/labwc`, and **a new version of labwc or wlroots needs them to be adapted**. There is no blur behind windows:
+  the renderer of wlroots has none. The labwc of Debian leaves these settings out, and the windows stay as they are put.
+- The keys for sound and brightness show for a moment how loud or how bright it is.
+- The start menu also finds files, settings, sums and units, starts a timer, and offers to try a program that is missing. It reads only names, only in the home folder, and
+  leaves out hidden files.
+- One window for all settings, with a search. [The desktop](desktop.md) describes its 20 pages.
 - For languages written from the right, such as Arabic, the bar, the menu and the panels are mirrored.
 - Names of days and months come from the locale of the system. Thai uses the Buddhist calendar, with weeks from Monday.
 - To add a language: `crates/undora-desktop/src/words.rs`, the list of locales in `image/mkosi.postinst.chroot`, and the
@@ -144,6 +171,7 @@ GTK 3 apps come first, because they follow almost all colours of the theme.
 | What the computer is doing | Xfce Task Manager |
 | App store | GNOME Software |
 | Terminal | foot |
+| Icons on the desktop | xfdesktop |
 
 Alovira is used for the desktop itself only: the bar, the start menu, the control panel and the login screen.
 
@@ -155,7 +183,8 @@ disk, user, summary, and only then the installation.
 - Nothing is written to a disk before the summary is confirmed.
 - An installed system has the same subvolumes as the image, so it can go back too.
 - An installed system must not have the accounts without passwords of the development image.
-- Starting from `undora.toml` comes after the normal installation has passed its tests.
+- It can start from the folder with the `undora.toml` of an earlier computer. The first session of the new system then
+  shows what would change and asks. If that fails, for example without a network, it asks again at the next login.
 
 ## One theme for all apps (Native Cross-Toolkit Theming)
 
@@ -203,6 +232,11 @@ supports it can work with the system through fixed tools instead of guessing fro
 - A restore point is made before packages change. Every request and its result is logged.
 - Off at first; the user turns it on. No data leaves the computer unless the chosen AI is an online service.
 
+## Mouse pointers
+
+Rust code in `crates/undora-cursors` draws them. They are orange, across the color circle from the violet of the desktop,
+with a dark line and a white one around it, so that they are seen on every ground. The theme is `Undora-Pointer`.
+
 ## Sounds
 
 All sounds and music are made by Rust code in this project, so there are no copyright problems and they can be changed.
@@ -221,7 +255,7 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 
 | What | Before | After | What was done |
 |---|---|---|---|
-| Memory held by `undora-desktop` | 154 MB | 72–76 MB | The wallpaper goes straight to the compositor, and the C library gives back temporary memory |
+| Memory held by `undora-desktop` | 154 MB | 72–77 MB | The wallpaper goes straight to the compositor, and the C library gives back temporary memory |
 | Memory of the whole system without apps | 610 MB | 438–448 MB | The line above, and services nobody uses yet are not started |
 | The same with Firefox (5 tabs), a PDF, files and a text open | Not measured | 1,048 MB | - |
 | Start of the image | 7.8 s | 7.6–8.3 s | No first `ldconfig`, no `systemd-networkd`. The difference is within the noise: not faster, and the goal of a quarter less is not reached |
@@ -231,7 +265,20 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 | Idle desktop | Not measured | `undora-desktop` and `labwc` did not wake the processor in 20 seconds | - |
 | Image | 11 GB, 2.9 GB used | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
 
-The `speed` check fails when the desktop holds more than 100 MB or the whole system more than 700 MB.
+The `speed` check fails when the desktop holds more than 100 MB, or 130 MB after its views were opened and closed, or
+the whole system more than 700 MB.
+
+What was tried after the settings, the overview and the screens were added, one at a time, measured twice or more. The
+memory is what only `undora-desktop` holds: after its start, and after the start menu, the panel, the overview and the
+settings were opened and closed.
+
+| Idea | Before | After | Verdict |
+|---|---|---|---|
+| Give free memory back three seconds after a view has closed | 95–105 MB, then 143–146 MB | 73–83 MB, then 82–100 MB | Kept |
+| Keep one interface ready for the next view | 110–151 ms to make it for each view | Under 0.01 ms | Kept, although it holds about 30 MB |
+| The large clock borrows that interface and has none of its own | 107–108 MB, then 126 MB | 73–78 MB, then 98 MB | Kept: it pays for the line above. At first it ended the desktop when the overview opened, and `speed` now fails when that happens |
+| One unit of code with link-time optimization | 2.4 s of processor time for the same views, 99–100 MB | 2.5 s, 99–100 MB | Taken back: 2 MB less on the disk, but no faster |
+| Read the keys that came before a view is drawn again | A key pressed while a view opens was seen after 500–1,000 ms at a scale of 125 % | At most 56 ms | Kept |
 
 ### Tools that set it apart
 How to use each one and how to turn it off is in [tools.md](tools.md).
@@ -254,6 +301,9 @@ work, and Rust connects them.
 | 11 | Printers and scanners | Plug in and use | `cups`, `simple-scan` |
 | 12 | A larger app store | Turn on Flathub. Off at first | `flatpak` and the plugin of GNOME Software |
 | 13 | Open Windows programs | Double-click an `.exe`; the system offers to install Wine and then opens it | `wine` from Debian |
+| 14 | Backup to another disk | Plug a USB disk in and the home folder is backed up, encrypted. The disk keeps its format | `restic`, `udisks2` and udev |
+| 15 | Bring files from Windows | Choose folders and bookmarks from the Windows on the same computer, and get similar programs | The `ntfs3` driver of the kernel, `rsync` |
+| 16 | Guest login | Anyone can use the computer, and nothing they save stays | A Btrfs subvolume, and the user service of systemd |
 
 - Each one works before the next begins, and this stage ends when all are done.
 - Wine is not in the image: the 64-bit part alone is a download of 168 MB and takes 960 MB on the disk (measured
