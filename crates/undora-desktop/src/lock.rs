@@ -7,7 +7,7 @@ use crate::style::{Style, to_hex, write_color};
 use crate::words::{LANGUAGES, Language, Word};
 use std::path::Path;
 
-const SYSTEM: &str = "/etc/xdg/gtklock";
+const SYSTEM: &str = "/etc/xdg/undora/gtklock";
 
 /// Writes the settings, the layout and the colors into this folder, and tells where the settings are.
 pub fn write_look(folder: &Path) -> Result<String, Box<dyn std::error::Error>> {
@@ -147,7 +147,7 @@ fn address(path: &Path) -> String {
 mod tests {
     use super::*;
 
-    const LAYOUT: &str = include_str!("../../../image/mkosi.extra/etc/xdg/gtklock/undora.ui");
+    const LAYOUT: &str = include_str!("../../../image/mkosi.extra/etc/xdg/undora/gtklock/undora.ui");
 
     #[test]
     fn a_name_cannot_break_the_layout() {

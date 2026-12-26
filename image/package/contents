@@ -50,7 +50,6 @@ undora etc/systemd
 undora etc/undora
 # The settings of the desktop, also for programs that run outside of it.
 undora etc/xdg/gtk-3.0
-undora etc/xdg/gtklock
 undora etc/xdg/mimeapps.list
 undora usr/lib/sysctl.d
 undora usr/lib/systemd/logind.conf.d
