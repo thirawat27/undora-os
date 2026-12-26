@@ -170,8 +170,8 @@ sudo undora ai deny 1       # do not do it
 sudo undora ai off
 ```
 
-No changes can be asked for after that. To stop the reading tools too, remove `undora` from the settings of
-the AI program.
+No changes can be asked for after that. If one is being made, the command waits until it is done.
+To stop the reading tools too, remove `undora` from the settings of the AI program.
 
 ## What leaves the computer
 

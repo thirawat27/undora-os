@@ -293,6 +293,14 @@ pub fn turn_on() -> Result<(), String> {
     Ok(())
 }
 
+/// Stops the service. systemd ends every program of it, and an apt that ends in the middle leaves half
+/// installed packages, so what has begun comes to its end first.
+pub fn turn_off() -> Result<(), String> {
+    // Without the service there is nothing to wait for.
+    let _ = send(DECIDE, &json!({ "finish": true }));
+    output("systemctl", &["disable", "--now", "undorad.service"]).map(|_| ())
+}
+
 /// Only root reaches the socket for it. More than asking also turns on the service.
 pub fn set_level(name: &str, hours: Option<u32>) -> Result<String, String> {
     if Level::from_name(name).ok_or("the level can be: ask, helper, automatic")? > Level::Ask {
@@ -383,6 +391,14 @@ fn decide_on(requests: &Shared, message: &Value, _: u32) -> Result<Value, String
         let mut requests = requests.lock().unwrap();
         requests.expire();
         return Ok(json!({ "requests": requests.waiting() }));
+    }
+    if message["finish"].as_bool() == Some(true) {
+        requests.lock().unwrap().stop();
+        let is_working = || requests.lock().unwrap().has(&State::Working);
+        while is_working() {
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        return Ok(json!({}));
     }
     if let Some(name) = message["level"].as_str() {
         let level = Level::from_name(name).ok_or("the level can be: ask, helper, automatic")?;
@@ -497,6 +513,10 @@ impl Requests {
         }
         request.state = if approve { State::Working } else { State::Denied };
         Ok(request.action.clone())
+    }
+
+    fn has(&self, state: &State) -> bool {
+        self.all.values().any(|request| request.state == *state)
     }
 
     fn waiting(&self) -> Vec<Value> {
@@ -672,6 +692,20 @@ mod tests {
         requests.stop();
         assert_eq!(requests.describe_level(), json!({ "level": "ask", "until": null }));
         assert!(requests.decide(number, true).is_err());
+    }
+
+    #[test]
+    fn the_end_waits_for_what_has_begun() {
+        let requests = Shared::default();
+        let working = requests.lock().unwrap().add(Request { state: State::Working, ..waiting() });
+        let other = requests.lock().unwrap().add(waiting());
+        let shared = requests.clone();
+        let end = std::thread::spawn(move || decide_on(&shared, &json!({ "finish": true }), 0));
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(!end.is_finished());
+        assert_eq!(requests.lock().unwrap().all[&other].state, State::Denied);
+        requests.lock().unwrap().all.get_mut(&working).unwrap().state = State::Done(String::new());
+        assert_eq!(end.join().unwrap(), Ok(json!({})));
     }
 
     #[test]

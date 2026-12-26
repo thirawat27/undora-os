@@ -160,7 +160,7 @@ fn command(arguments: &[&str]) -> Result<String, String> {
                 .to_string())
         }
         ["ai", "off"] => {
-            run::output("systemctl", &["disable", "--now", "undorad.service"])?;
+            daemon::turn_off()?;
             Ok("An AI can no longer ask for changes.".to_string())
         }
         ["ai", "serve"] => ai::serve(),
