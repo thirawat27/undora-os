@@ -4,7 +4,9 @@ use crate::field::{
     Dice, Field, HEIGHT, Hills, Picture, Sheets, WIDE, WIDTH, blur, color, field, mix, slope, spread,
 };
 
-pub const ALL: [(&str, fn() -> Picture); 6] = [
+type Draw = fn() -> Picture;
+
+pub const ALL: [(&str, Draw); 6] = [
     ("plume", plume),
     ("geode", geode),
     ("tide", tide),
