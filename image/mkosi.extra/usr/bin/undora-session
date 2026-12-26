@@ -3,14 +3,20 @@
 export XDG_CURRENT_DESKTOP=Undora:labwc:wlroots XDG_SESSION_TYPE=wayland
 # Our settings for programs come before those of Debian, and only here: other desktops keep theirs.
 export XDG_CONFIG_DIRS="/etc/xdg/undora:${XDG_CONFIG_DIRS:-/etc/xdg}"
-# Thai, unless the installer or the person has chosen another language, such as en_US.UTF-8.
-LANG=
-[ ! -r /etc/locale.conf ] || . /etc/locale.conf
-case $LANG in "" | C*) LANG=th_TH.UTF-8 ;; esac
+if [ -e /usr/share/undora/system ]; then
+    # Undora OS: Thai, unless the installer or the person has chosen another language, such as en_US.UTF-8.
+    LANG=
+    [ ! -r /etc/locale.conf ] || . /etc/locale.conf
+    case $LANG in "" | C*) LANG=th_TH.UTF-8 ;; esac
+else
+    # The desktop on another Debian: the language of the login, or that of the system.
+    [ -n "${LANG:-}" ] || [ ! -r /etc/default/locale ] || . /etc/default/locale
+    LANG=${LANG:-C.UTF-8}
+fi
 [ ! -r "$HOME/.config/undora/language" ] || read -r LANG < "$HOME/.config/undora/language"
 export LANG
 # The keyboard that the installer or the person has chosen, or the usual one of the language.
-XKBLAYOUT= XKBVARIANT= XKBMODEL=
+XKBLAYOUT= XKBVARIANT= XKBMODEL= XKBOPTIONS=
 [ ! -r /etc/default/keyboard ] || . /etc/default/keyboard
 case ${XKBLAYOUT:-us} in us)
     layout=$(sh /usr/libexec/undora-keyboard "$LANG")
@@ -27,7 +33,8 @@ case ${XKBLAYOUT:-us} in us)
     esac ;;
 esac
 export XKB_DEFAULT_LAYOUT="$XKBLAYOUT" XKB_DEFAULT_VARIANT="$XKBVARIANT" XKB_DEFAULT_MODEL="$XKBMODEL"
-export XKB_DEFAULT_OPTIONS=grp:win_space_toggle
+# Beside what the person has chosen, such as another place for Ctrl.
+export XKB_DEFAULT_OPTIONS="grp:win_space_toggle${XKBOPTIONS:+,$XKBOPTIONS}"
 # The mouse pointers of Undora; programs of GTK find them in the settings.
 export XCURSOR_THEME=Undora-Pointer XCURSOR_SIZE=30
 # Programs of the toolkits GTK, Qt and SDL as real Wayland programs.
