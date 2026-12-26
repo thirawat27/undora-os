@@ -331,10 +331,10 @@ pub fn is_font(name: &str) -> bool {
     !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || " -_.+".contains(c))
 }
 
-/// All families of letters, without those that are only for one script beside another.
 /// Signs in the places of letters: nobody could read the settings in them.
 const SIGNS: [&str; 2] = ["D050000L", "Standard Symbols PS"];
 
+/// All families of letters, without those that are only for one script beside another.
 pub fn fonts() -> Vec<String> {
     let text = crate::system::ask(&["fc-list", ":lang=en", "--format", "%{family[0]}\n"]).unwrap_or_default();
     read_fonts(&text)
