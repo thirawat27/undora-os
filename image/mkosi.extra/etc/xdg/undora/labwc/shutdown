@@ -1,4 +1,4 @@
 # The services of the person can go on after this session. If another desktop follows, they must not
 # read the settings of this one.
-systemctl --user unset-environment XDG_CONFIG_DIRS
-dbus-update-activation-environment XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS#/etc/xdg/undora:}"
+systemctl --user unset-environment XDG_CONFIG_DIRS DCONF_PROFILE
+dbus-update-activation-environment XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS#/etc/xdg/undora:}" DCONF_PROFILE=

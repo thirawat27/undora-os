@@ -12,6 +12,8 @@ else
     # The desktop on another Debian: the language of the login, or that of the system.
     [ -n "${LANG:-}" ] || [ ! -r /etc/default/locale ] || . /etc/default/locale
     LANG=${LANG:-C.UTF-8}
+    # What we write into the settings of GNOME, such as the theme, stays out of GNOME itself.
+    export DCONF_PROFILE=/usr/share/undora/dconf-profile
 fi
 [ ! -r "$HOME/.config/undora/language" ] || read -r LANG < "$HOME/.config/undora/language"
 export LANG

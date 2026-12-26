@@ -26,6 +26,7 @@ undora-desktop usr/share/polkit-1/actions
 undora-desktop usr/share/sounds
 undora-desktop usr/share/themes
 undora-desktop usr/share/undora/applications
+undora-desktop usr/share/undora/dconf-profile
 undora-desktop usr/share/undora/icons
 undora-desktop usr/share/undora/logo
 undora-desktop usr/share/undora/message-icons

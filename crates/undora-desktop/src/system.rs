@@ -650,7 +650,6 @@ pub fn is_clock_right() -> bool {
 
 /// The places in `LANGUAGES` of those that the system has built. The list of the languages needs it
 /// where there is only the desktop: Undora OS has them all.
-#[cfg_attr(not(test), expect(dead_code, reason = "the page of the languages does not ask yet"))]
 pub fn languages() -> Vec<usize> {
     read_languages(&ask(&["locale", "-a"]).unwrap_or_default())
 }

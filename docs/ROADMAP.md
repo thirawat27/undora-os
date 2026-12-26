@@ -349,11 +349,8 @@ stays that of Debian. The packages are split, but no desktop has been started on
 
 What is still missing:
 
-- **The list of the languages** must offer only those that `locale -a` has: `system::languages` in the desktop knows them.
 - **The icons on the desktop** are only there on Undora OS. `xfdesktop` paints the wallpaper of Xfce over ours, unless its
   file is replaced, and that belongs to the people who use Xfce.
-- **The look of other desktops:** ours writes the theme into the settings of the person, which GNOME reads too. A profile
-  of dconf for our session alone would keep them apart. The files of GTK in `~/.config` are written only on Undora OS.
 - **A test** with the login screens of GNOME and KDE.
 
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a

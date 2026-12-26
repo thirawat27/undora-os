@@ -36,6 +36,13 @@ impl Shell {
                     }
                 });
             }
+            Page::Language if !self.whole => {
+                self.worker.ask("languages", system::languages, |shell, built| {
+                    if shell.settings.built != built {
+                        (shell.settings.built, shell.settings.listed) = (built, None);
+                    }
+                });
+            }
             Page::Language => self.worker.ask("languages", more_languages, |shell, languages| {
                 if shell.settings.languages != languages {
                     (shell.settings.languages, shell.settings.listed) = (languages, None);

@@ -14,12 +14,13 @@ const NEVER: f32 = 0.985;
 impl Shell {
     /// First come those of the desktop, then all others of Debian.
     fn choose_language(&mut self, index: usize) {
-        if index >= LANGUAGES.len() {
-            if let Some((locale, ..)) = self.settings.languages.get(index - LANGUAGES.len()) {
+        let ours = self.own_languages();
+        let Some(index) = ours.get(index).copied() else {
+            if let Some((locale, ..)) = self.settings.languages.get(index - ours.len()) {
                 run(&["undora", "language", "use", locale]);
             }
             return;
-        }
+        };
         self.worker.ask(
             "language",
             move || Language::new(index),

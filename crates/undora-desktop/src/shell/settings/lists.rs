@@ -109,8 +109,8 @@ impl Shell {
             }
             Act::Language => {
                 let foreign = self.language.is_foreign();
-                let ours = LANGUAGES.iter().zip(IN_ENGLISH).enumerate();
-                let ours = ours.map(|(index, ((locale, name), english))| {
+                let ours = self.own_languages().into_iter().map(|index| {
+                    let ((locale, name), english) = (LANGUAGES[index], IN_ENGLISH[index]);
                     let on = !foreign && index == self.language.index;
                     let look = Look::Letters(locale[..2].to_uppercase());
                     Choice::new(name.to_string(), on).with(look, english)
@@ -142,6 +142,14 @@ impl Shell {
             }),
             _ => Vec::new(),
         }
+    }
+
+    /// The places in `LANGUAGES` that can be chosen. Without the system nobody can build another one.
+    pub(super) fn own_languages(&self) -> Vec<usize> {
+        let is_there = |index: &usize| {
+            self.whole || *index == self.language.index || self.settings.built.contains(index)
+        };
+        (0..LANGUAGES.len()).filter(is_there).collect()
     }
 
     /// The list on the screen. The languages are a page that is nothing else.

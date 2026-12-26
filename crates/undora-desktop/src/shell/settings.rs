@@ -244,6 +244,8 @@ pub(super) struct Settings {
     hands: Hands,
     idle: [u32; 3],
     openers: Vec<(Option<String>, Vec<String>)>,
+    /// The places in `LANGUAGES` that are built, for a computer with the desktop alone.
+    built: Vec<usize>,
     /// Those of Debian in which the desktop itself has no words: the locale, the name, and that in English.
     languages: Vec<(String, String, String)>,
     startup: Vec<String>,

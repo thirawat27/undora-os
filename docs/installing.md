@@ -78,8 +78,7 @@ sudo systemctl set-default graphical.target    # the desktop
 > desktop has been installed and removed on a plain Debian in a folder, but nobody has logged in to it there.
 
 A computer with Debian 13 (trixie), for amd64 or arm64, can have the desktop beside the ones it has. The package
-`undora-desktop` changes no files of the other desktops, the login screen or the start. One thing is still open: our desktop
-writes its theme into your settings, which GNOME reads too.
+`undora-desktop` changes no files of the other desktops, the login screen or the start. Its settings are kept apart from those of GNOME.
 
 1. Get the key with which the packages are signed, and the source for `apt`:
 
