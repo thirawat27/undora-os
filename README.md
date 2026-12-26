@@ -212,7 +212,8 @@ rustup target add x86_64-unknown-linux-musl x86_64-unknown-linux-gnu
 ```
 
 For ARM64 computers with UEFI, the same with other names. This image was started and checked in an emulated
-computer only, not on a real one. It is built best on such a computer:
+computer only, not on a real one. There the check `desktop` fails, because it wants every view within a second and the
+emulated processor needs about twelve. It is built best on such a computer:
 
 ```sh
 sudo apt install --no-install-recommends librsvg2-bin mkosi qemu-system-arm qemu-utils qemu-efi-aarch64 ipxe-qemu
