@@ -58,6 +58,7 @@ undora usr/lib/systemd/resolved.conf.d
 undora usr/lib/systemd/system
 undora usr/lib/systemd/system-preset
 undora usr/lib/systemd/user-preset
+undora usr/lib/systemd/user/mpris-proxy.service.d
 undora usr/lib/systemd/user/undora-ask.path
 undora usr/lib/systemd/user/undora-ask.service
 undora usr/lib/systemd/user/undora-backup.service
