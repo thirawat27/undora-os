@@ -3,6 +3,7 @@
 
 mod agent;
 mod ai;
+mod apt;
 mod backup;
 mod boot;
 mod daemon;

@@ -89,7 +89,7 @@ fn disk_errors(text: &str) -> u64 {
 }
 
 /// Whether there is a way out: a route to everywhere, of IPv4 or IPv6.
-fn has_network() -> bool {
+pub fn has_network() -> bool {
     let read = |name: &str| fs::read_to_string(format!("/proc/net/{name}")).unwrap_or_default();
     read("route").lines().any(|line| line.split_whitespace().nth(1) == Some("00000000"))
         || read("ipv6_route").lines().any(|line| {

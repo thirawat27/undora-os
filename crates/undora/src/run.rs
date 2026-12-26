@@ -1,9 +1,12 @@
 //! Runs other programs.
 
 use std::io::Write;
+use std::os::unix::fs::MetadataExt;
 use std::os::unix::process::CommandExt;
-use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::path::PathBuf;
+use std::process::{Child, Command, Output, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// Runs a program and returns what it printed; fails with its own message.
 pub fn output(program: &str, arguments: &[&str]) -> Result<String, String> {
@@ -24,13 +27,16 @@ fn answer(command: &mut Command, program: &str, arguments: &[&str]) -> Result<St
     if output.status.success() {
         return Ok(String::from_utf8_lossy(&output.stdout).trim_end().to_string());
     }
+    Err(problem(program, &output))
+}
+
+/// What a program that failed says about it.
+fn problem(program: &str, output: &Output) -> String {
     let message = String::from_utf8_lossy(&output.stderr);
-    let message = message.trim();
-    Err(if message.is_empty() {
-        format!("{program} failed ({})", output.status)
-    } else {
-        format!("{program}: {message}")
-    })
+    match message.trim() {
+        "" => format!("{program} failed ({})", output.status),
+        message => format!("{program}: {message}"),
+    }
 }
 
 /// Runs a program that a person watches: it uses this terminal.
@@ -42,7 +48,7 @@ pub fn show(program: &str, arguments: &[&str]) -> Result<(), String> {
     if status.success() { Ok(()) } else { Err(format!("{program} failed ({status})")) }
 }
 
-/// Starts a program and does not wait for it.
+/// Starts a program that goes on by itself.
 pub fn start(program: &str, arguments: &[&str]) -> Result<Child, String> {
     Command::new(program)
         .args(arguments)
@@ -54,33 +60,104 @@ pub fn start(program: &str, arguments: &[&str]) -> Result<Child, String> {
         .map_err(|error| format!("cannot run {program}: {error}"))
 }
 
-/// Gives a program its input and returns what it printed, as bytes.
-pub fn filter(program: &str, arguments: &[&str], input: &[u8]) -> Result<Vec<u8>, String> {
+/// The same for one whose end nobody waits for.
+pub fn start_alone(program: &str, arguments: &[&str]) -> Result<(), String> {
+    let mut child = start(program, arguments)?;
+    // Until somebody has asked how it ended, the kernel keeps it in its list.
+    std::thread::spawn(move || child.wait());
+    Ok(())
+}
+
+/// Runs a program that may take longer than anyone waits. It is never cut off: what still goes on
+/// after `longest` is named by its number.
+pub fn go_on(program: &str, arguments: &[&str], longest: Duration) -> Result<Option<u32>, String> {
+    let fail = |error: std::io::Error| format!("cannot run {program}: {error}");
+    let child = Command::new(program)
+        .args(arguments)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .process_group(0)
+        .spawn()
+        .map_err(fail)?;
+    let number = child.id();
+    let (tell, ended) = mpsc::channel();
+    std::thread::spawn(move || tell.send(child.wait_with_output()));
+    match ended.recv_timeout(longest) {
+        Ok(output) => match output.map_err(fail)? {
+            output if output.status.success() => Ok(None),
+            output => Err(problem(program, &output)),
+        },
+        Err(_) => Ok(Some(number)),
+    }
+}
+
+/// Gives a program its input and waits for its end.
+pub fn give(program: &str, arguments: &[&str], input: &[u8]) -> Result<Output, String> {
     let fail = |error: std::io::Error| format!("cannot run {program}: {error}");
     let mut child = Command::new(program)
         .args(arguments)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .map_err(fail)?;
     let mut to = child.stdin.take().ok_or("no input")?;
     std::thread::scope(|scope| {
-        // Both at once: a program may print before it has read everything.
+        // Both at once: a program may print before it has read everything. One that does not read
+        // it says why.
         scope.spawn(move || to.write_all(input));
-        let output = child.wait_with_output().map_err(fail)?;
-        if output.status.success() {
-            Ok(output.stdout)
-        } else {
-            Err(format!("{program} failed ({})", output.status))
-        }
+        child.wait_with_output().map_err(fail)
     })
+}
+
+/// Gives a program its input and returns what it printed, as bytes.
+pub fn filter(program: &str, arguments: &[&str], input: &[u8]) -> Result<Vec<u8>, String> {
+    let output = give(program, arguments, input)?;
+    if output.status.success() { Ok(output.stdout) } else { Err(problem(program, &output)) }
+}
+
+/// Runs `undora` again with the rights of an administrator. `None` is somebody who did not say who
+/// they are.
+pub fn with_rights(words: &[&str], input: &[u8]) -> Result<Option<()>, String> {
+    let result = give("pkexec", &[&["/usr/bin/undora"], words].concat(), input)?;
+    match result.status.code() {
+        Some(0) => Ok(Some(())),
+        Some(126 | 127) => Ok(None),
+        _ => Err(problem("undora", &result).replacen("undora: undora: ", "undora: ", 1)),
+    }
+}
+
+/// Fails unless this program runs with the rights of root.
+pub fn need_root() -> Result<(), String> {
+    if is_root() { Ok(()) } else { Err("this needs the rights of an administrator".to_string()) }
+}
+
+pub fn is_root() -> bool {
+    std::fs::metadata("/proc/self").is_ok_and(|process| process.uid() == 0)
+}
+
+/// The number of the person who has asked for these rights with `pkexec` or `sudo`.
+pub fn who_asks() -> Option<u32> {
+    let number = |name: &str| std::env::var(name).ok()?.parse().ok();
+    number("PKEXEC_UID").or_else(|| number("SUDO_UID"))
+}
+
+/// The home folder of the person.
+pub fn home() -> Result<PathBuf, String> {
+    let home = std::env::var_os("HOME").map(PathBuf::from).filter(|home| home.is_absolute());
+    home.ok_or_else(|| "HOME is not set".to_string())
+}
+
+/// In seconds since 1970.
+pub fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |now| now.as_secs())
 }
 
 /// The folder for files of this person that can be made again.
 pub fn cache() -> Option<PathBuf> {
     let own = std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from);
-    own.or_else(|| Some(Path::new(&std::env::var_os("HOME")?).join(".cache")))
+    own.or_else(|| Some(home().ok()?.join(".cache")))
 }
 
 /// Puts something on the clipboard. The program that offers it stays in the background, so
@@ -97,4 +174,39 @@ pub fn copy(kind: &str, contents: &[u8]) -> Result<(), String> {
     child.stdin.take().ok_or("no input")?.write_all(contents).map_err(fail)?;
     let status = child.wait().map_err(fail)?;
     if status.success() { Ok(()) } else { Err(format!("wl-copy failed ({status})")) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_program_gets_all_of_its_input() {
+        let much = vec![b'a'; 1 << 20];
+        assert_eq!(filter("cat", &[], &much), Ok(much));
+        assert_eq!(filter("sh", &["-c", "echo why >&2; exit 3"], b"x"), Err("sh: why".to_string()));
+    }
+
+    #[test]
+    fn a_long_work_is_not_cut_off() {
+        let run = |words: &str, longest| go_on("sh", &["-c", words], Duration::from_millis(longest));
+        assert_eq!(run("exit 0", 5000), Ok(None));
+        assert_eq!(run("echo full >&2; exit 1", 5000), Err("sh: full".to_string()));
+        let process = run("sleep 0.3", 20).unwrap().unwrap();
+        assert!(std::path::Path::new(&format!("/proc/{process}")).exists());
+    }
+
+    #[test]
+    fn a_program_that_ended_is_not_kept_in_the_list() {
+        start_alone("sh", &["-c", "exit 0"]).unwrap();
+        let ended = || {
+            let tasks =
+                output("ps", &["--no-headers", "-o", "stat,comm", "--ppid", &std::process::id().to_string()]);
+            tasks.unwrap_or_default().lines().all(|line| !(line.starts_with('Z') && line.contains("sh")))
+        };
+        assert!((0..50).any(|_| {
+            std::thread::sleep(Duration::from_millis(20));
+            ended()
+        }));
+    }
 }
