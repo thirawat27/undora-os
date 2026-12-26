@@ -16,6 +16,9 @@ use std::process::{Command, Stdio};
 /// Beside the restore points, whose folders have numbers. tmpfiles.d deletes what a crash has left.
 const FOLDER: &str = "/.snapshots/try";
 const ROOM: u64 = 3_000_000_000;
+/// How `systemd-run` starts something in the copy, and waits for its end.
+const START: [&str; 5] =
+    ["--quiet", "--wait", "--collect", "--expand-environment=no", "--property=MountAPIVFS=yes"];
 /// The lists of Debian are large, so they are loaded only if they are a day old, or if one of the
 /// packages in them is no longer there. `$get` is the one way to call apt.
 const INSTALL: &str = r#"
@@ -152,20 +155,10 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
     let _clean = Clean;
     let root = format!("{FOLDER}/root");
     let own = format!("{FOLDER}/home");
-    let fail = |error: std::io::Error| format!("{FOLDER}: {error}");
-    fs::create_dir_all(FOLDER).map_err(fail)?;
-    fs::set_permissions(FOLDER, fs::Permissions::from_mode(0o711)).map_err(fail)?;
-    output("btrfs", &["subvolume", "snapshot", "/", &root])?;
-    // In the copy, apt makes no restore points and starts no services.
-    let _ = fs::remove_file(format!("{root}/etc/apt/apt.conf.d/80undora"));
-    fs::create_dir_all(format!("{root}/var/log/apt")).map_err(fail)?;
-    let policy = format!("{root}/usr/sbin/policy-rc.d");
-    fs::write(&policy, "#!/bin/sh\nexit 101\n").map_err(fail)?;
-    fs::set_permissions(&policy, fs::Permissions::from_mode(0o755)).map_err(fail)?;
+    copy_system(&root)?;
 
     let install = format!("get='{}'\n{INSTALL}", apt::GET);
     let inside = format!("--property=RootDirectory={root}");
-    let start = ["--quiet", "--wait", "--collect", "--expand-environment=no", "--property=MountAPIVFS=yes"];
     let words = [
         inside.as_str(),
         "--pipe",
@@ -177,14 +170,9 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         "sh",
         name,
     ];
-    output("systemd-run", &[&start[..], &words[..]].concat())?;
+    output("systemd-run", &[&START[..], &words[..]].concat())?;
     let command = command(&root, name)?;
-
-    output("cp", &["-rT", "--", "/etc/skel", &own])?;
-    output("chown", &["-R", "--no-dereference", &format!("{person}:"), &own])?;
-    // It looks like the other programs. The person copies this, not root: a link leads nowhere new.
-    let look = "cd \"$1\" && cp -r --parents -- .config/dconf .config/gtk-3.0 .config/gtk-4.0 \"$2\"";
-    let _ = output("runuser", &["-u", person, "--", "sh", "-c", look, "sh", home, &own]);
+    make_home(&own, person, home)?;
 
     say("ready")?;
     let run = format!("/run/user/{number}");
@@ -208,7 +196,7 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         "-c".to_string(),
         command,
     ];
-    let words: Vec<&str> = start.into_iter().chain(words.iter().map(String::as_str)).collect();
+    let words: Vec<&str> = START.into_iter().chain(words.iter().map(String::as_str)).collect();
     // How a program ends says nothing about whether the person likes it.
     if let Err(error) = output("systemd-run", &words) {
         eprintln!("{error}");
@@ -225,6 +213,31 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         say("kept")?;
     }
     Ok(String::new())
+}
+
+/// Makes a copy of the system in which a program can be installed.
+fn copy_system(root: &str) -> Result<(), String> {
+    let fail = |error: std::io::Error| format!("{FOLDER}: {error}");
+    fs::create_dir_all(FOLDER).map_err(fail)?;
+    fs::set_permissions(FOLDER, fs::Permissions::from_mode(0o711)).map_err(fail)?;
+    output("btrfs", &["subvolume", "snapshot", "/", root])?;
+    // In the copy, apt makes no restore points and starts no services.
+    let _ = fs::remove_file(format!("{root}/etc/apt/apt.conf.d/80undora"));
+    fs::create_dir_all(format!("{root}/var/log/apt")).map_err(fail)?;
+    let policy = format!("{root}/usr/sbin/policy-rc.d");
+    fs::write(&policy, "#!/bin/sh\nexit 101\n").map_err(fail)?;
+    fs::set_permissions(&policy, fs::Permissions::from_mode(0o755)).map_err(fail)?;
+    Ok(())
+}
+
+/// The empty home folder of the trial, for this person whose own one is `home`.
+fn make_home(own: &str, person: &str, home: &str) -> Result<(), String> {
+    output("cp", &["-rT", "--", "/etc/skel", own])?;
+    output("chown", &["-R", "--no-dereference", &format!("{person}:"), own])?;
+    // It looks like the other programs. The person copies this, not root: a link leads nowhere new.
+    let look = "cd \"$1\" && cp -r --parents -- .config/dconf .config/gtk-3.0 .config/gtk-4.0 \"$2\"";
+    let _ = output("runuser", &["-u", person, "--", "sh", "-c", look, "sh", home, own]);
+    Ok(())
 }
 
 fn say(word: &str) -> Result<(), String> {

@@ -320,38 +320,13 @@ fn running_time(text: &str) -> String {
 fn call(name: &str, arguments: &Value) -> Result<String, String> {
     let text = |name: &str| arguments[name].as_str().ok_or_else(|| format!("{name} is missing"));
     match name {
-        "system_info" => {
-            let mut lines = Vec::new();
-            for (label, program, options) in [
-                ("System", "sh", &["-c", ". /etc/os-release; echo \"$PRETTY_NAME\""][..]),
-                ("Kernel", "uname", &["-r"]),
-                ("Processors", "nproc", &[]),
-                ("Disk", "df", &["-h", "--output=size,used,avail", "/"]),
-                ("Time zone", "timedatectl", &["show", "-P", "Timezone"]),
-            ] {
-                lines.push(format!("{label}: {}", output(program, options).unwrap_or_else(|error| error)));
-            }
-            let read = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
-            lines.push(format!("Memory: {}", memory(&read("/proc/meminfo"))));
-            lines.push(format!("Running for: {}", running_time(&read("/proc/uptime"))));
-            Ok(lines.join("\n"))
-        }
+        "system_info" => Ok(system_info()),
         "failed_services" => {
             let list = output("systemctl", &["--failed", "--no-legend", "--plain", "--no-pager"])?;
             Ok(if list.is_empty() { "none".to_string() } else { list })
         }
         "installed_packages" => output("apt-mark", &["showmanual"]),
-        "search_packages" => {
-            let words = text("words")?;
-            let mut command = vec!["search", "--names-only", "--"];
-            command.extend(words.split_whitespace());
-            if command.len() == 3 {
-                return Err("words is empty".to_string());
-            }
-            let found = output("apt-cache", &command)?;
-            let shown: Vec<&str> = found.lines().take(40).collect();
-            Ok(if shown.is_empty() { "nothing found".to_string() } else { shown.join("\n") })
-        }
+        "search_packages" => search_packages(text("words")?),
         "restore_points" => {
             let points = restore::list()?;
             let lines =
@@ -372,13 +347,7 @@ fn call(name: &str, arguments: &Value) -> Result<String, String> {
             let all = output("ps", &["-e", "-o", columns, "--sort=-pcpu"])?;
             Ok(all.lines().take(41).collect::<Vec<_>>().join("\n"))
         }
-        "disks" => {
-            let parts = output("lsblk", &["-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL"])?;
-            let hidden = ["-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs"];
-            // It also complains about places that only root sees, and still answers for the others.
-            let room = output("df", &[&["-h", "--local"][..], &hidden].concat());
-            Ok(format!("{parts}\n\n{}", room.unwrap_or_default()).trim_end().to_string())
-        }
+        "disks" => disks(),
         "network" => {
             let addresses = output("ip", &["-brief", "address"])?;
             let state = output("nmcli", &["device", "status"]).unwrap_or_default();
@@ -428,6 +397,44 @@ fn call(name: &str, arguments: &Value) -> Result<String, String> {
             send(ASK, &Value::Object(message)).map(|answer| report(&answer))
         }
     }
+}
+
+fn system_info() -> String {
+    let mut lines = Vec::new();
+    for (label, program, options) in [
+        ("System", "sh", &["-c", ". /etc/os-release; echo \"$PRETTY_NAME\""][..]),
+        ("Kernel", "uname", &["-r"]),
+        ("Processors", "nproc", &[]),
+        ("Disk", "df", &["-h", "--output=size,used,avail", "/"]),
+        ("Time zone", "timedatectl", &["show", "-P", "Timezone"]),
+    ] {
+        lines.push(format!("{label}: {}", output(program, options).unwrap_or_else(|error| error)));
+    }
+    let read = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
+    lines.push(format!("Memory: {}", memory(&read("/proc/meminfo"))));
+    lines.push(format!("Running for: {}", running_time(&read("/proc/uptime"))));
+    lines.join("\n")
+}
+
+fn search_packages(words: &str) -> Result<String, String> {
+    let mut command = vec!["search", "--names-only", "--"];
+    let options = command.len();
+    command.extend(words.split_whitespace());
+    if command.len() == options {
+        return Err("words is empty".to_string());
+    }
+    let found = output("apt-cache", &command)?;
+    let shown: Vec<&str> = found.lines().take(40).collect();
+    Ok(if shown.is_empty() { "nothing found".to_string() } else { shown.join("\n") })
+}
+
+/// The disks with their parts, and how much room there is.
+fn disks() -> Result<String, String> {
+    let parts = output("lsblk", &["-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL"])?;
+    let hidden = ["-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs"];
+    // It also complains about places that only root sees, and still answers for the others.
+    let room = output("df", &[&["-h", "--local"][..], &hidden].concat());
+    Ok(format!("{parts}\n\n{}", room.unwrap_or_default()).trim_end().to_string())
 }
 
 /// What the kernel knows of every battery.
