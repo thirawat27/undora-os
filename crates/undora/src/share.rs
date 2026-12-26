@@ -1,23 +1,28 @@
 //! Sends a file to a phone: a small web server for one file, and a QR code that leads there.
 //!
-//! The address has a secret in it, the server ends after one download or ten minutes, and it
-//! never opens another file than the one that was chosen.
+//! The address has a secret in it, the server ends after one download or after ten minutes without
+//! one, and it never opens another file than the one that was chosen.
 
 use crate::dialog;
 use crate::files::readable;
 use crate::run::{self, output};
 use crate::words::Word;
 use std::fs::File;
-use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{IpAddr, TcpListener, TcpStream, UdpSocket};
+use std::io::{self, Read, Write};
+use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
 /// The firewall leaves these open for it.
 pub const PORTS: (u16, u16) = (47800, 47809);
 const TIME: Duration = Duration::from_secs(600);
+/// So long may the question of a phone take, and so long may it read nothing of the file.
+const ASKING: Duration = Duration::from_secs(10);
+const STANDSTILL: Duration = Duration::from_secs(30);
+/// No question of a phone is longer.
+const LONGEST_HEAD: usize = 8192;
 /// More phones than this at once is no use of a person.
 const MOST: usize = 8;
 
@@ -26,6 +31,31 @@ struct Shared {
     name: String,
     secret: String,
     done: AtomicBool,
+    /// How many load the file now.
+    loading: AtomicUsize,
+}
+
+/// One download, until it ends in any way.
+struct Loading<'a>(&'a AtomicUsize);
+
+impl<'a> Loading<'a> {
+    fn begin(count: &'a AtomicUsize) -> Self {
+        count.fetch_add(1, Ordering::Relaxed);
+        Self(count)
+    }
+}
+
+impl Drop for Loading<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
+impl Shared {
+    /// A large file over a slow network takes longer than anyone would wait for its beginning.
+    fn is_over(&self, passed: Duration) -> bool {
+        passed >= TIME && self.loading.load(Ordering::Relaxed) == 0
+    }
 }
 
 pub fn send(paths: &[&str]) -> Result<String, String> {
@@ -73,24 +103,27 @@ fn pack(paths: &[&str]) -> Result<PathBuf, String> {
 fn serve(path: &Path) -> Result<Option<String>, String> {
     File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    let mut ports = (PORTS.0..=PORTS.1).map(|port| TcpListener::bind(("0.0.0.0", port)));
+    let mut ports = (PORTS.0..=PORTS.1).map(listen);
     let free =
         ports.find(|listener| !matches!(listener, Err(error) if error.kind() == io::ErrorKind::AddrInUse));
     let listener = free.ok_or("too many files are sent at once")?.map_err(|error| error.to_string())?;
     let port = listener.local_addr().map_err(|error| error.to_string())?.port();
     let secret = secret().map_err(|error| error.to_string())?;
-    let address = format!("http://{}:{port}/{secret}", own_address().ok_or(Word::NoNetwork.say())?);
+    let own = SocketAddr::new(own_address().ok_or(Word::NoNetwork.say())?, port);
+    let address = format!("http://{own}/{secret}");
     let shared = Arc::new(Shared {
         path: path.to_path_buf(),
         name: name.clone(),
         secret,
         done: AtomicBool::new(false),
+        loading: AtomicUsize::new(0),
     });
     let card = Card::show(&name, &address)?;
     let (sender, finished) = mpsc::channel();
     let shares = shared.clone();
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
+            // The two others are here and in `serve`.
             if Arc::strong_count(&shares) > MOST + 2 {
                 continue;
             }
@@ -103,7 +136,7 @@ fn serve(path: &Path) -> Result<Option<String>, String> {
         }
     });
     let start = Instant::now();
-    while start.elapsed() < TIME && card.is_open() {
+    while !shared.is_over(start.elapsed()) && card.is_open() {
         if finished.recv_timeout(Duration::from_millis(500)).is_ok() {
             // The phone still reads the last part.
             std::thread::sleep(Duration::from_secs(1));
@@ -113,17 +146,37 @@ fn serve(path: &Path) -> Result<Option<String>, String> {
     Ok(None)
 }
 
+/// Of IPv6 and IPv4 at once, or of IPv4 alone where the other one is turned off.
+fn listen(port: u16) -> io::Result<TcpListener> {
+    TcpListener::bind(("::", port)).or_else(|error| match error.kind() {
+        io::ErrorKind::AddrInUse => Err(error),
+        _ => TcpListener::bind(("0.0.0.0", port)),
+    })
+}
+
+/// The first line of a request, after all of its head has come. Somebody who sends it letter by
+/// letter does not get more time by that.
+fn read_request(mut stream: &TcpStream) -> io::Result<String> {
+    let end = Instant::now() + ASKING;
+    let (mut head, mut part) = (Vec::new(), [0; 1024]);
+    while head.len() < LONGEST_HEAD && !head.windows(4).any(|end| end == b"\r\n\r\n") {
+        let left = end.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        stream.set_read_timeout(Some(left))?;
+        match stream.read(&mut part)? {
+            0 => break,
+            length => head.extend_from_slice(&part[..length]),
+        }
+    }
+    Ok(String::from_utf8_lossy(&head).lines().next().unwrap_or_default().to_string())
+}
+
 /// Answers one request; returns whether the whole file went out.
 fn answer(shared: &Shared, stream: &TcpStream) -> io::Result<bool> {
-    stream.set_read_timeout(Some(Duration::from_secs(10)))?;
-    stream.set_write_timeout(Some(Duration::from_secs(30)))?;
-    let mut reader = BufReader::new(stream.take(8192));
-    let mut first = String::new();
-    reader.read_line(&mut first)?;
-    let mut line = String::new();
-    while reader.read_line(&mut line)? > 2 {
-        line.clear();
-    }
+    stream.set_write_timeout(Some(STANDSTILL))?;
+    let first = read_request(stream)?;
     let mut out = stream;
     let page = format!("/{}", shared.secret);
     let file = format!("{page}/file");
@@ -161,6 +214,7 @@ fn answer(shared: &Shared, stream: &TcpStream) -> io::Result<bool> {
     if method == "HEAD" {
         return Ok(false);
     }
+    let _loading = Loading::begin(&shared.loading);
     let sent = io::copy(&mut source.take(length), &mut out)?;
     out.flush()?;
     // Two phones may load at the same time; the first one that has everything ends it.
@@ -195,9 +249,18 @@ fn secret() -> io::Result<String> {
 /// The address of this computer in its network. Connecting a UDP socket sends nothing: the
 /// kernel only chooses the way to that address, which belongs to documentation.
 fn own_address() -> Option<IpAddr> {
-    let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
-    socket.connect("192.0.2.1:9").ok()?;
-    socket.local_addr().ok().map(|address| address.ip()).filter(|address| !address.is_loopback())
+    let way = |from: &str, to: &str| {
+        let socket = UdpSocket::bind(from).ok()?;
+        socket.connect(to).ok()?;
+        socket.local_addr().ok().map(|address| address.ip()).filter(is_reachable)
+    };
+    way("0.0.0.0:0", "192.0.2.1:9").or_else(|| way("[::]:0", "[2001:db8::1]:9"))
+}
+
+/// Whether another computer can use an address. One of the link alone needs a name for the link.
+fn is_reachable(address: &IpAddr) -> bool {
+    let is_of_link = matches!(address, IpAddr::V6(address) if address.is_unicast_link_local());
+    !address.is_loopback() && !address.is_unspecified() && !is_of_link
 }
 
 /// The window with the QR code. The desktop shows it for as long as its picture is there, and
@@ -264,6 +327,7 @@ mod tests {
             name: "ก <b>.txt".into(),
             secret: "s3cret".into(),
             done: AtomicBool::new(false),
+            loading: AtomicUsize::new(0),
         });
         for request in [
             "GET / HTTP/1.1\r\n\r\n",
@@ -288,6 +352,37 @@ mod tests {
         );
         assert!(ask(&shared, "GET /s3cret/file HTTP/1.1\r\n\r\n").0.starts_with("HTTP/1.1 404"));
         std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn a_long_download_goes_on() {
+        let shared = Shared {
+            path: PathBuf::new(),
+            name: String::new(),
+            secret: String::new(),
+            done: AtomicBool::new(false),
+            loading: AtomicUsize::new(0),
+        };
+        assert!(shared.is_over(TIME) && !shared.is_over(TIME / 2));
+        let loading = Loading::begin(&shared.loading);
+        assert!(!shared.is_over(TIME * 9));
+        drop(loading);
+        assert!(shared.is_over(TIME));
+    }
+
+    #[test]
+    fn a_phone_can_come_by_ipv6() {
+        let is_fine = |address: &str| is_reachable(&address.parse().unwrap());
+        assert!(is_fine("10.9.8.7") && is_fine("2001:db8::7") && is_fine("fd00::7"));
+        assert!(["127.0.0.1", "::1", "::", "fe80::7"].iter().all(|address| !is_fine(address)));
+        assert_eq!(SocketAddr::new("fd00::7".parse().unwrap(), 80).to_string(), "[fd00::7]:80");
+        let port = listen(0).unwrap().local_addr().unwrap().port();
+        let listener = listen(port).unwrap();
+        assert!(TcpStream::connect(("127.0.0.1", port)).is_ok(), "{listener:?}");
+        if TcpListener::bind("[::1]:0").is_ok() {
+            assert!(TcpStream::connect(("::1", port)).is_ok(), "{listener:?}");
+        }
+        assert_eq!(listen(port).unwrap_err().kind(), io::ErrorKind::AddrInUse);
     }
 
     #[test]
