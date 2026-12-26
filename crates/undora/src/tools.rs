@@ -399,10 +399,13 @@ pub fn non_free(on: bool) -> Result<String, String> {
             _ => Ok(String::new()),
         };
     }
+    let was_on = file.exists();
     replace(NON_FREE, NON_FREE_SOURCES)?;
     // Without the network apt only warns, and the lists would be missing without a word.
     if let Err(error) = apt::get(&["--error-on=any"], "update", &[]) {
-        let _ = std::fs::remove_file(file);
+        if !was_on {
+            let _ = std::fs::remove_file(file);
+        }
         return Err(error);
     }
     Ok(String::new())

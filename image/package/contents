@@ -22,7 +22,7 @@ undora-desktop usr/share/backgrounds/undora
 undora-desktop usr/share/doc/undora-desktop
 undora-desktop usr/share/glib-2.0/schemas/90_undora.gschema.override
 undora-desktop usr/share/icons
-undora-desktop usr/share/polkit-1
+undora-desktop usr/share/polkit-1/actions
 undora-desktop usr/share/sounds
 undora-desktop usr/share/themes
 undora-desktop usr/share/undora/applications
@@ -74,5 +74,6 @@ undora usr/share/doc/undora
 undora usr/share/glib-2.0/schemas/91_undora-system.gschema.override
 undora? usr/share/keyrings
 undora usr/share/locale
+undora usr/share/polkit-1/rules.d
 undora usr/share/undora/mcp.json
 undora usr/share/undora/system

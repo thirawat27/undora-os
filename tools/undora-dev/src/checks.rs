@@ -645,6 +645,9 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         "a guest reads the files of others".to_string()
     })?;
     expect(machine.run(&session("sudo -n true")).is_err(), || "a guest has the rights of root".to_string())?;
+    expect(machine.run(&session("loginctl enable-linger")).is_err(), || {
+        "a guest can stay after the logout".to_string()
+    })?;
     // The logout alone ends all of it, also the program in the background.
     machine.run(
         "timeout 60 sh -c 'until [ \"$(systemctl show -P ActiveState user@60000)\" = inactive ]; do sleep 1; done'",
