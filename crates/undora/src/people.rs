@@ -3,11 +3,12 @@
 //! `pkexec`, which asks for the password.
 
 use crate::dialog;
-use crate::run::output;
+use crate::run::{filter, need_root, output, who_asks, with_rights};
 use crate::words::Word;
-use std::io::{BufRead, Read, Write};
+use std::io::{BufRead, Read};
+use std::ops::Range;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use std::process::{Command, Stdio};
 
 /// Printers, the network and Bluetooth without the password each time, as the installer does it.
 const GROUPS: &str = "users,audio,video,lpadmin,netdev,bluetooth,plugdev";
@@ -19,6 +20,13 @@ const MOST: u64 = 2 << 20;
 const GREETER: &str = "/etc/undora/greetd.toml";
 const GREETER_SERVICE: &str = "/etc/systemd/system/greetd.service.d/undora-auto-login.conf";
 const BUTTONS: &str = "/etc/systemd/logind.conf.d/undora-buttons.conf";
+
+const HOMES: &str = "/home";
+/// The numbers of people. The guest has the first one after them.
+const NUMBERS: Range<u32> = 1000..60_000;
+/// The highest number that somebody had who was removed. Their files can be anywhere, also in the
+/// earlier versions of /home, and belong to whoever has the number.
+const LAST_NUMBER: &str = "/var/lib/undora/last-number";
 
 #[derive(Debug, Eq, PartialEq)]
 struct Person {
@@ -34,7 +42,7 @@ fn people(passwd: &str, group: &str) -> Vec<Person> {
         let parts: Vec<&str> = line.split(':').collect();
         let number: u32 = parts.get(2)?.parse().ok()?;
         let full = parts.get(4)?.split(',').next().filter(|full| !full.is_empty()).unwrap_or(parts[0]);
-        (1000..60_000).contains(&number).then(|| Person {
+        NUMBERS.contains(&number).then(|| Person {
             name: parts[0].to_string(),
             full: full.to_string(),
             manages: managers.contains(&parts[0]),
@@ -44,8 +52,11 @@ fn people(passwd: &str, group: &str) -> Vec<Person> {
 }
 
 fn all() -> Result<Vec<Person>, String> {
-    let read = |file: &str| std::fs::read_to_string(file).map_err(|error| format!("{file}: {error}"));
     Ok(people(&read("/etc/passwd")?, &read("/etc/group")?))
+}
+
+fn read(file: &str) -> Result<String, String> {
+    std::fs::read_to_string(file).map_err(|error| format!("{file}: {error}"))
 }
 
 pub fn list() -> Result<String, String> {
@@ -56,13 +67,6 @@ pub fn list() -> Result<String, String> {
 }
 
 // ---- With the rights of an administrator
-
-fn need_root() -> Result<(), String> {
-    match output("id", &["-u"])?.as_str() {
-        "0" => Ok(()),
-        _ => Err("this needs the rights of an administrator".to_string()),
-    }
-}
 
 /// Lowercase letters, digits and `-`, as every program can use it.
 fn is_name(name: &str) -> bool {
@@ -88,18 +92,18 @@ pub fn add(name: &str, full: &str, manages: bool) -> Result<String, String> {
     if !is_full_name(full) {
         return Err("a name cannot be empty or have : , or = in it".to_string());
     }
-    let mut password = String::new();
-    std::io::stdin().lock().read_line(&mut password).map_err(|error| error.to_string())?;
-    let password = password.trim_end_matches('\n');
-    if password.is_empty() {
-        return Err("there is no password in the first line of the input".to_string());
+    let password = read_password()?;
+    let home = Path::new(HOMES).join(name);
+    if std::fs::symlink_metadata(&home).is_ok() {
+        return Err(format!("{} is there already, from somebody else; move it away first", home.display()));
     }
+    let passwd = read("/etc/passwd")?;
+    let used = users(&passwd).chain(owners(HOMES)?).chain(last_number());
+    let number = next_number(used).ok_or("every number for a person is taken")?.to_string();
     let groups = if manages { format!("{GROUPS},sudo") } else { GROUPS.to_string() };
-    output(
-        "useradd",
-        &["--create-home", "--shell", "/bin/bash", "--groups", &groups, "--comment", full, name],
-    )?;
-    if let Err(error) = set_password(name, password) {
+    let words = ["--create-home", "--shell", "/bin/bash", "--uid", &number, "--groups", &groups];
+    output("useradd", &[&words[..], &["--comment", full, name]].concat())?;
+    if let Err(error) = set_password(name, &password) {
         // An account that nobody can use helps nobody.
         let _ = output("userdel", &["--remove", name]);
         return Err(error);
@@ -107,19 +111,38 @@ pub fn add(name: &str, full: &str, manages: bool) -> Result<String, String> {
     Ok(format!("{name} can log in now"))
 }
 
-fn set_password(name: &str, password: &str) -> Result<(), String> {
-    let mut child = Command::new("chpasswd")
-        .stdin(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|error| format!("chpasswd: {error}"))?;
-    let written =
-        child.stdin.take().map(|mut input| input.write_all(format!("{name}:{password}\n").as_bytes()));
-    let result = child.wait_with_output().map_err(|error| format!("chpasswd: {error}"))?;
-    match (written, result.status.success()) {
-        (Some(Ok(())), true) => Ok(()),
-        _ => Err(format!("chpasswd: {}", String::from_utf8_lossy(&result.stderr).trim())),
+fn read_password() -> Result<String, String> {
+    let mut line = String::new();
+    std::io::stdin().lock().read_line(&mut line).map_err(|error| error.to_string())?;
+    match line.strip_suffix('\n').unwrap_or(&line) {
+        "" => Err("there is no password in the first line of the input".to_string()),
+        password => Ok(password.to_string()),
     }
+}
+
+fn set_password(name: &str, password: &str) -> Result<(), String> {
+    filter("chpasswd", &[], format!("{name}:{password}\n").as_bytes()).map(|_| ())
+}
+
+/// The numbers in the text of /etc/passwd.
+fn users(passwd: &str) -> impl Iterator<Item = u32> {
+    passwd.lines().filter_map(|line| line.split(':').nth(2)?.parse().ok())
+}
+
+/// The numbers to which the folders in a folder belong.
+fn owners(folder: &str) -> Result<impl Iterator<Item = u32>, String> {
+    let homes = std::fs::read_dir(folder).map_err(|error| format!("{folder}: {error}"))?;
+    Ok(homes.flatten().filter_map(|home| Some(home.metadata().ok()?.uid())))
+}
+
+fn last_number() -> Option<u32> {
+    std::fs::read_to_string(LAST_NUMBER).ok()?.trim().parse().ok()
+}
+
+/// The number for a new person: one that nobody had before, because files may still belong to it.
+fn next_number(used: impl Iterator<Item = u32>) -> Option<u32> {
+    let last = used.filter(|number| NUMBERS.contains(number)).max();
+    Some(last.map_or(NUMBERS.start, |last| last + 1)).filter(|number| NUMBERS.contains(number))
 }
 
 /// Takes an account away. The files stay where they are.
@@ -128,9 +151,8 @@ pub fn remove(name: &str) -> Result<String, String> {
     let all = all()?;
     let person = all.iter().find(|person| person.name == name);
     let person = person.ok_or_else(|| format!("there is nobody with the name {name}"))?;
-    if std::env::var("PKEXEC_UID").or_else(|_| std::env::var("SUDO_UID")).ok()
-        == output("id", &["-u", name]).ok()
-    {
+    let number: u32 = output("id", &["-u", name])?.parse().map_err(|_| format!("{name} has no number"))?;
+    if who_asks() == Some(number) {
         return Err("you cannot remove yourself".to_string());
     }
     if person.manages && all.iter().filter(|person| person.manages).count() == 1 {
@@ -139,6 +161,8 @@ pub fn remove(name: &str) -> Result<String, String> {
     if auto_login().as_deref() == Some(name) {
         set_auto_login(None)?;
     }
+    let last = last_number().map_or(number, |last| last.max(number));
+    write(LAST_NUMBER, &format!("{last}\n"))?;
     output("userdel", &[name])?;
     let _ = std::fs::remove_file(Path::new(PICTURES).join(name));
     Ok(format!("{name} cannot log in any more; the files are still in /home/{name}"))
@@ -218,11 +242,25 @@ fn with_button(text: &str, button: &str, action: &str) -> Result<String, String>
     Ok(format!("[Login]\n{}\n", lines.join("\n")))
 }
 
+/// Who asks through `pkexec`. This cannot be the guest, whose account has no password for others.
+fn own_name() -> Result<String, String> {
+    need_root()?;
+    let number = who_asks().filter(|number| NUMBERS.contains(number));
+    let number = number.ok_or("this is only for a person who asks for it with pkexec")?;
+    output("id", &["-un", &number.to_string()])
+}
+
+/// Takes the password of the one who asks from the input. Nobody else can be named, so the system
+/// can allow it to everybody who knows their present one.
+pub fn set_own_password() -> Result<String, String> {
+    let name = own_name()?;
+    set_password(&name, &read_password()?)?;
+    Ok(format!("{name} has a new password"))
+}
+
 /// Takes the picture of the one who asks from the input.
 pub fn set_face() -> Result<String, String> {
-    need_root()?;
-    let number = std::env::var("PKEXEC_UID").map_err(|_| "this is only for pkexec".to_string())?;
-    let name = output("id", &["-un", &number])?;
+    let name = own_name()?;
     let mut picture = Vec::new();
     std::io::stdin().take(MOST + 1).read_to_end(&mut picture).map_err(|error| error.to_string())?;
     if picture.len() as u64 > MOST || !picture.starts_with(b"\x89PNG\r\n\x1a\n") {
@@ -235,27 +273,6 @@ pub fn set_face() -> Result<String, String> {
 }
 
 // ---- The dialogs
-
-/// Runs `undora` again with the rights of an administrator. `None` is somebody who did not say who
-/// they are.
-fn with_rights(words: &[&str], input: &[u8]) -> Result<Option<()>, String> {
-    let mut child = Command::new("pkexec")
-        .arg("/usr/bin/undora")
-        .args(words)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::null())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|error| format!("pkexec: {error}"))?;
-    // It fails when nobody reads it, and then the program says why.
-    let _ = child.stdin.take().map(|mut pipe| pipe.write_all(input));
-    let result = child.wait_with_output().map_err(|error| format!("pkexec: {error}"))?;
-    match result.status.code() {
-        Some(0) => Ok(Some(())),
-        Some(126 | 127) => Ok(None),
-        _ => Err(String::from_utf8_lossy(&result.stderr).trim().to_string()),
-    }
-}
 
 /// Shows everybody, and adds or removes somebody.
 pub fn window() -> Result<String, String> {
@@ -279,7 +296,7 @@ pub fn window() -> Result<String, String> {
         } else if chosen == me {
             dialog::tell(title, Word::ThatIsYou.say());
         } else if let Some(person) = all.iter().find(|person| person.name == chosen) {
-            let files = format!("/home/{}", person.name);
+            let files = format!("{HOMES}/{}", person.name);
             let text =
                 format!("{}\n\n{}", Word::RemovePerson.with(&person.full), Word::FilesStay.with(&files));
             if dialog::ask(title, &text, Word::Remove.say(), Word::NotNow.say()) {
@@ -329,27 +346,15 @@ pub fn face_window() -> Result<String, String> {
         [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => "webp",
         _ => return Err(format!("{file}: PNG, JPEG, WebP")),
     };
-    let encoded = Command::new("base64")
-        .args(["--wrap=0", "--", &file])
-        .output()
-        .map_err(|error| format!("base64: {error}"))?;
+    let encoded = filter("base64", &["--wrap=0"], &bytes)?;
     let drawing = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\"><image width=\"256\" \
          height=\"256\" preserveAspectRatio=\"xMidYMid slice\" href=\"data:image/{kind};base64,{}\"/></svg>",
-        String::from_utf8_lossy(&encoded.stdout)
+        String::from_utf8_lossy(&encoded)
     );
-    let mut child = Command::new("rsvg-convert")
-        .arg("--unlimited")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .map_err(|error| format!("rsvg-convert: {error}"))?;
-    let _ = child.stdin.take().map(|mut input| input.write_all(drawing.as_bytes()));
-    let picture = child.wait_with_output().map_err(|error| format!("rsvg-convert: {error}"))?;
-    if !picture.status.success() {
-        return Err(format!("{file}: rsvg-convert"));
-    }
-    with_rights(&["people", "face"], &picture.stdout)?;
+    let picture = filter("rsvg-convert", &["--unlimited"], drawing.as_bytes())
+        .map_err(|error| format!("{file}: {error}"))?;
+    with_rights(&["set-own", "face"], &picture)?;
     Ok(String::new())
 }
 
@@ -366,6 +371,16 @@ mod tests {
         let found = people(passwd, "adm:x:4:a\nsudo:x:27:mali,other\n");
         assert_eq!(found, [person("mali", "Mali Srisuk", true), person("a", "a", false)]);
         assert!(!people(passwd, "").iter().any(|person| person.manages));
+    }
+
+    #[test]
+    fn a_new_person_never_gets_the_number_of_another() {
+        let passwd = "root:x:0:0::/root:/bin/sh\nmali:x:1000:1000:::\nundora-guest:x:60000:60000:::\nnobody:x:65534::::\n";
+        let next = |others: &[u32]| next_number(users(passwd).chain(others.iter().copied()));
+        assert_eq!(next(&[]), Some(1001));
+        assert_eq!(next(&[1001, 0]), Some(1002), "the files of 1001 are still in /home");
+        assert_eq!(next(&[1003, 1001]), Some(1004));
+        assert_eq!((next(&[59_999]), next_number([0].into_iter())), (None, Some(1000)));
     }
 
     #[test]

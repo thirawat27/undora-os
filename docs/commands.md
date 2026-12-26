@@ -22,7 +22,7 @@ Last updated: 2026-12-26. Everything here can be done on the screen too; [The to
 | `undora files list` | The earlier versions of `/home` |
 | `undora files restore <file> <time>` | Puts a version beside the present file |
 | `sudo undora files on`, `off` | Keeps a version every hour, or no new ones |
-| `undora backup use <folder>` | Backs your files up to that disk; asks for a password |
+| `undora backup use <folder>` | Backs your files up to that disk; asks for a password. Without one, whoever has the disk can read the backup |
 | `undora backup now`, `list`, `off` | Backs up at once, shows the backups, stops |
 | `undora backup restore <id> [name]` | Brings a backup, or a part of it, into a new folder |
 | `undora from-windows` | Copies files from a Windows on this computer |
@@ -59,7 +59,7 @@ Last updated: 2026-12-26. Everything here can be done on the screen too; [The to
 | `sudo undora language add <name>` | Adds one, such as `he_IL.UTF-8`, with the words of the programs |
 | `undora password` | Changes your own password |
 | `undora people` | Lists who uses this computer; `--window` adds and removes people |
-| `sudo undora people add <name> <full name>` | Makes an account. The password is the first line of the input. `add-administrator` also lets them manage the computer, and `remove` takes the account away but keeps the files |
+| `sudo undora people add <name> <full name>` | Makes an account. The password is the first line of the input. `add-administrator` also lets them manage the computer, and `remove` takes the account away but keeps the files. While they are in `/home`, nobody else can get the same name |
 | `sudo undora auto-login on <name>`, `off` | Lets one person in without a password after the start. Whoever starts the computer can then read their files |
 | `sudo undora button lid\|power <action>` | What the lid and the power button do: `suspend`, `lock`, `poweroff` or `ignore` |
 | `sudo undora guest on`, `off` | Lets anyone in without a password; nothing they save stays |

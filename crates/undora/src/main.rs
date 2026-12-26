@@ -225,6 +225,9 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["people", "add-administrator", name, full] => people::add(name, full, true),
         ["people", "remove", name] => people::remove(name),
         ["people", "face"] => people::set_face(),
+        // Of the one who asks. The rules of polkit know these by their first word.
+        ["set-own", "password"] => people::set_own_password(),
+        ["set-own", "face"] => people::set_face(),
         ["people", "face", "--window"] => tools::or_tell(people::face_window()),
         ["auto-login", "off"] => people::set_auto_login(None),
         ["auto-login", "on", name] => people::set_auto_login(Some(name)),
@@ -279,7 +282,7 @@ fn password() -> Result<String, String> {
         eprintln!();
     }
     result.map_err(|error| error.to_string())?;
-    Ok(line.trim_end_matches('\n').to_string())
+    Ok(line.strip_suffix('\n').unwrap_or(&line).to_string())
 }
 
 fn prompt(status: &str, time: &str, columns: &str) -> String {
