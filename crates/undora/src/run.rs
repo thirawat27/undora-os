@@ -7,9 +7,17 @@ use std::process::{Child, Command, Stdio};
 
 /// Runs a program and returns what it printed; fails with its own message.
 pub fn output(program: &str, arguments: &[&str]) -> Result<String, String> {
-    let output = Command::new(program)
+    answer(Command::new(program).env("LC_ALL", "C.UTF-8"), program, arguments)
+}
+
+/// The same in the language of the person, for what they are going to read.
+pub fn output_for_person(program: &str, arguments: &[&str]) -> Result<String, String> {
+    answer(&mut Command::new(program), program, arguments)
+}
+
+fn answer(command: &mut Command, program: &str, arguments: &[&str]) -> Result<String, String> {
+    let output = command
         .args(arguments)
-        .env("LC_ALL", "C.UTF-8")
         .stdin(Stdio::null())
         .output()
         .map_err(|error| format!("cannot run {program}: {error}"))?;

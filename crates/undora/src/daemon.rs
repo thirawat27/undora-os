@@ -4,23 +4,32 @@
 //! members of the group `undora-ai` can ask, and only root can approve.
 
 use crate::requests::{Action, plain};
+use crate::run::output;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs::{self, DirBuilder, OpenOptions};
 use std::io::{BufRead, BufReader, Read, Write};
+use std::os::fd::AsRawFd;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt, chown};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const ASK: &str = "/run/undora/ask.sock";
 pub const DECIDE: &str = "/run/undora/decide.sock";
+/// Those who may ask.
+const GROUP: &str = "undora-ai";
 /// The requests that wait, for the desktop of an administrator. It holds nothing that decides.
 pub const WAITING: &str = "/run/undora/waiting.json";
+/// What an AI may do by itself now, and until when. Everybody can read it.
+const LEVEL: &str = "/run/undora/level.json";
 /// A request that nobody decides on is void after this time.
 const PATIENCE: Duration = Duration::from_secs(600);
 const MOST_WAITING: usize = 10;
+/// How long an AI keeps more rights, unless the person says something else.
+const HOURS: u64 = 8;
+const MOST_HOURS: u64 = 24;
 const MOST_KEPT: usize = 200;
 const LONGEST_MESSAGE: u64 = 64 << 10;
 
@@ -42,25 +51,107 @@ struct Request {
     since: Instant,
 }
 
+/// How much an AI may do before a person has to decide.
+#[derive(Clone, Copy, Debug, Default, Eq, Ord, PartialEq, PartialOrd)]
+pub enum Level {
+    /// Every change waits for a yes.
+    #[default]
+    Ask,
+    /// It may also use the desktop: programs, windows, sound, settings, network.
+    Helper,
+    /// It may also install programs and keep the system up to date.
+    Automatic,
+}
+
+impl Level {
+    const ALL: [(Self, &str); 3] =
+        [(Self::Ask, "ask"), (Self::Helper, "helper"), (Self::Automatic, "automatic")];
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.iter().find(|(_, known)| *known == name).map(|(level, _)| *level)
+    }
+
+    fn name(self) -> &'static str {
+        Self::ALL.iter().find(|(level, _)| *level == self).map_or("ask", |(_, name)| name)
+    }
+}
+
+/// More than `Ask` holds only for a time.
+#[derive(Clone, Copy, Default)]
+struct Trust {
+    level: Level,
+    since: Option<SystemTime>,
+    length: Duration,
+}
+
+impl Trust {
+    /// It also ends if the clock was set back, which would make it longer.
+    fn left(&self, now: SystemTime) -> Option<Duration> {
+        let passed = now.duration_since(self.since?).ok()?;
+        self.length.checked_sub(passed).filter(|left| !left.is_zero())
+    }
+
+    fn now(&self) -> Level {
+        if self.left(SystemTime::now()).is_some() { self.level } else { Level::Ask }
+    }
+}
+
 #[derive(Default)]
 struct Requests {
     last: u64,
     all: BTreeMap<u64, Request>,
+    trust: Trust,
 }
 
 type Shared = Arc<Mutex<Requests>>;
 
 pub fn serve() -> Result<String, String> {
-    let group = fs::read_to_string("/etc/group").map_err(|error| format!("/etc/group: {error}"))?;
-    let group = group_number(&group, "undora-ai").ok_or("there is no group undora-ai")?;
     fs::create_dir_all("/run/undora").map_err(|error| format!("/run/undora: {error}"))?;
-    let ask = listen(ASK, 0o660, Some(group))?;
-    let decide = listen(DECIDE, 0o600, None)?;
+    // Everybody can knock, and `answer` looks who it is: a new member of the group needs no new login.
+    let ask = listen(ASK, 0o666)?;
+    let decide = listen(DECIDE, 0o600)?;
     let requests = Shared::default();
+    requests.lock().unwrap().publish_level();
     let for_people = requests.clone();
     std::thread::spawn(move || accept(&decide, &for_people, decide_on));
     accept(&ask, &requests, answer);
     Err("the socket is closed".to_string())
+}
+
+/// Who has opened the connection, as the kernel knows it.
+fn user_of(stream: &UnixStream) -> Result<u32, String> {
+    #[repr(C)]
+    #[derive(Default)]
+    struct Peer {
+        process: i32,
+        user: u32,
+        group: u32,
+    }
+    unsafe extern "C" {
+        fn getsockopt(socket: i32, level: i32, name: i32, value: *mut Peer, length: *mut u32) -> i32;
+    }
+    const SOCKET: i32 = 1;
+    const PEER: i32 = 17;
+    let mut peer = Peer::default();
+    let mut length = size_of::<Peer>() as u32;
+    // SAFETY: both pointers are valid for the call, and `length` is the size of what the first one has.
+    let failed = unsafe { getsockopt(stream.as_raw_fd(), SOCKET, PEER, &mut peer, &mut length) } != 0;
+    if failed || length as usize != size_of::<Peer>() {
+        return Err(format!("who asks is unknown: {}", std::io::Error::last_os_error()));
+    }
+    Ok(peer.user)
+}
+
+/// Whether a user belongs to a group, by the texts of /etc/passwd and /etc/group.
+fn is_member(users: &str, groups: &str, user: u32, group: &str) -> bool {
+    let line = |text: &str, field: usize, wanted: &str| -> Option<Vec<String>> {
+        let mut lines = text.lines().map(|line| line.split(':').map(str::to_string).collect::<Vec<_>>());
+        lines.find(|fields| fields.get(field).is_some_and(|value| value == wanted))
+    };
+    let Some(user) = line(users, 2, &user.to_string()) else { return false };
+    let Some(group) = line(groups, 0, group) else { return false };
+    let listed = group.get(3).is_some_and(|names| names.split(',').any(|name| name == user[0]));
+    listed || group.get(2).is_some_and(|number| Some(number) == user.get(3))
 }
 
 /// The number of a group in the text of /etc/group.
@@ -69,7 +160,7 @@ fn group_number(groups: &str, name: &str) -> Option<u32> {
     lines.find(|fields| fields[0] == name)?.get(2)?.parse().ok()
 }
 
-fn listen(path: &str, mode: u32, group: Option<u32>) -> Result<UnixListener, String> {
+fn listen(path: &str, mode: u32) -> Result<UnixListener, String> {
     let fail = |error: std::io::Error| format!("{path}: {error}");
     // It gets its rights in a folder of root, and only then the place where others find it.
     let private = Path::new("/run/undora/private");
@@ -79,13 +170,14 @@ fn listen(path: &str, mode: u32, group: Option<u32>) -> Result<UnixListener, Str
     let unready = private.join("socket");
     let _ = fs::remove_file(&unready);
     let listener = UnixListener::bind(&unready).map_err(fail)?;
-    chown(&unready, None, group).map_err(fail)?;
     fs::set_permissions(&unready, fs::Permissions::from_mode(mode)).map_err(fail)?;
     fs::rename(&unready, path).map_err(fail)?;
     Ok(listener)
 }
 
-fn accept(listener: &UnixListener, requests: &Shared, handle: fn(&Shared, &Value) -> Result<Value, String>) {
+type Handle = fn(&Shared, &Value, u32) -> Result<Value, String>;
+
+fn accept(listener: &UnixListener, requests: &Shared, handle: Handle) {
     for stream in listener.incoming().flatten() {
         let requests = requests.clone();
         std::thread::spawn(move || {
@@ -96,11 +188,36 @@ fn accept(listener: &UnixListener, requests: &Shared, handle: fn(&Shared, &Value
             }
             let answer = serde_json::from_str(&line)
                 .map_err(|error| format!("not a message: {error}"))
-                .and_then(|message: Value| handle(&requests, &message));
+                .and_then(|message: Value| handle(&requests, &message, user_of(&stream)?));
             let answer = answer.unwrap_or_else(|error| json!({ "error": error }));
             let _ = writeln!(&stream, "{answer}");
         });
     }
+}
+
+/// Starts the service, now and with the computer, and lets the person ask who has become root for this.
+pub fn turn_on() -> Result<(), String> {
+    output("systemctl", &["enable", "--now", "undorad.service"])?;
+    let user = ["PKEXEC_UID", "SUDO_UID"].iter().find_map(|name| std::env::var(name).ok());
+    if let Some(user) = user.filter(|user| user.parse().is_ok_and(|user: u32| user != 0)) {
+        let name = output("id", &["-nu", &user])?;
+        output("usermod", &["--append", "--groups", GROUP, &name])?;
+    }
+    // The service has its sockets a moment after it has started.
+    let start = Instant::now();
+    while !Path::new(DECIDE).exists() && start.elapsed() < Duration::from_secs(5) {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    Ok(())
+}
+
+/// Only root reaches the socket for it. More than asking also turns on the service.
+pub fn set_level(name: &str, hours: Option<u32>) -> Result<String, String> {
+    if Level::from_name(name).ok_or("the level can be: ask, helper, automatic")? > Level::Ask {
+        turn_on()?;
+    }
+    let message = json!({ "level": name, "hours": hours.map_or(HOURS, u64::from) });
+    send(DECIDE, &message).map(|answer| crate::ai::level(&answer))
 }
 
 /// Sends one message to the service and returns its answer.
@@ -121,10 +238,24 @@ pub fn send(socket: &str, message: &Value) -> Result<Value, String> {
     }
 }
 
-/// The side of the AI: it can add a request and ask what became of it.
-fn answer(requests: &Shared, message: &Value) -> Result<Value, String> {
+/// The side of the AI: it can add a request, ask what became of it, and give its rights back.
+fn answer(shared: &Shared, message: &Value, user: u32) -> Result<Value, String> {
+    if user != 0 {
+        let read = |path: &str| fs::read_to_string(path).map_err(|error| format!("{path}: {error}"));
+        if !is_member(&read("/etc/passwd")?, &read("/etc/group")?, user, GROUP) {
+            return Err(format!("an administrator allows it with: adduser <name> {GROUP}"));
+        }
+    }
+    if message["stop"].as_bool() == Some(true) {
+        shared.lock().unwrap().stop();
+        eprintln!("the AI was stopped");
+        return Ok(json!({}));
+    }
+    if message["level"].as_bool() == Some(true) {
+        return Ok(shared.lock().unwrap().describe_level());
+    }
     if let Some(number) = message["status"].as_u64() {
-        let mut requests = requests.lock().unwrap();
+        let mut requests = shared.lock().unwrap();
         requests.expire();
         let request = requests.all.get(&number).ok_or_else(|| format!("there is no request {number}"))?;
         return Ok(describe(number, request));
@@ -132,34 +263,56 @@ fn answer(requests: &Shared, message: &Value) -> Result<Value, String> {
     let action = Action::from_json(message)?;
     let full = |requests: &mut Requests| {
         requests.expire();
-        requests.all.values().filter(|request| request.state == State::Waiting).count() >= MOST_WAITING
+        let open = |request: &&Request| matches!(request.state, State::Waiting | State::Working);
+        requests.all.values().filter(open).count() >= MOST_WAITING
     };
-    if full(&mut requests.lock().unwrap()) {
+    if full(&mut shared.lock().unwrap()) {
         return Err("too many requests are waiting for a decision".to_string());
     }
     let preview = action.preview()?;
     let why = plain(message["why"].as_str().unwrap_or_default(), 200);
-    let mut requests = requests.lock().unwrap();
+    let mut requests = shared.lock().unwrap();
     if full(&mut requests) {
         return Err("too many requests are waiting for a decision".to_string());
     }
-    let number = requests.add(Request { action, why, preview, state: State::Waiting, since: Instant::now() });
-    let request = &requests.all[&number];
-    log(number, "asked", &request.action);
-    let answer = describe(number, request);
-    requests.publish();
-    Ok(answer)
+    let alone = requests.trust.now() == Level::Automatic && action.may_go_alone(&preview);
+    let state = if alone { State::Working } else { State::Waiting };
+    let number = requests.add(Request { action: action.clone(), why, preview, state, since: Instant::now() });
+    log(number, if alone { "done without a question" } else { "asked" }, &action);
+    if alone {
+        let shared = shared.clone();
+        std::thread::spawn(move || work(&shared, number, &action, true));
+    } else {
+        requests.publish();
+    }
+    Ok(describe(number, &requests.all[&number]))
 }
 
 /// The side of the person: the list of requests, and the decisions.
-fn decide_on(requests: &Shared, message: &Value) -> Result<Value, String> {
+fn decide_on(requests: &Shared, message: &Value, _: u32) -> Result<Value, String> {
     if message["list"].as_bool() == Some(true) {
         let mut requests = requests.lock().unwrap();
         requests.expire();
         return Ok(json!({ "requests": requests.waiting() }));
     }
+    if let Some(name) = message["level"].as_str() {
+        let level = Level::from_name(name).ok_or("the level can be: ask, helper, automatic")?;
+        let hours = message["hours"].as_u64().unwrap_or(HOURS);
+        if !(1..=MOST_HOURS).contains(&hours) {
+            return Err(format!("name between 1 and {MOST_HOURS} hours"));
+        }
+        let mut requests = requests.lock().unwrap();
+        let length = Duration::from_secs(hours * 3600);
+        requests.trust = Trust { level, since: Some(SystemTime::now()), length };
+        requests.publish_level();
+        eprintln!("the level of the AI is {name}, for {hours} hours");
+        return Ok(requests.describe_level());
+    }
     let number = message["number"].as_u64().ok_or("the number of a request is missing")?;
     let approve = message["approve"].as_bool().ok_or("a decision is missing")?;
+    if approve {
+        still_the_same(requests, number)?;
+    }
     let action = {
         let mut requests = requests.lock().unwrap();
         let action = requests.decide(number, approve)?;
@@ -168,20 +321,73 @@ fn decide_on(requests: &Shared, message: &Value) -> Result<Value, String> {
     };
     log(number, if approve { "approved" } else { "denied" }, &action);
     if approve {
-        let state = match action.perform() {
-            Ok(text) => State::Done(text),
-            Err(error) => State::Failed(error),
-        };
-        log(number, if matches!(state, State::Done(_)) { "done" } else { "failed" }, &action);
-        if let Some(request) = requests.lock().unwrap().all.get_mut(&number) {
-            request.state = state;
-        }
+        work(requests, number, &action, false);
     }
     let requests = requests.lock().unwrap();
     Ok(requests.all.get(&number).map_or(json!({}), |request| describe(number, request)))
 }
 
+/// New lists of packages can change what a request does. Nobody says yes to what they have not read.
+fn still_the_same(requests: &Shared, number: u64) -> Result<(), String> {
+    let request = requests.lock().unwrap().all.get(&number).map(|it| (it.action.clone(), it.preview.clone()));
+    match request {
+        Some((action, preview)) if action.depends_on_lists() && action.preview()? != preview => {
+            requests.lock().unwrap().decide(number, false)?;
+            requests.lock().unwrap().publish();
+            Err("other packages would change now than those that were shown; ask for it again".to_string())
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Does what was asked for, one after the other.
+fn work(requests: &Shared, number: u64, action: &Action, alone: bool) {
+    static BUSY: Mutex<()> = Mutex::new(());
+    let _busy = BUSY.lock().unwrap_or_else(|error| error.into_inner());
+    // The person may have stopped the AI while this waited.
+    let state = if alone && requests.lock().unwrap().trust.now() != Level::Automatic {
+        State::Denied
+    } else {
+        match action.perform(alone) {
+            Ok(text) => State::Done(text),
+            Err(error) => State::Failed(error),
+        }
+    };
+    let event = match state {
+        State::Done(_) => "done",
+        State::Denied => "stopped",
+        _ => "failed",
+    };
+    log(number, event, action);
+    if let Some(request) = requests.lock().unwrap().all.get_mut(&number) {
+        request.state = state;
+    }
+}
+
 impl Requests {
+    /// From now on every change needs a person again, and what waits is void. A change that has
+    /// begun goes on to its end: half of an installation is worse than a whole one.
+    fn stop(&mut self) {
+        self.trust = Trust::default();
+        for request in self.all.values_mut().filter(|request| request.state == State::Waiting) {
+            request.state = State::Denied;
+        }
+        self.publish();
+        self.publish_level();
+    }
+
+    fn describe_level(&self) -> Value {
+        let left = self.trust.left(SystemTime::now()).filter(|_| self.trust.level != Level::Ask);
+        let until = left.and_then(|left| (SystemTime::now() + left).duration_since(UNIX_EPOCH).ok());
+        json!({ "level": self.trust.now().name(), "until": until.map(|time| time.as_secs()) })
+    }
+
+    fn publish_level(&self) {
+        if let Err(error) = publish(LEVEL, &self.describe_level(), None, 0o644) {
+            eprintln!("{LEVEL}: {error}");
+        }
+    }
+
     fn add(&mut self, request: Request) -> u64 {
         self.last += 1;
         self.all.insert(self.last, request);
@@ -209,15 +415,9 @@ impl Requests {
 
     /// Writes down what waits. systemd sees the change and opens the window in the session.
     fn publish(&self) {
-        let work = || -> std::io::Result<()> {
-            let unready = Path::new("/run/undora/private/waiting");
-            let _ = fs::remove_file(unready);
-            let mut file = OpenOptions::new().write(true).create_new(true).mode(0o600).open(unready)?;
-            writeln!(file, "{}", json!({ "requests": self.waiting() }))?;
+        let work = || {
             let groups = fs::read_to_string("/etc/group")?;
-            chown(unready, None, group_number(&groups, "sudo"))?;
-            fs::set_permissions(unready, fs::Permissions::from_mode(0o640))?;
-            fs::rename(unready, WAITING)
+            publish(WAITING, &json!({ "requests": self.waiting() }), group_number(&groups, "sudo"), 0o640)
         };
         // Without the file people still see the requests with `undora ai requests`.
         if let Err(error) = work() {
@@ -232,6 +432,17 @@ impl Requests {
             }
         }
     }
+}
+
+/// Writes a file that is complete, and has its rights, from the moment others see it.
+fn publish(path: &str, text: &Value, group: Option<u32>, mode: u32) -> std::io::Result<()> {
+    let unready = Path::new("/run/undora/private/file");
+    let _ = fs::remove_file(unready);
+    let mut file = OpenOptions::new().write(true).create_new(true).mode(0o600).open(unready)?;
+    writeln!(file, "{text}")?;
+    chown(unready, None, group)?;
+    fs::set_permissions(unready, fs::Permissions::from_mode(mode))?;
+    fs::rename(unready, path)
 }
 
 fn describe(number: u64, request: &Request) -> Value {
@@ -289,6 +500,38 @@ mod tests {
         let number = requests.add(Request { since, ..waiting() });
         assert!(requests.decide(number, true).is_err());
         assert_eq!(requests.all[&number].state, State::Expired);
+    }
+
+    #[test]
+    fn more_rights_end_by_themselves() {
+        let start = SystemTime::now();
+        let trust = Trust { level: Level::Automatic, since: Some(start), length: Duration::from_secs(60) };
+        assert_eq!(trust.left(start + Duration::from_secs(59)), Some(Duration::from_secs(1)));
+        assert_eq!(trust.left(start + Duration::from_secs(60)), None);
+        assert_eq!(trust.left(start - Duration::from_secs(1)), None, "the clock was set back");
+        assert_eq!((trust.now(), Trust::default().now()), (Level::Automatic, Level::Ask));
+        assert_eq!(Trust { since: None, ..trust }.now(), Level::Ask);
+    }
+
+    #[test]
+    fn a_stop_takes_all_rights_and_requests() {
+        let mut requests = Requests::default();
+        let number = requests.add(waiting());
+        requests.trust =
+            Trust { level: Level::Helper, since: Some(SystemTime::now()), length: Duration::from_secs(60) };
+        assert_eq!(requests.describe_level()["level"], "helper");
+        requests.stop();
+        assert_eq!(requests.describe_level(), json!({ "level": "ask", "until": null }));
+        assert!(requests.decide(number, true).is_err());
+    }
+
+    #[test]
+    fn only_members_may_ask() {
+        let users = "root:x:0:0::/root:/bin/sh\nmali:x:1000:1000:::\nmal:x:1001:1001:::\nai:x:1002:970:::\n";
+        let groups = "undora-ai:x:970:somchai,mali\nundora-ai2:x:971:mal\n";
+        let known = |user| is_member(users, groups, user, GROUP);
+        assert_eq!([1000, 1001, 1002, 1003].map(known), [true, false, true, false]);
+        assert!(!is_member(users, "undora-ai:x:970:\n", 1000, GROUP) && !is_member("", "", 1000, GROUP));
     }
 
     #[test]

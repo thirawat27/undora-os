@@ -362,7 +362,7 @@ pub fn window() -> Result<String, String> {
         let result = state::install(&packages);
         dialog::done(&mut wait);
         result?;
-        dialog::notify(title, &Word::Installed.with(&chosen.join(", ")));
+        dialog::notify_as("install", title, &Word::Installed.with(&chosen.join(", ")));
     }
     Ok(String::new())
 }

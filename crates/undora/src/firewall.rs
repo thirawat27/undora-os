@@ -84,7 +84,7 @@ fn open_ports() -> Vec<String> {
     std::fs::read_to_string(PORTS).unwrap_or_default().lines().filter_map(parse).collect()
 }
 
-fn parse(text: &str) -> Option<String> {
+pub fn parse(text: &str) -> Option<String> {
     let (ports, way) = text.trim().split_once('/').unwrap_or((text.trim(), "tcp"));
     let (first, last) = ports.split_once('-').unwrap_or((ports, ports));
     let (first, last): (u16, u16) = (first.parse().ok()?, last.parse().ok()?);

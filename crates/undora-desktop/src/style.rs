@@ -1,6 +1,7 @@
 //! What the person has made their own about the look, kept in ~/.config/undora/style.
 
 use crate::dates;
+use crate::shell::changes::replaced;
 use crate::shell::{keep, kept, run};
 use crate::system::Hands;
 use alovira::prelude::Color;
@@ -223,7 +224,13 @@ impl Style {
         style
     }
 
-    fn text(&self) -> String {
+    /// With another value for one of them, if that is possible.
+    pub fn with(&self, name: &str, value: &str) -> Option<Self> {
+        replaced(&self.text(), name, value, |text| Self::from_text(text).text())
+            .map(|text| Self::from_text(&text))
+    }
+
+    pub fn text(&self) -> String {
         let yes = |on: bool| if on { "yes" } else { "no" };
         let ground = self.ground.map(write_color).unwrap_or_default();
         let rest = format!(

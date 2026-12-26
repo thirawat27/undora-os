@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "undora": { "command": "undora", "args": ["ai", "serve"] }
+  }
+}

@@ -75,7 +75,7 @@ fn parts(form: &str) -> Vec<Part> {
 
 /// The letters of a form that stands for what the language does.
 fn letters<'a>(form: &'a str, language: &Language) -> &'a str {
-    let code = &language.locale()[..2];
+    let code = language.code();
     match (form, code) {
         (FULL | "", "th") => "วันddddที่ d MMMM yyyy",
         (FULL | "", "de") => "dddd, d. MMMM yyyy",
