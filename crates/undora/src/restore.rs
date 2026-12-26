@@ -11,6 +11,7 @@
 use crate::boot::{self, ENTRIES};
 use crate::doctor;
 use crate::run::output;
+use std::ffi::{CString, c_int, c_long, c_uint};
 use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
@@ -187,7 +188,22 @@ fn install_kernels(system: &str, kernels: &[String]) -> Result<(), String> {
 
 /// Lets two folders change places in one step: there is no moment without a system.
 fn exchange(one: &str, other: &str) -> Result<(), String> {
-    output("mv", &["--exchange", "--no-target-directory", "--", one, other]).map(|_| ())
+    const HERE: c_int = -100; // AT_FDCWD
+    const EXCHANGE: c_uint = 2; // RENAME_EXCHANGE
+    #[cfg(target_arch = "x86_64")]
+    const RENAMEAT2: c_long = 316;
+    #[cfg(target_arch = "aarch64")]
+    const RENAMEAT2: c_long = 276;
+    unsafe extern "C" {
+        fn syscall(number: c_long, ...) -> c_long;
+    }
+    let path = |path: &str| CString::new(path).map_err(|error| format!("{path}: {error}"));
+    let (from, to) = (path(one)?, path(other)?);
+    // SAFETY: both paths end with a zero and live until the call is over.
+    match unsafe { syscall(RENAMEAT2, HERE, from.as_ptr(), HERE, to.as_ptr(), EXCHANGE) } {
+        0 => Ok(()),
+        _ => Err(format!("cannot exchange {one} and {other}: {}", io::Error::last_os_error())),
+    }
 }
 
 /// After going back: the menu has only the kernels of this system.
