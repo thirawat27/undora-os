@@ -971,6 +971,32 @@ fn trial(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 /// A newer Undora comes through apt from a signed repository, and the way back works. The key and
 /// the newer version are made up for this; apart from that it is what a release does.
 fn updates(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    make_updates(paths)?;
+    let machine = start(paths, vm, false)?;
+    machine.run(
+        "mkdir -p /run/packages && modprobe 9pnet_virtio && \
+         mount -t 9p -o trans=virtio,version=9p2000.L,ro packages /run/packages && \
+         cp -r /run/packages/updates /srv/updates && umount /run/packages && \
+         cp /srv/updates/key.asc /usr/share/keyrings/undora-archive-keyring.asc && \
+         rm /etc/apt/sources.list.d/*",
+    )?;
+    // Someone who changes the repository gets nowhere without the key.
+    machine.run(&source_of("changed"))?;
+    expect(machine.run("apt-get update --error-on=any").is_err(), || {
+        "apt took a repository that was changed".to_string()
+    })?;
+    expect(machine.run("apt-cache madison undora | grep 100.0").is_err(), || {
+        "apt offers a version nobody signed".to_string()
+    })?;
+
+    let old = machine.run("dpkg-query -W -f '${Version}' undora")?;
+    update_keeps_changes(machine)?;
+    go_back_to(machine, &old)?;
+    vm.take().unwrap().power_off()
+}
+
+/// Makes two repositories with a newer Undora: a good one, and one that somebody has changed.
+fn make_updates(paths: &Paths) -> Result<(), String> {
     let folder = format!("{}/test-packages/updates", paths.cache);
     linux::script(&format!(
         r#"set -eu
@@ -1003,37 +1029,25 @@ rm {folder}/changed/dists/trixie/main/binary-{debian}/Packages.gz"#,
         debian = paths.arch.debian,
         tool = quote(&linux::path(&crate::image::project().join("tools/make-repository.sh"))?),
     ))?;
-    let machine = start(paths, vm, false)?;
-    machine.run(
-        "mkdir -p /run/packages && modprobe 9pnet_virtio && \
-         mount -t 9p -o trans=virtio,version=9p2000.L,ro packages /run/packages && \
-         cp -r /run/packages/updates /srv/updates && umount /run/packages && \
-         cp /srv/updates/key.asc /usr/share/keyrings/undora-archive-keyring.asc && \
-         rm /etc/apt/sources.list.d/*",
-    )?;
-    let source = |place: &str| {
-        format!(
-            "printf 'Types: deb\\nURIs: file:/srv/updates/{place}\\nSuites: trixie\\nComponents: main\\n\
-             Signed-By: /usr/share/keyrings/undora-archive-keyring.asc\\n' > /etc/apt/sources.list.d/undora.sources"
-        )
-    };
-    // Someone who changes the repository gets nowhere without the key.
-    machine.run(&source("changed"))?;
-    expect(machine.run("apt-get update --error-on=any").is_err(), || {
-        "apt took a repository that was changed".to_string()
-    })?;
-    expect(machine.run("apt-cache madison undora | grep 100.0").is_err(), || {
-        "apt offers a version nobody signed".to_string()
-    })?;
+    Ok(())
+}
 
-    let old = machine.run("dpkg-query -W -f '${Version}' undora")?;
-    // What a person changed must survive.
+/// The place where apt finds one of the two repositories.
+fn source_of(place: &str) -> String {
+    format!(
+        "printf 'Types: deb\\nURIs: file:/srv/updates/{place}\\nSuites: trixie\\nComponents: main\\n\
+         Signed-By: /usr/share/keyrings/undora-archive-keyring.asc\\n' > /etc/apt/sources.list.d/undora.sources"
+    )
+}
+
+/// Installs the newer version. What a person has changed must survive.
+fn update_keeps_changes(machine: &mut Vm) -> Result<(), String> {
     machine.run(
         "systemctl disable --now undora-files.timer && echo '# mine' >> /etc/xdg/undora/foot/foot.ini",
     )?;
     // `sed -i` replaces the link by a file of its own.
     machine.run("sed -i '$a# mine' /etc/greetd/config.toml && test ! -L /etc/greetd/config.toml")?;
-    machine.run(&source("good"))?;
+    machine.run(&source_of("good"))?;
     machine.run("apt-get update --error-on=any")?;
     machine.run_for(
         "DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef \
@@ -1057,7 +1071,11 @@ rm {folder}/changed/dists/trixie/main/binary-{debian}/Packages.gz"#,
             format!("apt removed {package}")
         })?;
     }
+    Ok(())
+}
 
+/// Goes back to the restore point of the update, and with it to the old version.
+fn go_back_to(machine: &mut Vm, old: &str) -> Result<(), String> {
     let points = machine.run("undora restore-point list")?;
     let point = points
         .lines()
@@ -1073,7 +1091,7 @@ rm {folder}/changed/dists/trixie/main/binary-{debian}/Packages.gz"#,
     machine.run(desktop)?;
     let now = machine.run("dpkg-query -W -f '${Version}' undora")?;
     expect(now == old, || format!("after going back it is {now} instead of {old}"))?;
-    vm.take().unwrap().power_off()
+    Ok(())
 }
 
 /// The programs that Debian keeps apart can be found only after a person has turned them on.
