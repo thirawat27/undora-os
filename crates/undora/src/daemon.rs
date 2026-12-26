@@ -3,6 +3,7 @@
 //! Two sockets separate the two roles, and the rights of the files decide who may use which:
 //! members of the group `undora-ai` can ask, and only root can approve.
 
+use crate::apt;
 use crate::requests::{Action, Effect, plain};
 use crate::run::{now, output, who_asks};
 use serde_json::{Value, json};
@@ -28,6 +29,9 @@ const LEVEL: &str = "/run/undora/level.json";
 const PATIENCE: Duration = Duration::from_secs(600);
 /// How often it looks for those.
 const EXPIRES: Duration = Duration::from_secs(30);
+/// So long a request waits for another change of packages to end, before it is refused. Many AI
+/// programs give up after a minute.
+const PREVIEW_TIME: Duration = Duration::from_secs(30);
 const MOST_WAITING: usize = 10;
 /// How long an AI keeps more rights, unless the person says something else.
 const HOURS: u64 = 8;
@@ -347,7 +351,7 @@ fn answer(shared: &Shared, message: &Value, user: u32) -> Result<Value, String> 
     if full(&mut shared.lock().unwrap()) {
         return Err("too many requests are waiting for a decision".to_string());
     }
-    let effect = action.preview()?;
+    let effect = action.preview(PREVIEW_TIME)?;
     let why = plain(message["why"].as_str().unwrap_or_default(), 200);
     let mut requests = shared.lock().unwrap();
     if full(&mut requests) {
@@ -428,7 +432,7 @@ fn work(requests: &Shared, number: u64, action: &Action, alone: bool) {
         State::Denied
     } else {
         let shown = requests.lock().unwrap().all.get(&number).map(|request| request.effect.clone());
-        let result = action.preview().and_then(|now| {
+        let result = action.preview(apt::PATIENCE).and_then(|now| {
             if still_allowed(action, &shown.unwrap_or_default(), &now, alone) {
                 action.perform(alone)
             } else {

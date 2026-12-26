@@ -7,6 +7,7 @@ use crate::diary::BY_AI;
 use crate::words::Word;
 use crate::{apt, firewall, language, restore, run::output};
 use serde_json::Value;
+use std::time::Duration;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
@@ -140,10 +141,11 @@ impl Action {
         }
     }
 
-    /// The effect, worked out without changing anything. Fails if the action cannot work.
-    pub fn preview(&self) -> Result<Effect, String> {
+    /// The effect, worked out without changing anything. Fails if the action cannot work, or if others
+    /// change packages for longer than this.
+    pub fn preview(&self, longest: Duration) -> Result<Effect, String> {
         let packages = |verb: &str, names: &[String]| {
-            simulate(verb, names)?.ok_or_else(|| "nothing would change".to_string())
+            simulate(verb, names, longest)?.ok_or_else(|| "nothing would change".to_string())
         };
         let text = match self {
             Action::Install(names) => return packages("install", names),
@@ -157,7 +159,7 @@ impl Action {
             }
             Action::Refresh => Ok(String::new()),
             // What is only unpacked is finished without a new package.
-            Action::Repair => return Ok(simulate(FINISH, &[])?.unwrap_or_default()),
+            Action::Repair => return Ok(simulate(FINISH, &[], longest)?.unwrap_or_default()),
             Action::CleanUp => return packages("autoremove", &[]),
             Action::Service(name, _) => {
                 let show = ["show", "--property=LoadState,Description,ActiveState,UnitFileState", "--", name];
@@ -318,12 +320,13 @@ fn words(names: &[String]) -> Vec<&str> {
 }
 
 /// What apt would do, or nothing.
-fn simulate(verb: &str, packages: &[String]) -> Result<Option<Effect>, String> {
+fn simulate(verb: &str, packages: &[String], longest: Duration) -> Result<Option<Effect>, String> {
     // To apt a plus at the end says "install", unless a package has this name, such as g++.
     for name in packages.iter().filter(|name| name.ends_with('+')) {
         output("apt-cache", &["show", "--no-all-versions", "--", name])?;
     }
-    Ok(effect(&apt::get(&["-s"], verb, &words(packages))?))
+    let text = apt::when_idle(longest, || apt::get(&["-s"], verb, &words(packages)))??;
+    Ok(effect(&text))
 }
 
 fn effect(text: &str) -> Option<Effect> {

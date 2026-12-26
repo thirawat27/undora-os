@@ -290,10 +290,9 @@ fn levels(
     refused(machine.run(&ask("request_install", small, "stranger"))?)?;
     machine.run(&ask("request_install", small, "friend"))?;
     machine.run_for("timeout 300 sh -c 'until test -x /usr/games/sl; do sleep 1; done'", DOWNLOAD)?;
-    // The program is there before apt is done with it.
-    machine.run("timeout 60 sh -c 'until dpkg --status sl | grep -q ok.installed; do sleep 1; done'")?;
     machine.run("undora restore-point list | grep -w sl")?;
-    // What takes something away always asks.
+    // What takes something away always asks. The program is there before apt is done with it, and
+    // the request waits for that.
     let asked = machine.run(&ask("request_remove", small, "friend"))?;
     expect(asked.contains("waiting for a person"), || asked.clone())?;
     machine.run("test -x /usr/games/sl")?;

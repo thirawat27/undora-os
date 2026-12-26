@@ -158,6 +158,8 @@ sudo undora ai deny 1       # do not do it
 
 - A request that nobody decides on is void after 10 minutes. At most 10 can wait.
 - Each request is decided once. A denied request cannot be approved later, and the window does not ask about it again.
+- While other packages are being changed, a new request waits up to 30 seconds for that to end. After that the AI is told
+  to ask again.
 - Undora works the effect out again just before it begins. If other packages would change now, nothing happens, and the AI
   has to ask again.
 - Requests and decisions are recorded: `journalctl -u undorad`.
