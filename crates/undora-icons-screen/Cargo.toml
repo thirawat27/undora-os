@@ -1,0 +1,12 @@
+[package]
+name = "undora-icons-screen"
+description = "Tells the desktop icons of Xfce which screens they are on"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
