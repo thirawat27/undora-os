@@ -1192,6 +1192,23 @@ fn accidents(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(before == after, || format!("a full disk has changed the settings: {before} and {after}"))?;
     machine.run("rm /home/user/large; sync; undora restore-point create after a full disk")?;
 
+    // Kernels that change, and little room on the EFI partition: the oldest automatic point goes for the new one.
+    let changed = "echo x >> /boot/initrd.img-$(uname -r); undora restore-point before-apt";
+    machine.run_for(
+        &format!("cp /boot/initrd.img-$(uname -r) /root/initrd; ({changed}) && ({changed})"),
+        DOWNLOAD,
+    )?;
+    let oldest = machine.run("undora restore-point list | awk '{ print $1; exit }'")?;
+    machine.run_for(
+        "free=$(df --output=avail -k /efi | tail -n 1); head -c $((free - 160000))K /dev/zero > /efi/filling; sync",
+        DOWNLOAD,
+    )?;
+    machine.run_for(changed, DOWNLOAD)?;
+    expect(machine.run(&format!("undora restore-point list | grep -w '^ *{oldest}'")).is_err(), || {
+        "the oldest restore point still fills the EFI partition".to_string()
+    })?;
+    machine.run("rm /efi/filling; cp /root/initrd /boot/initrd.img-$(uname -r); sync")?;
+
     // A program that takes all memory ends, and the desktop does not.
     let desktop = machine.run("pgrep -x undora-desktop")?;
     let hungry = "runuser -u user -- env XDG_RUNTIME_DIR=/run/user/$(id -u user) systemd-run --user --quiet --wait \

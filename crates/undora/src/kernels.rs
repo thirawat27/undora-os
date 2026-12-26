@@ -7,7 +7,7 @@ use crate::doctor;
 use crate::restore::remove_if_there;
 use std::fs::{self, File};
 use std::io::{self, Read};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const COPIES: &str = "/efi/undora-restore";
 /// Space that stays free on the EFI partition, for the next kernel that apt installs.
@@ -35,13 +35,29 @@ pub fn names(folder: &Path) -> Result<Vec<String>, String> {
     Ok(entries.flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect())
 }
 
+/// A kernel and its initrd, and their names in a copy.
+fn files(system: &str, kernel: &str) -> [(PathBuf, &'static str); 2] {
+    let boot = Path::new(system).join("boot");
+    [(boot.join(format!("vmlinuz-{kernel}")), "linux"), (boot.join(format!("initrd.img-{kernel}")), "initrd")]
+}
+
+/// What has to be free for one more copy.
+fn needed(files: &[(PathBuf, &str); 2]) -> io::Result<u64> {
+    Ok(fs::metadata(&files[0].0)?.len() + fs::metadata(&files[1].0)?.len() + ROOM_FOR_NEXT)
+}
+
+fn available() -> u64 {
+    doctor::space("/efi").map_or(0, |(_, free)| free)
+}
+
+/// Whether another kernel could still be copied.
+pub fn has_room(system: &str, kernel: &str) -> bool {
+    needed(&files(system, kernel)).is_ok_and(|needed| available() >= needed)
+}
+
 /// Copies a kernel to the EFI partition, unless the same one is there, and returns its folder.
 pub fn copy(system: &str, kernel: &str) -> Result<String, String> {
-    let boot = Path::new(system).join("boot");
-    let files = [
-        (boot.join(format!("vmlinuz-{kernel}")), "linux"),
-        (boot.join(format!("initrd.img-{kernel}")), "initrd"),
-    ];
+    let files = files(system, kernel);
     let copies = Path::new(COPIES);
     let work = || -> io::Result<Result<String, String>> {
         fs::create_dir_all(copies)?;
@@ -58,13 +74,12 @@ pub fn copy(system: &str, kernel: &str) -> Result<String, String> {
                 }
             }
         }
-        let size = fs::metadata(&files[0].0)?.len() + fs::metadata(&files[1].0)?.len();
-        let available = doctor::space("/efi").map_or(0, |(_, free)| free);
-        if available < size + ROOM_FOR_NEXT {
+        let (needed, available) = (needed(&files)?, available());
+        if available < needed {
             return Ok(Err(format!(
                 "the EFI partition has {} MB left, and a restore point needs {} MB; delete an old one first",
                 available >> 20,
-                (size + ROOM_FOR_NEXT) >> 20
+                needed >> 20
             )));
         }
         let name = format!("k{free}");

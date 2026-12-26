@@ -78,18 +78,32 @@ pub fn create(reason: &str, automatic: bool) -> Result<Info, String> {
             remove(number)?;
         }
     }
-    let info = add("/", reason, automatic, |number| {
+    let snapshot = |number| {
         let root = folder(number).join("root");
         output("btrfs", &["subvolume", "snapshot", "/", &root.to_string_lossy()]).map(|_| ())
-    })?;
+    };
+    let mut made = add("/", reason, automatic, snapshot);
     if automatic {
-        let points = list()?;
-        let old: Vec<u32> = points.iter().filter(|point| point.automatic).map(|point| point.number).collect();
-        for number in &old[..old.len().saturating_sub(KEEP_AUTOMATIC)] {
-            remove(*number)?;
+        // The kernels of old ones can fill the EFI partition. One stays until there is a new one.
+        while made.is_err() && !kernels::has_room("/", &kernel_of("/")?) && remove_oldest(1)? {
+            made = add("/", reason, automatic, snapshot);
         }
+        while made.is_ok() && remove_oldest(KEEP_AUTOMATIC)? {}
     }
-    Ok(info)
+    made
+}
+
+/// Removes the oldest automatic restore point if there are more than `keep`, and says whether it did.
+fn remove_oldest(keep: usize) -> Result<bool, String> {
+    let points = list()?;
+    let oldest = oldest_beyond(&points, keep);
+    oldest.map_or(Ok(false), |number| remove(number).map(|()| true))
+}
+
+fn oldest_beyond(points: &[Info], keep: usize) -> Option<u32> {
+    let automatic: Vec<u32> =
+        points.iter().filter(|point| point.automatic).map(|point| point.number).collect();
+    automatic.first().copied().filter(|_| automatic.len() > keep)
 }
 
 /// Whether a crash has left this before it was a restore point; its info can also be there and empty.
@@ -222,6 +236,14 @@ fn number_of_root(root: &str) -> Option<u32> {
     root.strip_prefix("/@snapshots/")?.strip_suffix("/root")?.parse().ok()
 }
 
+/// The kernel for a restore point: the one that runs, or the newest.
+fn kernel_of(system: &str) -> Result<String, String> {
+    let kernels = kernels::list(Path::new(system))?;
+    let current = output("uname", &["-r"])?;
+    let running = kernels.iter().find(|kernel| **kernel == current);
+    Ok(running.or(kernels.last()).ok_or("there is no kernel in /boot")?.clone())
+}
+
 /// Adds a restore point of the system in `system`; `keep` puts its files into the folder with the number.
 fn add(
     system: &str,
@@ -229,14 +251,7 @@ fn add(
     automatic: bool,
     keep: impl FnOnce(u32) -> Result<(), String>,
 ) -> Result<Info, String> {
-    let kernels = kernels::list(Path::new(system))?;
-    let current = output("uname", &["-r"])?;
-    let kernel = kernels
-        .iter()
-        .find(|kernel| **kernel == current)
-        .or(kernels.last())
-        .ok_or("there is no kernel in /boot")?
-        .clone();
+    let kernel = kernel_of(system)?;
     let number = numbers()?.last().map_or(1, |last| last + 1);
     let folder = folder(number);
     fs::create_dir_all(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
@@ -375,6 +390,14 @@ mod tests {
         assert!(text.contains("options root=LABEL=undora rootflags=subvol=@snapshots/7/root rw\n"));
         assert!(text.contains("linux /undora-restore/k3/linux\n"));
         assert!(entry_text(&info(), "root=LABEL=undora rw").is_err());
+    }
+
+    #[test]
+    fn only_the_oldest_automatic_one_goes() {
+        let point = |number, automatic| Info { number, automatic, ..info() };
+        let points = [point(1, false), point(2, true), point(3, false), point(5, true)];
+        assert_eq!([0, 1, 2].map(|keep| oldest_beyond(&points, keep)), [Some(2), Some(2), None]);
+        assert_eq!(oldest_beyond(&points[..1], 0), None);
     }
 
     #[test]
