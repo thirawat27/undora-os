@@ -176,6 +176,13 @@ exec timeout -k 5 {limit} qemu-system-{processor} {machine} -name {name} -nic {n
         self.log_in_within(BOOT_LIMIT)
     }
 
+    /// The power goes away and comes back: nothing that waits for the disk is written.
+    pub fn lose_power(&mut self) -> Result<(), String> {
+        self.pending.clear();
+        self.send("echo b > /proc/sysrq-trigger")?;
+        self.log_in_within(BOOT_LIMIT)
+    }
+
     /// Shuts the machine down properly and waits until QEMU has ended.
     pub fn power_off(mut self) -> Result<(), String> {
         self.send("systemctl poweroff")?;

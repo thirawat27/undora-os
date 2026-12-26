@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 type Check = fn(&Paths, &mut Option<Vm>) -> Result<(), String>;
 
 /// Checks do not share a machine, so they run at the same time.
-const CHECKS: [(&str, Check); 22] = [
+const CHECKS: [(&str, Check); 23] = [
     ("system", system),
     ("kernel", kernel),
     ("rollback", rollback),
@@ -31,6 +31,7 @@ const CHECKS: [(&str, Check); 22] = [
     ("trial", trial),
     ("security", security),
     ("updates", updates),
+    ("accidents", accidents),
 ];
 
 const DOWNLOAD: Duration = Duration::from_secs(400);
@@ -1153,6 +1154,51 @@ fn offline(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         .run("systemctl start undora-session; until pgrep -x undora-desktop; do sleep 0.2; done; sleep 8")?;
     let after = machine.run(empty)?;
     expect(before != "0" && after == "0", || format!("{after} of {before} empty pictures are left"))?;
+    vm.take().unwrap().power_off()
+}
+
+/// The power goes away in the middle of an installation, the disk is full, and a program takes all memory.
+fn accidents(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, true)?;
+    online(machine)?;
+    machine.run_for("apt-get update", DOWNLOAD)?;
+    machine.run_for("apt-get install -y --download-only gimp", DOWNLOAD)?;
+    machine.run("echo kept > /home/user/letter; sync")?;
+    machine.run(
+        "(DEBIAN_FRONTEND=noninteractive apt-get install -y gimp > /dev/null 2>&1 &); \
+         timeout 50 sh -c 'until dpkg --audit | grep -q .; do sleep 0.1; done'",
+    )?;
+    machine.lose_power()?;
+    machine.run("systemctl is-system-running --wait && test $(cat /home/user/letter) = kept")?;
+    machine.run("btrfs device stats --check / > /dev/null && undora restore-point list | grep -w gimp")?;
+    // What `undora doctor` tells people to do.
+    let advice = machine.run("undora doctor")?;
+    expect(advice.contains("dpkg --configure -a"), || format!("the doctor sees nothing: {advice}"))?;
+    let repair = "dpkg --configure -a && apt-get --fix-broken install -y && apt-get install -y gimp";
+    machine.run_for(&format!("export DEBIAN_FRONTEND=noninteractive; {repair}"), DOWNLOAD)?;
+    machine.run("test -z \"$(dpkg --audit)\" && test -x /usr/bin/gimp")?;
+
+    // A full disk: the settings stay whole, and there is a way out.
+    let settings = "md5sum /home/user/.config/undora/* /etc/passwd /etc/undora/*";
+    let before = machine.run(settings)?;
+    let _ = machine.run_for("cat /dev/zero > /home/user/large; sync", DOWNLOAD);
+    let _ = machine.run("undora restore-point create on a full disk");
+    let _ = machine.run("systemctl restart undora-session; sleep 8");
+    machine.run("pgrep -x undora-desktop")?;
+    let after = machine.run(settings)?;
+    expect(before == after, || format!("a full disk has changed the settings: {before} and {after}"))?;
+    machine.run("rm /home/user/large; sync; undora restore-point create after a full disk")?;
+
+    // A program that takes all memory ends, and the desktop does not.
+    let desktop = machine.run("pgrep -x undora-desktop")?;
+    let hungry = "runuser -u user -- env XDG_RUNTIME_DIR=/run/user/$(id -u user) systemd-run --user --quiet --wait \
+                  tail /dev/zero";
+    expect(machine.run_for(hungry, Duration::from_secs(180)).is_err(), || {
+        "it found enough memory".to_string()
+    })?;
+    let left = machine.run("pgrep -x undora-desktop")?;
+    expect(desktop == left, || "the desktop had to go for a hungry program".to_string())?;
+    machine.run("systemctl is-system-running --wait")?;
     vm.take().unwrap().power_off()
 }
 
