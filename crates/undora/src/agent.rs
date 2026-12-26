@@ -4,14 +4,15 @@
 //! What is going on stands in a file of the session. The bar reads it, and without it the task is over.
 
 use crate::requests::plain;
-use crate::run::{output, output_for_person, start};
+use crate::run::{go_on, now, output, output_for_person, start_alone};
 use crate::words::Word;
 use serde_json::{Value, json};
 use std::fs::{self, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{Duration, Instant};
 
 const FILE: &str = "undora-task.json";
 const MOST_STEPS: usize = 12;
@@ -20,6 +21,10 @@ const MOST_MINUTES: u64 = 120;
 const MOST_BYTES: usize = 256 * 1024;
 /// Many AI programs give up after a minute.
 pub const LONGEST_WAIT: u64 = 50;
+/// So long an AI waits for a copy, which then goes on by itself.
+const COPY_TIME: Duration = Duration::from_secs(45);
+/// How often it looks whether something has happened: often at first, for what comes at once.
+const LOOK: [Duration; 2] = [Duration::from_millis(250), Duration::from_secs(2)];
 
 #[derive(Clone, Debug, PartialEq)]
 struct Task {
@@ -38,10 +43,6 @@ struct Task {
 
 /// The one of this connection.
 static TASK: Mutex<Option<Task>> = Mutex::new(None);
-
-fn now() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |now| now.as_secs())
-}
 
 fn place() -> Result<PathBuf, String> {
     let folder = std::env::var_os("XDG_RUNTIME_DIR").ok_or("there is no session")?;
@@ -116,11 +117,14 @@ impl Task {
     }
 }
 
+/// Whether another AI is at work, by the text of the file.
+fn is_of_another(text: &str, now: u64) -> bool {
+    owner(text, now).is_some_and(|process| process != u64::from(std::process::id()))
+}
+
 /// The bar looks again. Nobody waits for it, and without a desktop nothing is lost.
 fn tell_bar() {
-    if let Ok(mut child) = start("undora-desktop", &["ai", "changed"]) {
-        std::thread::spawn(move || child.wait());
-    }
+    _ = start_alone("undora-desktop", &["ai", "changed"]);
 }
 
 /// The task of this connection, unless its time is over or somebody has stopped it.
@@ -165,13 +169,17 @@ pub fn begin(arguments: &Value, free: bool) -> Result<String, String> {
         return Err("a task is going on already: end_task ends it".to_string());
     }
     let place = place()?;
-    if fs::read_to_string(&place).is_ok_and(|text| owner(&text, now()).is_some()) {
-        return Err("another AI is working on a task now".to_string());
-    }
+    let is_free = || match fs::read_to_string(&place) {
+        Ok(text) if is_of_another(&text, now()) => Err("another AI is working on a task now".to_string()),
+        _ => Ok(()),
+    };
+    is_free()?;
     let mut task = Task::read(arguments)?;
     if !free || task.folder.is_some() {
         crate::hands::allow(&task.question())?;
         task.allowed = true;
+        // Another one may have begun while the person was reading.
+        is_free()?;
     }
     // The time that the person took to read does not count.
     let minutes = arguments["minutes"].as_u64().unwrap_or(30);
@@ -209,14 +217,17 @@ pub fn end(arguments: &Value) -> Result<String, String> {
     let result = plain(arguments["result"].as_str().unwrap_or_default(), 600);
     let text = if result.is_empty() { &task.goal } else { &result };
     let words =
-        ["--app-name=AI", "--icon=undora-ai", "--", Word::TaskDone.say(), &crate::hands::no_markup(text)];
+        ["--app-name=AI", "--icon=undora-ai", "--", Word::TaskDone.say(), &crate::dialog::no_markup(text)];
     output_for_person("notify-send", &words).map(|_| "the person was told".to_string())
 }
 
 /// The connection is gone, or the task is over.
 pub fn forget() {
     if TASK.lock().unwrap_or_else(|error| error.into_inner()).take().is_some() {
-        if let Ok(place) = place() {
+        // After its time the file can be that of the next one.
+        if let Ok(place) = place()
+            && fs::read_to_string(&place).is_ok_and(|text| !is_of_another(&text, now()))
+        {
             _ = fs::remove_file(place);
         }
         tell_bar();
@@ -241,6 +252,8 @@ pub enum Job {
     Write(PathBuf, String),
     /// Puts a text in the place of another one, which is there once.
     Edit(PathBuf, String, String),
+    Copy(PathBuf, PathBuf),
+    Move(PathBuf, PathBuf),
     Media(&'static str),
     Wait(Wait, u64),
 }
@@ -266,10 +279,41 @@ impl Job {
                     count => Err(format!("the old text is there {count} times, not once")),
                 }
             }
+            // The name is only there when all of it is. What a link leads to can be outside of the
+            // folder.
+            Self::Copy(from, to) => bring(
+                "cp --recursive --no-dereference --no-target-directory -- \"$1\" \"$3\" && \
+                 mv --no-clobber --no-target-directory -- \"$3\" \"$2\" && test ! -e \"$3\" || \
+                 { rm -rf -- \"$3\"; exit 1; }",
+                from,
+                to,
+                COPY_TIME,
+            ),
+            Self::Move(from, to) => {
+                bring("mv --no-clobber --no-target-directory -- \"$1\" \"$2\"", from, to, COPY_TIME)
+            }
             Self::Media(what) => media(what),
             Self::Wait(what, seconds) => wait(what, Duration::from_secs(*seconds)),
         }
     }
+}
+
+/// Copies or moves with these words of a shell: `$1` to `$2`, by way of `$3`. Half of a large folder
+/// would be worse than an answer that comes before the end.
+fn bring(words: &str, from: &Path, to: &Path, longest: Duration) -> Result<String, String> {
+    // One that still goes on has its own.
+    static COUNT: AtomicU32 = AtomicU32::new(0);
+    let count = COUNT.fetch_add(1, Ordering::Relaxed);
+    let unready = to.with_file_name(format!(".undora-{}-{count}.part", std::process::id()));
+    let [from, to, unready] = [from, to, &unready].map(|path| path.to_string_lossy());
+    let process = go_on("sh", &["-c", words, "sh", &from, &to, &unready], longest)
+        .map_err(|error| error.trim_start_matches("sh: ").to_string())?;
+    Ok(process.map_or(String::new(), |process| {
+        format!(
+            "it still goes on, as process {process}: wait_for tells when that one has ended. Look then whether \
+             everything is there"
+        )
+    }))
 }
 
 fn list(folder: &Path) -> Result<String, String> {
@@ -378,9 +422,10 @@ fn media(what: &str) -> Result<String, String> {
     output("busctl", &["--user", "call", playing, path, player, what])
 }
 
-/// Looks twice a second, which costs next to nothing, and saves an AI from asking again and again.
+/// Looks now and then, which saves an AI from asking again and again.
 fn wait(what: &Wait, longest: Duration) -> Result<String, String> {
     let start = Instant::now();
+    let mut pause = LOOK[0];
     loop {
         let found = match what {
             Wait::Window(name) => {
@@ -391,20 +436,18 @@ fn wait(what: &Wait, longest: Duration) -> Result<String, String> {
             Wait::End(process) => {
                 (!Path::new(&format!("/proc/{process}")).exists()).then(|| "it has ended".to_string())
             }
-            Wait::Network => {
-                // The way to everywhere is the one to 0.
-                let routes = fs::read_to_string("/proc/net/route").unwrap_or_default();
-                let is_online = routes.lines().any(|line| line.split_whitespace().nth(1) == Some("00000000"));
-                is_online.then(|| "there is a network".to_string())
-            }
+            Wait::Network => crate::doctor::has_network().then(|| "there is a network".to_string()),
         };
         if let Some(found) = found {
             return Ok(found);
         }
-        if start.elapsed() >= longest {
+        let left = longest.saturating_sub(start.elapsed());
+        if left.is_zero() {
             return Ok("not yet; you can wait again".to_string());
         }
-        std::thread::sleep(Duration::from_millis(500));
+        std::thread::sleep(pause.min(left));
+        // Each look for a window starts a program.
+        pause = (pause * 2).min(LOOK[1]);
     }
 }
 
@@ -461,6 +504,42 @@ mod tests {
         assert_eq!(owner(&text(own), 100), None);
         assert_eq!(owner(&text(u32::MAX), 0), None);
         assert_eq!(owner("nonsense", 0), None);
+        // The first process of the computer is always there, and never this one.
+        assert!(is_of_another(&text(1), 99) && !is_of_another(&text(own), 99));
+        assert!(!is_of_another(&text(1), 100) && !is_of_another("", 0));
+    }
+
+    #[test]
+    fn the_end_of_one_task_leaves_that_of_another() {
+        let folder = std::env::temp_dir().join(format!("undora-task-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        // SAFETY: no other test reads or changes this variable.
+        unsafe { std::env::set_var("XDG_RUNTIME_DIR", &folder) };
+        let task = Task::read(&json!({"goal": "a", "steps": ["b"]})).unwrap();
+        let file = place().unwrap();
+        for (process, stays) in [(1, true), (std::process::id(), false)] {
+            fs::write(&file, json!({"process": process, "until": now() + 60}).to_string()).unwrap();
+            *TASK.lock().unwrap() = Some(task.clone());
+            forget();
+            assert_eq!(file.exists(), stays, "the task of process {process}");
+        }
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_copy_is_whole_or_not_there() {
+        let folder = std::env::temp_dir().join(format!("undora-copy-{}", std::process::id()));
+        fs::create_dir_all(folder.join("a/b")).unwrap();
+        fs::write(folder.join("a/b/c"), "x").unwrap();
+        let copy = |from: &str, to: &str| Job::Copy(folder.join(from), folder.join(to)).perform();
+        assert_eq!(copy("a", "new"), Ok(String::new()));
+        assert_eq!(fs::read_to_string(folder.join("new/b/c")).unwrap(), "x");
+        assert!(copy("a", "new").is_err() && copy("none", "other").is_err());
+        assert_eq!(Job::Move(folder.join("a"), folder.join("moved")).perform(), Ok(String::new()));
+        let mut names: Vec<_> = fs::read_dir(&folder).unwrap().map(|it| it.unwrap().file_name()).collect();
+        names.sort();
+        assert_eq!(names, ["moved", "new"], "nothing half is left");
+        fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

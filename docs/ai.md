@@ -56,7 +56,7 @@ by itself; for a folder it asks at every level.
 |---|---|
 | `begin_task`, `end_task` | Asks for the yes, for 30 minutes unless it asks for more, 120 at most; a message tells you when it has finished |
 | `task_step`, `task_status` | Shows on the bar what it does now, and tells the AI if you have stopped it |
-| `list_files`, `read_file`, `write_file`, `edit_file`, `copy_file` | Texts and files in the folder of the task, and nowhere else. The version before a change goes to the trash |
+| `list_files`, `read_file`, `write_file`, `edit_file`, `copy_file` | Texts and files in the folder of the task, and nowhere else. The version before a change goes to the trash. A copy that takes longer than 45 seconds goes on, and the AI is told so |
 | `wait_for` | Waits for a window, a file, the end of a program or the network, without work for the processor |
 
 - The bar shows the step and how far it is; a click shows all steps, and **Stop**. You can go on with your own work.
@@ -157,7 +157,9 @@ sudo undora ai deny 1       # do not do it
 ```
 
 - A request that nobody decides on is void after 10 minutes. At most 10 can wait.
-- Each request is decided once. A denied request cannot be approved later.
+- Each request is decided once. A denied request cannot be approved later, and the window does not ask about it again.
+- Undora works the effect out again just before it begins. If other packages would change now, nothing happens, and the AI
+  has to ask again.
 - Requests and decisions are recorded: `journalctl -u undorad`.
 
 ## Turn it off

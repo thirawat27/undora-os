@@ -158,7 +158,10 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         }
         ["ai", decision @ ("approve" | "deny"), number] => {
             let message = json!({ "number": parse(number)?, "approve": *decision == "approve" });
-            daemon::send(daemon::DECIDE, &message).map(|answer| ai::report(&answer))
+            let answer = daemon::send(daemon::DECIDE, &json!({ "list": true }))?;
+            let requests: Vec<String> =
+                answer["requests"].as_array().into_iter().flatten().map(ai::report).collect();
+            Ok(if requests.is_empty() { "nothing is waiting".to_string() } else { requests.join("\n\n") })
         }
         ["ai", "level"] => {
             daemon::send(daemon::ASK, &json!({ "level": true })).map(|answer| ai::level(&answer))

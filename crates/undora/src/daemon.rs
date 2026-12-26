@@ -3,8 +3,8 @@
 //! Two sockets separate the two roles, and the rights of the files decide who may use which:
 //! members of the group `undora-ai` can ask, and only root can approve.
 
-use crate::requests::{Action, plain};
-use crate::run::output;
+use crate::requests::{Action, Effect, plain};
+use crate::run::{now, output, who_asks};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs::{self, DirBuilder, OpenOptions};
@@ -26,12 +26,20 @@ pub const WAITING: &str = "/run/undora/waiting.json";
 const LEVEL: &str = "/run/undora/level.json";
 /// A request that nobody decides on is void after this time.
 const PATIENCE: Duration = Duration::from_secs(600);
+/// How often it looks for those.
+const EXPIRES: Duration = Duration::from_secs(30);
 const MOST_WAITING: usize = 10;
 /// How long an AI keeps more rights, unless the person says something else.
 const HOURS: u64 = 8;
 const MOST_HOURS: u64 = 24;
 const MOST_KEPT: usize = 200;
-const LONGEST_MESSAGE: u64 = 64 << 10;
+const LONGEST_MESSAGE: usize = 64 << 10;
+/// So long may a message take to come in, from its first letter to the end of its line.
+const MESSAGE_TIME: Duration = Duration::from_secs(10);
+/// Connections at once: so many of one person, and so many of all on one socket.
+const MOST_OF_ONE: usize = 8;
+const MOST_OF_ALL: usize = 64;
+const CHANGED: &str = "something else would change now than what was shown; ask for it again";
 
 #[derive(Clone, Debug, PartialEq)]
 enum State {
@@ -46,9 +54,11 @@ enum State {
 struct Request {
     action: Action,
     why: String,
-    preview: String,
+    effect: Effect,
     state: State,
     since: Instant,
+    /// In seconds since 1970. With the number it names a request, also after a new start.
+    time: u64,
 }
 
 /// How much an AI may do before a person has to decide.
@@ -114,6 +124,14 @@ pub fn serve() -> Result<String, String> {
     requests.lock().unwrap().publish_level();
     let for_people = requests.clone();
     std::thread::spawn(move || accept(&decide, &for_people, decide_on));
+    // The desktop reads the file and does not ask here, so what is void has to leave it by itself.
+    let old = requests.clone();
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(EXPIRES);
+            old.lock().unwrap().expire();
+        }
+    });
     accept(&ask, &requests, answer);
     Err("the socket is closed".to_string())
 }
@@ -178,29 +196,89 @@ fn listen(path: &str, mode: u32) -> Result<UnixListener, String> {
 type Handle = fn(&Shared, &Value, u32) -> Result<Value, String>;
 
 fn accept(listener: &UnixListener, requests: &Shared, handle: Handle) {
-    for stream in listener.incoming().flatten() {
+    let guests = Arc::new(Guests::default());
+    for stream in listener.incoming() {
+        let Ok(stream) = stream else {
+            // Without a place for one more file this fails again at once.
+            std::thread::sleep(Duration::from_millis(100));
+            continue;
+        };
+        let Some(guest) = user_of(&stream).ok().and_then(|user| guests.let_in(user)) else {
+            let _ = stream.set_nonblocking(true);
+            let _ = writeln!(&stream, "{}", json!({ "error": "too many connections at once" }));
+            continue;
+        };
         let requests = requests.clone();
         std::thread::spawn(move || {
-            let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
-            let mut line = String::new();
-            if BufReader::new((&stream).take(LONGEST_MESSAGE)).read_line(&mut line).is_err() {
-                return;
-            }
+            // The whole of it, or its place would be free again at once.
+            let guest = guest;
+            let Some(line) = read_message(&stream) else { return };
             let answer = serde_json::from_str(&line)
                 .map_err(|error| format!("not a message: {error}"))
-                .and_then(|message: Value| handle(&requests, &message, user_of(&stream)?));
+                .and_then(|message: Value| handle(&requests, &message, guest.user));
             let answer = answer.unwrap_or_else(|error| json!({ "error": error }));
+            let _ = stream.set_write_timeout(Some(MESSAGE_TIME));
             let _ = writeln!(&stream, "{answer}");
         });
+    }
+}
+
+/// One line. Somebody who sends a letter now and then does not get more time by it.
+fn read_message(stream: &UnixStream) -> Option<String> {
+    let end = Instant::now() + MESSAGE_TIME;
+    let mut message = Vec::new();
+    let mut part = [0; 4096];
+    while !message.contains(&b'\n') {
+        let left = end.checked_duration_since(Instant::now()).filter(|left| !left.is_zero())?;
+        stream.set_read_timeout(Some(left)).ok()?;
+        let mut stream = stream;
+        match stream.read(&mut part).ok()? {
+            0 => break,
+            length => message.extend_from_slice(&part[..length]),
+        }
+        if message.len() > LONGEST_MESSAGE {
+            return None;
+        }
+    }
+    let line = message.split(|byte| *byte == b'\n').next()?;
+    String::from_utf8(line.to_vec()).ok()
+}
+
+/// Who is connected. Without a limit one program could take every thread and file of this service.
+#[derive(Default)]
+struct Guests(Mutex<Vec<u32>>);
+
+struct Guest {
+    user: u32,
+    all: Arc<Guests>,
+}
+
+impl Guests {
+    fn let_in(self: &Arc<Self>, user: u32) -> Option<Guest> {
+        let mut users = self.0.lock().unwrap();
+        let own = users.iter().filter(|other| **other == user).count();
+        if own >= MOST_OF_ONE || users.len() >= MOST_OF_ALL {
+            return None;
+        }
+        users.push(user);
+        Some(Guest { user, all: self.clone() })
+    }
+}
+
+impl Drop for Guest {
+    fn drop(&mut self) {
+        let mut users = self.all.0.lock().unwrap();
+        if let Some(place) = users.iter().position(|user| *user == self.user) {
+            users.swap_remove(place);
+        }
     }
 }
 
 /// Starts the service, now and with the computer, and lets the person ask who has become root for this.
 pub fn turn_on() -> Result<(), String> {
     output("systemctl", &["enable", "--now", "undorad.service"])?;
-    let user = ["PKEXEC_UID", "SUDO_UID"].iter().find_map(|name| std::env::var(name).ok());
-    if let Some(user) = user.filter(|user| user.parse().is_ok_and(|user: u32| user != 0)) {
-        let name = output("id", &["-nu", &user])?;
+    if let Some(user) = who_asks().filter(|user| *user != 0) {
+        let name = output("id", &["-nu", &user.to_string()])?;
         output("usermod", &["--append", "--groups", GROUP, &name])?;
     }
     // The service has its sockets a moment after it has started.
@@ -269,15 +347,22 @@ fn answer(shared: &Shared, message: &Value, user: u32) -> Result<Value, String> 
     if full(&mut shared.lock().unwrap()) {
         return Err("too many requests are waiting for a decision".to_string());
     }
-    let preview = action.preview()?;
+    let effect = action.preview()?;
     let why = plain(message["why"].as_str().unwrap_or_default(), 200);
     let mut requests = shared.lock().unwrap();
     if full(&mut requests) {
         return Err("too many requests are waiting for a decision".to_string());
     }
-    let alone = requests.trust.now() == Level::Automatic && action.may_go_alone(&preview);
+    let alone = requests.trust.now() == Level::Automatic && action.may_go_alone(&effect);
     let state = if alone { State::Working } else { State::Waiting };
-    let number = requests.add(Request { action: action.clone(), why, preview, state, since: Instant::now() });
+    let number = requests.add(Request {
+        action: action.clone(),
+        why,
+        effect,
+        state,
+        since: Instant::now(),
+        time: now(),
+    });
     log(number, if alone { "done without a question" } else { "asked" }, &action);
     if alone {
         let shared = shared.clone();
@@ -310,9 +395,6 @@ fn decide_on(requests: &Shared, message: &Value, _: u32) -> Result<Value, String
     }
     let number = message["number"].as_u64().ok_or("the number of a request is missing")?;
     let approve = message["approve"].as_bool().ok_or("a decision is missing")?;
-    if approve {
-        still_the_same(requests, number)?;
-    }
     let action = {
         let mut requests = requests.lock().unwrap();
         let action = requests.decide(number, approve)?;
@@ -324,31 +406,36 @@ fn decide_on(requests: &Shared, message: &Value, _: u32) -> Result<Value, String
         work(requests, number, &action, false);
     }
     let requests = requests.lock().unwrap();
+    if requests.all.get(&number).is_some_and(|request| request.state == State::Failed(CHANGED.to_string())) {
+        return Err(CHANGED.to_string());
+    }
     Ok(requests.all.get(&number).map_or(json!({}), |request| describe(number, request)))
 }
 
-/// New lists of packages can change what a request does. Nobody says yes to what they have not read.
-fn still_the_same(requests: &Shared, number: u64) -> Result<(), String> {
-    let request = requests.lock().unwrap().all.get(&number).map(|it| (it.action.clone(), it.preview.clone()));
-    match request {
-        Some((action, preview)) if action.depends_on_lists() && action.preview()? != preview => {
-            requests.lock().unwrap().decide(number, false)?;
-            requests.lock().unwrap().publish();
-            Err("other packages would change now than those that were shown; ask for it again".to_string())
-        }
-        _ => Ok(()),
-    }
+/// Whether an action still does what was allowed. Nobody says yes to what they have not read, and
+/// without a person it has to be harmless now, not only when it was asked for.
+fn still_allowed(action: &Action, shown: &Effect, now: &Effect, alone: bool) -> bool {
+    if alone { action.may_go_alone(now) } else { !action.can_change() || shown == now }
 }
 
 /// Does what was asked for, one after the other.
 fn work(requests: &Shared, number: u64, action: &Action, alone: bool) {
     static BUSY: Mutex<()> = Mutex::new(());
     let _busy = BUSY.lock().unwrap_or_else(|error| error.into_inner());
-    // The person may have stopped the AI while this waited.
+    // The person may have stopped the AI while this waited, and what ran before may have changed
+    // what this one does. From here on nothing else of an AI runs.
     let state = if alone && requests.lock().unwrap().trust.now() != Level::Automatic {
         State::Denied
     } else {
-        match action.perform(alone) {
+        let shown = requests.lock().unwrap().all.get(&number).map(|request| request.effect.clone());
+        let result = action.preview().and_then(|now| {
+            if still_allowed(action, &shown.unwrap_or_default(), &now, alone) {
+                action.perform(alone)
+            } else {
+                Err(CHANGED.to_string())
+            }
+        });
+        match result {
             Ok(text) => State::Done(text),
             Err(error) => State::Failed(error),
         }
@@ -426,10 +513,15 @@ impl Requests {
     }
 
     fn expire(&mut self) {
+        let mut some = false;
         for request in self.all.values_mut() {
             if request.state == State::Waiting && request.since.elapsed() >= PATIENCE {
                 request.state = State::Expired;
+                some = true;
             }
+        }
+        if some {
+            self.publish();
         }
     }
 }
@@ -458,9 +550,10 @@ fn describe(number: u64, request: &Request) -> Value {
         "number": number,
         "action": request.action.title(),
         "why": request.why,
-        "effect": request.preview,
+        "effect": request.effect.text,
         "state": state,
         "result": result,
+        "time": request.time,
     })
 }
 
@@ -477,9 +570,10 @@ mod tests {
         Request {
             action: Action::Restore(1),
             why: String::new(),
-            preview: String::new(),
+            effect: Effect::default(),
             state: State::Waiting,
             since: Instant::now(),
+            time: now(),
         }
     }
 
@@ -491,6 +585,57 @@ mod tests {
         assert_eq!(requests.decide(number, false), Ok(Action::Restore(1)));
         assert!(requests.decide(number, true).is_err());
         assert_eq!(requests.all[&number].state, State::Denied);
+    }
+
+    #[test]
+    fn what_was_not_shown_does_not_happen() {
+        let effect = |text: &str| Effect { text: text.to_string(), ..Effect::default() };
+        let same = |action: &Action, alone| still_allowed(action, &effect("a"), &effect("b"), alone);
+        let restore = Action::Restore(1);
+        assert!(still_allowed(&restore, &effect("a"), &effect("a"), false));
+        assert!(!same(&restore, false) && !same(&Action::DeleteRestorePoint(1), false));
+        assert!(!same(&Action::Update, false));
+        // The state of a service goes on changing, and nobody has read the first one here.
+        assert!(
+            same(&Action::Service("a.service".to_string(), "stop"), false) && same(&Action::Update, true)
+        );
+        assert!(!still_allowed(&restore, &effect("a"), &effect("a"), true));
+    }
+
+    #[test]
+    fn one_person_cannot_take_all_connections() {
+        let path = std::env::temp_dir().join(format!("undora-socket-{}", std::process::id()));
+        let listener = UnixListener::bind(&path).unwrap();
+        std::thread::spawn(move || accept(&listener, &Shared::default(), |_, _, _| Ok(json!({}))));
+        let ask = |stream: &UnixStream| {
+            _ = writeln!(&*stream, "{{}}");
+            let mut answer = String::new();
+            BufReader::new(stream).read_line(&mut answer).unwrap();
+            answer
+        };
+        let all: Vec<_> = (0..=MOST_OF_ONE).map(|_| UnixStream::connect(&path).unwrap()).collect();
+        assert!(ask(&all[MOST_OF_ONE]).contains("too many"));
+        // Whoever has got an answer makes room for the next one.
+        assert_eq!(ask(&all[0]), "{}\n");
+        let is_free = || ask(&UnixStream::connect(&path).unwrap()) == "{}\n";
+        assert!((0..50).any(|_| {
+            std::thread::sleep(Duration::from_millis(20));
+            is_free()
+        }));
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn a_message_is_one_line_and_has_an_end() {
+        let read = |text: &[u8]| {
+            let (mut from, to) = UnixStream::pair().unwrap();
+            from.write_all(text).unwrap();
+            drop(from);
+            read_message(&to)
+        };
+        assert_eq!(read(b"{}\nmore").as_deref(), Some("{}"));
+        assert_eq!(read(b"{}").as_deref(), Some("{}"));
+        assert_eq!(read(b"\xff\n"), None);
     }
 
     #[test]

@@ -5,7 +5,7 @@
 
 use crate::diary::BY_AI;
 use crate::words::Word;
-use crate::{firewall, language, restore, run::output};
+use crate::{apt, firewall, language, restore, run::output};
 use serde_json::Value;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -30,6 +30,21 @@ pub enum Action {
     Port(String, bool),
     AddLanguage(String),
     SetNetworkTime(bool),
+}
+
+/// What an action would do.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Effect {
+    /// For the person who decides.
+    pub text: String,
+    /// Whether somebody could miss something afterwards: a program goes, or a service that works stops.
+    pub takes: bool,
+}
+
+impl Effect {
+    fn of(text: String) -> Self {
+        Self { text, takes: false }
+    }
 }
 
 /// What can be done with a service, in the words of systemd.
@@ -126,11 +141,14 @@ impl Action {
     }
 
     /// The effect, worked out without changing anything. Fails if the action cannot work.
-    pub fn preview(&self) -> Result<String, String> {
-        match self {
-            Action::Install(packages) => simulate("install", packages),
-            Action::Remove(packages) => simulate("remove", packages),
-            Action::Update => simulate("upgrade", &[]),
+    pub fn preview(&self) -> Result<Effect, String> {
+        let packages = |verb: &str, names: &[String]| {
+            simulate(verb, names)?.ok_or_else(|| "nothing would change".to_string())
+        };
+        let text = match self {
+            Action::Install(names) => return packages("install", names),
+            Action::Remove(names) => return packages("remove", names),
+            Action::Update => return packages(apt::UPGRADE, &[]),
             Action::CreateRestorePoint(_) => Ok(Word::WillKeep.english("")),
             Action::DeleteRestorePoint(number) => {
                 let point = known(*number)?;
@@ -138,19 +156,18 @@ impl Action {
                 Ok(format!("{what}\n{}", Word::WillForget.english("")))
             }
             Action::Refresh => Ok(String::new()),
-            Action::Repair => match simulate(FINISH, &[]) {
-                // What is only unpacked is finished without a new package.
-                Err(error) if error == NOTHING => Ok(String::new()),
-                result => result,
-            },
-            Action::CleanUp => simulate("autoremove", &[]),
+            // What is only unpacked is finished without a new package.
+            Action::Repair => return Ok(simulate(FINISH, &[])?.unwrap_or_default()),
+            Action::CleanUp => return packages("autoremove", &[]),
             Action::Service(name, _) => {
                 let show = ["show", "--property=LoadState,Description,ActiveState,UnitFileState", "--", name];
-                let state = output("systemctl", &show)?;
-                if state.lines().any(|line| line == "LoadState=not-found") {
+                let text = output("systemctl", &show)?;
+                let is = |state: &str| text.lines().any(|line| line == state);
+                if is("LoadState=not-found") {
                     return Err(format!("there is no service {name}"));
                 }
-                Ok(state)
+                let takes = !is("ActiveState=failed");
+                return Ok(Effect { text, takes });
             }
             Action::SetHostname(_) => output("uname", &["-n"]),
             Action::Firewall(_) | Action::Port(..) => Ok(firewall::report()),
@@ -174,25 +191,30 @@ impl Action {
                     Err(format!("there is no time zone {zone}"))
                 }
             }
-        }
+        };
+        text.map(Effect::of)
     }
 
-    /// Whether other packages can come or go by it than those of the preview, once the lists are new.
-    pub fn depends_on_lists(&self) -> bool {
+    /// Whether it can do something else than the preview said: new lists bring other packages, and
+    /// the number of a restore point that was deleted is given to the next one.
+    pub fn can_change(&self) -> bool {
         matches!(
             self,
-            Action::Install(_) | Action::Remove(_) | Action::Update | Action::Repair | Action::CleanUp
+            Action::Install(_)
+                | Action::Remove(_)
+                | Action::Update
+                | Action::Repair
+                | Action::CleanUp
+                | Action::Restore(_)
+                | Action::DeleteRestorePoint(_)
         )
     }
 
     /// Whether an AI that works by itself may do this without a question. Whatever takes something
     /// away, or protects less, is for a person to decide.
-    pub fn may_go_alone(&self, preview: &str) -> bool {
+    pub fn may_go_alone(&self, effect: &Effect) -> bool {
         match self {
-            Action::Install(_) | Action::Update | Action::Repair => {
-                let removes = Word::WillRemove.english("");
-                !preview.lines().any(|line| line.starts_with(removes.trim_end()))
-            }
+            Action::Install(_) | Action::Update | Action::Repair => !effect.takes,
             Action::CreateRestorePoint(_)
             | Action::SetTimezone(_)
             | Action::Refresh
@@ -202,9 +224,7 @@ impl Action {
             Action::Firewall(on) | Action::SetNetworkTime(on) => *on,
             Action::Port(_, open) => !open,
             // Nobody misses what a service that failed was doing.
-            Action::Service(_, way) => {
-                *way == "restart" && preview.lines().any(|line| line == "ActiveState=failed")
-            }
+            Action::Service(_, way) => *way == "restart" && !effect.takes,
             Action::Remove(_) | Action::Restore(_) | Action::DeleteRestorePoint(_) | Action::CleanUp => false,
         }
     }
@@ -212,13 +232,15 @@ impl Action {
     /// `alone` is without the decision of a person: apt then stops if it would have to remove
     /// something after all.
     pub fn perform(&self, alone: bool) -> Result<String, String> {
-        let options = ["-y", "-o", BY_AI, "-o", "DPkg::Lock::Timeout=120", "--no-remove"];
-        let options = &options[..if alone { 6 } else { 5 }];
+        let run = |verb: &str, names: &[String]| {
+            let options = if alone { &["-o", BY_AI, "--no-remove"][..] } else { &["-o", BY_AI] };
+            apt::get(options, verb, &words(names))
+        };
         match self {
             // The hook of apt makes a restore point before these.
-            Action::Install(packages) => apt("install", packages, options),
-            Action::Update => apt("upgrade", &[], options),
-            Action::Remove(packages) => apt("remove", packages, options),
+            Action::Install(names) => run("install", names),
+            Action::Update => run(apt::UPGRADE, &[]),
+            Action::Remove(names) => run("remove", names),
             Action::CreateRestorePoint(reason) => {
                 restore::create(reason, false).map(|point| format!("restore point {}", point.number))
             }
@@ -231,16 +253,12 @@ impl Action {
             Action::DeleteRestorePoint(number) => {
                 restore::delete(*number).map(|()| format!("restore point {number} is gone"))
             }
-            Action::Refresh => output("apt-get", &["-q", "-o", "DPkg::Lock::Timeout=120", "update"])
-                .map(|_| "done".to_string()),
+            Action::Refresh => apt::get(&[], "update", &[]).map(|_| "done".to_string()),
             Action::Repair => {
-                output(
-                    "env",
-                    &["DEBIAN_FRONTEND=noninteractive", "dpkg", "--force-confold", "--configure", "-a"],
-                )?;
-                apt(FINISH, &[], options)
+                apt::configure()?;
+                run(FINISH, &[])
             }
-            Action::CleanUp => apt("autoremove", &[], options),
+            Action::CleanUp => run("autoremove", &[]),
             Action::Service(name, way) => {
                 output("systemctl", &[way, "--", name]).map(|_| format!("{name}: {way}"))
             }
@@ -261,7 +279,6 @@ impl Action {
     }
 }
 
-const NOTHING: &str = "nothing would change";
 /// For apt: brings what a half installed package still needs.
 const FINISH: &str = "--fix-broken install";
 
@@ -296,12 +313,20 @@ fn is_hostname(name: &str) -> bool {
         && !name.ends_with('-')
 }
 
-fn simulate(verb: &str, packages: &[String]) -> Result<String, String> {
+fn words(names: &[String]) -> Vec<&str> {
+    names.iter().map(String::as_str).collect()
+}
+
+/// What apt would do, or nothing.
+fn simulate(verb: &str, packages: &[String]) -> Result<Option<Effect>, String> {
     // To apt a plus at the end says "install", unless a package has this name, such as g++.
     for name in packages.iter().filter(|name| name.ends_with('+')) {
         output("apt-cache", &["show", "--no-all-versions", "--", name])?;
     }
-    let text = apt(verb, packages, &["-s"])?;
+    Ok(effect(&apt::get(&["-s"], verb, &words(packages))?))
+}
+
+fn effect(text: &str) -> Option<Effect> {
     let list = |start: &str| -> Vec<&str> {
         text.lines().filter_map(|line| line.strip_prefix(start)?.split(' ').next()).collect()
     };
@@ -313,17 +338,9 @@ fn simulate(verb: &str, packages: &[String]) -> Result<String, String> {
             word.english(&format!("({}): {}", names.len(), names.join(" "))) + "\n"
         }
     };
-    let summary = line(Word::WillInstall, new) + &line(Word::WillRemove, gone);
-    if summary.is_empty() { Err(NOTHING.to_string()) } else { Ok(summary.trim_end().to_string()) }
-}
-
-fn apt(verb: &str, packages: &[String], options: &[&str]) -> Result<String, String> {
-    let mut arguments = vec!["DEBIAN_FRONTEND=noninteractive", "apt-get", "-q"];
-    arguments.extend(options);
-    arguments.extend(verb.split(' '));
-    arguments.push("--");
-    arguments.extend(packages.iter().map(String::as_str));
-    output("env", &arguments)
+    let takes = !gone.is_empty();
+    let text = line(Word::WillInstall, new) + &line(Word::WillRemove, gone);
+    (!text.is_empty()).then(|| Effect { text: text.trim_end().to_string(), takes })
 }
 
 fn packages(value: &Value) -> Result<Vec<String>, String> {
@@ -383,27 +400,34 @@ mod tests {
     #[test]
     fn only_a_person_takes_something_away() {
         let install = Action::Install(vec!["gimp".to_string()]);
-        let [new, gone] = [Word::WillInstall, Word::WillRemove].map(|word| word.english("(1): x"));
+        let of = |text: &str| effect(text).unwrap();
+        let (new, gone) = (of("Inst gimp (3.0 Debian)\nConf gimp (3.0 Debian)"), of("Remv vim [9.1]"));
+        assert_eq!(
+            (new.text.as_str(), gone.text.as_str()),
+            ("Installs or upgrades (1): gimp", "Removes (1): vim")
+        );
         assert!(install.may_go_alone(&new) && Action::Update.may_go_alone(&new));
-        assert!(!install.may_go_alone(&format!("{new}\n{gone}")) && !Action::Update.may_go_alone(&gone));
+        assert!(!install.may_go_alone(&of("Remv vim [9.1]\nInst gimp (3.0)")));
+        assert!(!Action::Update.may_go_alone(&gone) && effect("Reading package lists...").is_none());
         assert!(!Action::Remove(vec!["gimp".to_string()]).may_go_alone(&new));
-        assert!(!Action::Restore(1).may_go_alone("") && !Action::DeleteRestorePoint(1).may_go_alone(""));
-        assert!(!Action::CleanUp.may_go_alone("") && !Action::Repair.may_go_alone(&gone));
+        assert!(!Action::Restore(1).may_go_alone(&new) && !Action::DeleteRestorePoint(1).may_go_alone(&new));
+        assert!(!Action::CleanUp.may_go_alone(&new) && !Action::Repair.may_go_alone(&gone));
     }
 
     #[test]
     fn only_a_person_makes_the_computer_less_safe() {
-        assert!(Action::Firewall(true).may_go_alone("") && !Action::Firewall(false).may_go_alone(""));
-        let port = |open| Action::Port("22/tcp".to_string(), open);
-        assert!(port(false).may_go_alone("") && !port(true).may_go_alone(""));
-        assert!(!Action::SetNetworkTime(false).may_go_alone(""));
-        let service = |way| Action::Service("cups.service".to_string(), way);
-        assert!(service("restart").may_go_alone("LoadState=loaded\nActiveState=failed"));
-        assert!(!service("restart").may_go_alone("ActiveState=active"));
+        let nothing = Effect::default();
         assert!(
-            WAYS.iter()
-                .filter(|way| **way != "restart")
-                .all(|way| { !service(way).may_go_alone("ActiveState=failed") })
+            Action::Firewall(true).may_go_alone(&nothing) && !Action::Firewall(false).may_go_alone(&nothing)
+        );
+        let port = |open| Action::Port("22/tcp".to_string(), open);
+        assert!(port(false).may_go_alone(&nothing) && !port(true).may_go_alone(&nothing));
+        assert!(!Action::SetNetworkTime(false).may_go_alone(&nothing));
+        let service = |way| Action::Service("cups.service".to_string(), way);
+        assert!(service("restart").may_go_alone(&nothing));
+        assert!(!service("restart").may_go_alone(&Effect { takes: true, ..Effect::default() }));
+        assert!(
+            WAYS.iter().filter(|way| **way != "restart").all(|way| { !service(way).may_go_alone(&nothing) })
         );
     }
 

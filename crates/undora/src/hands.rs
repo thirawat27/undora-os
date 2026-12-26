@@ -6,9 +6,9 @@
 
 use crate::agent::{self, Job, LONGEST_WAIT, Wait};
 use crate::daemon::{ASK, Level, send};
-use crate::dialog;
+use crate::dialog::{self, no_markup};
 use crate::requests::plain;
-use crate::run::{copy, output, output_for_person, start};
+use crate::run::{copy, output, output_for_person, start_alone};
 use crate::words::Word;
 use serde_json::{Value, json};
 use std::fs::OpenOptions;
@@ -53,6 +53,7 @@ pub fn tools() -> Vec<Tool> {
     let text = |about: &str| json!({ "type": "string", "description": about });
     let number = |about: &str, least: u64, most: u64| json!({ "type": "integer", "minimum": least, "maximum": most, "description": about });
     let one_of = |choices: &[&str]| json!({ "type": "string", "enum": choices });
+    let app = || text("Its id in list_apps");
     let on = || json!({ "on": { "type": "boolean" } });
     let window = || json!({ "window": number("Its number in list_windows", 0, u64::from(u32::MAX)) });
     let percent = || json!({ "percent": number("How much", 0, 100) });
@@ -61,25 +62,25 @@ pub fn tools() -> Vec<Tool> {
     vec![
         // Programs and windows.
         tool("list_apps", "The programs on this computer, each with its id.", json!({}), &[], None),
-        tool("open_app", "Opens a program.", json!({ "id": text("Its id in list_apps") }), &["id"], Usual),
+        tool("open_app", "Opens a program.", json!({ "id": app() }), &["id"], Usual),
         tool(
             "list_app_actions",
             "What a program can do right from its icon, such as a private window.",
-            json!({ "id": text("Its id in list_apps") }),
+            json!({ "id": app() }),
             &["id"],
             None,
         ),
         tool(
             "app_action",
             "Does one of list_app_actions.",
-            json!({ "id": text("Its id in list_apps"), "action": text("Its id in list_app_actions") }),
+            json!({ "id": app(), "action": text("Its id in list_app_actions") }),
             &["id", "action"],
             Usual,
         ),
         tool(
             "open_with",
             "Opens a file with a program of your choice.",
-            json!({ "id": text("Its id in list_apps"), "path": text("The whole path") }),
+            json!({ "id": app(), "path": text("The whole path") }),
             &["id", "path"],
             Always,
         ),
@@ -624,18 +625,7 @@ impl Deed {
                 if to.symlink_metadata().is_ok() {
                     return Err(format!("{} is there already", to.display()));
                 }
-                let (first, second) = (from.to_string_lossy(), to.to_string_lossy());
-                // What a link leads to can be outside of the folder.
-                let how = run(&[
-                    "cp",
-                    "--recursive",
-                    "--no-dereference",
-                    "--no-target-directory",
-                    "--",
-                    &first,
-                    &second,
-                ]);
-                Deed::new(Word::DoWrite, shown(&to), how)
+                Deed::new(Word::DoWrite, shown(&to), How::Job(Job::Copy(from, to)))
             }
             "create_folder" => {
                 let folder = own(path("path")?, false)?;
@@ -645,9 +635,7 @@ impl Deed {
                 let (from, to) = (own(path("from")?, true)?, own(path("to")?, false)?);
                 let about = format!("{} → {}", shown(&from), shown(&to));
                 let files = vec![from.clone(), to.clone()];
-                let (from, to) = (from.to_string_lossy(), to.to_string_lossy());
-                let how = run(&["mv", "--no-clobber", "--no-target-directory", "--", &from, &to]);
-                Deed { files, ..Deed::new(Word::DoMove, about, how) }
+                Deed { files, ..Deed::new(Word::DoMove, about, How::Job(Job::Move(from, to))) }
             }
             "trash_file" => {
                 let file = own(path("path")?, true)?;
@@ -668,15 +656,13 @@ impl Deed {
             "copy_text" => {
                 let text =
                     arguments["text"].as_str().filter(|text| !text.is_empty()).ok_or("text is missing")?;
-                {
-                    // What is cut off, and each new line, is told: a terminal would run a pasted line.
-                    let more = text.chars().count().saturating_sub(200);
-                    let mut about = plain(&text.replace('\n', "⏎"), 200);
-                    if more > 0 {
-                        about += &format!(" … +{more}");
-                    }
-                    Deed::new(Word::DoCopy, about, How::Copy(text.to_string()))
+                // What is cut off, and each new line, is told: a terminal would run a pasted line.
+                let more = text.chars().count().saturating_sub(200);
+                let mut about = plain(&text.replace('\n', "⏎"), 200);
+                if more > 0 {
+                    about += &format!(" … +{more}");
                 }
+                Deed::new(Word::DoCopy, about, How::Copy(text.to_string()))
             }
             "take_screenshot" => Deed::new(Word::DoPicture, "", run(&["undora", "picture", "all"])),
             "open_link" => {
@@ -753,7 +739,7 @@ impl Deed {
                 output_for_person("timeout", &[&[PATIENCE][..], &command].concat())
                     .map_err(|error| without_timeout(&words[0], &error))
             }
-            How::Start(words) => start(&words[0], &rest(words)).map(|_| String::new()),
+            How::Start(words) => start_alone(&words[0], &rest(words)).map(|()| String::new()),
             How::Job(job) => job.perform(),
             How::Copy(text) => copy("text/plain;charset=utf-8", text.as_bytes()).map(|()| String::new()),
         }
@@ -766,11 +752,6 @@ fn without_timeout(program: &str, error: &str) -> String {
         "failed (exit status: 124)" => format!("{program} has not answered"),
         rest => format!("{program}: {rest}"),
     }
-}
-
-/// Messages would take `<b>` for bold letters, and `<a>` for a link.
-pub fn no_markup(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
 /// Something that is there, by its whole path and without detours.
@@ -872,10 +853,8 @@ pub fn allow(title: &str) -> Result<(), String> {
     if no.is_some_and(|since| since.elapsed() < PAUSE) {
         return Err("the person has just said no; do not ask again now".to_string());
     }
-    let asks = Word::AiAsks.with(title);
-    let (heading, text) = asks.split_once("\n\n").unwrap_or(("Undora OS", &asks));
-    let heading = heading.trim_end_matches([':', '：', ' ', '\u{a0}']);
-    if dialog::ask_for_ai(QUESTION, heading, text, Word::Allow.say(), Word::NotNow.say()) {
+    let (heading, text) = dialog::ai_asks(title);
+    if dialog::ask_for_ai(QUESTION, &heading, &text, Word::Allow.say(), Word::NotNow.say()) {
         return Ok(());
     }
     *no = Some(Instant::now());
@@ -905,7 +884,7 @@ fn length(seconds: u64) -> String {
 }
 
 fn book() -> Option<PathBuf> {
-    let home = || Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/state"));
+    let home = || Some(crate::run::home().ok()?.join(".local/state"));
     let folder = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from).or_else(home)?;
     Some(folder.join("undora/ai.log"))
 }
