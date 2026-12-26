@@ -3,7 +3,8 @@
 # for which there is a patch beside this file is changed by it first. It gets the newer libraries that it
 # needs in a folder of its own, so nothing else in the system uses them.
 #
-# build <cache>: leaves the result in <cache>/labwc/usr. It does nothing if that is already there.
+# build <cache> <architecture for mkosi>: leaves the result in <cache>/labwc/usr. It does nothing if that is
+# already there, so each architecture needs a cache of its own.
 set -eu
 prefix=/usr/lib/undora/labwc
 here=$(dirname "$(readlink -f "$0")")
@@ -64,7 +65,7 @@ grep -v '^#' "$here/sources" | while read -r folder file sum _; do
 done
 limit=
 [ ! -d /run/systemd/system ] || limit="systemd-run --quiet --scope --property=MemoryMax=6G"
-(cd "$here" && $limit mkosi --force --output-directory="$work" --package-cache-directory="$cache/packages" \
+(cd "$here" && $limit mkosi --force --architecture="$2" --output-directory="$work" --package-cache-directory="$cache/packages" \
     --workspace-directory="$work/tree" build)
 # The mounts are gone with the program that made them.
 # shellcheck disable=SC2016

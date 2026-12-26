@@ -32,7 +32,8 @@ the tags `v*`.
 1. Set `version` in `Cargo.toml`, and describe the version in `CHANGELOG.md` under the same number.
 2. Push, and wait until CI is green.
 3. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
-4. GitHub runs all checks again, builds the image and leaves a **draft** with the image, the package and `SHA256SUMS`.
+4. GitHub runs all checks again, builds the images for amd64 and arm64 and leaves a **draft** with the images, the
+   packages and `SHA256SUMS`. Only the image for amd64 was started and checked; try the other one on a computer with ARM64.
 5. Try the image. Then publish the draft. Only now do installed systems get the update.
 
 A pre-release can be downloaded, but it does not go into the `apt` repository.
@@ -45,5 +46,6 @@ A pre-release can be downloaded, but it does not go into the `apt` repository.
 
 ## Limits
 
-- GitHub Pages: 1 GB in total and about 100 GB of downloads a month. The repository keeps the last three packages.
+- GitHub Pages: 1 GB in total and about 100 GB of downloads a month. The repository keeps the packages of the last three
+  releases, for both architectures.
 - GitHub Releases: less than 2 GB for each file, which is why the image is compressed.

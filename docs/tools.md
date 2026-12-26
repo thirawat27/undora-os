@@ -100,3 +100,4 @@ marks as secret.
 driver of NVIDIA. Firmware for Wi-Fi and graphics cards is there from the start.
 
 **Flathub, Wine and the input methods** are downloaded from the internet only after a person has agreed.
+Wine is for computers with an Intel or AMD processor only; on ARM64 a program for Windows does not open.

@@ -108,7 +108,7 @@ fn system(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 fn kernel(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, true)?;
     let old = machine.run("uname -r")?;
-    let new = install_other_kernel(machine)?;
+    let new = install_other_kernel(machine, paths.arch.debian)?;
     machine.reboot()?;
     expect_kernel(machine, &new)?;
     // The boot loader leaves the count of tries out of the name.
@@ -134,7 +134,7 @@ fn rollback(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     println!("        the kernel of a restore point takes {size} MB on the EFI partition");
 
     machine.run("echo mine > /home/letter")?;
-    let new = install_other_kernel(machine)?;
+    let new = install_other_kernel(machine, paths.arch.debian)?;
     machine.run_for("DEBIAN_FRONTEND=noninteractive apt-get install -y hello", DOWNLOAD)?;
     let points = machine.run("undora restore-point list")?;
     expect(points.contains("apt-get install -y hello"), || format!("apt made no restore point:\n{points}"))?;
@@ -142,8 +142,10 @@ fn rollback(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(copies.lines().count() == 1, || format!("the same kernel was copied more than once: {copies}"))?;
     machine.reboot()?;
     expect_kernel(machine, &new)?;
-    let purge =
-        format!("DEBIAN_FRONTEND=noninteractive apt-get purge -y linux-image-{old} linux-image-amd64");
+    let purge = format!(
+        "DEBIAN_FRONTEND=noninteractive apt-get purge -y linux-image-{old} linux-image-{}",
+        paths.arch.debian
+    );
     machine.run_for(&purge, DOWNLOAD)?;
     expect(machine.run(&format!("test -e /boot/vmlinuz-{old}")).is_err(), || {
         "the old kernel was not removed, so this check proves nothing".to_string()
@@ -822,19 +824,20 @@ mkdir -m 700 "$work/key"
 export GNUPGHOME="$work/key"
 gpg --batch --quiet --passphrase '' --quick-generate-key 'Undora test' ed25519 sign never
 gpg --batch --armor --export > {folder}/key.asc
-dpkg-deb --raw-extract {cache}/undora_*_amd64.deb "$work/undora"
+dpkg-deb --raw-extract {cache}/undora_*_{debian}.deb "$work/undora"
 sed -i 's/^Version: .*/Version: 99.0/' "$work/undora/DEBIAN/control"
 sed -i 's/VERSION_ID=".*"/VERSION_ID="99.0"/' "$work/undora/DEBIAN/postinst"
 echo '# new' >> "$work/undora/etc/xdg/foot/foot.ini.undora"
 echo '# new' >> "$work/undora/etc/xdg/labwc/autostart"
-dpkg-deb --root-owner-group -Zxz --build "$work/undora" "$work/undora_99.0_amd64.deb" >/dev/null
-sh {tool} {folder}/good "$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {{ print $10; exit }}')" "$work"/undora_99.0_amd64.deb
+dpkg-deb --root-owner-group -Zxz --build "$work/undora" "$work/undora_99.0_{debian}.deb" >/dev/null
+sh {tool} {folder}/good "$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {{ print $10; exit }}')" "$work"/undora_99.0_{debian}.deb
 cp -r {folder}/good {folder}/changed
 echo >> {folder}/changed/dists/trixie/InRelease
-sed -i 's/^Version: .*/Version: 100.0/' {folder}/changed/dists/trixie/main/binary-amd64/Packages
-rm {folder}/changed/dists/trixie/main/binary-amd64/Packages.gz"#,
+sed -i 's/^Version: .*/Version: 100.0/' {folder}/changed/dists/trixie/main/binary-{debian}/Packages
+rm {folder}/changed/dists/trixie/main/binary-{debian}/Packages.gz"#,
         folder = quote(&folder),
         cache = quote(&paths.cache),
+        debian = paths.arch.debian,
         tool = quote(&linux::path(&crate::image::project().join("tools/make-repository.sh"))?),
     ))?;
     let machine = start(paths, vm, false)?;
@@ -908,7 +911,11 @@ fn non_free(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, true)?;
     machine.run_for("apt-get update", DOWNLOAD)?;
     // `apt-cache show` also succeeds for a name without any version.
-    let known = "apt-cache madison unrar | grep -q . && apt-cache madison steam-installer | grep -q .";
+    let known = match paths.arch.debian {
+        "amd64" => "apt-cache madison unrar | grep -q . && apt-cache madison steam-installer | grep -q .",
+        // Steam is only there for Intel processors.
+        _ => "apt-cache madison unrar | grep -q .",
+    };
     expect(machine.run(known).is_err(), || "they are there from the start".to_string())?;
     machine.run_for("undora non-free on", DOWNLOAD)?;
     machine.run(known)?;
@@ -994,12 +1001,12 @@ fn expect_kernel(machine: &mut Vm, version: &str) -> Result<(), String> {
 }
 
 /// Installs a kernel of another version and returns that version.
-fn install_other_kernel(machine: &mut Vm) -> Result<String, String> {
+fn install_other_kernel(machine: &mut Vm, debian: &str) -> Result<String, String> {
     online(machine)?;
     machine.run_for("apt-get update", DOWNLOAD)?;
-    let package = machine.run(
-        "apt-cache depends linux-image-amd64=$(apt-cache madison linux-image-amd64 | grep backports | head -1 | cut -d'|' -f2 | tr -d ' ') | sed -n 's/.*Depends: \\(linux-image-\\)/\\1/p' | head -1",
-    )?;
+    let package = machine.run(&format!(
+        "apt-cache depends linux-image-{debian}=$(apt-cache madison linux-image-{debian} | grep backports | head -1 | cut -d'|' -f2 | tr -d ' ') | sed -n 's/.*Depends: \\(linux-image-\\)/\\1/p' | head -1",
+    ))?;
     let version = package
         .strip_prefix("linux-image-")
         .ok_or_else(|| format!("no kernel in trixie-backports: {package}"))?
