@@ -7,16 +7,16 @@ use alovira::prelude::*;
 use serde_json::{Value, json};
 use std::io::{self, Read, Write};
 use std::os::unix::net::UnixStream;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
 /// Someone who may log in.
 #[derive(Clone, Debug, PartialEq)]
-struct Person {
-    name: String,
+pub struct Person {
+    pub name: String,
     /// The one that people read, if there is one.
-    full: String,
+    pub full: String,
 }
 
 #[derive(Default)]
@@ -27,8 +27,14 @@ pub struct Login {
     /// What greetd says, while it checks a password.
     answer: Option<Receiver<Result<(), Failure>>>,
     failure: Option<Failure>,
+    /// The name of this computer.
+    computer: String,
     /// The name of the keyboard layout that is on, if there is more than one.
     pub layout: Option<String>,
+    /// Whether Caps Lock is on.
+    pub capitals: bool,
+    /// Whether the password can be read.
+    is_shown: bool,
     /// The session may start, so this program ends.
     pub done: bool,
 }
@@ -39,10 +45,18 @@ enum Failure {
     Other(String),
 }
 
+/// The account of `undora guest on`. It has no password.
+const GUEST: &str = "undora-guest";
+
+/// The face stands on the upper edge of the card, half of it outside.
+const FACE: f32 = 46.0;
+const PADDING: f32 = 26.0;
+
 impl Login {
     pub fn new() -> Self {
         let people = people(&std::fs::read_to_string("/etc/passwd").unwrap_or_default());
-        Self { people, ..Default::default() }
+        let computer = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
+        Self { people, computer: computer.trim().to_string(), ..Default::default() }
     }
 
     fn enter(&mut self) {
@@ -55,13 +69,13 @@ impl Login {
     }
 }
 
-fn people(passwd: &str) -> Vec<Person> {
+pub fn people(passwd: &str) -> Vec<Person> {
     passwd
         .lines()
         .filter_map(|line| {
             let fields: Vec<&str> = line.split(':').collect();
             let [name, _, number, _, full, _, shell] = fields[..] else { return None };
-            let is_person = (1000..60_000).contains(&number.parse::<u32>().ok()?);
+            let is_person = (1000..=60_000).contains(&number.parse::<u32>().ok()?);
             if !is_person || shell.ends_with("nologin") || shell.ends_with("false") {
                 return None;
             }
@@ -126,6 +140,9 @@ fn ask(greetd: &mut (impl Read + Write), message: &Value) -> Result<Value, Failu
 impl Shell {
     pub fn log_in(&mut self, ui: &mut Ui) {
         let Some(mut login) = self.login.take() else { return };
+        for person in login.people.iter_mut().filter(|person| person.name == GUEST) {
+            person.full = self.say(Word::Guest).to_string();
+        }
         if let Some(answer) = login.answer.as_ref().and_then(|answer| answer.try_recv().ok()) {
             login.answer = None;
             match answer {
@@ -134,29 +151,45 @@ impl Shell {
             }
         }
         let screen = ui.ctx.screen();
-        let rows = if login.people.len() > 1 { login.people.len().min(4) as f32 } else { 0.0 };
-        let size = vec2(
-            380.0_f32.min(screen.width() - 32.0),
-            452.0 + 50.0 * rows - if rows > 0.0 { 96.0 } else { 0.0 },
-        );
-        let card = Rect::from_center_size(screen.center(), size.min(screen.size() - Vec2::splat(20.0)));
-        Panel::new("login", card).corners(20.0).padding(28.0).show(ui, |ui| self.card_of(&mut login, ui));
+        let several = login.people.len() > 1;
+        let height = if several { 182.0 + 50.0 * login.people.len().min(4) as f32 } else { 256.0 };
+        // The clock is above the card, on the wallpaper, unless the screen is too low for both.
+        let above = if several { 150.0 } else { 150.0 + FACE };
+        let has_clock = above + height + 24.0 < screen.height();
+        let top = (screen.height() - height + if has_clock { above } else { 0.0 }) / 2.0;
+        let width = 380.0_f32.min(screen.width() - 32.0);
+        // It grows downwards for a message.
+        let more = if login.failure.is_some() || login.capitals { 40.0 } else { 0.0 };
+        let more = ui.ctx.animate(Id::new("login-more"), more, Motion::SMOOTH);
+        let card = rect(screen.center().x - width / 2.0, top, width, height + more);
+        if has_clock {
+            self.show_time(ui, rect(screen.min.x, top - above, screen.width(), 140.0));
+        }
+        Panel::new("login", card).corners(26.0).padding(PADDING).show(ui, |ui| self.card_of(&mut login, ui));
 
-        const WAYS: [(Icon, &str); 3] =
-            [(icons::MOON, "suspend"), (icons::REFRESH, "reboot"), (icons::POWER, "poweroff")];
-        let place = rect(screen.max.x - 170.0, screen.max.y - 76.0, 150.0, 56.0);
+        const WAYS: [(Icon, Word, &str); 3] = [
+            (icons::MOON, Word::Sleep, "suspend"),
+            (icons::REFRESH, Word::Restart, "reboot"),
+            (icons::POWER, Word::ShutDown, "poweroff"),
+        ];
+        const WAY: f32 = 84.0;
+        let place = rect(screen.max.x - 3.0 * WAY - 32.0, screen.max.y - 88.0, 3.0 * WAY + 12.0, 68.0);
         let place = self.turn(screen, place);
-        Panel::new("ways", place).corners(16.0).padding(6.0).show(ui, |ui| {
+        Panel::new("ways", place).corners(18.0).padding(6.0).show(ui, |ui| {
             let (area, color) = (ui.area(), ui.surface.text());
-            for (index, (icon, way)) in WAYS.into_iter().enumerate() {
-                let button = rect(area.min.x + 47.0 * index as f32, area.min.y, 44.0, 44.0);
+            for (index, (icon, name, way)) in WAYS.into_iter().enumerate() {
+                let button = rect(area.min.x + WAY * index as f32, area.min.y, WAY, 56.0);
+                let button = self.turn(area, button);
                 let r = shell::spot(ui, ("way", index), button, false);
-                ui.painter().icon(button.center(), 19.0, icon, color);
+                ui.painter().icon(button.center() - vec2(0.0, 9.0), 19.0, icon, color);
+                let text = rect(button.min.x + 3.0, button.min.y + 33.0, WAY - 6.0, 18.0);
+                shell::write(ui, text, self.say(name), TextStyle::new(11.5).max_lines(1), color, 0.5);
                 if r.clicked {
                     shell::run(&["systemctl", way]);
                 }
             }
         });
+        self.show_facts(&login, ui, screen);
         let wait = if login.answer.is_some() { Duration::from_millis(80) } else { Now::read().rest() };
         ui.ctx.request_repaint_after(wait);
         self.login = Some(login);
@@ -166,12 +199,7 @@ impl Shell {
         let area = ui.area();
         let (color, quiet, accent) = (ui.surface.text(), ui.surface.secondary(), ui.ctx.theme.accent);
         let row = |top: f32, height: f32| rect(area.min.x, area.min.y + top, area.width(), height);
-        let now = Now::read();
-        shell::write(ui, row(0.0, 60.0), &now.time(), TextStyle::new(46.0).weight(Weight::Bold), color, 0.5);
-        let date = now.date(&self.language);
-        shell::write(ui, row(60.0, 24.0), &date, TextStyle::new(14.5), quiet, 0.5);
-
-        let mut top = 104.0;
+        let mut top = 0.0;
         let count = login.people.len();
         if count > 1 {
             // One row for each of them; more than four can be scrolled.
@@ -184,87 +212,179 @@ impl Shell {
                         let row = rect(place.min.x, top, place.width(), 46.0);
                         let r = shell::spot(ui, ("person", index), row, false);
                         if index == login.chosen {
-                            ui.painter().fill(row, 12.0, crate::look::tint(self.dark));
+                            ui.painter().fill(row, 12.0, self.tint());
                         }
                         let person = login.people[index].clone();
                         let face = self.turn(row, rect(row.min.x + 8.0, row.min.y + 6.0, 34.0, 34.0));
-                        show_face(ui, face, &person, accent);
+                        show_face(ui, face, [&person.name, &person.full], accent);
                         let text = rect(row.min.x + 54.0, row.min.y, row.width() - 60.0, 46.0);
                         let style = TextStyle::new(14.5).max_lines(1);
                         self.write(ui, self.turn(row, text), &person.full, style, color);
                         if r.clicked && login.answer.is_none() {
                             login.chosen = index;
                             (login.failure, login.password) = (None, String::new());
-                            ui.ctx.set(Id::new("login-was-focused"), false);
                         }
                     }
                 });
             });
             top += list.height() + 12.0;
         } else if let Some(person) = login.people.first() {
-            let center = vec2(area.center().x, area.min.y + top + 36.0);
-            show_face(ui, Rect::from_center_size(center, Vec2::splat(72.0)), person, accent);
-            let bold = TextStyle::new(17.0).weight(Weight::Bold).max_lines(1);
-            shell::write(ui, row(top + 78.0, 30.0), &person.full, bold, color, 0.5);
-            top += 120.0;
+            // A ring with the colors of the phoenix.
+            let center = vec2(area.center().x, area.min.y - PADDING);
+            let circle = |radius: f32| Rect::from_center_size(center, Vec2::splat(2.0 * radius));
+            ui.painter().shadow(circle(FACE), Corners::Capsule, 16.0, Color::BLACK.fade(0.25));
+            let ring = Paint::diagonal(Color::hex(0xFFB347), Color::hex(0x6A57D5));
+            ui.painter().fill(circle(FACE), Corners::Capsule, ring);
+            ui.painter().fill(circle(FACE - 3.5), Corners::Capsule, Color::WHITE);
+            show_face(ui, circle(FACE - 6.0), [&person.name, &person.full], accent);
+            let greeting = self.say(Now::read().greeting());
+            shell::write(ui, row(28.0, 22.0), greeting, TextStyle::new(13.5).max_lines(1), quiet, 0.5);
+            let bold = TextStyle::new(20.0).weight(Weight::Bold).max_lines(1);
+            shell::write(ui, row(49.0, 30.0), &person.full, bold, color, 0.5);
+            top = 92.0;
         }
 
-        let hint = self.say(Word::Password);
+        let guest = login.people.get(login.chosen).is_some_and(|person| person.name == GUEST);
+        let hint = self.say(if guest { Word::NoPassword } else { Word::Password });
         let mut entered = false;
-        ui.at(Id::new("field"), row(top, 48.0), |ui| {
-            let field = TextField::new(hint, &mut login.password).password().width(area.width());
+        let width = area.width() - if guest { 0.0 } else { 50.0 };
+        let place = self.turn(area, rect(area.min.x, area.min.y + top, width, 48.0));
+        ui.at(Id::new("field"), place, |ui| {
+            let field = TextField::new(hint, &mut login.password)
+                .icon(if guest { icons::USER } else { icons::LOCK })
+                .width(width);
+            let field = if login.is_shown { field } else { field.password() };
             let field = ui.add(field);
-            // After a wrong password too, the next keys belong to this field.
-            let seen = Id::new("login-was-focused");
-            if !ui.ctx.get::<bool>(seen) {
-                ui.ctx.set(seen, true);
+            // There is nothing else to type into, also after a click somewhere else.
+            if ui.ctx.focus().is_none() {
                 ui.ctx.set_focus(Some(field.id));
             }
             entered = field.submitted(ui);
         });
-        top += 60.0;
+        if !guest {
+            let eye = self.turn(area, rect(area.max.x - 42.0, area.min.y + top - 2.0, 42.0, 42.0));
+            let r = shell::spot(ui, "eye", eye, login.is_shown);
+            let icon = if login.is_shown { icons::EYE_OFF } else { icons::EYE };
+            ui.painter().icon(eye.center(), 19.0, icon, quiet);
+            if r.clicked {
+                login.is_shown = !login.is_shown;
+            }
+        }
+        top += 56.0;
         let place = row(top, 44.0);
         let busy = login.answer.is_some();
         let r = shell::spot(ui, "enter", place, false);
-        ui.painter().fill(
-            place,
-            12.0,
-            accent.fade(if busy {
-                0.55
-            } else if r.hovered {
-                0.9
-            } else {
-                1.0
-            }),
-        );
+        let strength = if busy { 0.55 } else { 1.0 };
+        if r.hovered && !busy {
+            ui.painter().shadow(place, 14.0, 14.0, accent.fade(0.45));
+        }
+        let light = accent.lerp(Color::WHITE, if r.hovered { 0.24 } else { 0.14 });
+        ui.painter().fill(place, 14.0, Paint::vertical(light.fade(strength), accent.fade(strength)));
         let word = self.say(if busy { Word::Checking } else { Word::LogIn });
         shell::write(ui, place, word, TextStyle::new(14.5).weight(Weight::Bold), Color::WHITE, 0.5);
+        if !busy {
+            let turned = self.language.starts_right();
+            let icon = if turned { icons::ARROW_LEFT } else { icons::ARROW_RIGHT };
+            // It leans forward when the pointer is there.
+            let lean = ui.ctx.animate(r.id.with("lean"), if r.hovered { 4.0 } else { 0.0 }, Motion::SMOOTH);
+            let sign = self.turn(place, rect(place.max.x - 40.0 + lean, place.min.y, 24.0, 44.0));
+            ui.painter().icon(sign.center(), 18.0, icon, Color::WHITE);
+        }
         if (entered || r.clicked) && !busy {
             login.enter();
-            ui.ctx.set(Id::new("login-was-focused"), false);
         }
         top += 54.0;
         let (text, color) = match &login.failure {
-            Some(Failure::Wrong) => (self.say(Word::WrongPassword).to_string(), ui.ctx.theme.danger),
             Some(Failure::Other(error)) => (error.clone(), ui.ctx.theme.danger),
-            // Which letters the keys type: a password in the wrong layout is the usual mistake.
-            None => (login.layout.clone().unwrap_or_default(), quiet),
+            // This is why a password is wrong, if it is.
+            _ if login.capitals && !guest => (self.say(Word::CapsLockOn).to_string(), color),
+            Some(Failure::Wrong) => (self.say(Word::WrongPassword).to_string(), ui.ctx.theme.danger),
+            None => return,
         };
-        shell::write(ui, row(top, 40.0), &text, TextStyle::new(13.0).max_lines(2), color, 0.5);
+        shell::write(ui, row(top, 36.0), &text, TextStyle::new(13.0).max_lines(2), color, 0.5);
+    }
+
+    /// The time and the date, large and without a card.
+    fn show_time(&self, ui: &mut Ui, place: Rect) {
+        let now = Now::read();
+        let color = if self.dark { Color::WHITE } else { Color::hex(0x2B2154) };
+        let line = |top: f32, height: f32| rect(place.min.x, place.min.y + top, place.width(), height);
+        let bold = TextStyle::new(84.0).weight(Weight::Bold).max_lines(1);
+        shell::write(ui, line(0.0, 98.0), &now.time(self.style.half_days), bold, color, 0.5);
+        let style = TextStyle::new(18.0).weight(Weight::Bold).max_lines(1);
+        shell::write(
+            ui,
+            line(98.0, 28.0),
+            &now.date(&self.style.date, &self.language),
+            style,
+            color.fade(0.8),
+            0.5,
+        );
+    }
+
+    /// Which letters the keys type, because a password in the wrong layout is the usual mistake, how
+    /// full the battery is, and which computer this is.
+    fn show_facts(&self, login: &Login, ui: &mut Ui, screen: Rect) {
+        let style = TextStyle::new(12.5).max_lines(1);
+        let battery = shell::battery();
+        let mut facts = Vec::new();
+        if !login.computer.is_empty() {
+            facts.push((Some(icons::DISPLAY), login.computer.clone()));
+        }
+        if let Some(layout) = &login.layout {
+            facts.push((Some(icons::KEYBOARD), layout.clone()));
+        }
+        if let Some((level, _)) = battery {
+            facts.push((None, format!("{level}%")));
+        }
+        if facts.is_empty() {
+            return;
+        }
+        const SIGN: f32 = 28.0;
+        const GAP: f32 = 18.0;
+        let widths: Vec<f32> =
+            facts.iter().map(|(_, text)| shell::width_of(ui, text, &style, 150.0) + 1.0).collect();
+        let all = widths.iter().map(|width| SIGN + width + GAP).sum::<f32>() - GAP;
+        let place = rect(screen.min.x + 20.0, screen.max.y - 64.0, all + 32.0, 44.0);
+        // On a narrow screen the buttons at the other side need the room.
+        if place.max.x > screen.max.x - 300.0 {
+            return;
+        }
+        Panel::new("facts", self.turn(screen, place)).corners(18.0).padding(0.0).show(ui, |ui| {
+            let (area, color) = (ui.area(), ui.surface.text());
+            let mut left = area.min.x + 16.0;
+            for ((icon, text), width) in facts.into_iter().zip(widths) {
+                let sign = self.turn(area, rect(left, area.min.y, 20.0, area.height()));
+                match (icon, battery) {
+                    (Some(icon), _) => ui.painter().icon(sign.center(), 17.0, icon, color),
+                    (None, Some((level, charging))) => shell::show_battery(ui, sign, level, charging),
+                    _ => {}
+                }
+                let words = self.turn(area, rect(left + SIGN, area.min.y, width, area.height()));
+                let side = if self.language.starts_right() { 1.0 } else { 0.0 };
+                shell::write(ui, words, &text, style, color, side);
+                left += SIGN + width + GAP;
+            }
+        });
     }
 }
 
-fn show_face(ui: &mut Ui, place: Rect, person: &Person, accent: Color) {
-    // The picture that the person has chosen, as every desktop finds it.
-    let path = format!("/var/lib/AccountsService/icons/{}", person.name);
-    if Path::new(&path).exists()
-        && let Some(picture) = shell::picture(ui, Path::new(&path))
+/// The picture that somebody has chosen, as every desktop finds it.
+pub fn face_of(name: &str) -> Option<PathBuf> {
+    let path = Path::new("/var/lib/AccountsService/icons").join(name);
+    path.is_file().then_some(path)
+}
+
+/// The picture of somebody with this name for the login, or the first letter of the one that people read.
+pub fn show_face(ui: &mut Ui, place: Rect, [name, full]: [&str; 2], accent: Color) {
+    if let Some(path) = face_of(name)
+        && let Some(picture) = shell::picture(ui, &path)
     {
         ui.painter().image(place, place.width() / 2.0, picture);
         return;
     }
     ui.painter().fill(place, Corners::Capsule, accent);
-    let first: String = person.full.chars().take(1).flat_map(char::to_uppercase).collect();
+    let first: String = full.chars().take(1).flat_map(char::to_uppercase).collect();
     let style = TextStyle::new(place.height() * 0.45).weight(Weight::Bold);
     shell::write(ui, place, &first, style, Color::WHITE, 0.5);
 }

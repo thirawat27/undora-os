@@ -16,6 +16,8 @@ pub struct App {
     /// The picture of the program, as PNG.
     pub icon: Option<PathBuf>,
     pub group: Group,
+    /// The name of its windows, if its file says so.
+    window: String,
 }
 
 /// The groups of the start menu.
@@ -112,6 +114,7 @@ fn parse(id: &str, text: &str, languages: &[&str]) -> Option<App> {
         terminal: yes("Terminal"),
         icon: icon(values.get("Icon").copied().unwrap_or(id)),
         group,
+        window: values.get("StartupWMClass").copied().unwrap_or_default().to_string(),
     })
 }
 
@@ -229,16 +232,27 @@ impl App {
             terminal: false,
             icon: icon(id),
             group: Group::Tools,
+            window: String::new(),
         }
     }
 
     /// Whether a window with this name belongs to it. Some programs give the short name
     /// `mousepad` to a window, although their file is `org.xfce.mousepad`, or the other way.
     pub fn owns(&self, window: &str) -> bool {
+        if !window.is_empty() && window.eq_ignore_ascii_case(&self.window) {
+            return true;
+        }
         let short = |name: &str| name.rsplit('.').next().unwrap_or_default().to_lowercase();
         // Two long names must be the same: `org.a.Files` is not `org.b.Files`.
         let long = window.contains('.') && self.id.contains('.');
         if long { window.eq_ignore_ascii_case(&self.id) } else { short(window) == short(&self.id) }
+    }
+
+    /// Whether a window has the name of its command, as `code` of Visual Studio Code does. Several
+    /// programs can start with the same command: this is only for windows that nobody owns.
+    pub fn runs_as(&self, window: &str) -> bool {
+        let file = self.command.first().and_then(|command| command.rsplit('/').next());
+        file.is_some_and(|file| file.eq_ignore_ascii_case(window))
     }
 
     /// Whether a search, in small letters, finds one of its names.
@@ -252,9 +266,12 @@ impl App {
             words.insert(0, "foot".to_string());
         }
         // In a group of its own: a program that uses up the memory is ended without the desktop.
-        const GROUP: [&str; 6] =
-            ["systemd-run", "--user", "--scope", "--slice=app.slice", "--collect", "--quiet"];
-        start(&GROUP.into_iter().chain(["--"]).map(str::to_string).chain(words).collect::<Vec<_>>());
+        // Its name tells `resources` whose it is.
+        let since = std::time::UNIX_EPOCH.elapsed().unwrap_or_default().as_nanos();
+        let name = format!("--unit={}{since}", crate::resources::group(&self.id));
+        let group =
+            ["systemd-run", "--user", "--scope", "--slice=app.slice", "--collect", "--quiet", &name, "--"];
+        start(&group.map(str::to_string).into_iter().chain(words).collect::<Vec<_>>());
     }
 }
 
@@ -310,6 +327,10 @@ mod tests {
             ["Mousepad", "org.xfce.mousepad", "org.other.mousepad", ""].map(|name| editor.owns(name)),
             [true, true, false, false]
         );
+        let code = text.replace("Exec=files", "Exec=/usr/share/code/code %F\nStartupWMClass=VS-Code");
+        let code = parse("com.microsoft.VSCode", &code, &[]).unwrap();
+        assert_eq!(["vs-code", "code", ""].map(|name| code.owns(name)), [true, false, false]);
+        assert_eq!(["Code", "files", ""].map(|name| code.runs_as(name)), [true, false, false]);
         assert!(parse("Mousepad", text, &["th"]).unwrap().fits("mouse"));
         assert_eq!(Group::of("Graphics;Viewer;"), Group::Media);
         assert_eq!(Group::of("Office;Viewer;"), Group::Office);
