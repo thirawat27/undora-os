@@ -1,32 +1,26 @@
 //! Restore points: the whole system as it was, with the kernel that belongs to it.
 //!
 //! A restore point is a Btrfs snapshot in `/.snapshots/<number>/root`, an `info` file beside it,
-//! and an entry in the boot menu. The kernel and its initrd are copied to `/efi/undora-restore/<name>`,
-//! apart from the files that apt manages, because apt removes old kernels. Restore points with
-//! the same kernel share one copy.
+//! and an entry in the boot menu, with a kernel of its own (see `kernels`).
 //!
 //! The boot menu always starts `/@`. Going back prepares everything beside it, and the last step
 //! alone changes what `/@` is: until then a failure leaves the computer as it was.
 
 use crate::boot::{self, ENTRIES};
-use crate::doctor;
+use crate::kernels;
 use crate::run::output;
 use std::ffi::{CString, c_int, c_long, c_uint};
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 const SNAPSHOTS: &str = "/.snapshots";
-const BOOT_COPIES: &str = "/efi/undora-restore";
 /// How the reason of the restore point begins that keeps the system from before going back.
 pub const WENT_BACK: &str = "before going back to: ";
 /// The whole file system, above the subvolumes, while a restore works on it.
 const TOP: &str = "/run/undora/top";
 /// Restore points that were made automatically; older ones are removed.
 const KEEP_AUTOMATIC: usize = 5;
-/// Space that stays free on the EFI partition, for the next kernel that apt installs.
-const RESERVE: u64 = 150 << 20;
-
 #[derive(Debug, PartialEq)]
 pub struct Info {
     pub number: u32,
@@ -98,13 +92,13 @@ pub fn create(reason: &str, automatic: bool) -> Result<Info, String> {
     Ok(info)
 }
 
-/// Whether a crash has left this before it was a restore point. Nothing starts from it: the entry in
-/// the boot menu comes last.
+/// Whether a crash has left this before it was a restore point; its info can also be there and empty.
+/// Nothing starts from it: the entry in the boot menu comes last.
 fn is_unfinished(folder: &Path) -> bool {
     let is_gone = |name: &str| {
         fs::symlink_metadata(folder.join(name)).is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
     };
-    is_gone("info") || is_gone("root")
+    is_gone("info") || is_gone("root") || fs::metadata(folder.join("info")).is_ok_and(|info| info.len() == 0)
 }
 
 pub fn delete(number: u32) -> Result<(), String> {
@@ -137,7 +131,7 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
         output("btrfs", &["subvolume", "delete", &new])?;
     }
     output("btrfs", &["subvolume", "snapshot", &inside(number), &new])?;
-    let kernels = kernels(Path::new(&new))?;
+    let kernels = kernels::list(Path::new(&new))?;
     let ready = install_kernels(&new, &kernels).and_then(|()| {
         // The new restore point holds a copy of the chosen one until the two change places.
         let before = add(&system, &format!("{WENT_BACK}{}", info.reason), false, |number| {
@@ -235,7 +229,7 @@ fn add(
     automatic: bool,
     keep: impl FnOnce(u32) -> Result<(), String>,
 ) -> Result<Info, String> {
-    let kernels = kernels(Path::new(system))?;
+    let kernels = kernels::list(Path::new(system))?;
     let current = output("uname", &["-r"])?;
     let kernel = kernels
         .iter()
@@ -251,7 +245,7 @@ fn add(
             number,
             created: output("date", &["+%Y-%m-%d %H:%M"])?,
             reason: reason.split_whitespace().collect::<Vec<_>>().join(" "),
-            copy: copy_kernel(system, &kernel)?,
+            copy: kernels::copy(system, &kernel)?,
             kernel,
             automatic,
         };
@@ -294,73 +288,6 @@ fn entry_text(info: &Info, options: &str) -> Result<String, String> {
     ))
 }
 
-/// Copies a kernel to the EFI partition, unless the same one is there, and returns its folder.
-fn copy_kernel(system: &str, kernel: &str) -> Result<String, String> {
-    let boot = Path::new(system).join("boot");
-    let files = [
-        (boot.join(format!("vmlinuz-{kernel}")), "linux"),
-        (boot.join(format!("initrd.img-{kernel}")), "initrd"),
-    ];
-    let copies = Path::new(BOOT_COPIES);
-    let work = || -> io::Result<Result<String, String>> {
-        fs::create_dir_all(copies)?;
-        let mut free = 1;
-        for folder in fs::read_dir(copies)? {
-            let folder = folder?;
-            let name = folder.file_name().to_string_lossy().into_owned();
-            if let Some(number) = name.strip_prefix('k').and_then(|number| number.parse::<u32>().ok()) {
-                free = free.max(number + 1);
-                if same(&files[0].0, &folder.path().join("linux"))?
-                    && same(&files[1].0, &folder.path().join("initrd"))?
-                {
-                    return Ok(Ok(name));
-                }
-            }
-        }
-        let size = fs::metadata(&files[0].0)?.len() + fs::metadata(&files[1].0)?.len();
-        let available = doctor::space("/efi").map_or(0, |(_, free)| free);
-        if available < size + RESERVE {
-            return Ok(Err(format!(
-                "the EFI partition has {} MB left, and a restore point needs {} MB; delete an old one first",
-                available >> 20,
-                (size + RESERVE) >> 20
-            )));
-        }
-        let name = format!("k{free}");
-        let unfinished = copies.join("unfinished");
-        let _ = fs::remove_dir_all(&unfinished);
-        fs::create_dir(&unfinished)?;
-        for (from, to) in &files {
-            fs::copy(from, unfinished.join(to))?;
-            File::open(unfinished.join(to))?.sync_all()?;
-        }
-        fs::rename(&unfinished, copies.join(&name))?;
-        Ok(Ok(name))
-    };
-    work().map_err(|error| format!("cannot copy the kernel to the EFI partition: {error}"))?
-}
-
-/// Whether two files have the same contents. A file that is not there differs from every other.
-fn same(one: &Path, other: &Path) -> io::Result<bool> {
-    let Ok(length) = fs::metadata(other).map(|data| data.len()) else { return Ok(false) };
-    if fs::metadata(one)?.len() != length {
-        return Ok(false);
-    }
-    let (mut one, mut other) = (File::open(one)?, File::open(other)?);
-    let (mut a, mut b) = (vec![0; 1 << 16], vec![0; 1 << 16]);
-    let mut left = length as usize;
-    while left > 0 {
-        let count = left.min(a.len());
-        one.read_exact(&mut a[..count])?;
-        other.read_exact(&mut b[..count])?;
-        if a[..count] != b[..count] {
-            return Ok(false);
-        }
-        left -= count;
-    }
-    Ok(true)
-}
-
 /// Removes a restore point: first from the boot menu, so that no entry leads nowhere.
 fn remove(number: u32) -> Result<(), String> {
     remove_if_there(fs::remove_file(entry(number)))?;
@@ -371,22 +298,17 @@ fn remove(number: u32) -> Result<(), String> {
     }
     remove_if_there(fs::remove_dir_all(&folder))?;
     let used: Vec<String> = list()?.into_iter().map(|point| point.copy).collect();
-    for copy in fs::read_dir(BOOT_COPIES).map_err(|error| format!("{BOOT_COPIES}: {error}"))?.flatten() {
-        if !used.contains(&copy.file_name().to_string_lossy().into_owned()) {
-            remove_if_there(fs::remove_dir_all(copy.path()))?;
-        }
-    }
-    Ok(())
+    kernels::remove_unused(&used)
 }
 
-fn remove_if_there(result: io::Result<()>) -> Result<(), String> {
+pub fn remove_if_there(result: io::Result<()>) -> Result<(), String> {
     match result {
         Err(error) if error.kind() != io::ErrorKind::NotFound => Err(format!("cannot remove: {error}")),
         _ => Ok(()),
     }
 }
 
-fn find(number: u32) -> Result<Info, String> {
+pub fn find(number: u32) -> Result<Info, String> {
     list()?
         .into_iter()
         .find(|point| point.number == number)
@@ -403,34 +325,19 @@ fn entry(number: u32) -> PathBuf {
 
 fn numbers() -> Result<Vec<u32>, String> {
     let mut numbers: Vec<u32> =
-        names(Path::new(SNAPSHOTS))?.iter().filter_map(|name| name.parse().ok()).collect();
+        kernels::names(Path::new(SNAPSHOTS))?.iter().filter_map(|name| name.parse().ok()).collect();
     numbers.sort_unstable();
     Ok(numbers)
 }
 
-/// The versions of the kernels in a system, oldest first.
-fn kernels(system: &Path) -> Result<Vec<String>, String> {
-    let mut found: Vec<String> = names(&system.join("boot"))?
-        .iter()
-        .filter_map(|name| name.strip_prefix("vmlinuz-"))
-        .map(str::to_string)
-        .collect();
-    found.sort_by_cached_key(|version| version_key(version));
-    Ok(found)
-}
-
-/// Numbers in a version compare as numbers: 6.9 is older than 6.12.
-fn version_key(version: &str) -> Vec<u64> {
-    version.split(|c: char| !c.is_ascii_digit()).filter_map(|part| part.parse().ok()).collect()
-}
-
-fn names(folder: &Path) -> Result<Vec<String>, String> {
-    let entries = fs::read_dir(folder).map_err(|error| format!("{}: {error}", folder.display()))?;
-    Ok(entries.flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect())
-}
-
+/// Writes a file that is on the disk before anything else happens.
 fn write(path: &Path, text: &str) -> Result<(), String> {
-    fs::write(path, text).map_err(|error| format!("{}: {error}", path.display()))
+    let work = || {
+        let mut file = File::create(path)?;
+        file.write_all(text.as_bytes())?;
+        file.sync_all()
+    };
+    work().map_err(|error| format!("{}: {error}", path.display()))
 }
 
 /// One change at a time: apt and a person may both ask for a restore point.
@@ -492,17 +399,12 @@ mod tests {
         fs::create_dir_all(folder.join("root")).unwrap();
         assert!(is_unfinished(&folder), "no info");
         fs::write(folder.join("info"), "").unwrap();
+        assert!(is_unfinished(&folder), "an info without its text");
+        write(&folder.join("info"), &info().to_text()).unwrap();
         assert!(!is_unfinished(&folder));
         fs::remove_dir(folder.join("root")).unwrap();
         assert!(is_unfinished(&folder), "no system");
         fs::remove_dir_all(folder).unwrap();
-    }
-
-    #[test]
-    fn versions_are_ordered_as_numbers() {
-        let mut versions = ["6.12.10-amd64", "6.9.1-amd64", "6.12.9-amd64"];
-        versions.sort_by_cached_key(|version| version_key(version));
-        assert_eq!(versions, ["6.9.1-amd64", "6.12.9-amd64", "6.12.10-amd64"]);
     }
 
     #[test]

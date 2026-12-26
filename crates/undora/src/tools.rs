@@ -1,6 +1,6 @@
 //! The small tools of the desktop: each one joins programs of Debian to one step for a person.
 
-use crate::run::{self, copy, filter, home, output, start, start_alone, with_rights};
+use crate::run::{self, copy, filter, home, output, replace, start, start_alone, with_rights};
 use crate::words::{Word, of_request};
 use crate::{apt, daemon, dialog, doctor, files, layout, reader, share, state};
 use serde_json::Value;
@@ -399,7 +399,7 @@ pub fn non_free(on: bool) -> Result<String, String> {
             _ => Ok(String::new()),
         };
     }
-    std::fs::write(file, NON_FREE_SOURCES).map_err(|error| format!("{NON_FREE}: {error}"))?;
+    replace(NON_FREE, NON_FREE_SOURCES)?;
     // Without the network apt only warns, and the lists would be missing without a word.
     if let Err(error) = apt::get(&["--error-on=any"], "update", &[]) {
         let _ = std::fs::remove_file(file);

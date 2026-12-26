@@ -3,6 +3,7 @@
 //! Two sockets separate the two roles, and the rights of the files decide who may use which:
 //! members of the group `undora-ai` can ask, and only root can approve.
 
+use crate::apt;
 use crate::requests::{Action, Effect, plain};
 use crate::run::{now, output, who_asks};
 use serde_json::{Value, json};
@@ -28,6 +29,9 @@ const LEVEL: &str = "/run/undora/level.json";
 const PATIENCE: Duration = Duration::from_secs(600);
 /// How often it looks for those.
 const EXPIRES: Duration = Duration::from_secs(30);
+/// So long a request waits for another change of packages to end, before it is refused. Many AI
+/// programs give up after a minute.
+const PREVIEW_TIME: Duration = Duration::from_secs(30);
 const MOST_WAITING: usize = 10;
 /// How long an AI keeps more rights, unless the person says something else.
 const HOURS: u64 = 8;
@@ -289,6 +293,14 @@ pub fn turn_on() -> Result<(), String> {
     Ok(())
 }
 
+/// Stops the service. systemd ends every program of it, and an apt that ends in the middle leaves half
+/// installed packages, so what has begun comes to its end first.
+pub fn turn_off() -> Result<(), String> {
+    // Without the service there is nothing to wait for.
+    let _ = send(DECIDE, &json!({ "finish": true }));
+    output("systemctl", &["disable", "--now", "undorad.service"]).map(|_| ())
+}
+
 /// Only root reaches the socket for it. More than asking also turns on the service.
 pub fn set_level(name: &str, hours: Option<u32>) -> Result<String, String> {
     if Level::from_name(name).ok_or("the level can be: ask, helper, automatic")? > Level::Ask {
@@ -347,7 +359,7 @@ fn answer(shared: &Shared, message: &Value, user: u32) -> Result<Value, String> 
     if full(&mut shared.lock().unwrap()) {
         return Err("too many requests are waiting for a decision".to_string());
     }
-    let effect = action.preview()?;
+    let effect = action.preview(PREVIEW_TIME)?;
     let why = plain(message["why"].as_str().unwrap_or_default(), 200);
     let mut requests = shared.lock().unwrap();
     if full(&mut requests) {
@@ -379,6 +391,14 @@ fn decide_on(requests: &Shared, message: &Value, _: u32) -> Result<Value, String
         let mut requests = requests.lock().unwrap();
         requests.expire();
         return Ok(json!({ "requests": requests.waiting() }));
+    }
+    if message["finish"].as_bool() == Some(true) {
+        requests.lock().unwrap().stop();
+        let is_working = || requests.lock().unwrap().has(&State::Working);
+        while is_working() {
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        return Ok(json!({}));
     }
     if let Some(name) = message["level"].as_str() {
         let level = Level::from_name(name).ok_or("the level can be: ask, helper, automatic")?;
@@ -428,7 +448,7 @@ fn work(requests: &Shared, number: u64, action: &Action, alone: bool) {
         State::Denied
     } else {
         let shown = requests.lock().unwrap().all.get(&number).map(|request| request.effect.clone());
-        let result = action.preview().and_then(|now| {
+        let result = action.preview(apt::PATIENCE).and_then(|now| {
             if still_allowed(action, &shown.unwrap_or_default(), &now, alone) {
                 action.perform(alone)
             } else {
@@ -493,6 +513,10 @@ impl Requests {
         }
         request.state = if approve { State::Working } else { State::Denied };
         Ok(request.action.clone())
+    }
+
+    fn has(&self, state: &State) -> bool {
+        self.all.values().any(|request| request.state == *state)
     }
 
     fn waiting(&self) -> Vec<Value> {
@@ -668,6 +692,20 @@ mod tests {
         requests.stop();
         assert_eq!(requests.describe_level(), json!({ "level": "ask", "until": null }));
         assert!(requests.decide(number, true).is_err());
+    }
+
+    #[test]
+    fn the_end_waits_for_what_has_begun() {
+        let requests = Shared::default();
+        let working = requests.lock().unwrap().add(Request { state: State::Working, ..waiting() });
+        let other = requests.lock().unwrap().add(waiting());
+        let shared = requests.clone();
+        let end = std::thread::spawn(move || decide_on(&shared, &json!({ "finish": true }), 0));
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(!end.is_finished());
+        assert_eq!(requests.lock().unwrap().all[&other].state, State::Denied);
+        requests.lock().unwrap().all.get_mut(&working).unwrap().state = State::Done(String::new());
+        assert_eq!(end.join().unwrap(), Ok(json!({})));
     }
 
     #[test]

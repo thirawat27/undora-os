@@ -3,7 +3,7 @@
 //! The rules are a table of their own, so those of other programs, such as virtual machines, stay
 //! as they are. What this computer asks for itself always gets its answer.
 
-use crate::run::{filter, is_root, need_root, output};
+use crate::run::{filter, is_root, need_root, output, replace};
 
 /// The ports that the person has opened, one in a line, such as `22/tcp`.
 const PORTS: &str = "/etc/undora/open-ports";
@@ -54,11 +54,7 @@ pub fn change(port: &str, open: bool) -> Result<String, String> {
     if open {
         ports.push(port);
     }
-    std::fs::create_dir_all("/etc/undora")
-        .and_then(|()| {
-            std::fs::write(PORTS, ports.iter().map(|port| format!("{port}\n")).collect::<String>())
-        })
-        .map_err(|error| format!("{PORTS}: {error}"))?;
+    replace(PORTS, &ports.iter().map(|port| format!("{port}\n")).collect::<String>())?;
     if is_on() {
         start()?;
     }

@@ -3,7 +3,7 @@
 //! The home folder is not in /home and is a subvolume of its own, so neither the earlier versions
 //! of files nor a restore point keeps what a guest has written.
 
-use crate::run::{need_root, output};
+use crate::run::{give, need_root, output};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
@@ -12,6 +12,8 @@ pub const NAME: &str = "undora-guest";
 /// The last number for people: programs that look for a free one go on from 1000 as before.
 const NUMBER: &str = "60000";
 const HOME: &str = "/var/lib/undora/guest";
+/// Where everybody may write.
+const OPEN: [&str; 5] = ["/tmp", "/var/tmp", "/dev/shm", "/dev/mqueue", "/run/lock"];
 
 pub fn is_on() -> bool {
     output("id", &["-u", NAME]).is_ok()
@@ -74,13 +76,47 @@ pub fn clean() -> Result<String, String> {
     if Path::new(HOME).exists() && output("btrfs", &["subvolume", "delete", HOME]).is_err() {
         output("rm", &["-rf", "--one-file-system", "--", HOME])?;
     }
-    output("find", &["/tmp", "/var/tmp", "/dev/shm", "-xdev", "-uid", NUMBER, "-delete"])?;
+    sweep(&OPEN, NUMBER)?;
     Ok(String::new())
+}
+
+/// Deletes everything of one person in these places, also what others have put into it. It works in
+/// the folder of each file, where nobody can put a link in the way.
+fn sweep(places: &[&str], number: &str) -> Result<(), String> {
+    let find = |what: &[&str]| give("find", &[places, &["-xdev", "-uid", number], what].concat(), b"");
+    find(&["-prune", "-execdir", "rm", "-rf", "--one-file-system", "--", "{}", "+"])?;
+    // How it ended says little: the files of others come and go while it looks.
+    let left = find(&["-print", "-quit"])?.stdout;
+    if left.is_empty() {
+        return Ok(());
+    }
+    Err(format!("{} cannot be deleted", String::from_utf8_lossy(&left).trim_end()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nothing_of_a_guest_stays() {
+        let folder = std::env::temp_dir().join(format!("undora-sweep-{}", std::process::id()));
+        fs::create_dir_all(folder.join("place/a/b")).unwrap();
+        fs::write(folder.join("place/a/b/c"), "").unwrap();
+        fs::write(folder.join("outside"), "").unwrap();
+        std::os::unix::fs::symlink(folder.join("outside"), folder.join("place/link")).unwrap();
+        let own = fs::metadata(&folder).unwrap().uid();
+        // Only root can give files away; then one of another person lies in a folder of the guest.
+        let number = if own == 0 { 60_000 } else { own };
+        for name in ["place/a", "place/link"].iter().filter(|_| own == 0) {
+            std::os::unix::fs::lchown(folder.join(name), Some(number), None).unwrap();
+        }
+        let place = |name: &str| folder.join(name).display().to_string();
+        let inside = ["place/a", "place/link", "none"].map(place);
+        sweep(&inside.each_ref().map(String::as_str), &number.to_string()).unwrap();
+        assert_eq!(fs::read_dir(folder.join("place")).unwrap().count(), 0);
+        assert!(folder.join("outside").exists());
+        fs::remove_dir_all(folder).unwrap();
+    }
 
     #[test]
     fn a_home_that_others_can_read_is_found() {

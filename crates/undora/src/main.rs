@@ -15,6 +15,7 @@ mod files;
 mod firewall;
 mod guest;
 mod hands;
+mod kernels;
 mod language;
 mod layout;
 mod people;
@@ -161,7 +162,7 @@ fn command(arguments: &[&str]) -> Result<String, String> {
                 .to_string())
         }
         ["ai", "off"] => {
-            run::output("systemctl", &["disable", "--now", "undorad.service"])?;
+            daemon::turn_off()?;
             Ok("An AI can no longer ask for changes.".to_string())
         }
         ["ai", "serve"] => ai::serve(),
@@ -238,7 +239,6 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["people", "add", name, full] => people::add(name, full, false),
         ["people", "add-administrator", name, full] => people::add(name, full, true),
         ["people", "remove", name] => people::remove(name),
-        ["people", "face"] => people::set_face(),
         // Of the one who asks. The rules of polkit know these by their first word.
         ["set-own", "password"] => people::set_own_password(),
         ["set-own", "face"] => people::set_face(),

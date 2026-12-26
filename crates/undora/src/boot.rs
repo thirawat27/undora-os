@@ -8,6 +8,7 @@
 use crate::run::{output, with_rights};
 use crate::words::Word;
 use crate::{dialog, files, restore};
+use serde_json::Value;
 use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -98,11 +99,19 @@ pub fn check() -> Result<String, String> {
         }
         std::thread::sleep(Duration::from_secs(1));
     }
-    if output("loginctl", &["list-sessions", "--no-legend"]).unwrap_or_default().trim().is_empty() {
+    if !is_somebody_there(&output("loginctl", &["list-sessions", "--json=short"]).unwrap_or_default()) {
         eprintln!("undora: neither the login nor the desktop has come up; the computer starts again");
         output("systemctl", &["reboot"]).or_else(|_| output("systemctl", &["reboot", "--force"]))?;
     }
     Err("neither the login nor the desktop has come up".to_string())
+}
+
+/// Whether a person is logged in. The login screen that does not come up has a session too, and so
+/// has the manager of each session.
+fn is_somebody_there(sessions: &str) -> bool {
+    let all: Value = serde_json::from_str(sessions).unwrap_or_default();
+    let mut classes = all.as_array().into_iter().flatten().filter_map(|one| one["class"].as_str());
+    classes.any(|class| class.starts_with("user"))
 }
 
 /// The program that a person sees: the desktop or the login, with its number.
@@ -121,8 +130,7 @@ pub fn note_fallback() -> Result<String, String> {
     if entries.is_empty() || !entries.iter().all(|entry| entry.left == Some(0)) {
         return Ok(String::new());
     }
-    let point = restore::list()?.into_iter().find(|point| point.number == number);
-    let point = point.ok_or_else(|| format!("restore point {number} is not listed"))?;
+    let point = restore::find(number)?;
     fs::write(FALLBACK, format!("{number}\n{}\n{}\n", point.created, point.reason))
         .map_err(|error| format!("{FALLBACK}: {error}"))?;
     Ok(format!("the computer went back to restore point {number}"))
@@ -152,7 +160,20 @@ pub fn tell_fallback() -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::parse;
+    use super::{is_somebody_there, parse};
+
+    #[test]
+    fn the_login_screen_is_nobody() {
+        let sessions = |classes: &[&str]| {
+            let all: Vec<_> =
+                classes.iter().map(|class| format!(r#"{{"uid":0,"class":"{class}"}}"#)).collect();
+            format!("[{}]", all.join(","))
+        };
+        assert!(!is_somebody_there(&sessions(&["greeter", "manager", "manager-early"])));
+        assert!(is_somebody_there(&sessions(&["greeter", "user"])));
+        assert!(is_somebody_there(&sessions(&["user-early"])), "root on a console");
+        assert!(!is_somebody_there("") && !is_somebody_there("[]"));
+    }
 
     #[test]
     fn kernels_and_counts_are_told_apart() {
