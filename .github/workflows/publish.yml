@@ -39,6 +39,13 @@ jobs:
           # The source code here can be newer than the last release.
           newest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName')
           echo "newest=${newest#v}" >> "$GITHUB_OUTPUT"
+          # Without one of these four, apt could not install the newest version everywhere.
+          for package in undora undora-desktop; do
+            for architecture in amd64 arm64; do
+              file=${package}_${newest#v}_$architecture.deb
+              [ -f "packages/$file" ] || { echo "::error::the release $newest has no $file"; exit 1; }
+            done
+          done
       - name: Make and sign the repository
         env:
           SIGNING_KEY: ${{ secrets.UNDORA_SIGNING_KEY }}
@@ -54,7 +61,8 @@ jobs:
           GNUPGHOME=$(mktemp -d)
           gpg --batch --import image/package/undora-archive-keyring.asc
           gpg --batch --verify site/dists/trixie/InRelease
-          cp image/package/undora-archive-keyring.asc site/
+          # For a Debian that gets only the desktop: see docs/installing.md.
+          cp image/package/undora-archive-keyring.asc image/package/undora.sources site/
           echo '<!doctype html><title>Undora OS</title><p>The apt repository of <a href="https://github.com/thirawat27/undora-os">Undora OS</a>.' > site/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
