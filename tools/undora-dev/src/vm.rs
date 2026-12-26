@@ -20,9 +20,9 @@ pub struct Vm {
     child: Child,
     input: ChildStdin,
     output: Receiver<Vec<u8>>,
-    /// What came from the serial port and has not been used yet.
-    /// What came, of which the last letter may not be complete.
+    /// What came from the serial port, of which the last letter may not be complete.
     bytes: Vec<u8>,
+    /// The text of it that has not been used yet.
     pending: String,
     /// Everything that came from the serial port, for the report of a failure.
     pub log: String,
