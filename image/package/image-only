@@ -1,0 +1,14 @@
+# What belongs to the trial system or to one computer, and so not to the package `undora`: an
+# update would bring it back to installed systems, or undo what the installer wrote there.
+etc/apt/sources.list.d/trixie.sources
+etc/calamares
+etc/fstab
+etc/kernel/cmdline
+etc/sudoers.d
+etc/systemd/system/kmsconvt@tty1.service.d
+etc/systemd/system/serial-getty@ttyS0.service.d
+usr/bin/undora-install
+usr/lib/tmpfiles.d/undora-user.conf
+usr/libexec/undora-installer
+usr/libexec/undora-setup
+usr/share/undora/applications/calamares.desktop

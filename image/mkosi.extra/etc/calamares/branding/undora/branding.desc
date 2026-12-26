@@ -18,7 +18,7 @@ strings:
   bootloaderEntryName: "Undora"
 images:
   productLogo: "logo.png"
-  productIcon: "logo.png"
+  productIcon: "welcome.png"
   productWelcome: "welcome.png"
 slideshow: "show.qml"
 slideshowAPI: 2

@@ -16,7 +16,6 @@ Presentation {
         property string title
         property string words
 
-        Rectangle { anchors.fill: parent; color: "#FAFAFB" }
         Column {
             anchors.centerIn: parent
             spacing: 14
@@ -44,16 +43,22 @@ Presentation {
         }
     }
 
+    // The words of the person's language; English where there are none.
+    readonly property bool thai: Qt.locale().name.startsWith("th")
+
     Page {
-        title: qsTr("Welcome to Undora OS")
-        words: qsTr("The files are being copied. This takes a few minutes.")
+        title: presentation.thai ? "ยินดีต้อนรับสู่ Undora OS" : "Welcome to Undora OS"
+        words: presentation.thai ? "กำลังคัดลอกไฟล์ ใช้เวลาไม่กี่นาที"
+            : "The files are being copied. This takes a few minutes."
     }
     Page {
-        title: qsTr("Every change can be undone")
-        words: qsTr("Undora keeps a restore point before programs are installed. Choose one when the computer starts to go back.")
+        title: presentation.thai ? "ย้อนกลับได้ทุกการเปลี่ยนแปลง" : "Every change can be undone"
+        words: presentation.thai ? "Undora เก็บจุดย้อนกลับไว้ก่อนติดตั้งโปรแกรม เลือกได้ตอนเปิดเครื่อง"
+            : "Undora keeps a restore point before programs are installed. Choose one when the computer starts to go back."
     }
     Page {
-        title: qsTr("All programs of Debian")
-        words: qsTr("Install them from the store, or with apt.")
+        title: presentation.thai ? "ใช้โปรแกรมของ Debian ได้ทั้งหมด" : "All programs of Debian"
+        words: presentation.thai ? "ติดตั้งจากร้านแอป หรือใช้คำสั่ง apt"
+            : "Install them from the store, or with apt."
     }
 }

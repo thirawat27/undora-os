@@ -1,0 +1,2 @@
+# A disk that was plugged in may be the one for backups. The service of the person looks at it.
+ACTION!="remove", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{ID_FS_USAGE}=="filesystem", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="undora-backup.service"

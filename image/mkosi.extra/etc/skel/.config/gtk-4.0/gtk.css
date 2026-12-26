@@ -4,3 +4,34 @@
 :root { --accent-bg-color: #6a57d5; --accent-fg-color: #ffffff;
   /* Lists are a little lighter than their window, not nearly black in the dark look. */
   --view-bg-color: color-mix(in srgb, var(--window-bg-color) 92%, white); }
+
+/* Questions and messages: no wider than their text, with the picture close to it, and the button
+   that does it in the accent color. */
+.messagedialog .message-area { padding: 18px 8px 6px; border-spacing: 8px; }
+.messagedialog .message-area .heading, .messagedialog .title-2 { font-size: 1.15em; }
+.messagedialog .child box > image { -gtk-icon-size: 48px; margin: 0 4px; }
+.messagedialog .child box > image + label { font-size: 1.05em; line-height: 1.15; min-width: 200px; }
+.messagedialog .response-area { padding: 12px 18px 18px; }
+.messagedialog .response-area button { min-height: 22px; padding: 7px 16px; }
+.messagedialog .response-area button:only-child { margin: 0 80px; }
+.messagedialog .response-area button:last-child:not(.destructive-action) {
+  background-color: var(--accent-bg-color); color: var(--accent-fg-color); }
+.messagedialog .response-area button:last-child:not(.destructive-action):hover {
+  background-color: color-mix(in srgb, var(--accent-bg-color) 88%, white); }
+
+/* While something takes a while there is nothing to confirm yet. */
+.messagedialog .response-area button:disabled { opacity: 0; min-height: 0; padding: 0; margin: 0; }
+
+/* Lists: rows that are easy to hit, with their picture. */
+.messagedialog columnview, .messagedialog columnview listview { background: none; }
+.messagedialog columnview listview > row { border-radius: 10px; }
+.messagedialog columnview listview > row > cell { padding: 9px 10px; }
+.messagedialog columnview image { -gtk-icon-size: 30px; }
+/* Zenity shares the width equally: the words, not the picture before them, get what is left. */
+.messagedialog columnview listview > row > cell:nth-child(2):not(:last-child) > * { margin-right: 180px; }
+
+/* A form is a question, not a box within a box. */
+.messagedialog frame { border: none; }
+.messagedialog frame > label { font-weight: normal; padding: 0 0 14px; }
+.messagedialog frame passwordentry, .messagedialog frame entry { min-height: 38px; min-width: 260px; }
+.messagedialog frame grid { padding: 0; }

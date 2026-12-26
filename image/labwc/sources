@@ -1,0 +1,10 @@
+# What the newer labwc is built from: the source code that Debian publishes. For each part, in the
+# order in which they are built: the folder on deb.debian.org, the file, its SHA-256 and the options of meson.
+w/wayland wayland_1.26.0.orig.tar.xz 64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3 -Dtests=false -Ddocumentation=false -Ddtd_validation=false
+w/wayland-protocols wayland-protocols_1.50.orig.tar.xz 4460c20cfcf68b994a5ee206ed15fc19ad312f16c96075186e83b0e3f4aa48a5 -Dtests=false
+libd/libdrm libdrm_2.4.134.orig.tar.xz ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95 -Dtests=false -Dman-pages=disabled -Dvalgrind=disabled -Dcairo-tests=disabled
+p/pixman pixman_0.46.4.orig.tar.gz d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c -Dtests=disabled -Ddemos=disabled -Dgtk=disabled -Dlibpng=disabled
+libx/libxkbcommon libxkbcommon_1.13.1.orig.tar.gz 6802621c81b674e468d2346a8f6d9a48ba5c154b72434a1c9e1a3eaa29f36fb5 -Denable-docs=false -Denable-tools=false -Denable-xkbregistry=false -Denable-bash-completion=false -Dxkb-config-root=/usr/share/X11/xkb -Dx-locale-root=/usr/share/X11/locale
+libd/libdisplay-info libdisplay-info_0.3.0.orig.tar.bz2 915cc6713b7b2e173a90f9db248fb8994f9668171fecc1e9fded5e36bb34d890
+w/wlroots wlroots_0.20.2.orig.tar.bz2 20c37b521dc3054b6e9627b79bdd45fc716db9ebc58bdf97e57e84d04b04610f -Dexamples=false -Dxwayland=enabled -Dbackends=drm,libinput -Dsession=enabled -Dlibliftoff=enabled -Dcolor-management=enabled -Dicon_directory=/usr/share/icons
+l/labwc labwc_0.20.3.orig.tar.xz 414b3137bae5887287205bcfc13fc4e56403a75a2a5e4be6bf4e031f3c90da27 -Dman-pages=disabled -Dxwayland=enabled -Dlabnag=disabled -Dsystemd-session=disabled

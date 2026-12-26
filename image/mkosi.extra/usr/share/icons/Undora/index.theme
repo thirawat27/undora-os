@@ -2,7 +2,7 @@
 Name=Undora
 Comment=The icons of Undora OS. Programs with a logo of their own keep it.
 Inherits=hicolor,Papirus-Light,Adwaita
-Directories=scalable/apps,scalable/places
+Directories=scalable/apps,scalable/places,scalable/status,scalable/mimetypes,scalable/devices
 
 [scalable/apps]
 Context=Applications
@@ -11,8 +11,29 @@ MinSize=16
 MaxSize=512
 Type=Scalable
 
+[scalable/mimetypes]
+Context=MimeTypes
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+
+[scalable/devices]
+Context=Devices
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+
 [scalable/places]
 Context=Places
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+
+[scalable/status]
+Context=Status
 Size=64
 MinSize=16
 MaxSize=512

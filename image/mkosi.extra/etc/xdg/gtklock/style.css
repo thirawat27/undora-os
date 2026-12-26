@@ -1,8 +1,15 @@
-window { background-image: url("file:///usr/share/backgrounds/undora/undora-light.png"); background-size: cover; }
-#window-box { background: #fbfbfc; border: 1px solid #dfdfe5; border-radius: 20px; padding: 32px 40px; }
-#clock-label { color: #26272c; font: bold 46px "Noto Sans"; }
-#date-label, #error-label, #warning-label { color: #6b6c78; font: 14px "Noto Sans"; }
+window { background-image: url("file:///usr/share/backgrounds/undora/undora-light.png"); background-size: cover; background-position: center; }
+#clock-label { color: #2b2154; font: bold 84px "Noto Sans"; }
+#date-label { color: #2b2154; font: bold 18px "Noto Sans"; opacity: 0.85; }
+#card { background-color: #fbfbfc; border-radius: 26px; padding: 60px 24px 18px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.2); }
+/* A ring with the colors of the phoenix. */
+#ring { border-radius: 48px; padding: 4px; background-image: linear-gradient(135deg, #ffb347, #6a57d5); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+#face { min-width: 82px; min-height: 82px; border: 3px solid #ffffff; border-radius: 44px; background-color: #6a57d5; color: #ffffff; font: bold 38px "Noto Sans"; }
+#greeting { color: #6b6c78; font: 14px "Noto Sans"; }
+#name { color: #26272c; font: bold 20px "Noto Sans"; }
+#error-label, #warning-label { color: #6b6c78; font: 13px "Noto Sans"; }
 #error-label { color: #c93a52; }
-entry { background: #ffffff; color: #26272c; border: 1px solid #cfcfd8; border-radius: 11px; padding: 9px 12px; }
-entry:focus { border-color: #6a57d5; box-shadow: inset 0 0 0 1px #6a57d5; }
-#unlock-button { background: #6a57d5; color: #ffffff; border: none; border-radius: 11px; padding: 9px 13px; box-shadow: none; }
+#input-field { background-image: none; background-color: #ffffff; color: #26272c; border: 1px solid #cfcfd8; border-radius: 24px; padding: 11px 16px; box-shadow: none; font: 15px "Noto Sans"; }
+#input-field:focus { border-color: #6a57d5; box-shadow: inset 0 0 0 1px #6a57d5; }
+#unlock-button { background-color: #6a57d5; background-image: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0)); color: #ffffff; border: none; border-radius: 14px; padding: 11px 16px; box-shadow: none; text-shadow: none; font: bold 15px "Noto Sans"; }
+#unlock-button:hover { background-image: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1)); }

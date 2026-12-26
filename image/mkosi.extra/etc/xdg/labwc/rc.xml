@@ -9,6 +9,16 @@
     <dropShadows>yes</dropShadows>
     <font><name>Noto Sans</name><size>10</size></font>
   </theme>
+  <!-- Alt+Tab shows the windows as they look. -->
+  <windowSwitcher><osd style="thumbnail"/></windowSwitcher>
+  <desktops number="4" prefix=""><popupTime>700</popupTime></desktops>
+  <!-- What our labwc can do beyond that of Debian. The settings change it for a person. -->
+  <undora><tiling>none</tiling><animations>yes</animations><solid>100</solid><screens>yes</screens><swipe>yes</swipe></undora>
+  <!-- Whoever asks for a password must not wait unseen behind the window that says "please wait". -->
+  <windowRules>
+    <windowRule identifier="polkit-mate-authentication-agent-1"><action name="ToggleAlwaysOnTop"/></windowRule>
+  </windowRules>
+  <magnifier><width>640</width><height>360</height><initScale>1.5</initScale><increment>0.5</increment></magnifier>
   <!-- The keys that people know from Windows. -->
   <keyboard>
     <default/>
@@ -23,17 +33,65 @@
     <keybind key="W-e"><action name="Execute" command="thunar"/></keybind>
     <keybind key="W-l"><action name="Execute" command="undora-lock"/></keybind>
     <keybind key="W-v"><action name="Execute" command="undora clipboard"/></keybind>
+    <!-- All windows, and the workspaces: to one, or to one with the window. -->
+    <keybind key="W-Tab"><action name="Execute" command="undora-desktop overview"/></keybind>
+    <!-- What was closed last rises again. -->
+    <keybind key="W-z"><action name="Execute" command="undora-desktop rebirth"/></keybind>
+    <keybind key="W-i"><action name="Execute" command="undora-desktop settings"/></keybind>
+    <keybind key="C-W-Left"><action name="GoToDesktop" to="left"/></keybind>
+    <keybind key="C-W-Right"><action name="GoToDesktop" to="right"/></keybind>
+    <!-- The magnifier follows the pointer. -->
+    <keybind key="W-equal"><action name="ZoomIn"/></keybind>
+    <keybind key="W-plus"><action name="ZoomIn"/></keybind>
+    <keybind key="W-KP_Add"><action name="ZoomIn"/></keybind>
+    <keybind key="W-minus"><action name="ZoomOut"/></keybind>
+    <keybind key="W-KP_Subtract"><action name="ZoomOut"/></keybind>
+    <keybind key="W-1"><action name="GoToDesktop" to="1"/></keybind>
+    <keybind key="W-S-1"><action name="SendToDesktop" to="1"/></keybind>
+    <keybind key="W-2"><action name="GoToDesktop" to="2"/></keybind>
+    <keybind key="W-S-2"><action name="SendToDesktop" to="2"/></keybind>
+    <keybind key="W-3"><action name="GoToDesktop" to="3"/></keybind>
+    <keybind key="W-S-3"><action name="SendToDesktop" to="3"/></keybind>
+    <keybind key="W-4"><action name="GoToDesktop" to="4"/></keybind>
+    <keybind key="W-S-4"><action name="SendToDesktop" to="4"/></keybind>
+    <keybind key="W-5"><action name="GoToDesktop" to="5"/></keybind>
+    <keybind key="W-S-5"><action name="SendToDesktop" to="5"/></keybind>
+    <keybind key="W-6"><action name="GoToDesktop" to="6"/></keybind>
+    <keybind key="W-S-6"><action name="SendToDesktop" to="6"/></keybind>
+    <keybind key="W-7"><action name="GoToDesktop" to="7"/></keybind>
+    <keybind key="W-S-7"><action name="SendToDesktop" to="7"/></keybind>
+    <keybind key="W-8"><action name="GoToDesktop" to="8"/></keybind>
+    <keybind key="W-S-8"><action name="SendToDesktop" to="8"/></keybind>
+    <keybind key="W-9"><action name="GoToDesktop" to="9"/></keybind>
+    <keybind key="W-S-9"><action name="SendToDesktop" to="9"/></keybind>
+    <!-- Windows arrange themselves; one of them floats; the focus goes to the next one. -->
+    <keybind key="W-t"><action name="Execute" command="undora-desktop tiling"/></keybind>
+    <keybind key="W-f"><action name="ToggleLoose"/></keybind>
+    <keybind key="W-A-Left"><action name="FocusToward" direction="left"/></keybind>
+    <keybind key="W-A-Right"><action name="FocusToward" direction="right"/></keybind>
+    <keybind key="W-A-Up"><action name="FocusToward" direction="up"/></keybind>
+    <keybind key="W-A-Down"><action name="FocusToward" direction="down"/></keybind>
+    <!-- With two screens: the pointer and the keyboard go to the next one, a window does, or both swap what they show. -->
+    <keybind key="W-grave"><action name="GoToNextScreen"/></keybind>
+    <keybind key="W-o"><action name="ToNextScreen"/></keybind>
+    <!-- The screen that others look at, and its picture stands still. -->
+    <keybind key="W-p"><action name="ToggleStage"/></keybind>
+    <keybind key="W-S-p"><action name="ToggleFrozen"/></keybind>
+    <keybind key="W-S-o"><action name="SwapScreens"/></keybind>
+    <!-- A window that is put aside comes to every workspace. -->
+    <keybind key="W-A-s"><action name="PutInStash"/></keybind>
+    <keybind key="W-s"><action name="ShowStash"/></keybind>
     <!-- Types the selected text again, as it was meant: l;ylfu becomes สวัสดี. -->
     <keybind key="W-BackSpace"><action name="Execute" command="undora-desktop fix-typing"/></keybind>
     <keybind key="W-S-t"><action name="Execute" command="undora copy-text"/></keybind>
     <keybind key="W-S-s"><action name="Execute" command="undora picture"/></keybind>
     <keybind key="W-S-r"><action name="Execute" command="undora record"/></keybind>
     <keybind key="Print"><action name="Execute" command="undora picture all"/></keybind>
-    <keybind key="XF86_AudioRaiseVolume"><action name="Execute" command="sh -c 'wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; undora sound audio-volume-change'"/></keybind>
-    <keybind key="XF86_AudioLowerVolume"><action name="Execute" command="sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; undora sound audio-volume-change'"/></keybind>
-    <keybind key="XF86_AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"/></keybind>
-    <keybind key="XF86_MonBrightnessUp"><action name="Execute" command="brightnessctl --quiet set 10%+"/></keybind>
-    <keybind key="XF86_MonBrightnessDown"><action name="Execute" command="brightnessctl --quiet --min-value=1 set 10%-"/></keybind>
+    <keybind key="XF86_AudioRaiseVolume"><action name="Execute" command="undora-desktop louder"/></keybind>
+    <keybind key="XF86_AudioLowerVolume"><action name="Execute" command="undora-desktop quieter"/></keybind>
+    <keybind key="XF86_AudioMute"><action name="Execute" command="undora-desktop mute"/></keybind>
+    <keybind key="XF86_MonBrightnessUp"><action name="Execute" command="undora-desktop brighter"/></keybind>
+    <keybind key="XF86_MonBrightnessDown"><action name="Execute" command="undora-desktop darker"/></keybind>
     <keybind key="C-A-t"><action name="Execute" command="foot"/></keybind>
   </keyboard>
 </labwc_config>

@@ -30,12 +30,36 @@ UUID=$esp  /efi        vfat  umask=0077                 0 2
 END
     echo "root=UUID=$root rootflags=subvol=@ rw quiet panic=30" > /etc/kernel/cmdline
 
-    bootctl install --esp-path=/efi
-    printf 'timeout 3\nconsole-mode keep\n' > /efi/loader/loader.conf
+    # An encrypted disk: the initramfs asks for the password, and shows the name from here.
+    disk=$(findmnt --noheadings --first-only --nofsroot --output SOURCE /)
+    if [ "$(lsblk --noheadings --nodeps --output TYPE "$disk")" = crypt ]; then
+        below=$(lsblk --noheadings --inverse --list --paths --output NAME "$disk" | sed -n 2p)
+        locked=$(blkid --match-tag UUID --output value "$below")
+        [ -n "$locked" ]
+        echo "undora UUID=$locked none luks,discard,initramfs" > /etc/crypttab
+        update-initramfs -u -k all
+    fi
+
+    # The package of systemd-boot adds shim, for computers with Secure Boot, and an entry for it.
+    bootctl install --esp-path=/efi --no-variables
+    dpkg-reconfigure --frontend noninteractive systemd-boot
+    # Without the entry that the menu makes by itself for shim, which starts only this menu again.
+    printf 'timeout 3\nconsole-mode keep\nauto-entries no\n' > /efi/loader/loader.conf
     for kernel in /boot/vmlinuz-*; do
         kernel-install add "${kernel#/boot/vmlinuz-}" "$kernel"
     done
     ls /efi/loader/entries/*.conf
+
+    # The person sees what an earlier computer had with the first session, and decides then.
+    if [ -d /var/lib/undora/from ]; then
+        person=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
+        home=/home/$person
+        [ -n "$person" ] && [ -d "$home" ]
+        mkdir -p "$home/.config/undora"
+        mv /var/lib/undora/from "$home/undora"
+        : > "$home/.config/undora/take-over"
+        chown -hR "$person:$person" "$home/undora" "$home/.config"
+    fi
 
     dpkg --purge calamares
     rm -rf /etc/calamares /usr/bin/undora-install /usr/libexec/undora-installer \

@@ -1,0 +1,6 @@
+# The updates of Undora itself. Everything else comes from Debian.
+Types: deb
+URIs: https://thirawat27.github.io/undora-os
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/undora-archive-keyring.asc

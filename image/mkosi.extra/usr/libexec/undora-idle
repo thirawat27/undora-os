@@ -1,0 +1,16 @@
+#!/bin/sh
+# What happens when nobody touches the computer. The settings write the minutes, and start this again.
+dark=0 lock=10 sleep=0
+file="$HOME/.config/undora/idle"
+if [ -r "$file" ]; then
+    while IFS='=' read -r name minutes; do
+        case $minutes in '' | *[!0-9]*) continue ;; esac
+        case $name in dark) dark=$minutes ;; lock) lock=$minutes ;; sleep) sleep=$minutes ;; esac
+    done < "$file"
+fi
+set -- -w before-sleep undora-lock lock undora-lock
+[ "$lock" = 0 ] || set -- "$@" timeout $((lock * 60)) undora-lock
+[ "$dark" = 0 ] || set -- "$@" timeout $((dark * 60)) "wlopm --off '*'" resume "wlopm --on '*'"
+[ "$sleep" = 0 ] || set -- "$@" timeout $((sleep * 60)) 'systemctl suspend'
+pkill -x -U "$(id -u)" swayidle
+exec swayidle "$@" >/dev/null 2>&1

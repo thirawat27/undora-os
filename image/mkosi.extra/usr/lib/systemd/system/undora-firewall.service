@@ -1,0 +1,19 @@
+[Unit]
+Description=Firewall of Undora OS
+Documentation=https://github.com/thirawat27/undora-os/blob/main/docs/security.md
+DefaultDependencies=no
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+After=local-fs.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Its folder tells the settings whether it is on.
+RuntimeDirectory=undora-firewall
+ExecStart=/usr/bin/undora firewall start
+ExecStop=/usr/bin/undora firewall stop
+
+[Install]
+WantedBy=sysinit.target

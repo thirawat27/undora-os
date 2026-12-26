@@ -25,6 +25,8 @@ case $XKBLAYOUT in th | ara | ru | vn | gr | il | ua | bg | in | ir)
 esac
 export XKB_DEFAULT_LAYOUT="$XKBLAYOUT" XKB_DEFAULT_VARIANT="$XKBVARIANT" XKB_DEFAULT_MODEL="$XKBMODEL"
 export XKB_DEFAULT_OPTIONS=grp:win_space_toggle
+# The mouse pointers of Undora; programs of GTK find them in the settings.
+export XCURSOR_THEME=Undora-Pointer XCURSOR_SIZE=30
 # Programs of the toolkits GTK, Qt and SDL as real Wayland programs.
 export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb"
 # Programs of Qt take the colors, the font and the dark look from the settings of GTK.
@@ -47,6 +49,14 @@ draws_3d() {
     return 1
 }
 draws_3d || export WLR_RENDERER="${WLR_RENDERER:-pixman}"
+# A newer labwc than that of Debian 13, which gives pictures of the windows. Where it cannot start,
+# such as after a change of its libraries, that of Debian does the work, without the pictures.
+newer=/usr/lib/undora/labwc/bin
+! "$newer/labwc" --version >/dev/null 2>&1 || export PATH="$newer:$PATH"
+# A login may set off alarms that wake the computer, and gives this right to every program in it. A
+# portal has not got it, may not look at programs with more rights than its own, and refuses them.
+plain="setpriv --ambient-caps -all --inh-caps -all"
 # Before a session there is only the question who comes.
-[ "${1:-}" != login ] || exec labwc -C /etc/undora/login
-exec labwc
+[ "${1:-}" != login ] || exec $plain labwc -C /etc/undora/login
+# With the settings of the person beside those of the system.
+exec $plain labwc -m

@@ -9,6 +9,15 @@ xdg-user-dirs-update
 # The settings make it give back what it needed only for a moment, a third of its memory.
 (export MALLOC_ARENA_MAX=1 MALLOC_TRIM_THRESHOLD_=65536 MALLOC_MMAP_THRESHOLD_=65536
 while kill -0 "$LABWC_PID" 2>/dev/null && ! undora-desktop; do sleep 1; done) >/dev/null &
+# The icons on the desktop, over the wallpaper of undora-desktop. The library repairs what
+# Debian's libxfce4windowing 4.20 does with labwc; without it the wallpaper is black.
+(until pgrep -U "$USER" -x undora-desktop >/dev/null; do sleep 0.2; done; sleep 1
+/usr/libexec/undora-desktop-icons
+# undora-desktop ends it when the names of the icons need another color, so it always starts again.
+while kill -0 "$LABWC_PID" 2>/dev/null; do
+    LD_PRELOAD=/usr/lib/undora/icons-screen.so xfdesktop
+    sleep 1
+done) >/dev/null 2>&1 &
 # Opens a window when an AI asks for something. The service of the system may start later.
 systemctl --user start undora-ask.path &
 # Once in a session; a desktop that starts again stays quiet. The sound system needs a moment.
@@ -16,12 +25,19 @@ systemctl --user start undora-ask.path &
 # Messages of programs.
 undora-notify >/dev/null 2>&1 &
 # What was copied stays there after its program has ended, but only on this computer and only the
-# last 200. Password managers mark what is secret with a type of its own; that is left out.
-wl-paste --watch sh -c 'types=$(wl-paste --list-types </dev/null) || exit 0
+# last 200, unless the person has turned it off. Password managers mark what is secret with a type of its own; that is left out.
+wl-paste --watch sh -c '[ "$(cat "$HOME/.config/undora/clipboard" 2>/dev/null)" != off ] || exit 0
+types=$(wl-paste --list-types </dev/null) || exit 0
 case $types in *x-kde-passwordManagerHint*) ;; *) exec cliphist -max-items 200 store ;; esac' >/dev/null 2>&1 &
-# The screen locks after ten minutes, and before the computer sleeps.
-swayidle -w timeout 600 undora-lock before-sleep undora-lock lock undora-lock >/dev/null 2>&1 &
+# The screen locks after some time, and before the computer sleeps.
+/usr/libexec/undora-idle &
 # Typing Chinese, Japanese or Korean, for those who have set it up.
 [ ! -r "$HOME/.config/fcitx5/profile" ] || ! command -v fcitx5 >/dev/null || fcitx5 -d >/dev/null 2>&1
 # Says so if an update did not start and the computer went back.
 [ ! -r /run/undora-fallback ] || undora boot tell >/dev/null 2>&1 &
+# After the installation: the programs and settings of an earlier computer, if there were any.
+[ ! -e "$HOME/.config/undora/take-over" ] || (sleep 4; undora state first-session) >/dev/null 2>&1 &
+# Tells a guest that nothing stays.
+[ "$USER" != undora-guest ] || (sleep 3; undora guest hello) >/dev/null 2>&1 &
+# A disk for backups that was plugged in before the login.
+systemctl --user start --no-block undora-backup.service

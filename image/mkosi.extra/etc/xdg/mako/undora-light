@@ -16,13 +16,25 @@ height=160
 icon-location=left
 max-icon-size=40
 max-visible=4
+# The quick panel lists them.
+max-history=30
 default-timeout=6000
 group-by=app-name,summary
 on-notify=exec undora sound message-new-instant
 
-[app-name=battery]
-on-notify=exec undora sound battery-low
-
 [urgency=critical]
 border-color=#D6455D
 default-timeout=0
+
+# The bar shows it too, and the charger may be in long before anybody closes this.
+[app-name=battery]
+on-notify=exec undora sound battery-low
+default-timeout=60000
+
+# They wait in the quick panel. What is urgent still comes.
+[mode=do-not-disturb]
+invisible=1
+on-notify=none
+
+[mode=do-not-disturb urgency=critical]
+invisible=0

@@ -9,6 +9,7 @@
 @define-color theme_text_color #f7f7fa;
 @define-color theme_selected_bg_color #8576ea;
 @define-color theme_selected_fg_color #ffffff;
+@define-color on_accent #ffffff;
 @define-color borders #565866;
 
 window, .background, dialog, notebook > stack, notebook > header { background-color: #3a3b45; color: #f7f7fa; }
@@ -26,7 +27,7 @@ button:disabled { opacity: 0.55; }
 button.flat, toolbar button, headerbar button.titlebutton, .sidebar button { background-color: transparent; border-color: transparent; }
 button.flat:hover, toolbar button:hover, .sidebar button:hover { background-color: #545664; }
 toolbar button:checked { background-color: @tint; }
-button.suggested-action { background-color: @accent; border-color: @accent; color: #ffffff; }
+button.suggested-action, button.default { background-image: none; background-color: @accent; border-color: @accent; color: @on_accent; }
 .linked > button:not(:first-child), .linked > entry:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .linked > button:not(:last-child), .linked > entry:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 
@@ -39,13 +40,24 @@ popover.background { border-radius: 12px; }
 menuitem:hover, modelbutton:hover, menubar > menuitem:hover { background-color: @tint; color: #f7f7fa; box-shadow: none; }
 
 /* What is chosen: a quiet tint in lists, the full color only for text. */
-.view:selected, iconview:selected, treeview.view:selected, list row:selected, placessidebar row:selected, stacksidebar row:selected { background-color: @tint; color: #f7f7fa; }
+.view:selected, iconview:selected, treeview.view:selected, .view:selected:focus, iconview:selected:focus, treeview.view:selected:focus, treeview.view:selected:backdrop, .view:selected:backdrop, list row:selected, placessidebar row:selected, stacksidebar row:selected { background-color: @tint; color: #f7f7fa; }
 iconview:selected, .view.cell:selected { border-radius: 9px; }
 list row:selected label, list row:selected image { color: #f7f7fa; }
-entry selection, textview text selection, label selection { background-color: @accent; color: #ffffff; }
+entry selection, textview text selection, label selection { background-color: @accent; color: @on_accent; }
 
-check:checked, radio:checked, check:indeterminate, switch:checked { background-image: none; background-color: @accent; border-color: @accent; color: #ffffff; }
+check:checked, radio:checked, check:indeterminate, switch:checked { background-image: none; background-color: @accent; border-color: @accent; color: @on_accent; }
 scale highlight, progressbar progress, levelbar block.filled { background-image: none; background-color: @accent; border-color: @accent; }
 notebook > header > tabs > tab:checked { box-shadow: inset 0 -3px @accent; }
 scrollbar, scrollbar trough { background-color: transparent; border: none; }
 *:link { color: @accent; }
+
+/* The icons on the desktop: names that can be read on the wallpaper. */
+XfdesktopIconView.view { background: transparent; -XfdesktopIconView-cell-spacing: 2; -XfdesktopIconView-cell-padding: 4; -XfdesktopIconView-label-radius: 6; -XfdesktopIconView-shadow-x-offset: 0; -XfdesktopIconView-shadow-y-offset: 0; }
+XfdesktopIconView.view .label { background: transparent; color: #f4f4f8; text-shadow: 0 0 3px alpha(#000000, 0.6); }
+XfdesktopIconView.view .label:selected, XfdesktopIconView.view .label:active { background: @accent; color: @on_accent; text-shadow: none; }
+XfdesktopIconView.view.rubberband { background-color: alpha(#6a57d5, 0.2); border: 1px solid #6a57d5; }
+/* Windows with a title bar of their own are as round as the others, also at the bottom. */
+decoration, .background.csd, .background.csd > box { border-radius: 12px; }
+.csd headerbar, .csd .titlebar { border-radius: 12px 12px 0 0; }
+.csd actionbar > revealer > box, .csd > box > box:last-child { border-radius: 0 0 12px 12px; }
+.maximized decoration, .fullscreen decoration, .tiled decoration, .maximized headerbar, .maximized, .maximized > box, .maximized actionbar > revealer > box { border-radius: 0; }

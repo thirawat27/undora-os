@@ -1,0 +1,25 @@
+#!/bin/sh
+# Puts the most used programs on the desktop, once for every person. What the person removes
+# from there stays away.
+set -eu
+marker="$HOME/.config/undora/desktop-icons"
+[ ! -e "$marker" ] || exit 0
+desktop=$(xdg-user-dir DESKTOP)
+# Without a folder of its own the desktop is the home folder.
+[ "$desktop" != "$HOME" ] && [ -d "$desktop" ] || exit 0
+# The installer is there only as long as Undora OS is not installed.
+for program in calamares firefox-esr org.gnome.Software org.xfce.mousepad undora-tools; do
+    for folder in /usr/share/undora/applications /usr/share/applications; do
+        file="$folder/$program.desktop"
+        [ -r "$file" ] || continue
+        [ -e "$desktop/$program.desktop" ] || {
+            install -m 755 "$file" "$desktop/$program.desktop"
+            # Xfce starts a file from the desktop without a question only with this mark.
+            sum=$(sha256sum < "$file")
+            gio set "$desktop/$program.desktop" metadata::xfce-exe-checksum "${sum%% *}" || true
+        }
+        break
+    done
+done
+mkdir -p "${marker%/*}"
+: > "$marker"

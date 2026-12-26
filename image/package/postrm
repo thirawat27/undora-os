@@ -1,0 +1,15 @@
+#!/bin/sh
+# Gives the files of Debian their names back.
+set -eu
+case $1 in
+remove)
+    rm -rf /usr/share/undora/zenity /usr/share/undora/pictures /usr/share/undora/papers
+    rm -f /etc/os-release /usr/share/backgrounds/xfce/xfce-x.svg
+    while read -r file; do
+        [ ! -L "$file" ] || [ "$(readlink "$file")" != "${file##*/}.undora" ] || rm "$file"
+        dpkg-divert --quiet --package undora --rename --remove "$file"
+    done <<'END'
+@DIVERTED@
+END
+    ;;
+esac

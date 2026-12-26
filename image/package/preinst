@@ -1,0 +1,13 @@
+#!/bin/sh
+# Files of Debian in whose place Undora has its own. Those of Debian stay beside them, so that
+# neither the updates of Debian nor the removal of Undora lose anything.
+set -eu
+case $1 in
+install | upgrade)
+    while read -r file; do
+        dpkg-divert --quiet --package undora --rename --divert "$file.debian" --add "$file"
+    done <<'END'
+@DIVERTED@
+END
+    ;;
+esac

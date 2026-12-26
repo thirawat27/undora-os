@@ -1,0 +1,2399 @@
+What Undora OS adds to labwc. The corners at the bottom of a window have the radius of those at the top.
+The new file src/undora.c has the rest: windows that arrange themselves, a stash, movement and fading,
+and a swipe with three fingers. It needs wlroots.patch.
+Part of Undora OS, under the license of labwc (GPL-2.0-only).
+
+diff labwc-0.20.3.orig/include/config/rcxml.h labwc-0.20.3/include/config/rcxml.h
+--- labwc-0.20.3.orig/include/config/rcxml.h
++++ labwc-0.20.3/include/config/rcxml.h
+@@ -11,6 +11,7 @@
+ #include "common/font.h"
+ #include "common/node-type.h"
+ #include "config/types.h"
++#include "undora.h"
+ 
+ #define BUTTON_MAP_MAX 16
+ 
+@@ -78,6 +79,14 @@
+ 	bool xdg_shell_server_side_deco;
+ 	bool hide_maximized_window_titlebar;
+ 	int gap;
++
++	/* <undora>, see undora.h */
++	enum undora_tiling undora_tiling;
++	bool undora_animations;
++	bool undora_swipe;
++	bool undora_screens; /* have workspaces of their own */
++	int undora_solid; /* windows without the focus, in percent */
++
+ 	enum adaptive_sync_mode adaptive_sync;
+ 	enum tearing_mode allow_tearing;
+ 	enum render_bit_depth target_render_depth;
+diff labwc-0.20.3.orig/include/labwc.h labwc-0.20.3/include/labwc.h
+--- labwc-0.20.3.orig/include/labwc.h
++++ labwc-0.20.3/include/labwc.h
+@@ -168,6 +168,7 @@
+ 	struct wlr_compositor *compositor;
+ 
+ 	struct wl_event_source *sighup_source;
++	struct wl_event_source *undora_source;
+ 	struct wl_event_source *sigint_source;
+ 	struct wl_event_source *sigterm_source;
+ 	struct wl_event_source *sigchld_source;
+diff labwc-0.20.3.orig/include/output.h labwc-0.20.3/include/output.h
+--- labwc-0.20.3.orig/include/output.h
++++ labwc-0.20.3/include/output.h
+@@ -18,6 +18,14 @@
+ 	struct wlr_scene_tree *session_lock_tree;
+ 	struct wlr_scene_buffer *workspace_osd;
+ 
++	/* See undora.h */
++	struct workspace *undora_workspace; /* which it shows */
++	struct workspace *undora_last;
++	struct wlr_ext_workspace_group_handle_v1 *undora_group;
++	struct wl_list undora_spaces;
++	double undora_x, undora_y; /* where the pointer was */
++	bool undora_been;
++
+ 	/* In output-relative scene coordinates */
+ 	struct wlr_box usable_area;
+ 
+diff labwc-0.20.3.orig/include/ssd-internal.h labwc-0.20.3/include/ssd-internal.h
+--- labwc-0.20.3.orig/include/ssd-internal.h
++++ labwc-0.20.3/include/ssd-internal.h
+@@ -115,6 +115,7 @@
+ 		struct ssd_border_subtree {
+ 			struct wlr_scene_tree *tree;
+ 			struct wlr_scene_rect *top, *bottom, *left, *right;
++			struct wlr_scene_buffer *bottom_left, *bottom_right;
+ 		} subtrees[2]; /* indexed by enum ssd_active_state */
+ 	} border;
+ 
+@@ -176,6 +177,7 @@
+ 
+ void ssd_border_create(struct ssd *ssd);
+ void ssd_border_update(struct ssd *ssd);
++void ssd_border_round_content(struct ssd *ssd);
+ void ssd_border_destroy(struct ssd *ssd);
+ 
+ void ssd_extents_create(struct ssd *ssd);
+diff labwc-0.20.3.orig/include/theme.h labwc-0.20.3/include/theme.h
+--- labwc-0.20.3.orig/include/theme.h
++++ labwc-0.20.3/include/theme.h
+@@ -126,6 +126,8 @@
+ 
+ 		struct lab_data_buffer *corner_top_left_normal;
+ 		struct lab_data_buffer *corner_top_right_normal;
++		struct lab_data_buffer *corner_bottom_left;
++		struct lab_data_buffer *corner_bottom_right;
+ 
+ 		struct lab_data_buffer *shadow_corner_top;
+ 		struct lab_data_buffer *shadow_corner_bottom;
+diff labwc-0.20.3.orig/include/undora.h labwc-0.20.3/include/undora.h
+--- labwc-0.20.3.orig/include/undora.h
++++ labwc-0.20.3/include/undora.h
+@@ -0,0 +1,92 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef LABWC_UNDORA_H
++#define LABWC_UNDORA_H
++
++/*
++ * What Undora OS adds to labwc: windows that arrange themselves, a stash for
++ * windows, movement, fading and gestures.
++ */
++
++#include <stdbool.h>
++#include <stdint.h>
++#include "common/edge.h"
++
++struct output;
++struct view;
++struct wlr_ext_workspace_handle_v1;
++struct workspace;
++
++enum undora_tiling {
++	UNDORA_TILING_NONE = 0,
++	/* Each window gets half of what the ones before it have left */
++	UNDORA_TILING_HALVES,
++	/* A large window, and all others in a column beside it */
++	UNDORA_TILING_MAIN,
++};
++
++/* Something has changed that windows arrange themselves by */
++void undora_arrange_soon(void);
++/* The focus has changed, which decides how solid a window is */
++void undora_wake(void);
++/* Moves everything on by a frame. Returns true if there is more to come. */
++bool undora_animate(void);
++/* Puts a window where it belongs, or on its way there */
++void undora_place(struct view *view);
++void undora_view_shown(struct view *view);
++void undora_view_hides(struct view *view);
++void undora_workspace_shown(struct workspace *old, struct workspace *now);
++void undora_reconfigure(void);
++/* The person has let go of a window. Returns true if it was arranged. */
++bool undora_dropped(struct view *view);
++void undora_resized(struct view *view);
++/* Returns true if the window is arranged, so it cannot be put anywhere else */
++bool undora_swap(struct view *view, enum lab_edge edge);
++void undora_focus(struct view *view, enum lab_edge edge);
++void undora_toggle_loose(struct view *view);
++void undora_put_in_stash(struct view *view);
++void undora_show_stash(void);
++
++/*
++ * Every screen has workspaces of its own. server.workspaces.current is then
++ * that of the screen with the pointer. The functions with a bool return false
++ * if all screens change together.
++ */
++bool undora_switch(struct workspace *target, bool update_focus);
++bool undora_activate(struct wlr_ext_workspace_handle_v1 *handle);
++bool undora_is_shown(struct view *view);
++bool undora_has_osd(struct output *output);
++/* The workspace on the screen of a window, or that with the pointer */
++struct workspace *undora_workspace_of(struct view *view);
++/* Changes to the workspace of a window, on its screen */
++void undora_reveal(struct view *view);
++void undora_pointer_moved(void);
++/* A window has another screen; it is new, or its screen is gone, or back */
++void undora_output_changed(struct view *view);
++void undora_join_output(struct view *view);
++void undora_output_gone(struct view *view);
++void undora_output_back(struct view *view, struct output *output);
++void undora_forget_output(struct output *output);
++void undora_workspaces_changed(void);
++void undora_workspace_goes(struct workspace *workspace);
++void undora_to_next_screen(struct view *view);
++void undora_swap_screens(void);
++/* The pointer and the keyboard go to the next screen */
++void undora_go_to_next_screen(void);
++
++/*
++ * The stage is the screen that others look at, such as a projector. The
++ * desktop leaves it to the windows. Its picture can stand still meanwhile.
++ */
++void undora_toggle_stage(void);
++void undora_toggle_frozen(void);
++void undora_leave_stage(void);
++/* Returns true if the screen shows nothing new */
++bool undora_is_frozen(struct output *output);
++void undora_picture_shown(struct output *output);
++
++/* A swipe with three fingers. These return true if it is not for the program. */
++bool undora_swipe_begin(uint32_t fingers);
++bool undora_swipe_update(double dx, double dy);
++bool undora_swipe_end(bool cancelled);
++
++#endif /* LABWC_UNDORA_H */
+diff labwc-0.20.3.orig/include/view.h labwc-0.20.3/include/view.h
+--- labwc-0.20.3.orig/include/view.h
++++ labwc-0.20.3/include/view.h
+@@ -259,6 +259,19 @@
+ 		struct lab_scene_rect *rect;
+ 	} resize_outlines;
+ 
++	/* See undora.h */
++	struct {
++		uint64_t place; /* among the arranged windows */
++		bool arranged, loose, stashed;
++		struct workspace *left; /* on a screen that is gone */
++		struct wlr_box before; /* it was arranged */
++		struct wlr_box tile; /* including the frame */
++		bool glides; /* to the place that it gets next */
++		int from_x, from_y;
++		int64_t moved_at, shown_at;
++		float opacity;
++	} undora;
++
+ 	struct mappable mappable;
+ 
+ 	struct wl_listener destroy;
+diff labwc-0.20.3.orig/include/workspaces.h labwc-0.20.3/include/workspaces.h
+--- labwc-0.20.3.orig/include/workspaces.h
++++ labwc-0.20.3/include/workspaces.h
+@@ -16,6 +16,7 @@
+ 	char *name;
+ 	struct wlr_scene_tree *tree;
+ 	struct wlr_scene_tree *view_trees[3];
++	double undora_part; /* of the first arranged window; 0 for the half */
+ 
+ 	struct wlr_ext_workspace_handle_v1 *ext_workspace;
+ };
+diff labwc-0.20.3.orig/src/action.c labwc-0.20.3/src/action.c
+--- labwc-0.20.3.orig/src/action.c
++++ labwc-0.20.3/src/action.c
+@@ -33,6 +33,7 @@
+ #include "ssd.h"
+ #include "theme.h"
+ #include "translate.h"
++#include "undora.h"
+ #include "view.h"
+ #include "workspaces.h"
+ 
+@@ -138,6 +139,15 @@
+ 	X(ZOOM_IN, "ZoomIn") \
+ 	X(ZOOM_OUT, "ZoomOut") \
+ 	X(TOGGLE_SHOW_DESKTOP, "ToggleShowDesktop") \
++	X(FOCUS_TOWARD, "FocusToward") \
++	X(TOGGLE_LOOSE, "ToggleLoose") \
++	X(PUT_IN_STASH, "PutInStash") \
++	X(SHOW_STASH, "ShowStash") \
++	X(TO_NEXT_SCREEN, "ToNextScreen") \
++	X(SWAP_SCREENS, "SwapScreens") \
++	X(GO_TO_NEXT_SCREEN, "GoToNextScreen") \
++	X(TOGGLE_STAGE, "ToggleStage") \
++	X(TOGGLE_FROZEN, "ToggleFrozen") \
+ 	X(WARP_CURSOR, "WarpCursor") \
+ 	X(HIDE_CURSOR, "HideCursor") \
+ 	X(DEBUG_TOGGLE_KEY_STATE_INDICATOR, "DebugToggleKeyStateIndicator")
+@@ -314,6 +324,7 @@
+ 	case ACTION_TYPE_SNAP_TO_EDGE:
+ 	case ACTION_TYPE_GROW_TO_EDGE:
+ 	case ACTION_TYPE_SHRINK_TO_EDGE:
++	case ACTION_TYPE_FOCUS_TOWARD:
+ 		if (!strcmp(argument, "direction")) {
+ 			bool tiled = (action->type == ACTION_TYPE_TOGGLE_SNAP_TO_EDGE
+ 					|| action->type == ACTION_TYPE_SNAP_TO_EDGE);
+@@ -639,6 +650,7 @@
+ 	case ACTION_TYPE_SNAP_TO_EDGE:
+ 	case ACTION_TYPE_GROW_TO_EDGE:
+ 	case ACTION_TYPE_SHRINK_TO_EDGE:
++	case ACTION_TYPE_FOCUS_TOWARD:
+ 		arg_name = "direction";
+ 		arg_type = LAB_ACTION_ARG_INT;
+ 		break;
+@@ -1122,6 +1134,9 @@
+ 				view_apply_natural_geometry(view);
+ 				break;
+ 			}
++			if (undora_swap(view, edge)) {
++				break;
++			}
+ 			bool combine = action_get_bool(action, "combine", false);
+ 			view_snap_to_edge(view, edge, /*across_outputs*/ true,
+ 				combine);
+@@ -1365,8 +1380,9 @@
+ 		 * removed the action during the initial parsing step as it is
+ 		 * a required argument for both SendToDesktop and GoToDesktop.
+ 		 */
++		bool sends = action->type == ACTION_TYPE_SEND_TO_DESKTOP;
+ 		struct workspace *target_workspace = workspaces_find(
+-			server.workspaces.current, to, wrap);
++			undora_workspace_of(sends ? view : NULL), to, wrap);
+ 		if (action->type == ACTION_TYPE_GO_TO_DESKTOP) {
+ 			bool toggle = action_get_bool(action, "toggle", false);
+ 			if (target_workspace == server.workspaces.current
+@@ -1386,7 +1402,9 @@
+ 				desktop_focus_topmost_view();
+ 			}
+ 		}
+-		if (follow) {
++		if (follow && sends && rc.undora_screens) {
++			desktop_focus_view(view, /*raise*/ true);
++		} else if (follow) {
+ 			workspaces_switch_to(target_workspace,
+ 				/*update_focus*/ true);
+ 		}
+@@ -1596,6 +1614,41 @@
+ 	case ACTION_TYPE_TOGGLE_SHOW_DESKTOP:
+ 		show_desktop_toggle();
+ 		break;
++	case ACTION_TYPE_FOCUS_TOWARD:
++		if (view) {
++			undora_focus(view, action_get_int(action, "direction", 0));
++		}
++		break;
++	case ACTION_TYPE_TOGGLE_LOOSE:
++		if (view) {
++			undora_toggle_loose(view);
++		}
++		break;
++	case ACTION_TYPE_PUT_IN_STASH:
++		if (view) {
++			undora_put_in_stash(view);
++		}
++		break;
++	case ACTION_TYPE_SHOW_STASH:
++		undora_show_stash();
++		break;
++	case ACTION_TYPE_TO_NEXT_SCREEN:
++		if (view) {
++			undora_to_next_screen(view);
++		}
++		break;
++	case ACTION_TYPE_SWAP_SCREENS:
++		undora_swap_screens();
++		break;
++	case ACTION_TYPE_GO_TO_NEXT_SCREEN:
++		undora_go_to_next_screen();
++		break;
++	case ACTION_TYPE_TOGGLE_STAGE:
++		undora_toggle_stage();
++		break;
++	case ACTION_TYPE_TOGGLE_FROZEN:
++		undora_toggle_frozen();
++		break;
+ 	case ACTION_TYPE_WARP_CURSOR: {
+ 		const char *to = action_get_str(action, "to", "output");
+ 		const char *x = action_get_str(action, "x", "center");
+diff labwc-0.20.3.orig/src/config/rcxml.c labwc-0.20.3/src/config/rcxml.c
+--- labwc-0.20.3.orig/src/config/rcxml.c
++++ labwc-0.20.3/src/config/rcxml.c
+@@ -1191,6 +1191,18 @@
+ 		} else {
+ 			rc.xdg_shell_server_side_deco = true;
+ 		}
++	} else if (!strcasecmp(nodename, "tiling.undora")) {
++		rc.undora_tiling = !strcasecmp(content, "halves") ? UNDORA_TILING_HALVES
++			: !strcasecmp(content, "main") ? UNDORA_TILING_MAIN
++			: UNDORA_TILING_NONE;
++	} else if (!strcasecmp(nodename, "animations.undora")) {
++		set_bool(content, &rc.undora_animations);
++	} else if (!strcasecmp(nodename, "swipe.undora")) {
++		set_bool(content, &rc.undora_swipe);
++	} else if (!strcasecmp(nodename, "screens.undora")) {
++		set_bool(content, &rc.undora_screens);
++	} else if (!strcasecmp(nodename, "solid.undora")) {
++		rc.undora_solid = CLAMP(atoi(content), 20, 100);
+ 	} else if (!strcmp(nodename, "gap.core")) {
+ 		rc.gap = atoi(content);
+ 	} else if (!strcasecmp(nodename, "adaptiveSync.core")) {
+@@ -1646,6 +1658,12 @@
+ 	rc.resize_corner_range = -1;
+ 	rc.resize_minimum_area = 8;
+ 
++	rc.undora_tiling = UNDORA_TILING_NONE;
++	rc.undora_animations = false;
++	rc.undora_swipe = false;
++	rc.undora_screens = false;
++	rc.undora_solid = 100;
++
+ 	rc.workspace_config.popuptime = INT_MIN;
+ 	rc.workspace_config.min_nr_workspaces = 1;
+ 
+diff labwc-0.20.3.orig/src/desktop.c labwc-0.20.3/src/desktop.c
+--- labwc-0.20.3.orig/src/desktop.c
++++ labwc-0.20.3/src/desktop.c
+@@ -19,6 +19,7 @@
+ #include "ssd.h"
+ #include "view.h"
+ #include "workspaces.h"
++#include "undora.h"
+ 
+ #if HAVE_XWAYLAND
+ #include <wlr/xwayland.h>
+@@ -27,6 +28,7 @@
+ void
+ desktop_arrange_all_views(void)
+ {
++	undora_arrange_soon();
+ 	/*
+ 	 * Adjust window positions/sizes. Skip views with no size since
+ 	 * we can't do anything useful with them; they will presumably
+@@ -144,7 +146,7 @@
+ 	 * (unnecessary for omnipresent views).
+ 	 */
+ 	if (!view->visible_on_all_workspaces) {
+-		workspaces_switch_to(view->workspace, /*update_focus*/ false);
++		undora_reveal(view);
+ 	}
+ 
+ 	/*
+diff labwc-0.20.3.orig/src/input/cursor.c labwc-0.20.3/src/input/cursor.c
+--- labwc-0.20.3.orig/src/input/cursor.c
++++ labwc-0.20.3/src/input/cursor.c
+@@ -37,6 +37,7 @@
+ #include "ssd.h"
+ #include "view.h"
+ #include "xwayland.h"
++#include "undora.h"
+ 
+ #if WLR_HAS_LIBINPUT_BACKEND
+ 	#include <wlr/backend/libinput.h>
+@@ -543,6 +544,7 @@
+ 	struct seat *seat = &server.seat;
+ 	struct wlr_seat *wlr_seat = seat->wlr_seat;
+ 
++	undora_pointer_moved();
+ 	ssd_update_hovered_button(ctx->node);
+ 
+ 	if (server.input_mode != LAB_INPUT_STATE_PASSTHROUGH) {
+diff labwc-0.20.3.orig/src/input/gestures.c labwc-0.20.3/src/input/gestures.c
+--- labwc-0.20.3.orig/src/input/gestures.c
++++ labwc-0.20.3/src/input/gestures.c
+@@ -5,6 +5,7 @@
+ #include "common/macros.h"
+ #include "labwc.h"
+ #include "idle.h"
++#include "undora.h"
+ 
+ static void
+ handle_pinch_begin(struct wl_listener *listener, void *data)
+@@ -55,6 +56,9 @@
+ 	idle_manager_notify_activity(seat->wlr_seat);
+ 	cursor_set_visible(seat, /* visible */ true);
+ 
++	if (undora_swipe_begin(event->fingers)) {
++		return;
++	}
+ 	wlr_pointer_gestures_v1_send_swipe_begin(seat->pointer_gestures,
+ 		seat->wlr_seat, event->time_msec, event->fingers);
+ }
+@@ -68,6 +72,9 @@
+ 	idle_manager_notify_activity(seat->wlr_seat);
+ 	cursor_set_visible(seat, /* visible */ true);
+ 
++	if (undora_swipe_update(event->dx, event->dy)) {
++		return;
++	}
+ 	wlr_pointer_gestures_v1_send_swipe_update(seat->pointer_gestures,
+ 		seat->wlr_seat, event->time_msec, event->dx, event->dy);
+ }
+@@ -81,6 +88,9 @@
+ 	idle_manager_notify_activity(seat->wlr_seat);
+ 	cursor_set_visible(seat, /* visible */ true);
+ 
++	if (undora_swipe_end(event->cancelled)) {
++		return;
++	}
+ 	wlr_pointer_gestures_v1_send_swipe_end(seat->pointer_gestures,
+ 		seat->wlr_seat, event->time_msec, event->cancelled);
+ }
+diff labwc-0.20.3.orig/src/interactive.c labwc-0.20.3/src/interactive.c
+--- labwc-0.20.3.orig/src/interactive.c
++++ labwc-0.20.3/src/interactive.c
+@@ -10,6 +10,7 @@
+ #include "resize-indicator.h"
+ #include "view.h"
+ #include "window-rules.h"
++#include "undora.h"
+ 
+ /*
+  *   pos_old  pos_cursor
+@@ -326,9 +327,11 @@
+ 	}
+ 
+ 	if (server.input_mode == LAB_INPUT_STATE_MOVE) {
+-		if (!snap_to_region(view)) {
++		if (!undora_dropped(view) && !snap_to_region(view)) {
+ 			snap_to_edge(view);
+ 		}
++	} else if (server.input_mode == LAB_INPUT_STATE_RESIZE) {
++		undora_resized(view);
+ 	}
+ 
+ 	interactive_cancel(view);
+@@ -349,6 +352,7 @@
+ 	}
+ 
+ 	server.grabbed_view = NULL;
++	undora_arrange_soon();
+ 
+ 	/*
+ 	 * It's possible that grabbed_view was set but interactive_begin()
+diff labwc-0.20.3.orig/src/meson.build labwc-0.20.3/src/meson.build
+--- labwc-0.20.3.orig/src/meson.build
++++ labwc-0.20.3/src/meson.build
+@@ -27,6 +27,7 @@
+   'snap.c',
+   'tearing.c',
+   'theme.c',
++  'undora.c',
+   'view.c',
+   'view-impl-common.c',
+   'window-rules.c',
+diff labwc-0.20.3.orig/src/output.c labwc-0.20.3/src/output.c
+--- labwc-0.20.3.orig/src/output.c
++++ labwc-0.20.3/src/output.c
+@@ -38,6 +38,7 @@
+ #include "session-lock.h"
+ #include "view.h"
+ #include "xwayland.h"
++#include "undora.h"
+ 
+ #if WLR_HAS_X11_BACKEND
+ 	#include <wlr/backend/x11.h>
+@@ -272,9 +273,19 @@
+ 	struct wlr_scene_output *scene_output = output->scene_output;
+ 	struct wlr_output_state *pending = &output->pending;
+ 
++	if (undora_is_frozen(output)) {
++		return;
++	}
++
++	bool more = undora_animate();
++
+ 	pending->tearing_page_flip = output_get_tearing_allowance(output);
+ 
+ 	lab_wlr_scene_output_commit(scene_output, pending);
++	undora_picture_shown(output);
++	if (more) {
++		wlr_output_schedule_frame(output->wlr_output);
++	}
+ 
+ 	struct timespec now = { 0 };
+ 	clock_gettime(CLOCK_MONOTONIC, &now);
+@@ -286,6 +297,7 @@
+ {
+ 	struct output *output = wl_container_of(listener, output, destroy);
+ 	struct seat *seat = &server.seat;
++	undora_forget_output(output);
+ 	regions_evacuate_output(output);
+ 	regions_destroy(seat, &output->regions);
+ 	if (seat->overlay.active.output == output) {
+diff labwc-0.20.3.orig/src/server.c labwc-0.20.3/src/server.c
+--- labwc-0.20.3.orig/src/server.c
++++ labwc-0.20.3/src/server.c
+@@ -77,6 +77,7 @@
+ #include "view.h"
+ #include "workspaces.h"
+ #include "xwayland.h"
++#include "undora.h"
+ 
+ #define LAB_EXT_DATA_CONTROL_VERSION 1
+ #define LAB_EXT_FOREIGN_TOPLEVEL_LIST_VERSION 1
+@@ -120,11 +121,21 @@
+ 	regions_reconfigure();
+ 	resize_indicator_reconfigure();
+ 	kde_server_decoration_update_default();
++	undora_reconfigure();
+ 	workspaces_reconfigure();
++	undora_workspaces_changed();
+ 
+ 	wl_event_loop_add_idle(server.wl_event_loop, nag_show_callback, NULL);
+ }
+ 
++/* The desktop has a sign for the stage, and a click on it ends that */
++static int
++handle_sigusr2(int signal, void *data)
++{
++	undora_leave_stage();
++	return 0;
++}
++
+ static int
+ handle_sighup(int signal, void *data)
+ {
+@@ -496,6 +507,8 @@
+ 	/* Catch signals */
+ 	server.sighup_source = wl_event_loop_add_signal(
+ 		server.wl_event_loop, SIGHUP, handle_sighup, NULL);
++	server.undora_source = wl_event_loop_add_signal(
++		server.wl_event_loop, SIGUSR2, handle_sigusr2, NULL);
+ 	server.sigint_source = wl_event_loop_add_signal(
+ 		server.wl_event_loop, SIGINT, handle_sigterm, server.wl_display);
+ 	server.sigterm_source = wl_event_loop_add_signal(
+@@ -694,6 +707,7 @@
+ 	workspaces_init();
+ 
+ 	output_init();
++	undora_workspaces_changed();
+ 
+ 	/*
+ 	 * Create some hands-off wlroots interfaces. The compositor is
+@@ -883,6 +897,7 @@
+ 	desktop_entry_finish();
+ #endif
+ 	wl_event_source_remove(server.sighup_source);
++	wl_event_source_remove(server.undora_source);
+ 	wl_event_source_remove(server.sigint_source);
+ 	wl_event_source_remove(server.sigterm_source);
+ 	wl_event_source_remove(server.sigchld_source);
+diff labwc-0.20.3.orig/src/ssd/ssd-border.c labwc-0.20.3/src/ssd/ssd-border.c
+--- labwc-0.20.3.orig/src/ssd/ssd-border.c
++++ labwc-0.20.3/src/ssd/ssd-border.c
+@@ -3,6 +3,7 @@
+ #include <assert.h>
+ #include <wlr/types/wlr_scene.h>
+ #include "common/macros.h"
++#include "buffer.h"
+ #include "common/scene-helpers.h"
+ #include "config/rcxml.h"
+ #include "ssd.h"
+@@ -10,6 +11,32 @@
+ #include "theme.h"
+ #include "view.h"
+ 
++/* The radius of the bottom corners, or 0 if they are square now */
++static int
++bottom_radius(struct ssd *ssd)
++{
++	struct view *view = ssd->view;
++	int height = view_effective_height(view, /* use_pending */ false);
++	if (view->maximized == VIEW_AXIS_BOTH || view->fullscreen
++			|| ssd->titlebar.height <= 0 || ssd->state.was_squared
++			|| height < rc.corner_radius
++			|| view->current.width < 2 * rc.corner_radius) {
++		return 0;
++	}
++	return rc.corner_radius;
++}
++
++void
++ssd_border_round_content(struct ssd *ssd)
++{
++	struct view *view = ssd->view;
++	if (view->content_tree) {
++		wlr_scene_tree_round_bottom(view->content_tree,
++			view->current.width, view->current.height,
++			MAX(bottom_radius(ssd) - rc.theme->border_width, 0));
++	}
++}
++
+ void
+ ssd_border_create(struct ssd *ssd)
+ {
+@@ -53,6 +80,11 @@
+ 		wlr_scene_node_set_position(&subtree->top->node,
+ 			theme->border_width + corner_width,
+ 			-(ssd->titlebar.height + theme->border_width));
++
++		subtree->bottom_left = lab_wlr_scene_buffer_create(parent,
++			&theme->window[active].corner_bottom_left->base);
++		subtree->bottom_right = lab_wlr_scene_buffer_create(parent,
++			&theme->window[active].corner_bottom_right->base);
+ 	}
+ 
+ 	if (view->maximized == VIEW_AXIS_BOTH) {
+@@ -75,6 +107,7 @@
+ 	assert(ssd->border.tree);
+ 
+ 	struct view *view = ssd->view;
++	ssd_border_round_content(ssd);
+ 	if (view->maximized == VIEW_AXIS_BOTH
+ 			&& ssd->border.tree->node.enabled) {
+ 		/* Disable borders on maximize */
+@@ -119,6 +152,10 @@
+ 	int side_height = ssd->state.was_squared
+ 		? height + ssd->titlebar.height
+ 		: height;
++	int radius = bottom_radius(ssd);
++	if (radius > 0) {
++		side_height -= radius - theme->border_width;
++	}
+ 	int side_y = ssd->state.was_squared
+ 		? -ssd->titlebar.height
+ 		: 0;
+@@ -144,9 +181,17 @@
+ 			theme->border_width + width, side_y);
+ 
+ 		wlr_scene_rect_set_size(subtree->bottom,
+-			full_width, theme->border_width);
++			full_width - 2 * radius, theme->border_width);
+ 		wlr_scene_node_set_position(&subtree->bottom->node,
+-			0, height);
++			radius, height);
++
++		int corner_y = height + theme->border_width - radius;
++		wlr_scene_node_set_position(&subtree->bottom_left->node,
++			0, corner_y);
++		wlr_scene_node_set_position(&subtree->bottom_right->node,
++			full_width - radius, corner_y);
++		wlr_scene_node_set_enabled(&subtree->bottom_left->node, radius > 0);
++		wlr_scene_node_set_enabled(&subtree->bottom_right->node, radius > 0);
+ 
+ 		wlr_scene_rect_set_size(subtree->top,
+ 			top_width, theme->border_width);
+@@ -161,6 +206,9 @@
+ 	assert(ssd);
+ 	assert(ssd->border.tree);
+ 
++	if (ssd->view->content_tree) {
++		wlr_scene_tree_round_bottom(ssd->view->content_tree, 0, 0, 0);
++	}
+ 	wlr_scene_node_destroy(&ssd->border.tree->node);
+ 	ssd->border = (struct ssd_border_scene){0};
+ }
+diff labwc-0.20.3.orig/src/ssd/ssd.c labwc-0.20.3/src/ssd/ssd.c
+--- labwc-0.20.3.orig/src/ssd/ssd.c
++++ labwc-0.20.3/src/ssd/ssd.c
+@@ -245,6 +245,9 @@
+ 		ssd_shadow_update(ssd);
+ 	}
+ 
++	/* The content can have come after the frame */
++	ssd_border_round_content(ssd);
++
+ 	if (update_extents) {
+ 		ssd->state.geometry = current;
+ 	}
+diff labwc-0.20.3.orig/src/ssd/ssd-titlebar.c labwc-0.20.3/src/ssd/ssd-titlebar.c
+--- labwc-0.20.3.orig/src/ssd/ssd-titlebar.c
++++ labwc-0.20.3/src/ssd/ssd-titlebar.c
+@@ -515,7 +515,7 @@
+ 	struct view *view = ssd->view;
+ 	int corner_width = ssd_get_corner_width();
+ 
+-	return (view_is_tiled_and_notify_tiled(view)
++	return ((rc.gap == 0 && view_is_tiled_and_notify_tiled(view))
+ 			|| view->current.width < corner_width * 2)
+ 		&& view->maximized != VIEW_AXIS_BOTH;
+ }
+diff labwc-0.20.3.orig/src/theme.c labwc-0.20.3/src/theme.c
+--- labwc-0.20.3.orig/src/theme.c
++++ labwc-0.20.3/src/theme.c
+@@ -1412,6 +1412,23 @@
+ 	}
+ }
+ 
++/* A quarter of a disk, which the window covers except for its edge */
++static struct lab_data_buffer *
++bottom_corner(int radius, float *color, bool left)
++{
++	struct lab_data_buffer *buffer = buffer_create_cairo(radius, radius, 1);
++	cairo_t *cairo = cairo_create(buffer->surface);
++	cairo_move_to(cairo, left ? radius : 0, 0);
++	cairo_arc(cairo, left ? radius : 0, 0, radius,
++		left ? 90 * deg : 0, left ? 180 * deg : 90 * deg);
++	cairo_close_path(cairo);
++	set_cairo_color(cairo, color);
++	cairo_fill(cairo);
++	cairo_surface_flush(buffer->surface);
++	cairo_destroy(cairo);
++	return buffer;
++}
++
+ static void
+ create_corners(struct theme *theme)
+ {
+@@ -1437,6 +1454,12 @@
+ 		theme->window[active].corner_top_left_normal = rounded_rect(&ctx);
+ 		ctx.corner = ROUNDED_CORNER_TOP_RIGHT;
+ 		theme->window[active].corner_top_right_normal = rounded_rect(&ctx);
++
++		int radius = MAX(rc.corner_radius, 1);
++		theme->window[active].corner_bottom_left =
++			bottom_corner(radius, ctx.border_color, true);
++		theme->window[active].corner_bottom_right =
++			bottom_corner(radius, ctx.border_color, false);
+ 	}
+ }
+ 
+@@ -1541,7 +1564,12 @@
+ 			 */
+ 			bool in1 = x < inset && y < inset - titlebar_height;
+ 			bool in2 = x < inset - titlebar_height && y < inset;
+-			if (in1 || in2) {
++			/* A rounded bottom corner leaves its shadow visible */
++			int dx = x - (inset - rc.corner_radius);
++			int dy = y - (inset - rc.corner_radius);
++			bool in_corner = titlebar_height == 0 && dx >= 0 && dy >= 0
++				&& dx * dx + dy * dy >= rc.corner_radius * rc.corner_radius;
++			if ((in1 || in2) && !in_corner) {
+ 				alpha = 0.0;
+ 			}
+ 
+@@ -1874,6 +1902,8 @@
+ 		zdrop(&theme->window[active].titlebar_fill);
+ 		zdrop(&theme->window[active].corner_top_left_normal);
+ 		zdrop(&theme->window[active].corner_top_right_normal);
++		zdrop(&theme->window[active].corner_bottom_left);
++		zdrop(&theme->window[active].corner_bottom_right);
+ 		zdrop(&theme->window[active].shadow_corner_top);
+ 		zdrop(&theme->window[active].shadow_corner_bottom);
+ 		zdrop(&theme->window[active].shadow_edge);
+diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
+--- labwc-0.20.3.orig/src/undora.c
++++ labwc-0.20.3/src/undora.c
+@@ -0,0 +1,1412 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#define _POSIX_C_SOURCE 200809L
++#include "undora.h"
++#include <math.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++#include <wlr/types/wlr_cursor.h>
++#include <wlr/types/wlr_ext_workspace_v1.h>
++#include <wlr/types/wlr_layer_shell_v1.h>
++#include <wlr/types/wlr_output.h>
++#include <wlr/types/wlr_scene.h>
++#include <wlr/types/wlr_xdg_shell.h>
++#include "common/border.h"
++#include "common/macros.h"
++#include "common/mem.h"
++#include "common/spawn.h"
++#include "config/rcxml.h"
++#include "labwc.h"
++#include "layers.h"
++#include "node.h"
++#include "output.h"
++#include "show-desktop.h"
++#include "ssd.h"
++#include "view.h"
++#include "window-rules.h"
++#include "workspaces.h"
++
++/* How long things are on their way, in milliseconds */
++#define GLIDE 190.0
++#define APPEAR 150.0
++#define VANISH 110.0
++/* How far a new window rises, and how far a workspace comes in */
++#define RISE 14.0
++#define SLIDE 60.0
++/* A swipe that is shorter than this was none */
++#define SWIPE 120.0
++
++/* The picture of a window that is gone */
++struct ghost {
++	struct wl_list link;
++	struct wlr_scene_tree *tree;
++	struct wl_listener destroy;
++	int64_t born;
++	int y;
++	float opacity;
++};
++
++static struct wl_list ghosts = { &ghosts, &ghosts };
++static struct wl_event_source *arranging;
++static struct workspace *sliding;
++static int64_t slide_began, last_frame;
++static int slide_from;
++static uint64_t last_place;
++static bool swiping;
++static double swiped_x, swiped_y;
++
++static bool can_be_seen(struct view *view);
++
++static int64_t
++now_ms(void)
++{
++	struct timespec now;
++	clock_gettime(CLOCK_MONOTONIC, &now);
++	return now.tv_sec * 1000LL + now.tv_nsec / 1000000;
++}
++
++/* From 1 to 0: fast at first, slow at the end */
++static double
++rest(int64_t since, double length)
++{
++	double part = CLAMP((now_ms() - since) / length, 0.0, 1.0);
++	return pow(1.0 - part, 3);
++}
++
++void
++undora_wake(void)
++{
++	struct output *output;
++	wl_list_for_each(output, &server.outputs, link) {
++		if (output_is_usable(output)) {
++			wlr_output_schedule_frame(output->wlr_output);
++		}
++	}
++}
++
++/* ---- Movement ---- */
++
++void
++undora_place(struct view *view)
++{
++	struct wlr_scene_node *node = &view->scene_tree->node;
++	int x = view->current.x, y = view->current.y;
++	bool may_move = rc.undora_animations && view->mapped && node->enabled
++		&& view != server.grabbed_view;
++
++	if (!may_move) {
++		view->undora.glides = false;
++		view->undora.moved_at = 0;
++	} else if (view->undora.glides && (node->x != x || node->y != y)) {
++		view->undora.from_x = node->x - x;
++		view->undora.from_y = node->y - y;
++		view->undora.moved_at = now_ms();
++		view->undora.glides = false;
++		undora_wake();
++	}
++	if (view->undora.moved_at) {
++		double part = rest(view->undora.moved_at, GLIDE);
++		x += lround(view->undora.from_x * part);
++		y += lround(view->undora.from_y * part);
++		if (part <= 0) {
++			view->undora.moved_at = 0;
++		}
++	}
++	if (view->undora.shown_at) {
++		double part = rest(view->undora.shown_at, APPEAR);
++		y += lround(RISE * part);
++		if (part <= 0) {
++			view->undora.shown_at = 0;
++		}
++	}
++	wlr_scene_node_set_position(node, x, y);
++}
++
++static bool
++animate_view(struct view *view, double passed)
++{
++	bool more = false;
++	if (view->undora.moved_at || view->undora.shown_at) {
++		undora_place(view);
++		more = view->undora.moved_at || view->undora.shown_at;
++	}
++
++	float wanted = 1;
++	if (view != server.active_view && !view->fullscreen) {
++		wanted = rc.undora_solid / 100.0f;
++	}
++	float *shown = &view->undora.opacity;
++	if (!rc.undora_animations || !view->mapped) {
++		*shown = wanted;
++	} else if (*shown != wanted) {
++		float step = passed / APPEAR;
++		*shown = *shown < wanted ? MIN(*shown + step, wanted)
++			: MAX(*shown - step, wanted);
++		more |= *shown != wanted;
++	}
++	wlr_scene_tree_set_opacity(view->scene_tree, *shown);
++	return more;
++}
++
++static void
++end_slide(void)
++{
++	if (sliding) {
++		wlr_scene_node_set_position(&sliding->tree->node, 0, 0);
++		wlr_scene_tree_set_opacity(sliding->tree, 1);
++		sliding = NULL;
++	}
++}
++
++/*
++ * The large clock of the desktop is below the windows. It goes when one covers
++ * it, or it would shine through those that are not solid.
++ */
++static bool
++animate_clock(struct wlr_scene_node *node, float step)
++{
++	struct node_descriptor *descriptor = node->data;
++	if (!descriptor || descriptor->type != LAB_NODE_LAYER_SURFACE) {
++		return false;
++	}
++	struct lab_layer_surface *layer = descriptor->data;
++	struct wlr_layer_surface_v1 *surface = layer->layer_surface;
++	if (strcmp(surface->namespace, "undora-clock")) {
++		return false;
++	}
++	struct wlr_box box = {
++		.width = surface->surface->current.width,
++		.height = surface->surface->current.height,
++	};
++	wlr_scene_node_coords(node, &box.x, &box.y);
++
++	float wanted = 1;
++	struct view *view;
++	wl_list_for_each(view, &server.views, link) {
++		struct wlr_box both;
++		if (view->mapped && !view->minimized && can_be_seen(view)
++				&& wlr_box_intersection(&both, &box, &view->current)) {
++			wanted = 0;
++			break;
++		}
++	}
++	struct wlr_scene_tree *tree = wlr_scene_tree_from_node(node);
++	float shown = tree->opacity;
++	if (!rc.undora_animations) {
++		shown = wanted;
++	} else if (shown < wanted) {
++		shown = MIN(shown + step, wanted);
++	} else {
++		shown = MAX(shown - step, wanted);
++	}
++	wlr_scene_tree_set_opacity(tree, shown);
++	return shown != wanted;
++}
++
++bool
++undora_animate(void)
++{
++	bool more = false;
++	int64_t now = now_ms();
++	/* After a pause the first step is as long as any other */
++	double passed = MIN(now - last_frame, 34);
++	last_frame = now;
++
++	struct view *view;
++	wl_list_for_each(view, &server.views, link) {
++		more |= animate_view(view, passed);
++	}
++
++	struct output *output;
++	wl_list_for_each(output, &server.outputs, link) {
++		struct wlr_scene_node *node;
++		wl_list_for_each(node, &output->layer_tree[
++				ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM]->children, link) {
++			more |= animate_clock(node, passed / APPEAR);
++		}
++	}
++
++	struct ghost *ghost, *next;
++	wl_list_for_each_safe(ghost, next, &ghosts, link) {
++		double part = 1.0 - CLAMP((now - ghost->born) / VANISH, 0.0, 1.0);
++		if (part <= 0) {
++			wlr_scene_node_destroy(&ghost->tree->node);
++			continue;
++		}
++		wlr_scene_tree_set_opacity(ghost->tree, ghost->opacity * part);
++		wlr_scene_node_set_position(&ghost->tree->node, ghost->tree->node.x,
++			ghost->y + lround(RISE / 2 * (1.0 - part)));
++		more = true;
++	}
++
++	if (sliding) {
++		double part = rest(slide_began, GLIDE);
++		wlr_scene_node_set_position(&sliding->tree->node,
++			lround(slide_from * part), 0);
++		wlr_scene_tree_set_opacity(sliding->tree, 1.0 - part);
++		if (part <= 0) {
++			end_slide();
++		} else {
++			more = true;
++		}
++	}
++	return more;
++}
++
++void
++undora_view_shown(struct view *view)
++{
++	if (rc.undora_animations) {
++		view->undora.shown_at = now_ms();
++		view->undora.opacity = 0;
++		wlr_scene_tree_set_opacity(view->scene_tree, 0);
++		undora_place(view);
++	}
++	undora_wake();
++	undora_arrange_soon();
++}
++
++static bool
++takes_no_input(struct wlr_scene_buffer *buffer, double *x, double *y)
++{
++	return false;
++}
++
++/* Copies what can be seen of a node. The buffers stay as they are now. */
++static void
++copy_node(struct wlr_scene_node *node, struct wlr_scene_tree *parent)
++{
++	struct wlr_scene_node *copy = NULL;
++	if (!node->enabled) {
++		return;
++	}
++	switch (node->type) {
++	case WLR_SCENE_NODE_TREE: {
++		struct wlr_scene_tree *from = wlr_scene_tree_from_node(node);
++		struct wlr_scene_tree *to = wlr_scene_tree_create(parent);
++		if (!to) {
++			return;
++		}
++		struct wlr_scene_node *child;
++		wl_list_for_each(child, &from->children, link) {
++			copy_node(child, to);
++		}
++		wlr_scene_tree_round_bottom(to, from->round_bottom.width,
++			from->round_bottom.height, from->round_bottom.radius);
++		copy = &to->node;
++		break;
++	}
++	case WLR_SCENE_NODE_RECT: {
++		struct wlr_scene_rect *from = wlr_scene_rect_from_node(node);
++		struct wlr_scene_rect *to = wlr_scene_rect_create(parent,
++			from->width, from->height, from->color);
++		copy = to ? &to->node : NULL;
++		break;
++	}
++	case WLR_SCENE_NODE_BUFFER: {
++		struct wlr_scene_buffer *from = wlr_scene_buffer_from_node(node);
++		if (!from->buffer) {
++			return;
++		}
++		struct wlr_scene_buffer *to =
++			wlr_scene_buffer_create(parent, from->buffer);
++		if (!to) {
++			return;
++		}
++		wlr_scene_buffer_set_source_box(to, &from->src_box);
++		wlr_scene_buffer_set_dest_size(to, from->dst_width, from->dst_height);
++		wlr_scene_buffer_set_transform(to, from->transform);
++		wlr_scene_buffer_set_filter_mode(to, from->filter_mode);
++		wlr_scene_buffer_set_opacity(to, from->opacity);
++		to->point_accepts_input = takes_no_input;
++		copy = &to->node;
++		break;
++	}
++	}
++	if (copy) {
++		wlr_scene_node_set_position(copy, node->x, node->y);
++	}
++}
++
++/* Its tree can also go with the workspace in which it is */
++static void
++handle_ghost_destroy(struct wl_listener *listener, void *data)
++{
++	struct ghost *ghost = wl_container_of(listener, ghost, destroy);
++	wl_list_remove(&ghost->destroy.link);
++	wl_list_remove(&ghost->link);
++	free(ghost);
++}
++
++void
++undora_view_hides(struct view *view)
++{
++	struct wlr_scene_node *node = &view->scene_tree->node;
++	int x, y;
++	undora_arrange_soon();
++	if (!rc.undora_animations || !wlr_scene_node_coords(node, &x, &y)) {
++		return;
++	}
++	struct wlr_scene_tree *tree = wlr_scene_tree_create(node->parent);
++	if (!tree) {
++		return;
++	}
++	struct wlr_scene_node *child;
++	wl_list_for_each(child, &view->scene_tree->children, link) {
++		copy_node(child, tree);
++	}
++	wlr_scene_node_place_above(&tree->node, node);
++	wlr_scene_node_set_position(&tree->node, node->x, node->y);
++
++	struct ghost *ghost = znew(*ghost);
++	ghost->tree = tree;
++	ghost->born = now_ms();
++	ghost->y = node->y;
++	ghost->opacity = view->undora.opacity;
++	ghost->destroy.notify = handle_ghost_destroy;
++	wl_signal_add(&tree->node.events.destroy, &ghost->destroy);
++	wl_list_insert(&ghosts, &ghost->link);
++	undora_wake();
++}
++
++void
++undora_workspace_shown(struct workspace *old, struct workspace *now)
++{
++	end_slide();
++	undora_arrange_soon();
++	if (!rc.undora_animations) {
++		return;
++	}
++	slide_from = SLIDE;
++	struct workspace *workspace;
++	wl_list_for_each(workspace, &server.workspaces.all, link) {
++		if (workspace == old) {
++			break;
++		} else if (workspace == now) {
++			slide_from = -SLIDE;
++			break;
++		}
++	}
++	sliding = now;
++	slide_began = now_ms();
++	wlr_scene_tree_set_opacity(now->tree, 0);
++	undora_wake();
++}
++
++/* ---- Workspaces of every screen ---- */
++
++/* A workspace of a screen, for the programs that show them */
++struct space {
++	struct wl_list link;
++	struct workspace *workspace;
++	struct wlr_ext_workspace_handle_v1 *handle;
++};
++
++/* What a screen showed that is gone now */
++struct memory {
++	struct wl_list link;
++	char *name;
++	struct workspace *workspace;
++};
++
++static struct wl_list memories = { &memories, &memories };
++
++static struct workspace *
++first_workspace(void)
++{
++	struct workspace *workspace =
++		wl_container_of(server.workspaces.all.next, workspace, link);
++	return workspace;
++}
++
++static struct workspace *
++shown_on(struct output *output)
++{
++	if (!rc.undora_screens || !output) {
++		return server.workspaces.current;
++	}
++	if (!output->undora_workspace) {
++		output->undora_workspace = first_workspace();
++		struct memory *memory, *next;
++		wl_list_for_each_safe(memory, next, &memories, link) {
++			if (!strcmp(memory->name, output->wlr_output->name)) {
++				output->undora_workspace = memory->workspace;
++				wl_list_remove(&memory->link);
++				free(memory->name);
++				free(memory);
++			}
++		}
++	}
++	return output->undora_workspace;
++}
++
++bool
++undora_is_shown(struct view *view)
++{
++	return !rc.undora_screens || view->visible_on_all_workspaces
++		|| view->workspace == shown_on(view->output);
++}
++
++/* For what works with windows of the current workspace */
++static bool
++can_be_seen(struct view *view)
++{
++	return rc.undora_screens ? undora_is_shown(view)
++		: view->workspace == server.workspaces.current;
++}
++
++struct workspace *
++undora_workspace_of(struct view *view)
++{
++	return shown_on(view ? view->output : NULL);
++}
++
++bool
++undora_has_osd(struct output *output)
++{
++	return !rc.undora_screens || output == output_nearest_to_cursor();
++}
++
++static void
++forget_spaces(struct output *output)
++{
++	if (!output->undora_group) {
++		return;
++	}
++	struct space *space, *next;
++	wl_list_for_each_safe(space, next, &output->undora_spaces, link) {
++		wlr_ext_workspace_handle_v1_destroy(space->handle);
++		wl_list_remove(&space->link);
++		free(space);
++	}
++	wlr_ext_workspace_group_handle_v1_destroy(output->undora_group);
++	output->undora_group = NULL;
++}
++
++/* Tells programs about the workspaces of the screens that are new */
++static void
++tell_spaces(void)
++{
++	struct output *output;
++	wl_list_for_each(output, &server.outputs, link) {
++		if (output->undora_group || !output_is_usable(output)) {
++			continue;
++		}
++		output->undora_group = wlr_ext_workspace_group_handle_v1_create(
++			server.workspaces.ext_manager, /* caps */ 0);
++		wlr_ext_workspace_group_handle_v1_output_enter(
++			output->undora_group, output->wlr_output);
++		wl_list_init(&output->undora_spaces);
++		struct workspace *workspace;
++		wl_list_for_each(workspace, &server.workspaces.all, link) {
++			struct space *space = znew(*space);
++			space->workspace = workspace;
++			space->handle = wlr_ext_workspace_handle_v1_create(
++				server.workspaces.ext_manager, /* id */ NULL,
++				EXT_WORKSPACE_HANDLE_V1_WORKSPACE_CAPABILITIES_ACTIVATE);
++			wlr_ext_workspace_handle_v1_set_group(space->handle,
++				output->undora_group);
++			wlr_ext_workspace_handle_v1_set_name(space->handle,
++				workspace->name);
++			wlr_ext_workspace_handle_v1_set_active(space->handle,
++				workspace == shown_on(output));
++			wl_list_insert(output->undora_spaces.prev, &space->link);
++		}
++	}
++}
++
++/* Another screen has the pointer, or it shows another workspace */
++static void
++set_current(struct output *output)
++{
++	struct workspace *now = shown_on(output);
++	if (now != server.workspaces.current) {
++		wlr_ext_workspace_handle_v1_set_active(
++			server.workspaces.current->ext_workspace, false);
++		wlr_ext_workspace_handle_v1_set_active(now->ext_workspace, true);
++		server.workspaces.current = now;
++	}
++	server.workspaces.last = output->undora_last ? output->undora_last : now;
++}
++
++void
++undora_pointer_moved(void)
++{
++	static struct output *before;
++	struct output *output = output_nearest_to_cursor();
++	if (output) {
++		struct wlr_cursor *cursor = server.seat.cursor;
++		struct wlr_box box;
++		wlr_output_layout_get_box(server.output_layout,
++			output->wlr_output, &box);
++		output->undora_x = cursor->x - box.x;
++		output->undora_y = cursor->y - box.y;
++		output->undora_been = true;
++	}
++	if (output && (output != before
++			|| shown_on(output) != server.workspaces.current)) {
++		before = output;
++		if (rc.undora_screens) {
++			set_current(output);
++		}
++		/* So a program that a key starts can open on this screen */
++		setenv("UNDORA_SCREEN", output->wlr_output->name, 1);
++	}
++}
++
++static void
++switch_on(struct output *output, struct workspace *target, bool update_focus)
++{
++	struct workspace *before = shown_on(output);
++	if (target == before) {
++		return;
++	}
++	output->undora_last = before;
++	output->undora_workspace = target;
++	bool has_pointer = output == output_nearest_to_cursor();
++	if (has_pointer) {
++		set_current(output);
++	}
++	struct space *space;
++	if (output->undora_group) {
++		wl_list_for_each(space, &output->undora_spaces, link) {
++			wlr_ext_workspace_handle_v1_set_active(space->handle,
++				space->workspace == target);
++		}
++	}
++
++	struct view *view, *topmost = NULL;
++	wl_list_for_each_reverse(view, &server.views, link) {
++		if (view->output == output && (view->visible_on_all_workspaces
++				|| view == server.grabbed_view)) {
++			view_move_to_workspace(view, target);
++		}
++	}
++	wl_list_for_each(view, &server.views, link) {
++		if (view->output != output) {
++			continue;
++		}
++		view_update_visibility(view);
++		if (!topmost && view->mapped && !view->minimized
++				&& undora_is_shown(view) && view_is_focusable(view)) {
++			topmost = view;
++		}
++	}
++	if (update_focus) {
++		struct view *active = server.active_view;
++		if (topmost) {
++			desktop_focus_view(topmost, /* raise */ true);
++		} else if (!active || !undora_is_shown(active)) {
++			seat_focus_surface(&server.seat, NULL);
++		}
++	}
++	undora_arrange_soon();
++	cursor_update_focus();
++	desktop_update_top_layer_visibility();
++	show_desktop_reset();
++}
++
++bool
++undora_switch(struct workspace *target, bool update_focus)
++{
++	struct output *output = output_nearest_to_cursor();
++	if (!rc.undora_screens || !output) {
++		return false;
++	}
++	switch_on(output, target, update_focus);
++	return true;
++}
++
++bool
++undora_activate(struct wlr_ext_workspace_handle_v1 *handle)
++{
++	struct output *output;
++	wl_list_for_each(output, &server.outputs, link) {
++		struct space *space;
++		if (!output->undora_group) {
++			continue;
++		}
++		wl_list_for_each(space, &output->undora_spaces, link) {
++			if (space->handle == handle) {
++				switch_on(output, space->workspace,
++					/* update_focus */ true);
++				return true;
++			}
++		}
++	}
++	return false;
++}
++
++void
++undora_reveal(struct view *view)
++{
++	if (rc.undora_screens && view->output) {
++		switch_on(view->output, view->workspace, /* update_focus */ false);
++	} else {
++		workspaces_switch_to(view->workspace, /* update_focus */ false);
++	}
++}
++
++void
++undora_join_output(struct view *view)
++{
++	if (rc.undora_screens && view->workspace && view->output) {
++		view_move_to_workspace(view, shown_on(view->output));
++	}
++}
++
++void
++undora_output_changed(struct view *view)
++{
++	undora_arrange_soon();
++	/* One that is not seen keeps its place among the workspaces */
++	if (!view->mapped || view->scene_tree->node.enabled) {
++		undora_join_output(view);
++	} else {
++		view_update_visibility(view);
++	}
++}
++
++void
++undora_output_gone(struct view *view)
++{
++	view->undora.left = view->workspace;
++}
++
++void
++undora_output_back(struct view *view, struct output *output)
++{
++	if (rc.undora_screens && view->output != output && view->undora.left) {
++		view->output = output;
++		view_move_to_workspace(view, view->undora.left);
++		view_update_visibility(view);
++	} else if (view->output != output) {
++		view->output = output;
++		undora_output_changed(view);
++	}
++	view->undora.left = NULL;
++}
++
++static struct output *stage, *frozen;
++
++void
++undora_forget_output(struct output *output)
++{
++	struct output *left;
++	int count = 0;
++	wl_list_for_each(left, &server.outputs, link) {
++		count += left != output && output_is_usable(left);
++	}
++	/* Without another screen, nobody could use the computer */
++	if (stage && (output == stage || count < 2)) {
++		undora_leave_stage();
++	}
++	forget_spaces(output);
++	if (output->undora_workspace) {
++		struct memory *memory = znew(*memory);
++		memory->name = xstrdup(output->wlr_output->name);
++		memory->workspace = output->undora_workspace;
++		wl_list_insert(&memories, &memory->link);
++	}
++}
++
++void
++undora_workspace_goes(struct workspace *workspace)
++{
++	struct workspace *first = first_workspace();
++	struct output *output;
++	wl_list_for_each(output, &server.outputs, link) {
++		if (output->undora_workspace == workspace) {
++			output->undora_workspace = first;
++		}
++		if (output->undora_last == workspace) {
++			output->undora_last = NULL;
++		}
++	}
++	if (rc.undora_screens && server.workspaces.current == workspace) {
++		server.workspaces.current = first;
++	}
++	struct view *view;
++	wl_list_for_each(view, &server.views, link) {
++		if (view->undora.left == workspace) {
++			view->undora.left = NULL;
++		}
++	}
++	struct memory *memory;
++	wl_list_for_each(memory, &memories, link) {
++		if (memory->workspace == workspace) {
++			memory->workspace = first;
++		}
++	}
++}
++
++/* The settings may have changed how many there are, and whose they are */
++void
++undora_workspaces_changed(void)
++{
++	struct output *output;
++	wl_list_for_each(output, &server.outputs, link) {
++		forget_spaces(output);
++		if (!rc.undora_screens) {
++			output->undora_workspace = NULL;
++			output->undora_last = NULL;
++		} else if (!output->undora_workspace) {
++			output->undora_workspace = server.workspaces.current;
++		}
++	}
++	struct workspace *workspace;
++	wl_list_for_each(workspace, &server.workspaces.all, link) {
++		/* On its own, a window decides whether it is seen */
++		wlr_scene_node_set_enabled(&workspace->tree->node, rc.undora_screens
++			|| workspace == server.workspaces.current);
++		wlr_ext_workspace_handle_v1_set_hidden(workspace->ext_workspace,
++			rc.undora_screens);
++	}
++	struct view *view;
++	wl_list_for_each(view, &server.views, link) {
++		view_update_visibility(view);
++	}
++	undora_arrange_soon();
++}
++
++/* The same place on another screen */
++static struct wlr_box
++carry(struct wlr_box box, struct output *from, struct output *to)
++{
++	struct wlr_box a = output_usable_area_in_layout_coords(from);
++	struct wlr_box b = output_usable_area_in_layout_coords(to);
++	double x = 0, y = 0;
++	if (a.width > box.width) {
++		x = CLAMP((box.x - a.x) / (double)(a.width - box.width), 0.0, 1.0);
++	}
++	if (a.height > box.height) {
++		y = CLAMP((box.y - a.y) / (double)(a.height - box.height), 0.0, 1.0);
++	}
++	box.width = MIN(box.width, b.width);
++	box.height = MIN(box.height, b.height);
++	box.x = b.x + lround(x * (b.width - box.width));
++	box.y = b.y + lround(y * (b.height - box.height));
++	return box;
++}
++
++static struct output *
++next_screen(struct output *output)
++{
++	struct wl_list *link = output->link.next;
++	while (link != &output->link) {
++		if (link != &server.outputs) {
++			struct output *next = wl_container_of(link, next, link);
++			if (output_is_usable(next)) {
++				return next;
++			}
++		}
++		link = link->next;
++	}
++	return NULL;
++}
++
++static void
++bring(struct view *view, struct output *output)
++{
++	if (view->output == output || !output_is_usable(view->output)) {
++		return;
++	}
++	if (view_is_floating(view)) {
++		struct wlr_box box = carry(view->pending, view->output, output);
++		view_set_output(view, output);
++		view->undora.glides = true;
++		view_move_resize(view, box);
++	} else {
++		view_move_to_output(view, output);
++	}
++}
++
++void
++undora_to_next_screen(struct view *view)
++{
++	struct output *next = output_is_usable(view->output)
++		? next_screen(view->output) : NULL;
++	if (next) {
++		bring(view, next);
++		desktop_focus_view(view, /* raise */ true);
++	}
++}
++
++void
++undora_swap_screens(void)
++{
++	struct output *one = output_nearest_to_cursor();
++	struct output *other = one ? next_screen(one) : NULL;
++	if (!other) {
++		return;
++	}
++	int count = 0;
++	struct view *view;
++	struct view **views = znew_n(*views, wl_list_length(&server.views) + 1);
++	wl_list_for_each(view, &server.views, link) {
++		if (view->mapped && !view->minimized && can_be_seen(view)
++				&& view_is_focusable(view)
++				&& (view->output == one || view->output == other)) {
++			views[count++] = view;
++		}
++	}
++	for (int i = 0; i < count; i++) {
++		bring(views[i], views[i]->output == one ? other : one);
++	}
++	free(views);
++	undora_arrange_soon();
++}
++
++void
++undora_go_to_next_screen(void)
++{
++	struct output *output = output_nearest_to_cursor();
++	struct output *next = output ? next_screen(output) : NULL;
++	if (!next || server.input_mode != LAB_INPUT_STATE_PASSTHROUGH) {
++		return;
++	}
++	struct wlr_box box;
++	wlr_output_layout_get_box(server.output_layout, next->wlr_output, &box);
++	/* Where it was the last time, or the middle */
++	double x = next->undora_been ? next->undora_x : box.width / 2.0;
++	double y = next->undora_been ? next->undora_y : box.height / 2.0;
++	wlr_cursor_warp(server.seat.cursor, NULL,
++		box.x + CLAMP(x, 0, box.width - 1), box.y + CLAMP(y, 0, box.height - 1));
++	undora_pointer_moved();
++
++	struct view *view, *topmost = NULL;
++	wl_list_for_each(view, &server.views, link) {
++		if (view->output == next && view->mapped && !view->minimized
++				&& can_be_seen(view) && view_is_focusable(view)) {
++			topmost = view;
++			break;
++		}
++	}
++	if (topmost) {
++		desktop_focus_view(topmost, /* raise */ false);
++	} else {
++		seat_focus_surface(&server.seat, NULL);
++	}
++	cursor_update_focus();
++}
++
++/* ---- The stage ---- */
++
++/* The picture without the pointer is still to be shown */
++static bool freezes;
++
++static void
++tell_desktop(void)
++{
++	char command[256];
++	snprintf(command, sizeof(command), "undora-desktop stage '%s' %s",
++		stage ? stage->wlr_output->name : "", frozen ? "frozen" : "live");
++	spawn_async_no_shell(command);
++}
++
++static void
++thaw(void)
++{
++	if (frozen) {
++		wlr_output_lock_software_cursors(frozen->wlr_output, false);
++		if (output_is_usable(frozen)) {
++			wlr_output_schedule_frame(frozen->wlr_output);
++		}
++		frozen = NULL;
++	}
++}
++
++void
++undora_leave_stage(void)
++{
++	thaw();
++	stage = NULL;
++	tell_desktop();
++}
++
++void
++undora_toggle_stage(void)
++{
++	struct output *output = output_nearest_to_cursor();
++	if (stage) {
++		undora_leave_stage();
++	} else if (output && next_screen(output)) {
++		stage = output;
++		undora_go_to_next_screen();
++		tell_desktop();
++	}
++}
++
++void
++undora_toggle_frozen(void)
++{
++	if (frozen) {
++		thaw();
++		tell_desktop();
++		return;
++	}
++	if (!stage) {
++		undora_toggle_stage();
++	}
++	if (stage) {
++		if (output_nearest_to_cursor() == stage) {
++			undora_go_to_next_screen();
++		}
++		frozen = stage;
++		freezes = true;
++		wlr_output_lock_software_cursors(frozen->wlr_output, true);
++		wlr_output_schedule_frame(frozen->wlr_output);
++		tell_desktop();
++	}
++}
++
++bool
++undora_is_frozen(struct output *output)
++{
++	return output == frozen && !freezes;
++}
++
++void
++undora_picture_shown(struct output *output)
++{
++	if (output == frozen) {
++		freezes = false;
++	}
++}
++
++/* ---- Windows that arrange themselves ---- */
++
++static bool
++can_be_arranged(struct view *view)
++{
++	if (!view->mapped || view->minimized || view->shaded
++			|| view->undora.loose || view->undora.stashed
++			|| view->visible_on_all_workspaces
++			|| view->layer != VIEW_LAYER_NORMAL
++			|| !view_is_floating(view) || !view_is_focusable(view)
++			|| view_has_strut_partial(view)
++			|| !output_is_usable(view->output)) {
++		return false;
++	}
++	/* A dialog belongs to its window */
++	struct view *parent = view->impl->get_parent(view);
++	if (parent && parent != view) {
++		return false;
++	}
++	if (window_rules_get_property(view, "fixedPosition") == LAB_PROP_TRUE) {
++		return false;
++	}
++	if (view->type == LAB_XDG_SHELL_VIEW) {
++		struct xdg_toplevel_view *xdg = wl_container_of(view, xdg, base);
++		struct wlr_xdg_toplevel_state *state =
++			&xdg->xdg_surface->toplevel->current;
++		if (state->max_width > 0 && state->max_width == state->min_width
++				&& state->max_height == state->min_height) {
++			return false;
++		}
++	}
++	return true;
++}
++
++static int
++compare_places(const void *left, const void *right)
++{
++	uint64_t a = (*(struct view *const *)left)->undora.place;
++	uint64_t b = (*(struct view *const *)right)->undora.place;
++	return (a > b) - (a < b);
++}
++
++static struct wlr_box
++free_room(struct output *output)
++{
++	struct wlr_box room = output_usable_area_in_layout_coords(output);
++	room.x += rc.gap;
++	room.y += rc.gap;
++	room.width -= 2 * rc.gap;
++	room.height -= 2 * rc.gap;
++	return room;
++}
++
++/* Cuts the first part off the room, which keeps the rest */
++static struct wlr_box
++cut(struct wlr_box *room, bool side_by_side, double part)
++{
++	struct wlr_box first = *room;
++	if (side_by_side) {
++		first.width = lround((room->width - rc.gap) * part);
++		room->x += first.width + rc.gap;
++		room->width -= first.width + rc.gap;
++	} else {
++		first.height = lround((room->height - rc.gap) * part);
++		room->y += first.height + rc.gap;
++		room->height -= first.height + rc.gap;
++	}
++	return first;
++}
++
++static void
++put(struct view *view, struct wlr_box tile)
++{
++	if (!view->undora.arranged) {
++		view->undora.arranged = true;
++		view->undora.before = view->pending;
++	}
++	view->undora.tile = tile;
++	/* It lies in the hand of the person */
++	if (view == server.grabbed_view) {
++		return;
++	}
++	struct border margin = ssd_get_margin(view->ssd);
++	struct wlr_box box = {
++		.x = tile.x + margin.left,
++		.y = tile.y + margin.top,
++		.width = MAX(tile.width - margin.left - margin.right, 1),
++		.height = MAX(tile.height - margin.top - margin.bottom, 1),
++	};
++	/* One that cannot be so small covers others rather than leave the screen */
++	struct wlr_box room = free_room(view->output);
++	view_adjust_size(view, &box.width, &box.height);
++	box.x = MAX(MIN(box.x, room.x + room.width - margin.right - box.width),
++		room.x + margin.left);
++	box.y = MAX(MIN(box.y, room.y + room.height - margin.bottom - box.height),
++		room.y + margin.top);
++	if (!wlr_box_equal(&box, &view->pending)) {
++		view->undora.glides = true;
++		view_move_resize(view, box);
++	}
++}
++
++static double
++first_part(struct workspace *workspace)
++{
++	return workspace->undora_part > 0 ? workspace->undora_part : 0.5;
++}
++
++static void
++arrange(struct output *output, struct workspace *workspace)
++{
++	int count = 0;
++	struct view *view;
++	struct view **views = znew_n(*views, wl_list_length(&server.views) + 1);
++	wl_list_for_each(view, &server.views, link) {
++		if (view->output == output && view->workspace == workspace
++				&& can_be_arranged(view)) {
++			if (!view->undora.place) {
++				view->undora.place = ++last_place;
++			}
++			views[count++] = view;
++		}
++	}
++	qsort(views, count, sizeof(*views), compare_places);
++
++	struct wlr_box room = free_room(output);
++	for (int i = 0; i < count && room.width > 0 && room.height > 0; i++) {
++		if (i == count - 1) {
++			put(views[i], room);
++		} else if (i == 0) {
++			bool wide = room.width > room.height;
++			put(views[i], cut(&room, wide, first_part(workspace)));
++		} else if (rc.undora_tiling == UNDORA_TILING_MAIN) {
++			struct wlr_box all = free_room(output);
++			bool wide = all.width > all.height;
++			put(views[i], cut(&room, !wide, 1.0 / (count - i)));
++		} else {
++			put(views[i], cut(&room, room.width > room.height, 0.5));
++		}
++	}
++	free(views);
++}
++
++static void
++handle_arrange(void *data)
++{
++	arranging = NULL;
++	if (rc.undora_screens) {
++		tell_spaces();
++		undora_pointer_moved();
++	}
++	struct view *view;
++	wl_list_for_each(view, &server.views, link) {
++		bool ends = rc.undora_tiling == UNDORA_TILING_NONE
++			|| view->undora.loose || view->undora.stashed;
++		if (view->undora.arranged && ends) {
++			/* Back to where the person had it */
++			view->undora.arranged = false;
++			if (view->mapped && view_is_floating(view)
++					&& view != server.grabbed_view
++					&& !wlr_box_empty(&view->undora.before)) {
++				struct wlr_box box = view->undora.before;
++				struct output *from = output_nearest_to(
++					box.x + box.width / 2, box.y + box.height / 2);
++				if (from != view->output && output_is_usable(from)
++						&& output_is_usable(view->output)) {
++					box = carry(box, from, view->output);
++				}
++				view->undora.glides = true;
++				view_move_resize(view, box);
++			}
++		}
++	}
++	if (rc.undora_tiling == UNDORA_TILING_NONE) {
++		return;
++	}
++	struct output *output;
++	wl_list_for_each(output, &server.outputs, link) {
++		if (!output_is_usable(output)) {
++			continue;
++		}
++		struct workspace *workspace;
++		wl_list_for_each(workspace, &server.workspaces.all, link) {
++			arrange(output, workspace);
++		}
++	}
++}
++
++void
++undora_arrange_soon(void)
++{
++	if (!arranging) {
++		arranging = wl_event_loop_add_idle(server.wl_event_loop,
++			handle_arrange, NULL);
++	}
++}
++
++static bool
++is_arranged(struct view *view)
++{
++	return rc.undora_tiling != UNDORA_TILING_NONE && view->undora.arranged
++		&& can_be_arranged(view);
++}
++
++static void
++swap_places(struct view *view, struct view *other)
++{
++	uint64_t place = view->undora.place;
++	view->undora.place = other->undora.place;
++	other->undora.place = place;
++	undora_arrange_soon();
++}
++
++bool
++undora_dropped(struct view *view)
++{
++	if (!is_arranged(view)) {
++		return false;
++	}
++	struct wlr_cursor *cursor = server.seat.cursor;
++	struct view *other;
++	wl_list_for_each(other, &server.views, link) {
++		if (other != view && can_be_seen(other)
++				&& is_arranged(other)
++				&& wlr_box_contains_point(&other->undora.tile,
++					cursor->x, cursor->y)) {
++			swap_places(view, other);
++			break;
++		}
++	}
++	undora_arrange_soon();
++	return true;
++}
++
++void
++undora_resized(struct view *view)
++{
++	if (!is_arranged(view)) {
++		return;
++	}
++	undora_arrange_soon();
++	/* Only the border between the first window and the others can move */
++	struct wlr_box room = free_room(view->output);
++	struct wlr_box rest_of_it = room;
++	struct wlr_box tile = view->undora.tile;
++	bool wide = room.width > room.height;
++	struct wlr_box first = cut(&rest_of_it, wide, first_part(view->workspace));
++	struct border margin = ssd_get_margin(view->ssd);
++	double part = 0;
++	if (wide && room.width > rc.gap) {
++		if (tile.x == room.x && tile.width == first.width
++				&& (server.resize_edges & LAB_EDGE_RIGHT)) {
++			part = view->pending.x + view->pending.width
++				+ margin.right - room.x;
++		} else if (tile.x == rest_of_it.x
++				&& (server.resize_edges & LAB_EDGE_LEFT)) {
++			part = view->pending.x - margin.left - rc.gap - room.x;
++		}
++		part /= room.width - rc.gap;
++	} else if (!wide && room.height > rc.gap) {
++		if (tile.y == room.y && tile.height == first.height
++				&& (server.resize_edges & LAB_EDGE_BOTTOM)) {
++			part = view->pending.y + view->pending.height
++				+ margin.bottom - room.y;
++		} else if (tile.y == rest_of_it.y
++				&& (server.resize_edges & LAB_EDGE_TOP)) {
++			part = view->pending.y - margin.top - rc.gap - room.y;
++		}
++		part /= room.height - rc.gap;
++	}
++	if (part != 0) {
++		view->workspace->undora_part = CLAMP(part, 0.2, 0.8);
++	}
++}
++
++/* The next window in this direction, of those that can be seen */
++static struct view *
++neighbor(struct view *view, enum lab_edge edge, bool only_arranged)
++{
++	struct view *best = NULL, *other;
++	double least = 0;
++	double x = view->pending.x + view->pending.width / 2.0;
++	double y = view->pending.y + view->pending.height / 2.0;
++	wl_list_for_each(other, &server.views, link) {
++		if (other == view || !other->mapped || other->minimized
++				|| !can_be_seen(other)
++				|| !view_is_focusable(other)
++				|| (only_arranged && !is_arranged(other))) {
++			continue;
++		}
++		double dx = other->pending.x + other->pending.width / 2.0 - x;
++		double dy = other->pending.y + other->pending.height / 2.0 - y;
++		double ahead, aside;
++		switch (edge) {
++		case LAB_EDGE_LEFT: ahead = -dx; aside = dy; break;
++		case LAB_EDGE_RIGHT: ahead = dx; aside = dy; break;
++		case LAB_EDGE_TOP: ahead = -dy; aside = dx; break;
++		case LAB_EDGE_BOTTOM: ahead = dy; aside = dx; break;
++		default: return NULL;
++		}
++		double distance = ahead + 2 * fabs(aside);
++		if (ahead > 1 && (!best || distance < least)) {
++			best = other;
++			least = distance;
++		}
++	}
++	return best;
++}
++
++bool
++undora_swap(struct view *view, enum lab_edge edge)
++{
++	if (!is_arranged(view)) {
++		return false;
++	}
++	struct view *other = neighbor(view, edge, /* only_arranged */ true);
++	if (other) {
++		swap_places(view, other);
++	}
++	return true;
++}
++
++void
++undora_focus(struct view *view, enum lab_edge edge)
++{
++	struct view *other = neighbor(view, edge, /* only_arranged */ false);
++	if (other) {
++		desktop_focus_view(other, /* raise */ true);
++	}
++}
++
++void
++undora_toggle_loose(struct view *view)
++{
++	if (rc.undora_tiling != UNDORA_TILING_NONE) {
++		view->undora.loose = !view->undora.loose;
++		undora_arrange_soon();
++	}
++}
++
++/* ---- The stash ---- */
++
++void
++undora_put_in_stash(struct view *view)
++{
++	struct view *parent;
++	while ((parent = view->impl->get_parent(view)) && parent != view) {
++		view = parent;
++	}
++	view->undora.stashed = !view->undora.stashed;
++	if (view->undora.stashed) {
++		view_minimize(view, true);
++	}
++	undora_arrange_soon();
++}
++
++void
++undora_show_stash(void)
++{
++	struct output *output = output_nearest_to_cursor();
++	bool is_shown = false;
++	int count = 0;
++	struct view *view;
++	struct view **views = znew_n(*views, wl_list_length(&server.views) + 1);
++	/* The list changes its order when a window comes to the front */
++	wl_list_for_each_reverse(view, &server.views, link) {
++		if (view->mapped && view->undora.stashed) {
++			views[count++] = view;
++			is_shown |= !view->minimized && can_be_seen(view)
++				&& (!rc.undora_screens || view->output == output);
++		}
++	}
++	for (int i = 0; i < count; i++) {
++		if (!is_shown) {
++			if (rc.undora_screens && output) {
++				bring(views[i], output);
++			}
++			view_move_to_workspace(views[i], server.workspaces.current);
++		}
++		if (views[i]->minimized != is_shown) {
++			view_minimize(views[i], is_shown);
++		} else if (!is_shown) {
++			desktop_focus_view(views[i], /* raise */ true);
++		}
++	}
++	free(views);
++}
++
++/* ---- Gestures ---- */
++
++bool
++undora_swipe_begin(uint32_t fingers)
++{
++	swiping = rc.undora_swipe && fingers == 3;
++	swiped_x = swiped_y = 0;
++	return swiping;
++}
++
++bool
++undora_swipe_update(double dx, double dy)
++{
++	swiped_x += dx;
++	swiped_y += dy;
++	return swiping;
++}
++
++bool
++undora_swipe_end(bool cancelled)
++{
++	if (!swiping) {
++		return false;
++	}
++	swiping = false;
++	if (cancelled || server.input_mode != LAB_INPUT_STATE_PASSTHROUGH) {
++		return true;
++	}
++	if (fabs(swiped_x) > fabs(swiped_y) && fabs(swiped_x) > SWIPE) {
++		struct workspace *next = workspaces_find(server.workspaces.current,
++			swiped_x < 0 ? "right" : "left", /* wrap */ false);
++		if (next) {
++			workspaces_switch_to(next, /* update_focus */ true);
++		}
++	} else if (swiped_y < -SWIPE) {
++		spawn_async_no_shell("undora-desktop overview");
++	}
++	return true;
++}
++
++void
++undora_reconfigure(void)
++{
++	end_slide();
++	undora_arrange_soon();
++	undora_wake();
++}
+diff labwc-0.20.3.orig/src/view.c labwc-0.20.3/src/view.c
+--- labwc-0.20.3.orig/src/view.c
++++ labwc-0.20.3/src/view.c
+@@ -30,6 +30,7 @@
+ #include "snap.h"
+ #include "ssd.h"
+ #include "theme.h"
++#include "undora.h"
+ #include "window-rules.h"
+ #include "wlr/util/log.h"
+ #include "workspaces.h"
+@@ -270,7 +271,8 @@
+ 		return false;
+ 	}
+ 	if (criteria & LAB_VIEW_CRITERIA_CURRENT_WORKSPACE) {
+-		if (view->workspace != server.workspaces.current) {
++		if (rc.undora_screens ? !undora_is_shown(view)
++				: view->workspace != server.workspaces.current) {
+ 			return false;
+ 		}
+ 	}
+@@ -453,6 +455,7 @@
+ 
+ 	if (output && output != view->output) {
+ 		view->output = output;
++		undora_output_changed(view);
+ 		return true;
+ 	}
+ 
+@@ -469,6 +472,7 @@
+ 	}
+ 
+ 	wl_signal_emit_mutable(&view->events.activated, &activated);
++	undora_wake();
+ 
+ 	if (rc.kb_layout_per_window) {
+ 		if (!activated) {
+@@ -491,7 +495,10 @@
+ 		wlr_log(WLR_ERROR, "invalid output set for view");
+ 		return;
+ 	}
+-	view->output = output;
++	if (view->output != output) {
++		view->output = output;
++		undora_output_changed(view);
++	}
+ 	/* Show fullscreen views above top-layer */
+ 	if (view->fullscreen) {
+ 		desktop_update_top_layer_visibility();
+@@ -551,8 +558,7 @@
+ view_moved(struct view *view)
+ {
+ 	assert(view);
+-	wlr_scene_node_set_position(&view->scene_tree->node,
+-		view->current.x, view->current.y);
++	undora_place(view);
+ 	/*
+ 	 * Only floating views change output when moved. Non-floating
+ 	 * views (maximized/tiled/fullscreen) are tied to a particular
+@@ -1592,6 +1598,10 @@
+ 		view->workspace = workspace;
+ 		wlr_scene_node_reparent(&view->scene_tree->node,
+ 			workspace->view_trees[view->layer]);
++		undora_arrange_soon();
++		if (rc.undora_screens) {
++			view_update_visibility(view);
++		}
+ 	}
+ }
+ 
+@@ -1775,7 +1785,7 @@
+ 		new_geo = view->last_placement.relative_geo;
+ 		new_geo.x += output->scene_output->x;
+ 		new_geo.y += output->scene_output->y;
+-		view->output = output;
++		undora_output_back(view, output);
+ 	} else {
+ 		/*
+ 		 * Otherwise, evacuate the view to another output. Use the last
+@@ -1815,6 +1825,7 @@
+ view_on_output_destroy(struct view *view)
+ {
+ 	assert(view);
++	undora_output_gone(view);
+ 	view->output = NULL;
+ }
+ 
+@@ -2374,12 +2385,18 @@
+ void
+ view_update_visibility(struct view *view)
+ {
+-	bool visible = view->mapped && !view->minimized;
++	bool visible = view->mapped && !view->minimized && undora_is_shown(view);
+ 	if (visible == view->scene_tree->node.enabled) {
+ 		return;
+ 	}
+ 
++	if (!visible) {
++		undora_view_hides(view);
++	}
+ 	wlr_scene_node_set_enabled(&view->scene_tree->node, visible);
++	if (visible) {
++		undora_view_shown(view);
++	}
+ 
+ 	/*
+ 	 * Show top layer when a fullscreen view is hidden.
+diff labwc-0.20.3.orig/src/view-impl-common.c labwc-0.20.3/src/view-impl-common.c
+--- labwc-0.20.3.orig/src/view-impl-common.c
++++ labwc-0.20.3/src/view-impl-common.c
+@@ -3,12 +3,16 @@
+ #include "view-impl-common.h"
+ #include "foreign-toplevel/foreign.h"
+ #include "labwc.h"
++#include "undora.h"
+ #include "view.h"
+ #include "window-rules.h"
+ 
+ void
+ view_impl_map(struct view *view)
+ {
++	if (!view->been_mapped) {
++		undora_join_output(view);
++	}
+ 	view_update_visibility(view);
+ 
+ 	/* Leave minimized, if minimized before map */
+diff labwc-0.20.3.orig/src/workspaces.c labwc-0.20.3/src/workspaces.c
+--- labwc-0.20.3.orig/src/workspaces.c
++++ labwc-0.20.3/src/workspaces.c
+@@ -24,6 +24,7 @@
+ #include "show-desktop.h"
+ #include "theme.h"
+ #include "view.h"
++#include "undora.h"
+ 
+ #define EXT_WORKSPACES_VERSION 1
+ 
+@@ -217,6 +218,9 @@
+ 	struct wlr_ext_workspace_v1_request *req;
+ 	wl_list_for_each(req, event->requests, link) {
+ 		if (req->type == WLR_EXT_WORKSPACE_V1_REQUEST_ACTIVATE) {
++			if (undora_activate(req->activate.workspace)) {
++				continue;
++			}
+ 			struct workspace *workspace = req->activate.workspace->data;
+ 			workspaces_switch_to(workspace, /* update_focus */ true);
+ 			wlr_log(WLR_INFO, "activating workspace %s", workspace->name);
+@@ -366,7 +370,8 @@
+ 	_osd_update();
+ 	struct output *output;
+ 	wl_list_for_each(output, &server.outputs, link) {
+-		if (output_is_usable(output) && output->workspace_osd) {
++		if (output_is_usable(output) && output->workspace_osd
++				&& undora_has_osd(output)) {
+ 			wlr_scene_node_set_enabled(&output->workspace_osd->node, true);
+ 		}
+ 	}
+@@ -435,6 +440,13 @@
+ workspaces_switch_to(struct workspace *target, bool update_focus)
+ {
+ 	assert(target);
++	if (rc.undora_screens) {
++		if (target != server.workspaces.current
++				&& undora_switch(target, update_focus)) {
++			_osd_show();
++		}
++		return;
++	}
+ 	if (target == server.workspaces.current) {
+ 		return;
+ 	}
+@@ -461,6 +473,8 @@
+ 	/* Enable the new workspace */
+ 	wlr_scene_node_set_enabled(&target->tree->node, true);
+ 
++	undora_workspace_shown(server.workspaces.current, target);
++
+ 	/* Save the last visited workspace */
+ 	server.workspaces.last = server.workspaces.current;
+ 
+@@ -604,6 +618,7 @@
+ 
+ 		wlr_log(WLR_DEBUG, "Destroying workspace \"%s\"",
+ 			workspace->name);
++		undora_workspace_goes(workspace);
+ 
+ 		struct view *view;
+ 		wl_list_for_each(view, &server.views, link) {

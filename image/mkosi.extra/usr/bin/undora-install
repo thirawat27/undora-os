@@ -1,3 +1,5 @@
 #!/bin/sh
 # Opens the installer. Only the trial system may do this without a password.
-exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,LANG /usr/libexec/undora-installer
+# It may begin with the programs and settings of an earlier computer.
+from=$(undora state choose) || from=
+exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,LANG /usr/libexec/undora-installer "$from"

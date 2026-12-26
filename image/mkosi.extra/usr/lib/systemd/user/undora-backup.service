@@ -1,0 +1,12 @@
+[Unit]
+Description=Backup to a disk that was plugged in
+# It asks and tells in windows, so it needs the desktop.
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionUser=!undora-guest
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/undora backup plugged-in
+Nice=10
+IOSchedulingClass=idle
+Slice=background.slice
