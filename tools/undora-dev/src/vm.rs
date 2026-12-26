@@ -148,7 +148,8 @@ exec timeout -k 5 {limit} qemu-system-{processor} {machine} -name {name} -nic {n
     /// Keeps what apt has downloaded for the next test. Files appear complete or not at all.
     pub fn save_packages(&mut self) -> Result<(), String> {
         self.run(
-            "mount -t 9p -o trans=virtio,version=9p2000.L,msize=262144 packages /run/packages && \
+            "mkdir -p /run/packages && modprobe 9pnet_virtio && \
+             mount -t 9p -o trans=virtio,version=9p2000.L,msize=262144 packages /run/packages && \
              for file in /var/cache/apt/archives/*.deb /var/lib/apt/lists/*Packages /var/lib/apt/lists/*InRelease; do \
              case $file in *.deb) to=archives;; *) to=lists;; esac; name=${file##*/}; \
              if [ -f \"$file\" ] && ! cmp -s \"$file\" \"/run/packages/$to/$name\"; then \

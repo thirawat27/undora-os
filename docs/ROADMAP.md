@@ -279,7 +279,7 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 | Little memory | No help | Compressed memory, half of the real one | `systemd-zram-generator`, and `systemd-oomd` closes only the app that fills the memory |
 | Disk | Defaults of Btrfs | `zstd:1` compression, `noatime`, weekly `fstrim` | - |
 | Idle desktop | Not measured | `undora-desktop` and `labwc` did not wake the processor in 20 seconds | - |
-| Image | 11 GB (13 GB since two kernels are in it), 2.9 GB used | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
+| Image | 11 GB 2.9 GB used; 13 GB and 4.2 GB with two kernels and the newer firmware | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
 
 The `speed` check fails when the desktop holds more than 100 MB, or 130 MB after its views were opened and closed, or
 the whole system more than 700 MB.
@@ -319,7 +319,7 @@ work, and Rust connects them.
 | 12 | A larger app store | Turn on Flathub. Off at first | `flatpak` and the plugin of GNOME Software |
 | 13 | Open Windows programs | Double-click an `.exe`; the system offers to install Wine and then opens it | `wine` from Debian |
 | 14 | Backup to another disk | Plug a USB disk in and the home folder is backed up, encrypted. The disk keeps its format | `restic`, `udisks2` and udev |
-| 15 | Bring files from Windows | Choose folders and bookmarks from the Windows on the same computer, and get similar programs | The `ntfs3` driver of the kernel, `rsync` |
+| 15 | Bring files from Windows | Choose folders and bookmarks from the Windows on the same computer, and get similar programs | The NTFS driver of the kernel (`ntfs3` in 6.12, the new `ntfs` in 7.3), `rsync` |
 | 16 | Guest login | Anyone can use the computer, and nothing they save stays | A Btrfs subvolume, and the user service of systemd |
 
 - Each one works before the next begins, and this stage ends when all are done.

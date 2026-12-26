@@ -422,7 +422,8 @@ fn fallback(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(counted.contains("+2.conf"), || format!("nothing is counted: {counted}"))?;
     machine.reboot()?;
     machine.run("systemctl is-system-running --wait")?;
-    let good = machine.run(entries)?;
+    // The spare kernel has not started, so nobody knows about that one yet.
+    let good = machine.run(&format!("{entries} | grep -F \"$(uname -r)\""))?;
     expect(!good.contains("+2") && !good.contains("+1"), || format!("a good start was not seen: {good}"))?;
     machine.run("hello")?;
 
@@ -609,15 +610,40 @@ fn backup(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     vm.take().unwrap().power_off()
 }
 
-/// A folder that looks like the disk of Windows. The windows of the tool are tried by hand.
+/// A disk like that of Windows can be read. The windows of the tool are tried by hand.
 fn windows(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
-    let machine = start(paths, vm, false)?;
+    let machine = start(paths, vm, true)?;
     let none = machine.run("lsblk -rno FSTYPE | grep -c ntfs || true")?;
     expect(none == "0", || format!("{none} disks with Windows in an empty machine"))?;
-    // The driver is there and reads only. Without it nothing can be brought over.
-    machine.run(
-        "modprobe ntfs3 && grep -qw ntfs3 /proc/filesystems && command -v rsync udisksctl xdg-user-dir",
+    machine.run("command -v rsync udisksctl xdg-user-dir")?;
+    // The kernel has the driver, whose name is not the same in all versions. Only the program that
+    // makes such a disk is missing.
+    online(machine)?;
+    machine.run_for("apt-get update", DOWNLOAD)?;
+    machine.run_for(
+        "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ntfs-3g",
+        DOWNLOAD,
     )?;
+    machine.save_packages()?;
+    machine.run(
+        "truncate -s 300M /var/tmp/disk && losetup /dev/loop7 /var/tmp/disk && mkntfs -Q -F /dev/loop7",
+    )?;
+    machine.run_for("apt-get purge -y ntfs-3g && udevadm settle", DOWNLOAD)?;
+    let mount = |options: &str| {
+        format!(
+            "udisksctl mount --no-user-interaction {options} --block-device /dev/loop7 && P=$(findmnt -no TARGET /dev/loop7)"
+        )
+    };
+    machine.run(&format!(
+        "{} && mkdir -p \"$P/Users/Somchai/งาน\" && echo สวัสดี > \"$P/Users/Somchai/งาน/รายงาน.txt\" && umount /dev/loop7",
+        mount("")
+    ))?;
+    let read = format!("{} && cat \"$P/Users/Somchai/งาน/รายงาน.txt\"", mount("--options ro"));
+    let read = machine.run(&read)?;
+    expect(read.ends_with("สวัสดี"), || format!("the disk of Windows says: {read}"))?;
+    expect(machine.run("touch \"$(findmnt -no TARGET /dev/loop7)/x\"").is_err(), || {
+        "the disk of Windows can be changed".to_string()
+    })?;
     vm.take().unwrap().power_off()
 }
 
@@ -1219,7 +1245,7 @@ fn accidents(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         &format!("cp /boot/initrd.img-$(uname -r) /root/initrd; ({changed}) && ({changed})"),
         DOWNLOAD,
     )?;
-    let oldest = machine.run("undora restore-point list | awk '{ print $1; exit }'")?;
+    let oldest = machine.run("undora restore-point list | tail -n 1 | awk '{ print $1 }'")?;
     machine.run_for(
         "free=$(df --output=avail -k /efi | tail -n 1); head -c $((free - 160000))K /dev/zero > /efi/filling; sync",
         DOWNLOAD,
