@@ -215,12 +215,18 @@ impl Shell {
             self.open = None;
             run(&["undora", "language", "--window"]);
         } else if let Some(index) = chosen {
-            self.language = Language::new(index);
-            self.follow_calendar();
-            self.read_apps();
-            remember_language(self.language.locale());
-            // Chinese, Japanese and Korean need more than a keyboard.
-            run(&["undora", "input", self.language.code()]);
+            self.worker.ask(
+                "language",
+                move || Language::new(index),
+                |shell, language| {
+                    shell.language = language;
+                    shell.follow_calendar();
+                    shell.read_apps();
+                    remember_language(shell.language.locale());
+                    // Chinese, Japanese and Korean need more than a keyboard.
+                    run(&["undora", "input", shell.language.code()]);
+                },
+            );
         }
     }
 }
