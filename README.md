@@ -166,8 +166,8 @@ You can build it on Windows through WSL2 with Debian, or directly on Debian. Tes
 - In Debian, the programs that build and run the image:
 
 ```sh
-sudo apt install --no-install-recommends ca-certificates curl mkosi ovmf qemu-system-x86 qemu-utils \
-    apt-utils gnupg xz-utils
+sudo apt install --no-install-recommends ca-certificates curl librsvg2-bin mkosi ovmf qemu-system-x86 \
+    qemu-utils apt-utils gnupg xz-utils
 ```
 
   The last three are for the check `updates` and for `cargo undora release`. If you build directly on Debian, Rust also
@@ -183,7 +183,7 @@ For ARM64 computers with UEFI, the same with other names. This image has not bee
 a computer:
 
 ```sh
-sudo apt install --no-install-recommends mkosi qemu-system-arm qemu-utils qemu-efi-aarch64 ipxe-qemu
+sudo apt install --no-install-recommends librsvg2-bin mkosi qemu-system-arm qemu-utils qemu-efi-aarch64 ipxe-qemu
 rustup target add aarch64-unknown-linux-musl aarch64-unknown-linux-gnu
 ```
 
@@ -197,9 +197,10 @@ If WSL has more than one system, set `UNDORA_WSL_DISTRO` to the one to use, such
 | Command | What it does |
 |---|---|
 | `cargo undora build` | Builds the image. The first time it downloads more than 1 GB of packages |
-| `cargo undora package` | Builds only the package `undora`, with which installed systems are updated |
+| `cargo undora package` | Builds only the packages `undora-desktop` and `undora`, with which installed systems are updated |
 | `cargo undora release` | Builds the image for a USB stick, in which nobody can log in as `root` without a password |
 | `sudo sh tools/make-iso.sh <undora.raw> <new file.iso>` | Makes an ISO out of the image of `release`, in Debian ([how](docs/releasing.md#an-iso)) |
+| `sudo sh tools/check-desktop-package.sh <undora-desktop.deb> <new folder>` | Installs the desktop on a plain Debian 13 in a folder, removes it, and compares |
 | `cargo undora run` | Starts the image in the terminal. Changes are gone when it ends |
 | `cargo undora unit` | Runs the unit tests of the `undora` command |
 | `cargo undora test` | Starts the image and checks the whole system |
