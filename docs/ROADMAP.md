@@ -295,6 +295,7 @@ settings were opened and closed.
 | The large clock borrows that interface and has none of its own | 107–108 MB, then 126 MB | 73–78 MB, then 98 MB | Kept: it pays for the line above. At first it ended the desktop when the overview opened, and `speed` now fails when that happens |
 | One unit of code with link-time optimization | 2.4 s of processor time for the same views, 99–100 MB | 2.5 s, 99–100 MB | Taken back: 2 MB less on the disk, but no faster |
 | Let `labwc` give free memory back at once | 59 MB after 32 rounds of opening every view, 77 MB after 65 | 37 MB after 22 rounds, 54 MB after 55 | Kept |
+| Ask the graphics card once for all views what it can do | `labwc` kept 90 KB for each menu that opened and closed | 17 KB | Kept |
 | Read the keys that came before a view is drawn again | A key pressed while a view opens was seen after 500–1,000 ms at a scale of 125 % | At most 56 ms | Kept |
 
 ### Tools that set it apart
@@ -374,8 +375,9 @@ kernel is signed by Debian for Secure Boot. 6.12 of Debian 13 stays beside it in
 
 ## Known limits
 
-- `labwc` keeps about 40 KB each time the start menu has opened and closed (measured 2026-12-27, 270 times). A logout
-  gives it back. The cause is not found yet.
+- `labwc` keeps about 8 KB each time a view of the desktop opens (measured 2026-12-27). Mesa 25.0 asks it for the list of
+  everything it offers whenever a surface is set up, and has no way to give that back. The desktop now asks only once for
+  all views what the graphics card can do. The rest is in the libraries; a logout frees it.
 
 ## Not planned
 - A modified kernel, or a new package system in place of `apt`

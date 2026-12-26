@@ -335,31 +335,45 @@ impl Desktop {
             self.gpu = Some(pollster::block_on(Gpu::for_surface(&self.instance, &target, Power::Low, None))?);
         }
         let gpu = self.gpu.as_ref().ok_or("no graphics card")?;
-        let mut config = target
-            .get_default_config(&gpu.adapter, pixels.0, pixels.1)
-            .ok_or("the graphics card cannot draw on this screen")?;
-        let plain = config.format.remove_srgb_suffix();
-        if target.get_capabilities(&gpu.adapter).formats.contains(&plain) {
-            config.format = plain;
+        if self.usual.is_none() {
+            self.usual = Some(usual_config(gpu, &target)?);
         }
-        let mode = gpu.see_through_mode(&target);
-        config.alpha_mode = mode.unwrap_or(config.alpha_mode);
-        // The usual mode waits until the compositor has shown the last picture. It never shows one
-        // that is behind a window, such as the large clock, and then the whole desktop stood still.
-        let modes = target.get_capabilities(&gpu.adapter).present_modes;
-        config.present_mode = if modes.contains(&wgpu::PresentMode::Mailbox) {
-            wgpu::PresentMode::Mailbox
-        } else {
-            wgpu::PresentMode::AutoNoVsync
-        };
+        let (mut config, kind) = self.usual.clone().ok_or("no graphics card")?;
+        (config.width, config.height) = pixels;
         target.configure(&gpu.device, &config);
-        let kind = (config.format, mode.is_some());
-        self.kind = Some(kind);
         let mut ready = || self.spare.take_if(|(ready, _)| *ready == kind).map(|(_, ui)| ui);
         let ui = (spot.view != View::Clock).then(|| ready().unwrap_or_else(|| interface(gpu, kind)));
         pane.canvas = Some(Canvas { target, config, ui });
         Ok(())
     }
+}
+
+/// How the views are drawn. It is the same for all of
+/// them, so one asks for all: at each question Mesa takes the list of everything that the compositor
+/// offers, and cannot give it back. The compositor kept all of these lists until the logout.
+fn usual_config(
+    gpu: &Gpu,
+    target: &wgpu::Surface,
+) -> Result<(wgpu::SurfaceConfiguration, Kind), Box<dyn Error>> {
+    let mut config = target
+        .get_default_config(&gpu.adapter, 1, 1)
+        .ok_or("the graphics card cannot draw on this screen")?;
+    let can = target.get_capabilities(&gpu.adapter);
+    let plain = config.format.remove_srgb_suffix();
+    if can.formats.contains(&plain) {
+        config.format = plain;
+    }
+    let mode = gpu.see_through_mode(target);
+    config.alpha_mode = mode.unwrap_or(config.alpha_mode);
+    // The usual mode waits until the compositor has shown the last picture. It never shows one
+    // that is behind a window, such as the large clock, and then the whole desktop stood still.
+    config.present_mode = if can.present_modes.contains(&wgpu::PresentMode::Mailbox) {
+        wgpu::PresentMode::Mailbox
+    } else {
+        wgpu::PresentMode::AutoNoVsync
+    };
+    let kind = (config.format, mode.is_some());
+    Ok((config, kind))
 }
 
 impl Dispatch<layer_surface::ZwlrLayerSurfaceV1, Spot> for Desktop {

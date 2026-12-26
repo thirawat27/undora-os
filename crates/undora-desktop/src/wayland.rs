@@ -69,8 +69,9 @@ pub struct Desktop {
     screens: Vec<(u32, wl_output::WlOutput, String)>,
     /// The screen on which one of the views was touched or pointed at. A window hides that.
     used: Option<u32>,
-    /// What the surfaces are like: their format, and whether what is behind them shines through.
-    kind: Option<Kind>,
+    /// How the surfaces are set up, and what they are like: their format, and whether what is behind
+    /// them shines through.
+    usual: Option<(wgpu::SurfaceConfiguration, Kind)>,
     /// The interface of the view that opens next.
     spare: Option<(Kind, Embedded)>,
     /// What the large clock shows.
@@ -237,7 +238,7 @@ impl Desktop {
             memory: globals.bind(handle, 1..=1, ())?,
             screens: Vec::new(),
             used: None,
-            kind: None,
+            usual: None,
             spare: None,
             face: None,
             state: None,
@@ -283,8 +284,8 @@ impl Desktop {
             self.shell.pictures.clear();
         }
         // It is most of the time that a view needs to open.
-        if let (None, Some(gpu), Some(kind)) = (&self.spare, &self.gpu, self.kind) {
-            self.spare = Some((kind, interface(gpu, kind)));
+        if let (None, Some(gpu), Some((_, kind))) = (&self.spare, &self.gpu, &self.usual) {
+            self.spare = Some((*kind, interface(gpu, *kind)));
         }
         give_back();
     }
@@ -533,7 +534,7 @@ impl Desktop {
             let mut program =
                 Show { shell: &mut self.shell, view: pane.spot.view, leaving: pane.leaving, is_there: true };
             let mut borrowed = None;
-            let ui = match (&mut canvas.ui, self.kind) {
+            let ui = match (&mut canvas.ui, self.usual.as_ref().map(|(_, kind)| *kind)) {
                 (Some(ui), _) => ui,
                 (None, Some(kind)) => {
                     let spare = self.spare.take_if(|(ready, _)| *ready == kind);
