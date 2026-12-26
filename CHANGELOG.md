@@ -36,7 +36,7 @@ The first version. It has run only in virtual machines so far, never on a real c
   screen that looks the same, with your picture, wallpaper and accent colour
 - A large clock on the desktop, with an edge that fits the wallpaper; it goes when a window covers it
 - The messages of the day in the panel, and "Do not disturb"
-- Messages with 37 icons of their own in 15 colors, and with a preview of a saved picture
+- Messages with 37 icons of their own in 14 colors, and with a preview of a saved picture
 - A firewall that is on from the start, an installer that can encrypt the disk, and a start with Secure Boot on
 - A window with 24 pages of settings and a search, phones over KDE Connect, and processor time that goes to the program in
   front

@@ -272,7 +272,7 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 | What | Before | After | What was done |
 |---|---|---|---|
 | Memory held by `undora-desktop` | 154 MB | 72–77 MB | The wallpaper goes straight to the compositor, and the C library gives back temporary memory |
-| Memory of the whole system without apps | 610 MB | 438–448 MB | The line above, and services nobody uses yet are not started |
+| Memory of the whole system without apps | 610 MB | 438–448 MB | The line above, and services nobody uses yet are not started. With the kernel 7.3 and everything that came later, `speed` measured 571 MB on 2026-12-27 |
 | The same with Firefox (5 tabs), a PDF, files and a text open | Not measured | 1,048 MB | - |
 | Start of the image | 7.8 s | 7.6–8.3 s | No first `ldconfig`, no `systemd-networkd`. The difference is within the noise: not faster, and the goal of a quarter less is not reached |
 | Start of an installed system | Not measured | 4.9–5.7 s | - |
