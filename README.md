@@ -3,7 +3,7 @@
 <p align="center">A Linux desktop that speaks Thai from the start, comes back when it breaks, and moves to a new computer with you.</p>
 <p align="center">Made by <a href="https://github.com/thirawat27">Thirawat27</a></p>
 
-![The desktop of Undora OS](docs/screenshots/desktop-light.png)
+![Half a minute with Undora OS: the start menu, windows that arrange themselves, the overview, the panel, dark mode and the accent color](docs/screenshots/tour.webp)
 
 Undora OS is based on Debian 13 (trixie), with its Linux kernel and the usual `apt`.
 Its own parts are written in Rust: the desktop, the `undora` command, the services behind it, the mouse pointers and the sounds.
@@ -89,35 +89,67 @@ All of them were taken in a virtual machine. Most show the system in Thai.
 
 <table>
 <tr>
+<td width="50%"><img src="docs/screenshots/desktop-light.png" alt="The desktop"><br>The desktop</td>
 <td width="50%"><img src="docs/screenshots/desktop-dark.png" alt="Dark mode: one switch for the whole system"><br>Dark mode: one switch for the whole system</td>
-<td width="50%"><img src="docs/screenshots/installer.png" alt="The installer: try the system first, then install it"><br>The installer: try the system first, then install it</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/search.png" alt="Press Super and type to find an app"><br>Press Super and type to find an app</td>
+<td width="50%"><img src="docs/screenshots/menu.png" alt="The start menu"><br>The start menu</td>
+<td width="50%"><img src="docs/screenshots/search.png" alt="Type to find a program, a file or a setting, or to do a sum"><br>Type to find a program, a file or a setting, or to do a sum</td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/screenshots/panel.png" alt="The control panel, with the Thai calendar"><br>The control panel, with the Thai calendar</td>
+<td width="50%"><img src="docs/screenshots/notices.png" alt="Messages, each with an icon of its own"><br>Messages, each with an icon of its own</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/overview.png" alt="All windows at once as they look now, and four workspaces"><br>All windows at once as they look now, and four workspaces</td>
-<td width="50%"><img src="docs/screenshots/settings.png" alt="The settings in one place"><br>The settings in one place</td>
+<td width="50%"><img src="docs/screenshots/tiled.png" alt="Windows that arrange themselves, if you want"><br>Windows that arrange themselves, if you want</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/versions.png" alt="Earlier versions of a file"><br>Earlier versions of a file</td>
-<td width="50%"><img src="docs/screenshots/send.png" alt="Send a file to a phone with a QR code"><br>Send a file to a phone with a QR code</td>
+<td width="50%"><img src="docs/screenshots/settings.png" alt="The settings in one place"><br>The settings in one place</td>
+<td width="50%"><img src="docs/screenshots/settings-dark.png" alt="Any color for the accent, here in dark mode"><br>Any color for the accent, here in dark mode</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/settings-bar.png" alt="The bar as you like it"><br>The bar as you like it</td>
+<td width="50%"><img src="docs/screenshots/languages.png" alt="All languages of Debian, with a search"><br>All languages of Debian, with a search</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/try.png" alt="Try a program out before it is installed"><br>Try a program out before it is installed</td>
+<td width="50%"><img src="docs/screenshots/try-keep.png" alt="Afterwards, keep it or leave no trace of it"><br>Afterwards, keep it or leave no trace of it</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/ai.png" alt="At first an AI has to ask before every change"><br>At first an AI has to ask before every change</td>
+<td width="50%"><img src="docs/screenshots/ai-settings.png" alt="You choose what an AI may do"><br>You choose what an AI may do</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/versions.png" alt="Earlier versions of a file"><br>Earlier versions of a file</td>
+<td width="50%"><img src="docs/screenshots/diary.png" alt="What has changed on the computer, and the way back"><br>What has changed on the computer, and the way back</td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/screenshots/doctor.png" alt="Computer health, and how to repair what is wrong"><br>Computer health, and how to repair what is wrong</td>
+<td width="50%"><img src="docs/screenshots/security.png" alt="What protects the computer, and what does not"><br>What protects the computer, and what does not</td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/send.png" alt="Send a file to a phone with a QR code"><br>Send a file to a phone with a QR code</td>
 <td width="50%"><img src="docs/screenshots/clipboard.png" alt="Clipboard history"><br>Clipboard history</td>
-<td width="50%"><img src="docs/screenshots/tools.png" alt="Undora tools in one place"><br>Undora tools in one place</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/apps.png" alt="The basic apps come from Debian"><br>The basic apps come from Debian</td>
-<td width="50%"><img src="docs/screenshots/arabic.png" alt="Languages written from right to left"><br>Languages written from right to left</td>
+<td width="50%"><img src="docs/screenshots/tools.png" alt="Undora tools in one place"><br>Undora tools in one place</td>
+<td width="50%"><img src="docs/screenshots/people.png" alt="Other people on the same computer"><br>Other people on the same computer</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/login.png" alt="The login screen"><br>The login screen</td>
+<td width="50%"><img src="docs/screenshots/lock.png" alt="The lock screen, in your color"><br>The lock screen, in your color</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/login-arabic.png" alt="The login in Arabic"><br>The login in Arabic</td>
+<td width="50%"><img src="docs/screenshots/arabic.png" alt="Languages written from right to left"><br>Languages written from right to left</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/installer.png" alt="The installer: try the system first, then install it"><br>The installer: try the system first, then install it</td>
+<td width="50%"><img src="docs/screenshots/apps.png" alt="The basic apps come from Debian"><br>The basic apps come from Debian</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/terminal.png" alt="The terminal"><br>The terminal</td>
 <td width="50%"><img src="docs/screenshots/console.png" alt="The terminal without a desktop"><br>The terminal without a desktop</td>
 </tr>
 </table>
