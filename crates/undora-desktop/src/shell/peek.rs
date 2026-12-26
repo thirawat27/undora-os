@@ -96,28 +96,68 @@ impl Shell {
         ui.painter().stroke(place, 8.0, 1.0, line);
     }
 
-    /// The newest picture of a window, in the memory of this view.
+    /// The newest picture of a window, in the memory of this view. Those of windows that are gone leave it.
     fn picture_of(&self, ui: &mut Ui, window: u32) -> Option<(ImageId, Vec2)> {
-        let picture = self.pictures.get(&window)?;
-        let (width, height) = picture.size;
-        let id = Id::new("window-picture").with(window);
-        let known = ui.ctx.get::<Option<(ImageId, u64)>>(id);
-        let image = match known {
-            Some((image, turn)) if turn == picture.turn => image,
-            Some((image, _)) => {
-                ui.ctx.update_image(image, width, height, picture.pixels.to_vec());
-                image
+        let id = Id::new("window-pictures");
+        let mut known = ui.ctx.get::<Vec<(u32, ImageId, u64)>>(id);
+        known.retain(|(number, image, _)| {
+            let is_there = self.windows.iter().any(|window| window.number == *number);
+            if !is_there {
+                ui.ctx.remove_image(*image);
             }
-            None => ui.ctx.add_image(width, height, picture.pixels.to_vec())?,
-        };
-        ui.ctx.set(id, Some((image, picture.turn)));
-        Some((image, vec2(width as f32, height as f32)))
+            is_there
+        });
+        let shown = self.pictures.get(&window).and_then(|picture| {
+            let (width, height) = picture.size;
+            let image = match known.iter_mut().find(|(number, ..)| *number == window) {
+                Some((_, image, turn)) => {
+                    if *turn != picture.turn {
+                        ui.ctx.update_image(*image, width, height, picture.pixels.to_vec());
+                        *turn = picture.turn;
+                    }
+                    *image
+                }
+                None => {
+                    let image = ui.ctx.add_image(width, height, picture.pixels.to_vec())?;
+                    known.push((window, image, picture.turn));
+                    image
+                }
+            };
+            Some((image, vec2(width as f32, height as f32)))
+        });
+        ui.ctx.set(id, known);
+        shown
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alovira::context::Command;
+
+    #[test]
+    fn the_pictures_of_closed_windows_leave_the_memory() {
+        let window = |number| Window { number, ..Default::default() };
+        let picture = || Picture { size: (1, 1), pixels: Rc::new(vec![255; 4]), turn: 1 };
+        let peek = |window| Peek { window, screen: 0, middle: 0.0, since: Instant::now(), shown: true };
+        let mut shell = Shell {
+            windows: vec![window(1), window(2)],
+            pictures: HashMap::from([(1, picture()), (2, picture())]),
+            peek: Some(peek(1)),
+            screen: (1280, 720),
+            ..Default::default()
+        };
+        let mut ctx = Context::default();
+        let mut removed = |shell: &mut Shell| {
+            let output = crate::shell::tests::frame(shell, &mut ctx, View::Peek, Vec::new());
+            output.commands.iter().filter(|command| matches!(command, Command::RemoveImage(_))).count()
+        };
+        assert_eq!(removed(&mut shell), 0);
+        shell.peek = Some(peek(2));
+        assert_eq!(removed(&mut shell), 0);
+        shell.windows.remove(0);
+        assert_eq!([removed(&mut shell), removed(&mut shell)], [1, 0]);
+    }
 
     #[test]
     fn a_picture_goes_with_its_screen() {
