@@ -129,16 +129,19 @@ impl Shell {
         }
     }
 
-    pub(super) fn show_list(&mut self, ui: &mut Ui, area: Rect, act: Act) {
-        // Reading the names of all places at every picture would be too much.
-        let turn = Id::new("choices");
-        let now = (self.settings.list, self.language.index);
-        if ui.ctx.get::<Option<(Option<Act>, usize)>>(turn) != Some(now) {
-            ui.ctx.set(turn, Some(now));
-            self.choices_now = self.offers(act);
-            self.settings.order = in_order(&self.choices_now);
-            self.settings.filter.clear();
+    /// Puts the choices together when a list opens. Reading the names of all places at every picture
+    /// would be too much; one that opens again reads them anew, because they may have changed.
+    pub(super) fn follow_list(&mut self) {
+        let now = self.settings.list.map(|act| (act, self.language.index, self.settings.screen));
+        if std::mem::replace(&mut self.settings.listed, now) == now {
+            return;
         }
+        self.choices_now = now.map_or(Vec::new(), |(act, ..)| self.offers(act));
+        self.settings.order = in_order(&self.choices_now);
+        self.settings.filter.clear();
+    }
+
+    pub(super) fn show_list(&mut self, ui: &mut Ui, area: Rect, act: Act) {
         let mut area = area;
         if self.choices_now.len() > MANY {
             let place = rect(area.min.x, area.min.y, area.width() - 10.0, 36.0);
@@ -419,6 +422,39 @@ pub(super) fn show_check(ui: &mut Ui, place: Rect) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shell::tests::frame;
+    use crate::system::Mode;
+
+    fn names(shell: &Shell) -> Vec<&str> {
+        shell.choices_now.iter().map(|choice| choice.name.as_str()).collect()
+    }
+
+    #[test]
+    fn a_list_shows_what_is_so_when_it_opens() {
+        let screen = |width: u32| {
+            let mode = Mode { size: (width, 1000), rate: 60_000 };
+            Screen { on: true, modes: vec![mode], ..Default::default() }
+        };
+        let mut shell = Shell { screen: (1366, 768), still: true, ..Default::default() };
+        shell.settings.screens = vec![screen(1111), screen(2222)];
+        shell.settings.page = Page::Display;
+        shell.settings.list = Some(Act::Mode);
+        let mut ctx = Context::default();
+        frame(&mut shell, &mut ctx, View::Settings, Vec::new());
+        assert!(names(&shell)[0].starts_with("1111"));
+        // The same list for another screen.
+        shell.settings.list = None;
+        frame(&mut shell, &mut ctx, View::Settings, Vec::new());
+        (shell.settings.screen, shell.settings.list) = (1, Some(Act::Mode));
+        frame(&mut shell, &mut ctx, View::Settings, Vec::new());
+        assert!(names(&shell)[0].starts_with("2222"));
+        // And for this one, after the system has found another mode of it.
+        shell.end_settings();
+        shell.settings.screens = vec![screen(1111), screen(3333)];
+        shell.settings.list = Some(Act::Mode);
+        frame(&mut shell, &mut ctx, View::Settings, Vec::new());
+        assert!(names(&shell)[0].starts_with("3333"));
+    }
 
     #[test]
     fn what_is_chosen_comes_first_in_a_long_list() {

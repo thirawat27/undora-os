@@ -406,6 +406,19 @@ pub fn theme(shell: &Shell) -> Theme {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alovira::context::{FrameOutput, Viewport};
+    use alovira::input::Event;
+
+    /// Draws a view as the desktop does, without a screen.
+    pub(super) fn frame(shell: &mut Shell, ctx: &mut Context, view: View, events: Vec<Event>) -> FrameOutput {
+        let (width, height) = match shell.size(view) {
+            (0, height) => (1280, height.max(76)),
+            size => size,
+        };
+        ctx.theme = theme(shell);
+        let size = Viewport::new(vec2(width as f32, height as f32), 1.0);
+        ctx.run(size, 0.0, events, |ctx| Ui::root(ctx, |ui| _ = shell.show(view, ui, false)))
+    }
 
     #[test]
     fn the_clock_has_its_size_before_there_is_a_screen() {

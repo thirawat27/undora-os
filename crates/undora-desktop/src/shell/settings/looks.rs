@@ -180,3 +180,26 @@ fn rainbow(ui: &mut Ui, center: Vec2, radius: f32) {
         ui.painter().arc(center, radius / 2.0, radius, start, turn * 1.1, [color; 2]);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shell::tests::frame;
+    use alovira::input::Event;
+
+    #[test]
+    fn every_color_can_be_chosen_freely() {
+        for act in [Act::Accent, Act::PointerColor, Act::Ground] {
+            let mut shell = Shell { screen: (1366, 768), still: true, ..Default::default() };
+            shell.settings.color = [0.0, 1.0, 1.0];
+            shell.settings.list = Some(act);
+            let mut ctx = Context::default();
+            // On the first slider, which is the hue.
+            let at = Event::PointerMoved(vec2(800.0, 238.0));
+            frame(&mut shell, &mut ctx, View::Settings, vec![at]);
+            frame(&mut shell, &mut ctx, View::Settings, vec![Event::PointerDown]);
+            frame(&mut shell, &mut ctx, View::Settings, Vec::new());
+            assert_ne!(shell.settings.color, [0.0, 1.0, 1.0], "{act:?}");
+        }
+    }
+}

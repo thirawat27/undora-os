@@ -218,6 +218,8 @@ pub(super) struct Settings {
     search: String,
     /// What the list shows that is open in the place of the page.
     list: Option<Act>,
+    /// The list, the language and the screen for which the choices were put together.
+    listed: Option<(Act, usize, usize)>,
     screens: Vec<Screen>,
     /// The scale that the hand is choosing.
     scale: Option<u32>,
@@ -341,8 +343,9 @@ impl Shell {
             ui.ctx.request_repaint_after(wait);
         }
         let rest = Rect::from_min_max(vec2(body.min.x, body.min.y + 50.0), body.max);
+        self.follow_list();
         if let Some(act) = self.settings.list {
-            if matches!(act, Act::Accent | Act::PointerColor) {
+            if matches!(act, Act::Accent | Act::PointerColor | Act::Ground) {
                 return self.choose_color(ui, rest, act);
             }
             if !matches!(act, Act::DateForm | Act::BarForm) {
@@ -401,7 +404,7 @@ impl Shell {
         self.settle(true);
         self.undo_screens();
         self.settings.scale = None;
-        self.settings.list = None;
+        (self.settings.list, self.settings.listed) = (None, None);
         self.settings.search.clear();
     }
 
