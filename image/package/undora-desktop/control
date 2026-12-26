@@ -16,7 +16,8 @@ Recommends: 7zip, atril, brightnessctl, celluloid, firefox-esr, fonts-font-aweso
  fonts-noto-color-emoji, fonts-noto-mono, fonts-powerline, fonts-tlwg-mono-otf, galculator, gammastep,
  gnome-themes-extra, gvfs, gvfs-backends, mesa-vulkan-drivers, mousepad, network-manager,
  nm-connection-editor, pavucontrol, power-profiles-daemon, qrencode, qt6-gtk-platformtheme, qt6-wayland,
- ristretto, tesseract-ocr, thunar-volman, tumbler, wf-recorder, wl-mirror, xarchiver, xfce4-taskmanager
+ ristretto, rtkit, tesseract-ocr, thunar-volman, tumbler, wf-recorder, wl-mirror, xarchiver,
+ xfce4-taskmanager
 Suggests: blueman, gnome-software, kdeconnect, simple-scan, system-config-printer
 Description: the desktop of Undora OS
  A bar, a start menu, settings and tools around labwc, with a look of their own. The login screen

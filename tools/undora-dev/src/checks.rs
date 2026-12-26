@@ -867,6 +867,9 @@ fn desktop(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run(&format!("{person} sh -c 'wlr-randr --output $(wlr-randr | sed \"s/ .*//;q\") --scale 1.25'; sleep 3; ({answers})"))?;
     // The portal, with which programs open files, refuses those that may do more than itself.
     machine.run("grep -q '^CapPrm:\t0*$' /proc/$(pgrep -x undora-desktop)/status || { echo The session has capabilities; exit 1; }")?;
+    // The sound goes before other work, so that it has no gaps when the computer is busy.
+    machine
+        .run("ps -eLo cls,comm | grep -q 'RR *data-loop' || { echo The sound has no priority; exit 1; }")?;
     // Windows that arrange themselves share the screen: the first one gets narrower.
     let columns = "tail -n 1 /home/user/size | cut -d ' ' -f 2";
     machine.run(&format!(
