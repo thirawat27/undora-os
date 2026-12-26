@@ -821,6 +821,13 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run(&format!(
         "test ! -e '{desktop}/firefox-esr.desktop' && test -e '{desktop}/undora-tools.desktop'"
     ))?;
+    // The services of the person went on meanwhile. An empty setting takes the dark look away from them.
+    let settings = machine.run(
+        "runuser -u user -- env XDG_RUNTIME_DIR=/run/user/$(id -u user) systemctl --user show-environment",
+    )?;
+    expect(settings.contains("/etc/xdg/undora") && !settings.contains("DCONF_PROFILE="), || {
+        format!("the second session gives its services: {settings}")
+    })?;
     // It starts again after a crash, and does not outlive its session.
     machine.run(&format!("pkill -SEGV -x xfdesktop; sleep 0.5; {wait}"))?;
     machine.run("systemctl stop undora-session; sleep 3; ! pgrep -x xfdesktop")?;

@@ -1,4 +1,8 @@
 # The services of the person can go on after this session. If another desktop follows, they must not
-# read the settings of this one.
+# read the settings of this one. D-Bus can only change a variable, and hands it on to systemd, which
+# can also forget it: so systemd comes last.
+usual=/usr/share/undora/dconf-profile-usual
+[ ! -e /etc/dconf/profile/user ] || usual=user
+dbus-update-activation-environment XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS#/etc/xdg/undora:}" \
+    ${DCONF_PROFILE:+DCONF_PROFILE="$usual"}
 systemctl --user unset-environment XDG_CONFIG_DIRS DCONF_PROFILE
-dbus-update-activation-environment XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS#/etc/xdg/undora:}" DCONF_PROFILE=
