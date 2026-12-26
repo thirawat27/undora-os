@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use std::process::Stdio;
 
 /// Programs the build and every virtual machine need, with their Debian packages.
-const PROGRAMS: [(&str, &str); 3] = [("curl", "curl"), ("mkosi", "mkosi"), ("qemu-img", "qemu-utils")];
+const PROGRAMS: [(&str, &str); 4] =
+    [("curl", "curl"), ("mkosi", "mkosi"), ("qemu-img", "qemu-utils"), ("rsvg-convert", "librsvg2-bin")];
 
 /// Where the image and the caches are, on the Linux side.
 pub struct Paths {
@@ -66,15 +67,29 @@ pub fn require_image(paths: &Paths) -> Result<(), String> {
     })
 }
 
+/// The folders with what cargo builds and makes, as the Linux side sees them.
+struct Parts {
+    programs: String,
+    desktop: String,
+    sounds: String,
+    cursors: String,
+    wallpapers: String,
+}
+
+fn build_parts(arch: &Arch) -> Result<Parts, String> {
+    Ok(Parts {
+        programs: linux::path(&build_programs(arch)?)?,
+        desktop: linux::path(&build_desktop(arch)?)?,
+        sounds: linux::path(&make("sounds")?)?,
+        cursors: linux::path(&make("cursors")?)?,
+        wallpapers: linux::path(&make("wallpapers")?)?,
+    })
+}
+
 /// Puts the parts of Undora together, in `$cache/source`: the package `undora` with all that an
 /// update may replace, and the description of the image with the rest.
-fn package_script(paths: &Paths) -> Result<String, String> {
+fn package_script(paths: &Paths, parts: &Parts) -> Result<String, String> {
     let arch = paths.arch;
-    let programs = linux::path(&build_programs(arch)?)?;
-    let desktop = linux::path(&build_desktop(arch)?)?;
-    let sounds = linux::path(&make("sounds")?)?;
-    let cursors = linux::path(&make("cursors")?)?;
-    let wallpapers = linux::path(&make("wallpapers")?)?;
     let assets = linux::path(&project().join("assets"))?;
     let source = linux::path(&project().join("image"))?;
     Ok(format!(
@@ -116,6 +131,7 @@ while read -r name other; do ln -s "$name" "$pointer/cursors/$other"; done < {cu
 install -D -m 644 -t "$root/usr/share/undora/icons" {assets}/icons/*.svg
 install -D -m 644 -t "$root/usr/share/undora/notices" {assets}/notices/*.svg
 install -D -m 644 {license} "$root/usr/share/doc/undora/copyright"
+sh "$parts/generate" "$root"
 # Without the key of the person who publishes Undora there is no place for updates yet.
 if [ -f "$parts/undora-archive-keyring.asc" ]; then
     install -D -m 644 -t "$root/usr/share/keyrings" "$parts/undora-archive-keyring.asc"
@@ -145,11 +161,11 @@ rm -rf "$root"
         cache = quote(&paths.cache),
         license = quote(&linux::path(&project().join("LICENSE"))?),
         source = quote(&source),
-        programs = quote(&programs),
-        desktop = quote(&desktop),
-        sounds = quote(&sounds),
-        cursors = quote(&cursors),
-        wallpapers = quote(&wallpapers),
+        programs = quote(&parts.programs),
+        desktop = quote(&parts.desktop),
+        sounds = quote(&parts.sounds),
+        cursors = quote(&parts.cursors),
+        wallpapers = quote(&parts.wallpapers),
         assets = quote(&assets),
         version = env!("CARGO_PKG_VERSION"),
         mkosi = arch.mkosi,
@@ -178,7 +194,7 @@ pub fn package(arch: &'static Arch) -> Result<(), String> {
     check_programs(arch)?;
     check_emulation(arch)?;
     let paths = paths(arch)?;
-    execute(&package_script(&paths)?, "the package was not built")?;
+    execute(&package_script(&paths, &build_parts(arch)?)?, "the package was not built")?;
     println!("built {}/undora_{}_{}.deb", paths.cache, env!("CARGO_PKG_VERSION"), arch.debian);
     Ok(())
 }
@@ -202,7 +218,7 @@ $limit mkosi --force --architecture={mkosi} --output-directory="$cache/{output}"
     --package-cache-directory="$cache/packages" --workspace-directory="$cache/work" build
 {after}
 "#,
-        package = package_script(&paths)?,
+        package = package_script(&paths, &build_parts(arch)?)?,
         version = env!("CARGO_PKG_VERSION"),
         debian = arch.debian,
         mkosi = arch.mkosi,

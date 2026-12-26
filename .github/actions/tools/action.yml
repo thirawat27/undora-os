@@ -19,8 +19,8 @@ runs:
             packages="ipxe-qemu qemu-efi-aarch64 qemu-system-arm"
             sum=ea4b09bfb22ec6f6c6ceac57ab63efb6b46e17ab08d21f69f3a48b38e1534f17 ;;
         esac
-        apt-get install -y --no-install-recommends apt-utils curl gcc gnupg libc6-dev mkosi \
-          qemu-utils rustup xz-utils $packages
+        apt-get install -y --no-install-recommends apt-utils curl gcc gnupg libc6-dev librsvg2-bin \
+          mkosi qemu-utils rustup xz-utils $packages
         rustup toolchain install stable --profile minimal \
           --target "$processor-unknown-linux-musl" --target "$processor-unknown-linux-gnu"
         rustup default stable

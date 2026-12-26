@@ -4,8 +4,13 @@ set -eu
 case $1 in
 # The others: an installation that failed half-way, and a package that takes the place of this one.
 remove | abort-install | disappear)
-    rm -rf /usr/share/undora/zenity /usr/share/undora/pictures /usr/share/undora/papers
-    rm -f /etc/os-release /usr/share/backgrounds/xfce/xfce-x.svg
+    # What postinst has made; dpkg removes the rest. The words of the lock may also be those of Debian.
+    rm -rf /usr/share/undora/zenity
+    for words in /usr/share/locale/*/LC_MESSAGES/gtklock.mo; do
+        [ ! -e "$words" ] || dpkg --search "$words" >/dev/null 2>&1 || rm "$words"
+        rmdir --parents --ignore-fail-on-non-empty "${words%/*}" 2>/dev/null || true
+    done
+    rm -f /etc/os-release
     while read -r file; do
         [ ! -L "$file" ] || [ "$(readlink "$file")" != "${file##*/}.undora" ] || rm "$file"
         dpkg-divert --quiet --package undora --rename --remove "$file"
