@@ -104,16 +104,22 @@ fn with_its_number(text: &str) -> Cow<'_, str> {
 }
 
 fn read_png(path: &Path) -> Result<(u32, u32, Vec<u8>), Box<dyn std::error::Error>> {
-    decode_png(std::io::BufReader::new(std::fs::File::open(path)?))
+    decode_png(std::io::BufReader::new(std::fs::File::open(path)?), MOST)
 }
+
+/// How many bytes a picture from a file may need. Such a file can say that it is as large as it likes,
+/// also that of a person at the login.
+const MOST: usize = 64 << 20;
 
 pub(super) fn decode_png(
     source: impl std::io::BufRead + std::io::Seek,
+    most: usize,
 ) -> Result<(u32, u32, Vec<u8>), Box<dyn std::error::Error>> {
     let mut decoder = png::Decoder::new(source);
     decoder.set_transformations(png::Transformations::normalize_to_color8() | png::Transformations::ALPHA);
     let mut reader = decoder.read_info()?;
-    let mut pixels = vec![0; reader.output_buffer_size().ok_or("the picture is too large")?];
+    let mut pixels =
+        vec![0; reader.output_buffer_size().filter(|size| *size <= most).ok_or("the picture is too large")?];
     let info = reader.next_frame(&mut pixels)?;
     pixels.truncate(info.buffer_size());
     match info.color_type {
@@ -130,6 +136,19 @@ pub(super) fn decode_png(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_cannot_take_all_memory() {
+        let picture = |side: u32| {
+            let mut file = Vec::new();
+            let mut writer = png::Encoder::new(&mut file, side, side).write_header().unwrap();
+            writer.write_chunk(png::chunk::IDAT, &[]).unwrap();
+            drop(writer);
+            decode_png(std::io::Cursor::new(file), MOST).unwrap_err().to_string()
+        };
+        assert_eq!(picture(100_000), "the picture is too large");
+        assert_ne!(picture(100), "the picture is too large");
+    }
 
     #[test]
     fn a_number_stays_at_the_start_of_a_line_read_from_the_right() {

@@ -474,7 +474,9 @@ pub fn frame(
 pub fn after(picture: &Path) -> Option<PathBuf> {
     let is_picture = |path: &PathBuf| {
         let end = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
-        ["png", "jpg", "jpeg", "webp", "gif"].contains(&end.as_str())
+        // Some names cannot be kept in a file with lines.
+        let can_be_kept = path.to_str().is_some_and(|path| !path.contains(char::is_control));
+        can_be_kept && ["png", "jpg", "jpeg", "webp", "gif"].contains(&end.as_str())
     };
     let files = std::fs::read_dir(picture.parent()?).ok()?;
     let mut all: Vec<PathBuf> = files.flatten().map(|file| file.path()).filter(is_picture).collect();

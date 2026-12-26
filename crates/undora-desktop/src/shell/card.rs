@@ -2,6 +2,12 @@
 
 use super::*;
 
+/// Only the tools of the system put their pictures there. One of the person must not be deleted because
+/// somebody has shown it on a card.
+fn is_in(picture: &Path, folder: &Path) -> bool {
+    picture.file_name().is_some() && picture.parent() == Some(folder)
+}
+
 impl Shell {
     /// Shows a picture until the person closes it, or until its file is gone.
     pub fn show_card(&mut self, picture: &str, text: &str) {
@@ -13,7 +19,9 @@ impl Shell {
     pub fn forget_card(&mut self) {
         let Some((picture, _)) = &self.card else { return };
         if self.open != Some(View::Card) {
-            _ = std::fs::remove_file(picture);
+            if std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|folder| is_in(picture, Path::new(&folder))) {
+                _ = std::fs::remove_file(picture);
+            }
             self.card = None;
         } else if !picture.exists() {
             (self.open, self.card) = (None, None);
@@ -50,5 +58,19 @@ impl Shell {
         }
         // The file goes when the phone has everything.
         ui.ctx.request_repaint_after(Duration::from_millis(500));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_of_the_person_stays() {
+        let is_ours = |picture: &str| is_in(Path::new(picture), Path::new("/run/user/1000"));
+        assert!(is_ours("/run/user/1000/undora-send-7.png"));
+        for picture in ["/home/a/cat.png", "/run/user/1000/../../../home/a/cat.png", "cat.png", ""] {
+            assert!(!is_ours(picture), "{picture}");
+        }
     }
 }

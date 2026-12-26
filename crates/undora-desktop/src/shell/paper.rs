@@ -63,6 +63,10 @@ impl Shell {
     }
 
     pub fn set_picture(&mut self, path: &str) {
+        // The rest of such a name would be other lines of the file with the style.
+        if path.contains(char::is_control) {
+            return eprintln!("the wallpaper cannot be {path:?}");
+        }
         self.style.picture = Some(PathBuf::from(path)).filter(|path| path.is_absolute());
         self.style.keep();
         self.turn_of_paper += 1;
@@ -132,7 +136,8 @@ fn draw_wallpaper(
             .spawn()?;
         // It reads all of it before it writes anything.
         std::io::Write::write_all(&mut program.stdin.take().ok_or("no input")?, drawing.as_bytes())?;
-        decode_png(std::io::Cursor::new(program.wait_with_output()?.stdout))
+        // Ours is a little larger than the screen, whatever its size is.
+        decode_png(std::io::Cursor::new(program.wait_with_output()?.stdout), usize::MAX)
     };
     let drawn = draw();
     let (wide, high, pixels) = drawn.map_err(|error| eprintln!("the wallpaper: {error}")).ok()?;
@@ -172,6 +177,13 @@ mod tests {
         let style = Style { ground: Some(0xFFFFFF), dim: 50, ..Style::default() };
         let shell = Shell { style, ..Default::default() };
         assert_eq!(shell.paper().draw((1, 1)).unwrap()[..3], [127; 3]);
+    }
+
+    #[test]
+    fn the_name_of_a_picture_is_only_a_name() {
+        let mut shell = Shell::default();
+        shell.set_picture("/a.png\naccent=#000000");
+        assert_eq!(shell.style, Style::default());
     }
 
     #[test]
