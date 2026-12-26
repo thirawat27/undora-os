@@ -1,0 +1,248 @@
+//! What the computer is like now, and what the person changes in it.
+
+use super::*;
+
+/// How the computer uses its energy, in the words of power-profiles-daemon.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Power {
+    Saver,
+    Balanced,
+    Performance,
+}
+
+impl Power {
+    pub(super) const ALL: [(Self, &str, Word); 3] = [
+        (Self::Saver, "power-saver", Word::PowerSaver),
+        (Self::Balanced, "balanced", Word::Balanced),
+        (Self::Performance, "performance", Word::Performance),
+    ];
+}
+
+impl Shell {
+    /// Asks the sound system, which is not ready yet when the desktop starts, and what else
+    /// other programs may have changed.
+    pub fn listen(&mut self) {
+        (self.volume, self.muted) = sound().unwrap_or((self.volume, self.muted));
+        self.brightness = brightness();
+        self.bluetooth = bluetooth();
+        self.power = power();
+        self.warm = is_running("gammastep");
+        self.recording = is_recording();
+    }
+
+    /// The next picture of the folder, and what the evening brings. The bar asks every minute.
+    pub(super) fn follow_time(&mut self, minutes: u32) {
+        let due = Duration::from_secs(u64::from(self.style.change) * 60);
+        let since = self.changed.get_or_insert_with(std::time::Instant::now);
+        if !due.is_zero() && since.elapsed() >= due {
+            self.changed = None;
+            if let Some(next) = self.style.picture.as_deref().and_then(style::after) {
+                self.set_picture(&next.to_string_lossy());
+            }
+        }
+        let evening = is_evening(minutes);
+        if self.evening.replace(evening) != Some(evening) {
+            crate::system::delete_old_trash();
+            if self.style.warm_evening {
+                self.set_warm(evening);
+            }
+            if self.style.dark_evening && self.dark != evening {
+                self.press_button(0);
+            }
+        }
+    }
+
+    /// The light of the night. It keeps its color for as long as its program runs.
+    pub(super) fn set_warm(&mut self, on: bool) {
+        self.warm = on;
+        let words = if on { "pkill -x gammastep; exec gammastep -P -O \"$0\"" } else { "pkill -x gammastep" };
+        run(&["sh", "-c", words, &self.style.warmth.to_string()]);
+    }
+
+    /// An empty battery ends every work: the last part of it is used slowly.
+    pub(super) fn save_energy(&mut self) {
+        let Some((level, charging)) = self.battery.filter(|_| self.smart) else { return };
+        if charging {
+            if let Some(before) = self.saved_power.take() {
+                self.set_power(before);
+            }
+        } else if level <= 20 && self.saved_power.is_none() {
+            let now = power().unwrap_or(Power::Balanced);
+            self.saved_power = Some(now);
+            if now != Power::Saver {
+                self.set_power(Power::Saver);
+            }
+        }
+    }
+
+    pub(super) fn set_power(&mut self, power: Power) {
+        let name = Power::ALL.iter().find(|(known, ..)| *known == power).map_or("", |(_, name, _)| name);
+        if ask_system(&["set-property"], POWER, &["ActiveProfile", "s", name]).is_some() {
+            self.power = Some(power);
+        }
+    }
+
+    pub(super) fn set_volume(&mut self, level: f32) {
+        self.volume = level;
+        run(&["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", &format!("{level:.2}")]);
+    }
+
+    pub(super) fn set_brightness(&mut self, level: f32) {
+        self.brightness = Some(level);
+        run(&["brightnessctl", "--quiet", "set", &format!("{:.0}%", level * 100.0)]);
+    }
+}
+
+/// Whether a cable or a radio is connected.
+pub(super) fn is_connected() -> bool {
+    let mut cards =
+        Path::new("/sys/class/net").read_dir().into_iter().flatten().flatten().map(|card| card.path());
+    cards.any(|card| {
+        card.join("device").exists()
+            && std::fs::read_to_string(card.join("operstate")).is_ok_and(|state| state.trim() == "up")
+    })
+}
+
+/// How full the battery is, in percent, and whether it is being charged.
+pub fn battery() -> Option<(u32, bool)> {
+    battery_in(Path::new("/sys/class/power_supply"))
+}
+
+/// Some notebooks have two batteries, which count as one here.
+fn battery_in(folder: &Path) -> Option<(u32, bool)> {
+    let supplies = folder.read_dir().ok()?.flatten().map(|supply| supply.path());
+    let batteries: Vec<(u32, bool)> = supplies
+        .filter_map(|supply| {
+            let read = |name: &str| std::fs::read_to_string(supply.join(name)).ok();
+            // A mouse has a battery too; only that of the computer has no scope.
+            let of_computer = read("type")?.trim() == "Battery" && read("scope").is_none();
+            let level: u32 = read("capacity").filter(|_| of_computer)?.trim().parse().ok()?;
+            Some((level.min(100), read("status")?.trim() == "Charging"))
+        })
+        .collect();
+    let level = batteries.iter().map(|(level, _)| level).sum::<u32>().checked_div(batteries.len() as u32)?;
+    Some((level, batteries.iter().any(|(_, charging)| *charging)))
+}
+
+/// Once when the battery falls to a tenth, and not again while it falls further.
+pub(super) fn is_warning_due(before: Option<(u32, bool)>, now: Option<(u32, bool)>) -> bool {
+    let is_low = |state: Option<(u32, bool)>| state.is_some_and(|(level, charging)| level <= 10 && !charging);
+    is_low(now) && !is_low(before)
+}
+
+pub(super) const POWER: [&str; 3] =
+    ["net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles"];
+
+/// Asks a service of the system: its name, its object and its interface.
+fn ask_system(verb: &[&str], service: [&str; 3], words: &[&str]) -> Option<String> {
+    let mut command = std::process::Command::new("busctl");
+    command.args(["--system", "--timeout=1"]).args(verb).args(service).args(words);
+    let output = command.output().ok()?;
+    output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+pub(super) fn power() -> Option<Power> {
+    let answer = ask_system(&["get-property"], POWER, &["ActiveProfile"])?;
+    Power::ALL.iter().find(|(_, name, _)| answer.contains(&format!("\"{name}\""))).map(|(power, ..)| *power)
+}
+
+/// The profiles that this computer has.
+pub(super) fn powers() -> Vec<Power> {
+    let answer = ask_system(&["get-property"], POWER, &["Profiles"]).unwrap_or_default();
+    Power::ALL
+        .iter()
+        .filter(|(_, name, _)| answer.contains(&format!("\"{name}\"")))
+        .map(|(power, ..)| *power)
+        .collect()
+}
+
+pub(super) fn bluetooth() -> Option<bool> {
+    // Without an adapter nobody starts the service.
+    Path::new("/sys/class/bluetooth").read_dir().ok()?.next()?.ok()?;
+    let service = ["org.bluez", "/org/bluez/hci0", "org.bluez.Adapter1"];
+    ask_system(&["get-property"], service, &["Powered"]).map(|answer| answer == "b true")
+}
+
+pub(super) fn brightness() -> Option<f32> {
+    let light = Path::new("/sys/class/backlight").read_dir().ok()?.next()?.ok()?.path();
+    let read = |name: &str| std::fs::read_to_string(light.join(name)).ok()?.trim().parse::<f32>().ok();
+    Some(read("brightness")? / read("max_brightness")?.max(1.0))
+}
+
+pub(super) fn is_running(name: &str) -> bool {
+    std::process::Command::new("pgrep")
+        .args(["-x", name])
+        .output()
+        .is_ok_and(|output| output.status.success())
+}
+
+/// `undora record` leaves this file for as long as it records.
+fn is_recording() -> bool {
+    std::env::var_os("XDG_RUNTIME_DIR")
+        .is_some_and(|folder| Path::new(&folder).join("undora-recording").exists())
+}
+
+/// How loud it is, and whether it is silent.
+pub(super) fn sound() -> Option<(f32, bool)> {
+    let output = std::process::Command::new("wpctl").args(["get-volume", "@DEFAULT_AUDIO_SINK@"]).output();
+    read_sound(&String::from_utf8_lossy(&output.ok()?.stdout))
+}
+
+/// From `Volume: 0.40 [MUTED]`.
+fn read_sound(text: &str) -> Option<(f32, bool)> {
+    Some((text.split_whitespace().nth(1)?.parse().ok()?, text.contains("[MUTED]")))
+}
+
+fn is_evening(minutes: u32) -> bool {
+    !(6 * 60..18 * 60).contains(&minutes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_evening_ends_in_the_morning() {
+        let at = |hour: u32| is_evening(hour * 60);
+        assert_eq!([at(0), at(5), at(6), at(17), at(18), at(23)], [true, true, false, false, true, true]);
+    }
+
+    #[test]
+    fn a_low_battery_is_told_once() {
+        assert!(is_warning_due(Some((11, false)), Some((10, false))));
+        assert!(is_warning_due(Some((8, true)), Some((8, false))));
+        assert!(!is_warning_due(Some((10, false)), Some((9, false))));
+        assert!(!is_warning_due(Some((11, true)), Some((10, true))));
+        assert!(!is_warning_due(None, None));
+    }
+
+    #[test]
+    fn batteries_of_the_computer_count() {
+        let folder = std::env::temp_dir().join(format!("undora-battery-{}", std::process::id()));
+        let add = |name: &str, files: &[(&str, &str)]| {
+            std::fs::create_dir_all(folder.join(name)).unwrap();
+            for (file, text) in files {
+                std::fs::write(folder.join(name).join(file), format!("{text}\n")).unwrap();
+            }
+        };
+        assert_eq!(battery_in(&folder), None);
+        add("AC", &[("type", "Mains"), ("online", "1")]);
+        add(
+            "mouse",
+            &[("type", "Battery"), ("scope", "Device"), ("capacity", "5"), ("status", "Discharging")],
+        );
+        assert_eq!(battery_in(&folder), None);
+        add("BAT0", &[("type", "Battery"), ("capacity", "104"), ("status", "Full")]);
+        assert_eq!(battery_in(&folder), Some((100, false)));
+        add("BAT1", &[("type", "Battery"), ("capacity", "50"), ("status", "Charging")]);
+        assert_eq!(battery_in(&folder), Some((75, true)));
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn silence_is_seen() {
+        assert_eq!(read_sound("Volume: 0.40 [MUTED]\n"), Some((0.4, true)));
+        assert_eq!(read_sound("Volume: 1.00\n"), Some((1.0, false)));
+        assert_eq!(read_sound(""), None);
+    }
+}
