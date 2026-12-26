@@ -64,31 +64,7 @@ impl Shell {
         let area = ui.area();
         let at = |left: f32, width: f32| rect(area.min.x + left, area.min.y, width, BUTTON);
 
-        let start = self.turn(area, at(0.0, 48.0));
-        let r = spot(ui, "start", start, self.open == Some(View::Start));
-        if let Some(logo) = picture(ui, Path::new("/usr/share/undora/logo/undora-64.png")) {
-            self.phoenix(ui, &r, start.center(), logo);
-        }
-        if r.clicked {
-            self.toggle(View::Start);
-        }
-        let all = self.turn(area, at(52.0, BUTTON));
-        let r = spot(ui, "overview", all, self.open == Some(View::Overview));
-        let place = lively(ui, &r, Rect::from_center_size(all.center(), Vec2::splat(30.0)));
-        show_drawing(ui, place, "overview");
-        // Which workspace this screen shows, where that can differ from the others.
-        if self.is_apart()
-            && let Some(space) = self.spaces_here().find(|space| space.active)
-        {
-            let accent = ui.ctx.theme.accent;
-            let mark = Rect::from_center_size(all.center() + vec2(11.0, 9.0), vec2(16.0, 16.0));
-            ui.painter().fill(mark, Corners::Capsule, accent);
-            let style = TextStyle::new(10.5).weight(Weight::Bold).max_lines(1);
-            write(ui, mark, &space.name, style, accent.contrasting(), 0.5);
-        }
-        if r.clicked {
-            self.toggle(View::Overview);
-        }
+        self.bar_views(ui, area);
         let line = self.turn(area, at(104.0, 1.0));
         let color = ui.surface.separator();
         ui.painter().line(line.min + vec2(0.0, 9.0), line.min + vec2(0.0, 35.0), 1.0, color);
@@ -103,8 +79,7 @@ impl Shell {
         let trusting = ai::width(task.as_ref(), area.width());
         let free = area.width() - 114.0 - status - counting - staging - trusting;
         shown.truncate((free / 48.0).max(1.0) as usize);
-        let mut style = TextStyle::new(13.5);
-        style.max_lines = 1;
+        let style = bar_text();
         let names: Vec<f32> = shown
             .iter()
             .map(|(app, window)| {
@@ -123,53 +98,13 @@ impl Shell {
         let mut places = Vec::new();
         for ((app, window), name) in shown.iter().zip(names) {
             let name = if named { name } else { 0.0 };
-            let key = ("app", &app.id, window.as_ref().map(|window| window.number));
-            let id = ui.name(key);
+            let id = ui.name(("app", &app.id, window.as_ref().map(|window| window.number)));
             // What is there makes room when a window comes or goes.
             let start = if self.still { left } else { ui.ctx.animate(id.with("left"), left, Motion::SMOOTH) };
             let place = self.turn(area, at(start, BUTTON + name));
             left += 48.0 + name;
             places.push((place, app.clone()));
-            let active = window.as_ref().is_some_and(|window| window.active);
-            let r = spot(ui, key, place, active);
-            let inner = rect(place.min.x + 7.0, place.min.y + 7.0, 30.0, 30.0);
-            let inner = lively(ui, &r, self.turn(place, inner));
-            let up = self.jump(ui, id, app, window.is_some());
-            let there = presence(ui, id.with("there"), true, self.still);
-            let inner =
-                Rect::from_center_size(inner.center() - vec2(0.0, up), inner.size() * (0.5 + 0.5 * there));
-            ui.faded(there.clamp(0.0, 1.0), |ui| show_icon(ui, inner, app));
-            let middle = MARGIN + 8.0 + place.center().x - area.min.x;
-            if let Some(window) = window
-                && r.hovered
-                && !r.held
-            {
-                pointed = Some((window.number, middle));
-            }
-            if let Some(window) = window {
-                if name > 0.0 {
-                    let text = rect(place.min.x + BUTTON, place.min.y, name - 10.0, BUTTON - 2.0);
-                    let color = ui.surface.text();
-                    self.write(ui, self.turn(place, text), name_of(window, app), style, color);
-                }
-                let width = if active { 18.0 } else { 5.0 };
-                let width = ui.ctx.animate(r.id.with("mark"), width, Motion::SMOOTH);
-                let center = vec2(place.center().x, place.max.y - 2.5);
-                let mark = Rect::from_center_size(center, vec2(width, 3.5));
-                let color = if active { ui.ctx.theme.accent } else { ui.surface.secondary() };
-                ui.painter().fill(mark, Corners::Capsule, color);
-            }
-            if r.clicked {
-                self.open = None;
-                match window {
-                    Some(window) if active => self.wishes.push(Wish::Minimize(window.number)),
-                    Some(window) => self.wishes.push(Wish::Activate(window.number)),
-                    None => self.begin(app),
-                }
-            }
-            if r.secondary_clicked {
-                self.offer(app, window.as_ref(), middle);
-            }
+            pointed = self.bar_app(ui, id, place, app, window.as_ref(), name).or(pointed);
         }
         self.places.insert(self.here, places);
         self.point_at(ui, pointed);
@@ -195,6 +130,84 @@ impl Shell {
         // is read more often, because its charger can come and go.
         let rest = if self.style.seconds { Now::rest_of_second() } else { Now::read().rest() };
         ui.ctx.request_repaint_after(if self.battery.is_some() { rest.min(BATTERY_TIME) } else { rest });
+    }
+
+    /// The buttons of the start menu and of the overview.
+    fn bar_views(&mut self, ui: &mut Ui, area: Rect) {
+        let at = |left: f32, width: f32| rect(area.min.x + left, area.min.y, width, BUTTON);
+        let start = self.turn(area, at(0.0, 48.0));
+        let r = spot(ui, "start", start, self.open == Some(View::Start));
+        if let Some(logo) = picture(ui, Path::new("/usr/share/undora/logo/undora-64.png")) {
+            self.phoenix(ui, &r, start.center(), logo);
+        }
+        if r.clicked {
+            self.toggle(View::Start);
+        }
+        let all = self.turn(area, at(52.0, BUTTON));
+        let r = spot(ui, "overview", all, self.open == Some(View::Overview));
+        let place = lively(ui, &r, Rect::from_center_size(all.center(), Vec2::splat(30.0)));
+        show_drawing(ui, place, "overview");
+        // Which workspace this screen shows, where that can differ from the others.
+        if self.is_apart()
+            && let Some(space) = self.spaces_here().find(|space| space.active)
+        {
+            let accent = ui.ctx.theme.accent;
+            let mark = Rect::from_center_size(all.center() + vec2(11.0, 9.0), vec2(16.0, 16.0));
+            ui.painter().fill(mark, Corners::Capsule, accent);
+            let style = TextStyle::new(10.5).weight(Weight::Bold).max_lines(1);
+            write(ui, mark, &space.name, style, accent.contrasting(), 0.5);
+        }
+        if r.clicked {
+            self.toggle(View::Overview);
+        }
+    }
+
+    /// A program or one of its windows, with a name as wide as `name`. Returns the window whose picture
+    /// belongs above the bar, and its place there.
+    fn bar_app(
+        &mut self,
+        ui: &mut Ui,
+        id: Id,
+        place: Rect,
+        app: &App,
+        window: Option<&Window>,
+        name: f32,
+    ) -> Option<(u32, f32)> {
+        let active = window.is_some_and(|window| window.active);
+        let r = spot(ui, id, place, active);
+        let inner = rect(place.min.x + 7.0, place.min.y + 7.0, 30.0, 30.0);
+        let inner = lively(ui, &r, self.turn(place, inner));
+        let up = self.jump(ui, id, app, window.is_some());
+        let there = presence(ui, id.with("there"), true, self.still);
+        let inner =
+            Rect::from_center_size(inner.center() - vec2(0.0, up), inner.size() * (0.5 + 0.5 * there));
+        ui.faded(there.clamp(0.0, 1.0), |ui| show_icon(ui, inner, app));
+        let middle = MARGIN + 8.0 + place.center().x - ui.area().min.x;
+        if let Some(window) = window {
+            if name > 0.0 {
+                let text = rect(place.min.x + BUTTON, place.min.y, name - 10.0, BUTTON - 2.0);
+                let color = ui.surface.text();
+                self.write(ui, self.turn(place, text), name_of(window, app), bar_text(), color);
+            }
+            let width = if active { 18.0 } else { 5.0 };
+            let width = ui.ctx.animate(r.id.with("mark"), width, Motion::SMOOTH);
+            let center = vec2(place.center().x, place.max.y - 2.5);
+            let mark = Rect::from_center_size(center, vec2(width, 3.5));
+            let color = if active { ui.ctx.theme.accent } else { ui.surface.secondary() };
+            ui.painter().fill(mark, Corners::Capsule, color);
+        }
+        if r.clicked {
+            self.open = None;
+            match window {
+                Some(window) if active => self.wishes.push(Wish::Minimize(window.number)),
+                Some(window) => self.wishes.push(Wish::Activate(window.number)),
+                None => self.begin(app),
+            }
+        }
+        if r.secondary_clicked {
+            self.offer(app, window, middle);
+        }
+        window.filter(|_| r.hovered && !r.held).map(|window| (window.number, middle))
     }
 
     /// The time and the date on a bar of this width. A small screen needs the room for programs.
@@ -274,6 +287,11 @@ impl Shell {
     pub(super) fn volume_icon(&self) -> Icon {
         if self.volume > 0.0 && !self.muted { icons::SPEAKER } else { icons::SPEAKER_MUTE }
     }
+}
+
+/// The names of the windows on the bar.
+fn bar_text() -> TextStyle {
+    TextStyle::new(13.5).max_lines(1)
 }
 
 fn percent_style() -> TextStyle {

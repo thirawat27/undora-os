@@ -83,30 +83,7 @@ impl Shell {
         let entered = field.submitted(ui);
 
         let wanted = self.search.trim().to_lowercase();
-        let found: Vec<App> = if !wanted.is_empty() {
-            self.apps.iter().filter(|app| app.fits(&wanted)).cloned().collect()
-        } else {
-            match self.shelf {
-                Shelf::Favorites => self.known(&PINNED).chain(self.known(&FAVORITES)).cloned().collect(),
-                Shelf::All => self.apps.clone(),
-                Shelf::Of(group) => self.apps.iter().filter(|app| app.group == group).cloned().collect(),
-            }
-        };
-        let mut others: Vec<Other> = Vec::new();
-        if !wanted.is_empty() {
-            if let Some(length) = timer::time_in(&wanted) {
-                others.extend([Other::Timer(length, false), Other::Timer(length, true)]);
-            }
-            let comma = self.language.has_comma();
-            others
-                .extend(find::sum(&wanted, comma).or_else(|| units::convert(&wanted, comma)).map(Other::Sum));
-            others.extend(self.pages_for(&wanted).into_iter().map(Other::Page));
-            others.extend(self.files.find(&wanted, 8).into_iter().map(Other::File));
-            // The last hope: Debian may have it.
-            if self.whole && found.is_empty() && others.is_empty() {
-                others.push(Other::Try(wanted.clone()));
-            }
-        }
+        let (found, others) = self.results(&wanted);
         // The result of a sum is what was asked for, even if a program has such a name.
         let is_sum = matches!(others.first(), Some(Other::Sum(_) | Other::Timer(..)));
         if entered
@@ -123,21 +100,7 @@ impl Shell {
         const SIDE: f32 = 164.0;
         const FOOT: f32 = 52.0;
         let top = field.rect.max.y + 12.0;
-        for (index, (icon, shelf)) in SHELVES.into_iter().enumerate() {
-            let place = self.turn(area, rect(area.min.x, top + 40.0 * index as f32, SIDE, 38.0));
-            let r = spot(ui, ("shelf", index), place, false);
-            if wanted.is_empty() && self.shelf == shelf {
-                ui.painter().fill(place, 10.0, tint);
-            }
-            let sign = self.turn(place, rect(place.min.x + 12.0, place.min.y, 18.0, 38.0));
-            ui.painter().icon(sign.center(), 18.0, icon, color);
-            let text = self.turn(place, rect(place.min.x + 40.0, place.min.y, SIDE - 48.0, 38.0));
-            self.write(ui, text, self.say(shelf.name()), TextStyle::new(13.5).max_lines(1), color);
-            if r.clicked {
-                self.shelf = shelf;
-                self.search.clear();
-            }
-        }
+        self.shelves(ui, rect(area.min.x, top, SIDE, 0.0), wanted.is_empty());
 
         let bottom = area.max.y - FOOT;
         let list = Rect::from_min_max(vec2(area.min.x + SIDE + 12.0, top), vec2(area.max.x, bottom - 8.0));
@@ -199,6 +162,55 @@ impl Shell {
         } else if let Some(other) = opened.map(|index| &others[index]) {
             self.open = None;
             self.open_other(other);
+        }
+    }
+
+    /// The programs, and what else fits what is wanted. Without a wish the programs of the shelf.
+    fn results(&mut self, wanted: &str) -> (Vec<App>, Vec<Other>) {
+        let found: Vec<App> = if !wanted.is_empty() {
+            self.apps.iter().filter(|app| app.fits(wanted)).cloned().collect()
+        } else {
+            match self.shelf {
+                Shelf::Favorites => self.known(&PINNED).chain(self.known(&FAVORITES)).cloned().collect(),
+                Shelf::All => self.apps.clone(),
+                Shelf::Of(group) => self.apps.iter().filter(|app| app.group == group).cloned().collect(),
+            }
+        };
+        let mut others: Vec<Other> = Vec::new();
+        if !wanted.is_empty() {
+            if let Some(length) = timer::time_in(wanted) {
+                others.extend([Other::Timer(length, false), Other::Timer(length, true)]);
+            }
+            let comma = self.language.has_comma();
+            others.extend(find::sum(wanted, comma).or_else(|| units::convert(wanted, comma)).map(Other::Sum));
+            others.extend(self.pages_for(wanted).into_iter().map(Other::Page));
+            others.extend(self.files.find(wanted, 8).into_iter().map(Other::File));
+            // The last hope: Debian may have it.
+            if self.whole && found.is_empty() && others.is_empty() {
+                others.push(Other::Try(wanted.to_string()));
+            }
+        }
+        (found, others)
+    }
+
+    /// The groups of programs, one below the other in `column`.
+    fn shelves(&mut self, ui: &mut Ui, column: Rect, is_marked: bool) {
+        let (area, color, tint) = (ui.area(), ui.surface.text(), self.tint());
+        for (index, (icon, shelf)) in SHELVES.into_iter().enumerate() {
+            let place =
+                self.turn(area, rect(column.min.x, column.min.y + 40.0 * index as f32, column.width(), 38.0));
+            let r = spot(ui, ("shelf", index), place, false);
+            if is_marked && self.shelf == shelf {
+                ui.painter().fill(place, 10.0, tint);
+            }
+            let sign = self.turn(place, rect(place.min.x + 12.0, place.min.y, 18.0, 38.0));
+            ui.painter().icon(sign.center(), 18.0, icon, color);
+            let text = self.turn(place, rect(place.min.x + 40.0, place.min.y, column.width() - 48.0, 38.0));
+            self.write(ui, text, self.say(shelf.name()), TextStyle::new(13.5).max_lines(1), color);
+            if r.clicked {
+                self.shelf = shelf;
+                self.search.clear();
+            }
         }
     }
 

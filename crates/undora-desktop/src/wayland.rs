@@ -18,7 +18,7 @@ use std::os::unix::fs::FileExt;
 use std::os::unix::net::UnixDatagram;
 use std::ptr::NonNull;
 use std::time::{Duration, Instant};
-use wayland_client::globals::{GlobalListContents, registry_queue_init};
+use wayland_client::globals::{GlobalList, GlobalListContents, registry_queue_init};
 use wayland_client::protocol::{
     wl_buffer, wl_callback, wl_compositor, wl_keyboard, wl_output, wl_pointer, wl_region, wl_registry,
     wl_seat, wl_shm, wl_shm_pool, wl_surface, wl_touch,
@@ -119,49 +119,7 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
     let connection = Connection::connect_to_env().map_err(|error| format!("no Wayland desktop: {error}"))?;
     let (globals, mut queue) = registry_queue_init::<Desktop>(&connection)?;
     let handle = queue.handle();
-    let mut desktop = Desktop {
-        shell,
-        connection: connection.clone(),
-        compositor: globals.bind(&handle, 4..=6, ())?,
-        layers: globals
-            .bind(&handle, 1..=4, ())
-            .map_err(|_| "the compositor has no layer shell; Undora uses labwc")?,
-        memory: globals.bind(&handle, 1..=1, ())?,
-        screens: Vec::new(),
-        used: None,
-        kind: None,
-        spare: None,
-        face: None,
-        state: None,
-        // The start needs much for a moment, such as the drawing of the wallpaper.
-        tidy: Some(Instant::now() + TIDY),
-        barred: None,
-        tucked: Vec::new(),
-        staged: None,
-        seat: globals.bind(&handle, 1..=5, ()).ok(),
-        pointer: None,
-        pointers: globals.bind(&handle, 1..=1, ()).ok(),
-        pointer_look: None,
-        pointer_now: (0, None),
-        keyboard: None,
-        touch: None,
-        keys: None,
-        held: None,
-        rhythm: Rhythm::default(),
-        instance: Gpu::quick_instance(),
-        gpu: None,
-        panes: Vec::new(),
-        pointed: None,
-        pointer_at: Vec2::ZERO,
-        touched: None,
-        windows: HashMap::new(),
-        space_manager: None,
-        spaces: Vec::new(),
-        space_groups: Vec::new(),
-        pictures: None,
-        peeked: None,
-        failure: None,
-    };
+    let mut desktop = Desktop::new(shell, &connection, &globals, &handle)?;
     // Without it the bar only starts programs.
     let _windows: Option<toplevels::ZwlrForeignToplevelManagerV1> = globals.bind(&handle, 1..=3, ()).ok();
     // Without it the overview shows only the windows.
@@ -209,26 +167,10 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         if desktop.shell.login.as_ref().is_some_and(|login| login.done) {
             return Ok(());
         }
-        if desktop.tidy.is_some_and(|due| due <= Instant::now()) {
-            desktop.tidy = None;
-            let is_shown = |pane: &Pane| matches!(pane.spot.view, View::Overview | View::Peek);
-            if !desktop.panes.iter().any(is_shown) {
-                desktop.shell.pictures.clear();
-            }
-            // It is most of the time that a view needs to open.
-            if let (None, Some(gpu), Some(kind)) = (&desktop.spare, &desktop.gpu, desktop.kind) {
-                desktop.spare = Some((kind, interface(gpu, kind)));
-            }
-            give_back();
-        }
+        desktop.tidy_up();
         connection.flush()?;
         let Some(guard) = queue.prepare_read() else { continue };
-        let panes = desktop.panes.iter().filter(|pane| pane.canvas.is_some()).filter_map(Pane::next);
-        let others = [desktop.pictures.as_ref().and_then(Pictures::due), desktop.tidy];
-        let wait = panes.chain(others.into_iter().flatten()).chain(desktop.held.map(|held| held.due)).min();
-        let wait = wait.map(|due| due.saturating_duration_since(Instant::now()));
-        let wait =
-            wait.map(|wait| Timespec { tv_sec: wait.as_secs() as _, tv_nsec: wait.subsec_nanos() as _ });
+        let wait = desktop.time_to_rest();
         let ready = {
             let mut files = vec![PollFd::from_borrowed_fd(guard.connection_fd(), PollFlags::IN)];
             files.extend(wishes.as_ref().ok().map(|socket| PollFd::new(socket, PollFlags::IN)));
@@ -279,6 +221,83 @@ fn give_back() {
 }
 
 impl Desktop {
+    fn new(
+        shell: Shell,
+        connection: &Connection,
+        globals: &GlobalList,
+        handle: &QueueHandle<Desktop>,
+    ) -> Result<Desktop, Box<dyn Error>> {
+        Ok(Desktop {
+            shell,
+            connection: connection.clone(),
+            compositor: globals.bind(handle, 4..=6, ())?,
+            layers: globals
+                .bind(handle, 1..=4, ())
+                .map_err(|_| "the compositor has no layer shell; Undora uses labwc")?,
+            memory: globals.bind(handle, 1..=1, ())?,
+            screens: Vec::new(),
+            used: None,
+            kind: None,
+            spare: None,
+            face: None,
+            state: None,
+            // The start needs much for a moment, such as the drawing of the wallpaper.
+            tidy: Some(Instant::now() + TIDY),
+            barred: None,
+            tucked: Vec::new(),
+            staged: None,
+            seat: globals.bind(handle, 1..=5, ()).ok(),
+            pointer: None,
+            pointers: globals.bind(handle, 1..=1, ()).ok(),
+            pointer_look: None,
+            pointer_now: (0, None),
+            keyboard: None,
+            touch: None,
+            keys: None,
+            held: None,
+            rhythm: Rhythm::default(),
+            instance: Gpu::quick_instance(),
+            gpu: None,
+            panes: Vec::new(),
+            pointed: None,
+            pointer_at: Vec2::ZERO,
+            touched: None,
+            windows: HashMap::new(),
+            space_manager: None,
+            spaces: Vec::new(),
+            space_groups: Vec::new(),
+            pictures: None,
+            peeked: None,
+            failure: None,
+        })
+    }
+
+    /// Gives back what was needed only for a moment, and makes ready what the next view needs.
+    fn tidy_up(&mut self) {
+        if self.tidy.is_none_or(|due| due > Instant::now()) {
+            return;
+        }
+        self.tidy = None;
+        let is_shown = |pane: &Pane| matches!(pane.spot.view, View::Overview | View::Peek);
+        if !self.panes.iter().any(is_shown) {
+            self.shell.pictures.clear();
+        }
+        // It is most of the time that a view needs to open.
+        if let (None, Some(gpu), Some(kind)) = (&self.spare, &self.gpu, self.kind) {
+            self.spare = Some((kind, interface(gpu, kind)));
+        }
+        give_back();
+    }
+
+    /// How long nothing has to be done, if nothing happens. Without an answer that is for ever.
+    fn time_to_rest(&self) -> Option<Timespec> {
+        let panes = self.panes.iter().filter(|pane| pane.canvas.is_some()).filter_map(Pane::next);
+        let others = [self.pictures.as_ref().and_then(Pictures::due), self.tidy];
+        let wait = panes.chain(others.into_iter().flatten()).chain(self.held.map(|held| held.due)).min();
+        let wait = wait.map(|due| due.saturating_duration_since(Instant::now()));
+        wait.map(|wait| Timespec { tv_sec: wait.as_secs() as _, tv_nsec: wait.subsec_nanos() as _ })
+    }
+
     /// A screen was there from the start, or has just come.
     fn add_screen(&mut self, registry: &wl_registry::WlRegistry, screen: u32, handle: &QueueHandle<Self>) {
         self.screens.push((screen, registry.bind(screen, 4, handle, ()), String::new()));
