@@ -127,17 +127,10 @@ fn draw_wallpaper(
                 sky.map_or(drawing.clone(), |sky| sky::paint(&drawing, dark, sky))
             }
         };
-        let pipe = std::process::Stdio::piped;
-        let mut program = std::process::Command::new("rsvg-convert")
-            .arg("--unlimited")
-            .args(words)
-            .stdin(pipe())
-            .stdout(pipe())
-            .spawn()?;
-        // It reads all of it before it writes anything.
-        std::io::Write::write_all(&mut program.stdin.take().ok_or("no input")?, drawing.as_bytes())?;
+        let mut program = std::process::Command::new("rsvg-convert");
+        let picture = convert(program.arg("--unlimited").args(words), drawing.as_bytes())?;
         // Ours is a little larger than the screen, whatever its size is.
-        decode_png(std::io::Cursor::new(program.wait_with_output()?.stdout), usize::MAX)
+        decode_png(std::io::Cursor::new(picture), usize::MAX)
     };
     let drawn = draw();
     let (wide, high, pixels) = drawn.map_err(|error| eprintln!("the wallpaper: {error}")).ok()?;
@@ -151,9 +144,32 @@ fn draw_wallpaper(
     Some(cut)
 }
 
+/// What a program makes of its input. It has to read all of it before it writes anything.
+fn convert(program: &mut std::process::Command, input: &[u8]) -> std::io::Result<Vec<u8>> {
+    let pipe = std::process::Stdio::piped;
+    let mut program = program.stdin(pipe()).stdout(pipe()).spawn()?;
+    let written = program.stdin.take().map_or(Ok(()), |mut to| std::io::Write::write_all(&mut to, input));
+    // Until somebody has asked how it ended, the kernel keeps it in its list.
+    let output = program.wait_with_output()?;
+    written.map(|()| output.stdout)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_program_that_does_not_read_is_waited_for() {
+        let file = std::env::temp_dir().join(format!("undora-convert-{}", std::process::id()));
+        let mut program = std::process::Command::new("sh");
+        program.args(["-c", "echo $$ > \"$1\"", "sh"]).arg(&file);
+        assert!(convert(&mut program, &vec![b'a'; 1 << 20]).is_err());
+        let number = std::fs::read_to_string(&file).unwrap();
+        std::fs::remove_file(&file).unwrap();
+        // The kernel has forgotten it.
+        assert!(!Path::new("/proc").join(number.trim()).exists());
+        assert_eq!(convert(&mut std::process::Command::new("cat"), b"a").unwrap(), b"a");
+    }
 
     #[test]
     fn the_clock_knows_what_is_behind_it() {

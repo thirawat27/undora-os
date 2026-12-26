@@ -17,12 +17,26 @@ enum Button {
 impl Shell {
     pub(super) fn quick(&mut self, ui: &mut Ui) {
         let area = ui.area();
-        let (color, line) = (ui.surface.text(), ui.surface.separator());
-        let on = |on: bool| if on { Word::On } else { Word::Off };
-        let connected = if self.connected { Word::Connected } else { Word::NotConnected };
+        self.tiles(ui, area);
+        self.buttons(ui, area, area.min.y + 122.0);
+        let top = self.sliders(ui, area, area.min.y + 258.0) + 48.0;
+        let line = ui.surface.separator();
+        ui.painter().line(vec2(area.min.x, top), vec2(area.max.x, top), 1.0, line);
+        let rest = Rect::from_min_max(vec2(area.min.x, top + 10.0), area.max);
+        // On a low screen the calendar has no room, and the messages are there from the start.
+        let has_room = rest.height() > 210.0;
+        if self.reading || !has_room {
+            self.read(ui, rest, has_room);
+        } else {
+            self.month(ui, rest);
+        }
+    }
+
+    /// How the computer uses its energy, and how much the battery still has.
+    fn energy(&self) -> String {
         let power = Power::ALL.iter().find(|(power, ..)| Some(*power) == self.power);
         let energy = self.say(power.map_or(Word::Missing, |(.., word)| *word));
-        let energy = match self.battery {
+        match self.battery {
             // A line begins in its own direction: a number in front would fall off its edge.
             Some((level, _)) if power.is_some() && self.language.starts_right() => {
                 format!("{energy} · {level}%")
@@ -30,7 +44,14 @@ impl Shell {
             Some((level, _)) if power.is_some() => format!("{level}% · {energy}"),
             Some((level, _)) => format!("{level}%"),
             None => energy.to_string(),
-        };
+        }
+    }
+
+    /// The four large switches.
+    fn tiles(&mut self, ui: &mut Ui, area: Rect) {
+        let on = |on: bool| if on { Word::On } else { Word::Off };
+        let connected = if self.connected { Word::Connected } else { Word::NotConnected };
+        let energy = self.energy();
         let tiles = [
             (self.network_icon(), Word::Network, self.say(connected), self.connected),
             (
@@ -63,7 +84,10 @@ impl Shell {
                 self.press(index);
             }
         }
+    }
 
+    /// The small ones, from `top` on.
+    fn buttons(&mut self, ui: &mut Ui, area: Rect, top: f32) {
         let record = if self.recording { Word::StopRecording } else { Word::Record };
         // A computer without a radio has nothing to turn off before a flight.
         let third = match self.flying {
@@ -78,7 +102,6 @@ impl Shell {
             Some((icons::RECORD, record, self.recording, Button::Record)),
             Some((icons::SCAN, Word::CopyText, false, Button::CopyText)),
         ];
-        let top = area.min.y + 122.0;
         let width = (area.width() - 16.0) / 3.0;
         for (index, (icon, name, on, button)) in buttons.into_iter().flatten().enumerate() {
             let corner = vec2((width + 8.0) * (index % 3) as f32, 66.0 * (index / 3) as f32);
@@ -91,8 +114,11 @@ impl Shell {
                 self.press_button(button);
             }
         }
+    }
 
-        let mut top = top + 136.0;
+    /// The sound, and the light if the computer can change it. Tells where the last one begins.
+    fn sliders(&mut self, ui: &mut Ui, area: Rect, mut top: f32) -> f32 {
+        let color = ui.surface.text();
         let sign = self.turn(area, rect(area.min.x, top, 36.0, 36.0));
         let r = spot(ui, "sound", sign, false);
         ui.painter().icon(sign.center(), 19.0, self.volume_icon(), color);
@@ -109,17 +135,7 @@ impl Shell {
             let place = self.turn(area, rect(area.min.x + 44.0, top + 2.0, area.width() - 48.0, 32.0));
             self.slide_brightness(ui, place);
         }
-
-        let top = top + 48.0;
-        ui.painter().line(vec2(area.min.x, top), vec2(area.max.x, top), 1.0, line);
-        let rest = Rect::from_min_max(vec2(area.min.x, top + 10.0), area.max);
-        // On a low screen the calendar has no room, and the messages are there from the start.
-        let has_room = rest.height() > 210.0;
-        if self.reading || !has_room {
-            self.read(ui, rest, has_room);
-        } else {
-            self.month(ui, rest);
-        }
+        top
     }
 
     fn press(&mut self, tile: usize) {

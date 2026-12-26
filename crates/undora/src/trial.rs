@@ -11,11 +11,14 @@ use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 
 /// Beside the restore points, whose folders have numbers. tmpfiles.d deletes what a crash has left.
 const FOLDER: &str = "/.snapshots/try";
 const ROOM: u64 = 3_000_000_000;
+/// How `systemd-run` starts something in the copy, and waits for its end.
+const START: [&str; 5] =
+    ["--quiet", "--wait", "--collect", "--expand-environment=no", "--property=MountAPIVFS=yes"];
 /// The lists of Debian are large, so they are loaded only if they are a day old, or if one of the
 /// packages in them is no longer there. `$get` is the one way to call apt.
 const INSTALL: &str = r#"
@@ -88,18 +91,16 @@ fn run(name: &str) -> Result<String, String> {
     let value = |name: &str| std::env::var(name).unwrap_or_default();
     let fail = |error: std::io::Error| format!("pkexec: {error}");
     let mut window = dialog::wait(title, &Word::TryPreparing.with(name));
-    let mut other = Command::new("pkexec")
+    let started = Command::new("pkexec")
         .args(["undora", "try", "--serve", name])
         .args([value("WAYLAND_DISPLAY"), value("DISPLAY"), value("LANG")])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()
-        .map_err(fail)?;
-    let mut to = other.stdin.take().ok_or("no input")?;
+        .spawn();
     let mut kept = false;
-    for line in BufReader::new(other.stdout.take().ok_or("no output")?).lines() {
-        match line.map_err(fail)?.as_str() {
+    let mut hear = |line: &str| {
+        match line {
             "ready" => {
                 dialog::done(&mut window);
                 dialog::notify_as("try", name, &Word::TryRunning.with(name));
@@ -107,19 +108,18 @@ fn run(name: &str) -> Result<String, String> {
             "ended" => {
                 if dialog::ask(title, &Word::TryKeep.with(name), Word::Install.say(), Word::Discard.say()) {
                     window = dialog::wait(title, &Word::Installing.with(name));
-                    writeln!(to, "keep").map_err(fail)?;
-                } else {
-                    writeln!(to, "discard").map_err(fail)?;
+                    return Some("keep");
                 }
+                return Some("discard");
             }
             "kept" => kept = true,
             _ => {}
         }
-    }
-    let mut message = String::new();
-    let _ = other.stderr.take().ok_or("no output")?.read_to_string(&mut message);
-    let status = other.wait().map_err(fail)?;
+        None
+    };
+    let end = started.and_then(|other| follow(other, &mut hear));
     dialog::done(&mut window);
+    let (status, message) = end.map_err(fail)?;
     match status.code() {
         Some(0) if kept => {
             dialog::notify_as("install", name, &Word::Installed.with(name));
@@ -129,6 +129,30 @@ fn run(name: &str) -> Result<String, String> {
         Some(0 | 126) => Ok(String::new()),
         _ => Err(message.trim().trim_start_matches("undora: ").to_string()),
     }
+}
+
+/// Hears every line of a program and gives it the answers, until it ends. Returns how it ended, and
+/// its errors.
+fn follow(
+    mut other: Child,
+    mut hear: impl FnMut(&str) -> Option<&'static str>,
+) -> std::io::Result<(ExitStatus, String)> {
+    let errors = other.stderr.take();
+    // Both at once: a program that cannot get rid of its errors does not come to its next line.
+    let errors = std::thread::spawn(move || {
+        let mut text = Vec::new();
+        let _ = errors.map(|mut errors| errors.read_to_end(&mut text));
+        String::from_utf8_lossy(&text).into_owned()
+    });
+    let lines = other.stdout.take().into_iter().flat_map(|from| BufReader::new(from).lines());
+    for line in lines.map_while(Result::ok) {
+        if let (Some(answer), Some(to)) = (hear(&line), &mut other.stdin) {
+            // One that has ended already says why in its errors.
+            let _ = writeln!(to, "{answer}");
+        }
+    }
+    let status = other.wait()?;
+    Ok((status, errors.join().unwrap_or_default()))
 }
 
 /// The side of root. It says on its output how far it is, and is told whether to keep the program.
@@ -152,20 +176,10 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
     let _clean = Clean;
     let root = format!("{FOLDER}/root");
     let own = format!("{FOLDER}/home");
-    let fail = |error: std::io::Error| format!("{FOLDER}: {error}");
-    fs::create_dir_all(FOLDER).map_err(fail)?;
-    fs::set_permissions(FOLDER, fs::Permissions::from_mode(0o711)).map_err(fail)?;
-    output("btrfs", &["subvolume", "snapshot", "/", &root])?;
-    // In the copy, apt makes no restore points and starts no services.
-    let _ = fs::remove_file(format!("{root}/etc/apt/apt.conf.d/80undora"));
-    fs::create_dir_all(format!("{root}/var/log/apt")).map_err(fail)?;
-    let policy = format!("{root}/usr/sbin/policy-rc.d");
-    fs::write(&policy, "#!/bin/sh\nexit 101\n").map_err(fail)?;
-    fs::set_permissions(&policy, fs::Permissions::from_mode(0o755)).map_err(fail)?;
+    copy_system(&root)?;
 
     let install = format!("get='{}'\n{INSTALL}", apt::GET);
     let inside = format!("--property=RootDirectory={root}");
-    let start = ["--quiet", "--wait", "--collect", "--expand-environment=no", "--property=MountAPIVFS=yes"];
     let words = [
         inside.as_str(),
         "--pipe",
@@ -177,14 +191,9 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         "sh",
         name,
     ];
-    output("systemd-run", &[&start[..], &words[..]].concat())?;
+    output("systemd-run", &[&START[..], &words[..]].concat())?;
     let command = command(&root, name)?;
-
-    output("cp", &["-rT", "--", "/etc/skel", &own])?;
-    output("chown", &["-R", "--no-dereference", &format!("{person}:"), &own])?;
-    // It looks like the other programs. The person copies this, not root: a link leads nowhere new.
-    let look = "cd \"$1\" && cp -r --parents -- .config/dconf .config/gtk-3.0 .config/gtk-4.0 \"$2\"";
-    let _ = output("runuser", &["-u", person, "--", "sh", "-c", look, "sh", home, &own]);
+    make_home(&own, person, home)?;
 
     say("ready")?;
     let run = format!("/run/user/{number}");
@@ -208,7 +217,7 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         "-c".to_string(),
         command,
     ];
-    let words: Vec<&str> = start.into_iter().chain(words.iter().map(String::as_str)).collect();
+    let words: Vec<&str> = START.into_iter().chain(words.iter().map(String::as_str)).collect();
     // How a program ends says nothing about whether the person likes it.
     if let Err(error) = output("systemd-run", &words) {
         eprintln!("{error}");
@@ -225,6 +234,31 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         say("kept")?;
     }
     Ok(String::new())
+}
+
+/// Makes a copy of the system in which a program can be installed.
+fn copy_system(root: &str) -> Result<(), String> {
+    let fail = |error: std::io::Error| format!("{FOLDER}: {error}");
+    fs::create_dir_all(FOLDER).map_err(fail)?;
+    fs::set_permissions(FOLDER, fs::Permissions::from_mode(0o711)).map_err(fail)?;
+    output("btrfs", &["subvolume", "snapshot", "/", root])?;
+    // In the copy, apt makes no restore points and starts no services.
+    let _ = fs::remove_file(format!("{root}/etc/apt/apt.conf.d/80undora"));
+    fs::create_dir_all(format!("{root}/var/log/apt")).map_err(fail)?;
+    let policy = format!("{root}/usr/sbin/policy-rc.d");
+    fs::write(&policy, "#!/bin/sh\nexit 101\n").map_err(fail)?;
+    fs::set_permissions(&policy, fs::Permissions::from_mode(0o755)).map_err(fail)?;
+    Ok(())
+}
+
+/// The empty home folder of the trial, for this person whose own one is `home`.
+fn make_home(own: &str, person: &str, home: &str) -> Result<(), String> {
+    output("cp", &["-rT", "--", "/etc/skel", own])?;
+    output("chown", &["-R", "--no-dereference", &format!("{person}:"), own])?;
+    // It looks like the other programs. The person copies this, not root: a link leads nowhere new.
+    let look = "cd \"$1\" && cp -r --parents -- .config/dconf .config/gtk-3.0 .config/gtk-4.0 \"$2\"";
+    let _ = output("runuser", &["-u", person, "--", "sh", "-c", look, "sh", home, own]);
+    Ok(())
 }
 
 fn say(word: &str) -> Result<(), String> {
@@ -310,6 +344,42 @@ mod tests {
         for nothing in ["", "Exec=a\nNoDisplay=true", "Exec=%f"] {
             assert_eq!(entry(nothing), None, "{nothing}");
         }
+    }
+
+    #[test]
+    fn a_program_with_many_errors_comes_to_its_end() {
+        let start = |script: &str| {
+            let pipe = Stdio::piped;
+            Command::new("sh")
+                .args(["-c", script])
+                .stdin(pipe())
+                .stdout(pipe())
+                .stderr(pipe())
+                .spawn()
+                .unwrap()
+        };
+        // More than fits between two programs, before the next line.
+        let noisy =
+            start("echo ready; head -c 300000 /dev/zero | tr '\\0' e >&2; echo ended; read a; echo $a");
+        let (tell, told) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut lines = Vec::new();
+            let end = follow(noisy, |line| {
+                lines.push(line.to_string());
+                (line == "ended").then_some("keep")
+            });
+            tell.send((end.unwrap(), lines))
+        });
+        let ((status, errors), lines) = told.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
+        assert!(status.success());
+        assert_eq!((errors.len(), lines), (300_000, ["ready", "ended", "keep"].map(String::from).to_vec()));
+        // One that has gone before it reads the answer still says why.
+        let (status, errors) = follow(start("exec <&-; echo ended; echo why >&2; exit 4"), |_| {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            Some("keep")
+        })
+        .unwrap();
+        assert_eq!((status.code(), errors.as_str()), (Some(4), "why\n"));
     }
 
     #[test]

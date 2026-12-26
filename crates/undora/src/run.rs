@@ -183,17 +183,24 @@ pub fn cache() -> Option<PathBuf> {
 /// Puts something on the clipboard. The program that offers it stays in the background, so
 /// nobody may wait for the end of its output.
 pub fn copy(kind: &str, contents: &[u8]) -> Result<(), String> {
-    let fail = |error: std::io::Error| format!("cannot run wl-copy: {error}");
-    let mut child = Command::new("wl-copy")
-        .args(["--type", kind])
+    hand("wl-copy", &["--type", kind], contents)
+}
+
+/// Gives a program its input and waits for its end, without what it prints.
+fn hand(program: &str, arguments: &[&str], input: &[u8]) -> Result<(), String> {
+    let fail = |error: std::io::Error| format!("cannot run {program}: {error}");
+    let mut child = Command::new(program)
+        .args(arguments)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
         .map_err(fail)?;
-    child.stdin.take().ok_or("no input")?.write_all(contents).map_err(fail)?;
+    let written = child.stdin.take().ok_or("no input")?.write_all(input);
+    // One that ends without reading it says why, and stays in the list of the kernel until it is
+    // asked.
     let status = child.wait().map_err(fail)?;
-    if status.success() { Ok(()) } else { Err(format!("wl-copy failed ({status})")) }
+    if status.success() { written.map_err(fail) } else { Err(format!("{program} failed ({status})")) }
 }
 
 #[cfg(test)]
@@ -205,6 +212,18 @@ mod tests {
         let much = vec![b'a'; 1 << 20];
         assert_eq!(filter("cat", &[], &much), Ok(much));
         assert_eq!(filter("sh", &["-c", "echo why >&2; exit 3"], b"x"), Err("sh: why".to_string()));
+    }
+
+    #[test]
+    fn a_program_that_does_not_read_is_waited_for() {
+        let file = std::env::temp_dir().join(format!("undora-hand-{}", std::process::id()));
+        let words = ["-c", "echo $$ > \"$1\"; exit 3", "sh", file.to_str().unwrap()];
+        let error = hand("sh", &words, &vec![b'a'; 1 << 20]).unwrap_err();
+        let number = std::fs::read_to_string(&file).unwrap();
+        std::fs::remove_file(&file).unwrap();
+        // The kernel has forgotten it, and the error is its own.
+        assert!(!std::path::Path::new("/proc").join(number.trim()).exists());
+        assert_eq!(error, "sh failed (exit status: 3)");
     }
 
     #[test]

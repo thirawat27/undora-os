@@ -43,7 +43,6 @@ mod timer;
 pub use bar::show_battery;
 use bar::{middle_of, name_of};
 pub use clock::{Face, Now};
-pub use computer::battery;
 use computer::*;
 pub use kept::{keep, kept};
 use messages::*;
