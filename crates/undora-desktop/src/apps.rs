@@ -246,7 +246,7 @@ fn dictionary(name: &str) -> String {
 
 /// Finds the picture of a program. The basic tools that Undora names by what they do have one
 /// of the system; every other program keeps its own.
-fn icon(name: &str) -> Option<PathBuf> {
+pub fn icon(name: &str) -> Option<PathBuf> {
     find_icon(name).or_else(|| find_icon("undora-program")).and_then(|file| as_png(&file))
 }
 
@@ -305,14 +305,14 @@ fn as_png(file: &Path) -> Option<PathBuf> {
 
 impl App {
     /// A window whose program has no file.
-    pub fn unknown(id: &str, title: &str) -> Self {
+    pub fn unknown(id: &str, title: &str, icon: Option<PathBuf>) -> Self {
         Self {
             id: id.to_string(),
             name: title.to_string(),
             english: String::new(),
             command: Vec::new(),
             terminal: false,
-            icon: icon(id),
+            icon,
             group: Group::Tools,
             window: String::new(),
         }

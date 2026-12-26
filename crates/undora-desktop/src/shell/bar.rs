@@ -11,7 +11,32 @@ const BESIDE_CLOCK: f32 = 25.0;
 /// How often the battery is read, where there is one.
 const BATTERY_TIME: Duration = Duration::from_secs(5);
 
+/// While something moves, the bar is drawn many times in a second.
+const LOOK_TIME: Duration = Duration::from_secs(1);
+
 impl Shell {
+    /// Reads the network and the battery, which can say that it is empty.
+    fn look_at_computer(&mut self) {
+        if self.looked.is_some_and(|looked| looked.elapsed() < LOOK_TIME) {
+            return;
+        }
+        self.looked = Some(std::time::Instant::now());
+        let before = self.battery;
+        (self.connected, self.battery) = (is_connected(), battery());
+        self.save_energy();
+        if is_warning_due(before, self.battery) {
+            let (title, text) = (self.say(Word::BatteryLow), self.say(Word::PlugIn));
+            run(&[
+                "notify-send",
+                "--urgency=critical",
+                "--icon=battery-low",
+                "--app-name=battery",
+                title,
+                text,
+            ]);
+        }
+    }
+
     /// What is on the bar: programs that are always there, each with its windows, then others.
     fn shown(&self) -> Vec<(App, Option<Window>)> {
         let is_of = |window: &Window, app: &App| app.owns(&window.app);
@@ -32,21 +57,7 @@ impl Shell {
     }
 
     pub(super) fn bar(&mut self, ui: &mut Ui) {
-        let before = self.battery;
-        (self.connected, self.battery) = (is_connected(), battery());
-        self.save_energy();
-        if is_warning_due(before, self.battery) {
-            let (title, text) = (self.say(Word::BatteryLow), self.say(Word::PlugIn));
-            run(&[
-                "notify-send",
-                "--urgency=critical",
-                "--icon=battery-low",
-                "--app-name=battery",
-                title,
-                text,
-            ]);
-        }
-
+        self.look_at_computer();
         // A quarter of an hour at a time: nobody sees the step.
         self.sky = (!self.still).then(|| Now::read().minutes / 15 * 15);
         self.follow_time(Now::read().minutes);

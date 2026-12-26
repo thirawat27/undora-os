@@ -10,6 +10,7 @@ use crate::words::{LANGUAGES, Language, Word};
 use crate::worker::Worker;
 use alovira::icons;
 use alovira::prelude::*;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -87,7 +88,7 @@ pub enum View {
 }
 
 /// A window of a program.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Window {
     pub number: u32,
     pub title: String,
@@ -139,6 +140,8 @@ pub struct State {
 pub struct Shell {
     pub apps: Vec<App>,
     pub windows: Vec<Window>,
+    /// The icons of windows whose program has no file. To look for one takes long.
+    strangers: RefCell<HashMap<String, Option<PathBuf>>>,
     pub wishes: Vec<Wish>,
     pub open: Option<View>,
     pub dark: bool,
@@ -202,6 +205,8 @@ pub struct Shell {
     /// Whether the computer is connected, by a cable or a radio.
     connected: bool,
     battery: Option<(u32, bool)>,
+    /// When these two were read.
+    looked: Option<std::time::Instant>,
     /// How bright the screen is, if the computer can change that.
     brightness: Option<f32>,
     /// Whether it is on, if there is one.
@@ -246,19 +251,26 @@ pub struct Shell {
 impl Shell {
     pub fn new() -> Self {
         let language = Language::of_session();
-        let mut shell = Self {
+        Self {
             apps: apps::installed(&language),
-            language,
-            dark: look::is_dark(),
             pins: choices::pins(),
-            still: settings::is_still(),
             smart: settings::is_smart(),
-            contrast: settings::is_strong(),
-            style: Style::read(),
             timer: timer::kept_timer(),
             nests: nest::kept_nests(),
             connected: is_connected(),
             battery: battery(),
+            ..Self::before_login()
+        }
+    }
+
+    /// Without the programs and what else only a session needs.
+    pub fn before_login() -> Self {
+        let mut shell = Self {
+            language: Language::of_session(),
+            dark: look::is_dark(),
+            still: settings::is_still(),
+            contrast: settings::is_strong(),
+            style: Style::read(),
             ..Default::default()
         };
         shell.follow_calendar();
@@ -328,7 +340,11 @@ impl Shell {
     fn app_of(&self, window: &Window) -> App {
         let owner = self.apps.iter().find(|app| app.owns(&window.app));
         let app = owner.or_else(|| self.apps.iter().find(|app| app.runs_as(&window.app))).cloned();
-        app.unwrap_or_else(|| App::unknown(&window.app, &window.title))
+        app.unwrap_or_else(|| {
+            let mut icons = self.strangers.borrow_mut();
+            let icon = icons.entry(window.app.clone()).or_insert_with(|| apps::icon(&window.app));
+            App::unknown(&window.app, &window.title, icon.clone())
+        })
     }
 
     /// The programs with these names that are installed.
@@ -348,7 +364,8 @@ impl Shell {
             let known = apps.iter().find(|app| app.owns(&window.app));
             known.or_else(|| apps.iter().find(|app| app.runs_as(&window.app)))
         };
-        self.sharing.follow(self.smart, &self.windows, owner);
+        let work = self.sharing.follow(self.smart, &self.windows, owner);
+        self.worker.tell("shares", work);
     }
 
     pub fn say(&self, word: Word) -> &'static str {
@@ -421,7 +438,15 @@ impl Shell {
     /// Some need a picture that has to be drawn first, which takes a moment.
     fn read_apps(&mut self) {
         let language = self.language.clone();
-        self.worker.ask("apps", move || apps::installed(&language), |shell, apps| shell.apps = apps);
+        self.worker.ask(
+            "apps",
+            move || apps::installed(&language),
+            |shell, apps| {
+                shell.apps = apps;
+                // An icon can have come with them.
+                shell.strangers.borrow_mut().clear();
+            },
+        );
     }
 
     pub fn set_dark(&mut self, on: bool) {
@@ -456,6 +481,18 @@ mod tests {
         ctx.theme = theme(shell);
         let size = Viewport::new(vec2(width as f32, height as f32), 1.0);
         ctx.run(size, 0.0, events, |ctx| Ui::root(ctx, |ui| _ = shell.show(view, ui, false)))
+    }
+
+    #[test]
+    fn the_icon_of_an_unknown_window_is_looked_for_once() {
+        let folder = std::env::temp_dir().join(format!("undora-stranger-{}.png", std::process::id()));
+        // A name that is a path is found where it says.
+        let window = Window { app: folder.to_string_lossy().into_owned(), ..Default::default() };
+        std::fs::write(&folder, "").unwrap();
+        let shell = Shell::default();
+        assert_eq!(shell.app_of(&window).icon.as_ref(), Some(&folder));
+        std::fs::remove_file(&folder).unwrap();
+        assert_eq!(shell.app_of(&window).icon.as_ref(), Some(&folder));
     }
 
     #[test]

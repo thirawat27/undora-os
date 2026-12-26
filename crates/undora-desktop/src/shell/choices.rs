@@ -130,7 +130,7 @@ mod tests {
     #[test]
     fn choices_fit_the_program() {
         let app = |command: &[&str]| {
-            let mut app = App::unknown("foot", "Foot");
+            let mut app = App::unknown("foot", "Foot", None);
             app.command = command.iter().map(|word| word.to_string()).collect();
             app
         };

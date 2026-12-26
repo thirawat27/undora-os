@@ -9,6 +9,28 @@ pub(super) struct SpaceGroup {
     pub(super) spaces: Vec<space::ExtWorkspaceHandleV1>,
 }
 
+/// What has changed in the list of windows.
+#[derive(Debug, Eq, PartialEq)]
+enum News {
+    Nothing,
+    Titles,
+    More,
+}
+
+impl News {
+    fn between(before: &[Window], now: &[Window]) -> Self {
+        if before == now {
+            return Self::Nothing;
+        }
+        let is_same = |(before, now): (&Window, &Window)| {
+            Window { title: String::new(), ..before.clone() }
+                == Window { title: String::new(), ..now.clone() }
+        };
+        let is_same = before.len() == now.len() && before.iter().zip(now).all(is_same);
+        if is_same { Self::Titles } else { Self::More }
+    }
+}
+
 impl Desktop {
     /// Takes over the workspaces. Each screen counts its own from one.
     pub(super) fn list_spaces(&mut self) {
@@ -31,8 +53,20 @@ impl Desktop {
     pub(super) fn list_windows(&mut self) {
         let mut windows: Vec<Window> = self.windows.values().map(|(_, window)| window.clone()).collect();
         windows.sort_by_key(|window| window.number);
-        self.shell.pictures.retain(|number, _| self.windows.contains_key(number));
+        let news = News::between(&self.shell.windows, &windows);
+        if news == News::Nothing {
+            return;
+        }
         self.shell.windows = windows;
+        if news == News::Titles {
+            // A page or a film can change its title many times in a second.
+            let is_named = self.shell.style.bar_names;
+            return self.redraw(|view| match view {
+                View::Bar => is_named,
+                view => matches!(view, View::Overview | View::Peek),
+            });
+        }
+        self.shell.pictures.retain(|number, _| self.windows.contains_key(number));
         self.shell.share();
         self.redraw(|view| matches!(view, View::Bar | View::Overview | View::Peek));
     }
@@ -197,5 +231,21 @@ impl Dispatch<space_group::ExtWorkspaceGroupHandleV1, ()> for Desktop {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_title_alone_changes_little() {
+        let window = |title: &str, active| Window { title: title.to_string(), active, ..Default::default() };
+        let before = [window("a", true), window("b", false)];
+        let news = |now: &[Window]| News::between(&before, now);
+        assert_eq!(news(&before), News::Nothing);
+        assert_eq!(news(&[window("a", true), window("c", false)]), News::Titles);
+        assert_eq!(news(&[window("a", false), window("b", true)]), News::More);
+        assert_eq!(news(&before[..1]), News::More);
     }
 }

@@ -211,6 +211,10 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         }
         if desktop.tidy.is_some_and(|due| due <= Instant::now()) {
             desktop.tidy = None;
+            let is_shown = |pane: &Pane| matches!(pane.spot.view, View::Overview | View::Peek);
+            if !desktop.panes.iter().any(is_shown) {
+                desktop.shell.pictures.clear();
+            }
             // It is most of the time that a view needs to open.
             if let (None, Some(gpu), Some(kind)) = (&desktop.spare, &desktop.gpu, desktop.kind) {
                 desktop.spare = Some((kind, interface(gpu, kind)));
