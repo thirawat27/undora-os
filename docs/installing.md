@@ -3,8 +3,8 @@
 Last updated: 2026-12-26
 
 > [!WARNING]
-> **The ISO and the installer in the terminal have not been tested yet**, and Undora has never run on a real computer.
-> This page says how it is meant to work. Do not use it on a computer with files that you need.
+> **Undora has never run on a real computer.** The ISO and the installer have only been tested in virtual machines.
+> Do not use it on a computer with files that you need.
 
 ## What you need
 
@@ -56,7 +56,8 @@ Type `undora-install`. In a terminal on the desktop, type `undora-install --text
 - It begins after you have typed the name of the disk, such as `sda`. Until then Ctrl+C ends it, and nothing was changed.
 - It cannot begin with an earlier computer. Use `undora state apply <folder>` after the installation.
 
-At the end take out the stick, and start again with `systemctl reboot`.
+At the end it asks whether to start again. Take out the stick when the screen goes dark: many computers start from it
+as long as it is there.
 
 ## Desktop or terminal, later
 

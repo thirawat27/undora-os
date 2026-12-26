@@ -41,7 +41,7 @@ A pre-release can be downloaded, but it does not go into the `apt` repository.
 ## An ISO
 
 `tools/make-iso.sh` makes an ISO out of the image of `cargo undora release`, for USB sticks and virtual machines. It has
-not been tested yet, and the release on GitHub does not make one. It runs in Debian (on Windows: in WSL), in the folder
+only been tested in virtual machines, and the release on GitHub does not make one. It runs in Debian (on Windows: in WSL), in the folder
 of the project, with the rights of root and with a connection to the internet:
 
 ```sh

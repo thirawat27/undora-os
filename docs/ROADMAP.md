@@ -188,7 +188,8 @@ disk, user, summary, and only then the installation. [Install Undora OS](install
   also start without the desktop.
 - `undora-install --text` asks in the terminal instead, and so does `undora-install` where there is no desktop. It makes
   the same disk as Calamares, always takes a whole disk, and can leave the computer starting in the terminal.
-- **Both are written, but not tested yet.**
+- Tested in virtual machines: the ISO as a stick, and installing by `--text` on a plain and on an encrypted disk, the
+  second also with Secure Boot and a German keyboard. Not tested yet: the ISO in a DVD drive, and Calamares from the ISO.
 
 - Nothing is written to a disk before the summary is confirmed.
 - An installed system has the same subvolumes as the image, so it can go back too.

@@ -152,7 +152,7 @@ switch turns it off. [What an AI can do](docs/ai.md) describes every tool, the a
 
 There is no version to download yet. [Make the ISO](docs/releasing.md#an-iso) yourself, write it to a USB stick, and
 start the computer from it. You can try the system first, and install it on the desktop or in the terminal.
-[Install Undora OS](docs/installing.md) has the steps. **The ISO and the installer in the terminal have not been tested yet.**
+[Install Undora OS](docs/installing.md) has the steps. They have only been tested in virtual machines.
 
 ## Build it and try it
 
