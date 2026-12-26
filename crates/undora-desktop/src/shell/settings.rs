@@ -410,6 +410,8 @@ impl Shell {
 
     pub fn forget_screen(&mut self, screen: u32) {
         self.places.remove(&screen);
+        // The bar that would take it away is gone.
+        self.forget_peek(screen);
     }
 
     /// Starts what the person wants after every login, but not again when only the desktop does.
@@ -465,6 +467,9 @@ impl Shell {
         self.style.tell_windows(self.dark);
     }
 }
+
+/// How large the letters of programs can be, in percent.
+pub(super) const TEXT_SIZES: std::ops::RangeInclusive<u32> = 75..=250;
 
 /// Where messages can appear, in the words of mako.
 pub(super) const CORNERS: [&str; 4] = ["top-left", "top-right", "bottom-left", "bottom-right"];

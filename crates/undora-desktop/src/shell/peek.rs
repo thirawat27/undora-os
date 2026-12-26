@@ -44,6 +44,11 @@ impl Shell {
         }
     }
 
+    /// A screen is gone, and with it the bar on which the pointer was.
+    pub(super) fn forget_peek(&mut self, screen: u32) {
+        self.peek.take_if(|peek| peek.screen == screen);
+    }
+
     pub fn peek_left(&self) -> i32 {
         let width = WIDTH + 2.0 * MARGIN;
         let middle = self.peek.as_ref().map_or(0.0, |peek| peek.middle);
@@ -107,5 +112,20 @@ impl Shell {
         };
         ui.ctx.set(id, Some((image, picture.turn)));
         Some((image, vec2(width as f32, height as f32)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_goes_with_its_screen() {
+        let peek = |screen| Peek { window: 1, screen, middle: 0.0, since: Instant::now(), shown: true };
+        let mut shell = Shell { peek: Some(peek(2)), ..Default::default() };
+        shell.forget_screen(1);
+        assert!(shell.peek.is_some());
+        shell.forget_screen(2);
+        assert!(shell.peek.is_none());
     }
 }

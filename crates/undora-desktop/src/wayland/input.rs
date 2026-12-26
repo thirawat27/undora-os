@@ -22,6 +22,8 @@ impl Desktop {
     }
 
     pub(super) fn tell(&mut self, spot: Option<Spot>, event: Event) {
+        // The wallpaper is never drawn by an interface, which would take its events away again.
+        let spot = spot.filter(|spot| spot.view != View::Wallpaper);
         if let Some(pane) = self.panes.iter_mut().find(|pane| Some(pane.spot) == spot) {
             pane.events.push(event);
         }
