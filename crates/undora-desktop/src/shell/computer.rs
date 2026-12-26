@@ -44,9 +44,8 @@ impl Shell {
 
     /// The next picture of the folder, and what the evening brings. The bar asks every minute.
     pub(super) fn follow_time(&mut self, minutes: u32) {
-        let due = Duration::from_secs(u64::from(self.style.change) * 60);
-        let since = self.changed.get_or_insert_with(std::time::Instant::now);
-        if !due.is_zero() && since.elapsed() >= due {
+        let since = *self.changed.get_or_insert_with(SystemTime::now);
+        if is_picture_due(since, SystemTime::now(), self.style.change) {
             self.changed = None;
             if let Some(next) = self.style.picture.as_deref().and_then(style::after) {
                 self.set_picture(&next.to_string_lossy());
@@ -248,6 +247,13 @@ fn read_sound(text: &str) -> Option<(f32, bool)> {
     Some((text.split_whitespace().nth(1)?.parse().ok()?, text.contains("[MUTED]")))
 }
 
+/// Whether a picture has been there for so many minutes. Nobody knows that of one from the future: the
+/// clock was wrong when it came.
+fn is_picture_due(since: SystemTime, now: SystemTime, minutes: u32) -> bool {
+    let most = Duration::from_secs(u64::from(minutes) * 60);
+    !most.is_zero() && now.duration_since(since).map_or(true, |time| time >= most)
+}
+
 fn is_evening(minutes: u32) -> bool {
     !(6 * 60..18 * 60).contains(&minutes)
 }
@@ -295,6 +301,18 @@ mod tests {
     fn the_evening_ends_in_the_morning() {
         let at = |hour: u32| is_evening(hour * 60);
         assert_eq!([at(0), at(5), at(6), at(17), at(18), at(23)], [true, true, false, false, true, true]);
+    }
+
+    #[test]
+    fn a_picture_changes_also_after_sleep() {
+        // The clock of the programs stands still meanwhile; that of the day does not.
+        let shell = Shell { changed: Some(SystemTime::now()), ..Default::default() };
+        let since = shell.changed.unwrap();
+        let after = |minutes: u64| since + Duration::from_secs(minutes * 60);
+        assert!(!is_picture_due(since, after(59), 60));
+        assert!(is_picture_due(since, after(60), 60));
+        assert!(!is_picture_due(since, after(6000), 0));
+        assert!(is_picture_due(after(6000), since, 60));
     }
 
     #[test]

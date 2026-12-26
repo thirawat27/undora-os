@@ -2,7 +2,7 @@
 
 use crate::keys::Keys;
 use crate::pictures::Pictures;
-use crate::shell::{self, BAR_ZONE, Face, Now, Painted, Paper, Shell, Space, View, Window, Wish};
+use crate::shell::{self, BAR_ZONE, Face, Now, Painted, Paper, Shell, Space, State, View, Window, Wish};
 use alovira::context::{Repaint, Viewport};
 use alovira::input::Event;
 use alovira::prelude::*;
@@ -71,6 +71,8 @@ pub struct Desktop {
     spare: Option<(Kind, Embedded)>,
     /// What the large clock shows.
     face: Option<Face>,
+    /// What all views have shown last.
+    state: Option<State>,
     /// When memory that is free goes back to the system.
     tidy: Option<Instant>,
     /// Whether the bars are above and whether they hide, as they were set up, and the screens on
@@ -124,6 +126,7 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         kind: None,
         spare: None,
         face: None,
+        state: None,
         // The start needs much for a moment, such as the drawing of the wallpaper.
         tidy: Some(Instant::now() + TIDY),
         barred: None,
@@ -449,7 +452,6 @@ impl Desktop {
 
     fn draw(&mut self, handle: &QueueHandle<Self>) -> Result<(), Box<dyn Error>> {
         let now = Instant::now();
-        let before = self.shell.state();
         let mut gone = Vec::new();
         let mut look = None;
         let popups = self.popup_screen().or(self.screens.first().map(|(number, ..)| *number)).unwrap_or(0);
@@ -524,7 +526,10 @@ impl Desktop {
         for spot in gone {
             self.close(spot);
         }
-        if before != self.shell.state() {
+        // Also after a change that was made while nothing was drawn.
+        let state = Some(self.shell.state());
+        if self.state != state {
+            self.state = state;
             self.refresh();
         }
         Ok(())

@@ -125,6 +125,16 @@ pub enum Wish {
     Go(u32, u32),
 }
 
+/// See `Shell::state`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct State {
+    open: Option<View>,
+    language: usize,
+    style: Style,
+    switches: [bool; 6],
+    pins: Vec<String>,
+}
+
 #[derive(Default)]
 pub struct Shell {
     pub apps: Vec<App>,
@@ -209,8 +219,9 @@ pub struct Shell {
     pub style: Style,
     /// Whether it was evening when that was last looked at.
     evening: Option<bool>,
-    /// When the picture of the wallpaper came, for the next one.
-    changed: Option<std::time::Instant>,
+    /// When the picture of the wallpaper came, for the next one. This clock goes on while the computer
+    /// sleeps.
+    changed: Option<SystemTime>,
     /// How often the picture of the wallpaper has changed.
     turn_of_paper: u32,
     /// The wallpapers that were drawn and are not on their screens yet.
@@ -254,9 +265,22 @@ impl Shell {
         shell
     }
 
-    /// What every view shows. After a change all of them are drawn again.
-    pub fn state(&self) -> (Option<View>, bool, usize) {
-        (self.open, self.dark, self.language.index)
+    /// What more than one view shows. After a change all of them are drawn again.
+    pub fn state(&self) -> State {
+        State {
+            open: self.open,
+            language: self.language.index,
+            style: self.style.clone(),
+            switches: [
+                self.dark,
+                self.still,
+                self.contrast,
+                self.muted || self.volume == 0.0,
+                self.connected,
+                self.timer.is_some(),
+            ],
+            pins: self.pins.clone(),
+        }
     }
 
     /// The size of a view on a screen, with its margin. 0 is as large as the screen.
@@ -432,6 +456,24 @@ mod tests {
         ctx.theme = theme(shell);
         let size = Viewport::new(vec2(width as f32, height as f32), 1.0);
         ctx.run(size, 0.0, events, |ctx| Ui::root(ctx, |ui| _ = shell.show(view, ui, false)))
+    }
+
+    #[test]
+    fn every_view_hears_of_a_change_in_the_settings() {
+        let mut shell = Shell::default();
+        let mut last = shell.state();
+        let mut is_told = |change: &dyn Fn(&mut Shell)| {
+            change(&mut shell);
+            let before = std::mem::replace(&mut last, shell.state());
+            before != last
+        };
+        assert!(!is_told(&|_| {}));
+        assert!(is_told(&|shell| shell.style.bar_date = false));
+        assert!(is_told(&|shell| shell.style.half_days = true));
+        assert!(is_told(&|shell| shell.contrast = true));
+        assert!(is_told(&|shell| shell.volume = 0.5));
+        // This changes nothing on the bar.
+        assert!(!is_told(&|shell| shell.volume = 0.6));
     }
 
     #[test]
