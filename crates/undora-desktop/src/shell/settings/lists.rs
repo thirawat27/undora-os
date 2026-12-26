@@ -89,8 +89,8 @@ impl Shell {
                     .collect()
             }
             Act::Font => {
-                let fonts = fonts().into_iter();
-                fonts.map(|font| Choice::new(font.clone(), font == self.style.font)).collect()
+                let fonts = own.fonts.iter();
+                fonts.map(|font| Choice::new(font.clone(), *font == self.style.font)).collect()
             }
             Act::Zone => {
                 let zones = system::zones().into_iter();

@@ -123,7 +123,7 @@ impl Shell {
                 run(&["sh", "-c", words, "sh", &title, filter]);
             }
             Act::Font => {
-                if let Some(font) = fonts().into_iter().nth(index) {
+                if let Some(font) = self.settings.fonts.get(index).cloned() {
                     self.style.font = font;
                     self.later(act);
                 }

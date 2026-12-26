@@ -58,24 +58,31 @@ impl Shell {
     }
 
     pub(super) fn show_new_screens(&mut self, before: Vec<Screen>) {
-        if system::set_screens(&mut self.settings.screens) {
-            // The first of several changes is the one that goes back to something known.
-            let first = self.settings.before.take().map_or(before, |(first, _)| first);
-            self.settings.before = Some((first, Instant::now()));
-        } else {
-            self.settings.screens = before;
-        }
-        let name = self.settings.screens.get(self.settings.screen).map(|screen| screen.name.clone());
-        self.settings.screens = system::screens();
-        let place = self.settings.screens.iter().position(|screen| Some(&screen.name) == name.as_ref());
-        self.settings.screen = place.unwrap_or(0);
+        // The first of several changes is the one that goes back to something known.
+        let is_first = self.settings.before.is_none();
+        let first = self.settings.before.take().map_or(before, |(first, _)| first);
+        self.settings.before = Some((first, Instant::now()));
+        self.tell_screens(self.settings.screens.clone(), is_first);
+    }
+
+    /// Makes the screens like this, and reads what has become of it. If it is not possible, there is
+    /// nothing to try.
+    fn tell_screens(&mut self, mut wanted: Vec<Screen>, is_trial: bool) {
+        let work = move || (system::set_screens(&mut wanted), system::screens());
+        self.worker.ask("screens", work, move |shell, (is_done, screens)| {
+            let own = &mut shell.settings;
+            if is_trial && !is_done {
+                own.before = None;
+            }
+            let name = own.screens.get(own.screen).map(|screen| screen.name.clone());
+            let place = screens.iter().position(|screen| Some(&screen.name) == name.as_ref());
+            (own.screens, own.screen, own.listed) = (screens, place.unwrap_or(0), None);
+        });
     }
 
     pub(super) fn undo_screens(&mut self) {
-        if let Some((mut before, _)) = self.settings.before.take() {
-            system::set_screens(&mut before);
-            self.settings.screens = system::screens();
-            self.settings.screen = self.settings.screen.min(self.settings.screens.len().saturating_sub(1));
+        if let Some((before, _)) = self.settings.before.take() {
+            self.tell_screens(before, false);
         }
     }
 
@@ -105,7 +112,7 @@ impl Shell {
     /// A screen was plugged in. While somebody tries something, only that counts.
     pub fn screen_came(&mut self) {
         if self.settings.before.is_none() && self.login.is_none() {
-            system::restore_screens();
+            self.worker.tell("screens", system::restore_screens);
         }
     }
 }

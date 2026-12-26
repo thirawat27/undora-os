@@ -214,6 +214,10 @@ const SIDE: f32 = 208.0;
 #[derive(Default)]
 pub(super) struct Settings {
     page: Page,
+    /// The page of which everything is known that it shows.
+    read: Option<Page>,
+    /// The families of letters.
+    fonts: Vec<String>,
     /// What is typed above the pages.
     search: String,
     /// What the list shows that is open in the place of the page.
@@ -352,6 +356,9 @@ impl Shell {
                 return self.show_list(ui, rest, act);
             }
         }
+        if self.settings.read != Some(self.settings.page) {
+            return;
+        }
         if self.settings.page == Page::Language && self.settings.list.is_none() {
             return self.languages(ui, rest);
         }
@@ -404,7 +411,7 @@ impl Shell {
         self.settle(true);
         self.undo_screens();
         self.settings.scale = None;
-        (self.settings.list, self.settings.listed) = (None, None);
+        (self.settings.list, self.settings.listed, self.settings.read) = (None, None, None);
         self.settings.search.clear();
     }
 

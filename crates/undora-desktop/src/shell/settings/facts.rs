@@ -2,58 +2,107 @@
 
 use super::*;
 
+/// Asks other programs for what a page shows. The page is there once they have answered.
+fn asked<T: Send + 'static>(
+    shell: &Shell,
+    page: Page,
+    ask: impl FnOnce() -> T + Send + 'static,
+    tell: impl FnOnce(&mut Shell, T) + Send + 'static,
+) {
+    shell.worker.ask("settings", ask, move |shell, answer| {
+        // Meanwhile the person can have gone on. What changes on a page that is there already waits for
+        // the hand to rest, and is newer than the answer.
+        let is_newer = shell.settings.read == Some(page) && shell.settings_due.is_some();
+        if shell.settings.page == page && !is_newer {
+            tell(shell, answer);
+            shell.settings.read = Some(page);
+            shell.settings.listed = None;
+        }
+    });
+}
+
 impl Shell {
-    /// What the page shows and nothing else tells: read when it opens.
+    /// What the page shows and nothing else tells: read when it opens. Files are read at once.
     pub(in crate::shell) fn read_settings(&mut self) {
         let is_on = |name: &str| kept(name).is_none_or(|text| text.trim() != "off");
+        self.worker.forget("settings");
+        let page = self.settings.page;
         let own = &mut self.settings;
-        match own.page {
-            Page::Look | Page::Bar | Page::Windows | Page::Language | Page::Connections | Page::Care => {}
-            Page::Desk => own.icons = system::icons(),
+        match page {
+            Page::Look | Page::Windows => {
+                self.worker.ask("fonts", fonts, |shell, fonts| {
+                    if shell.settings.fonts != fonts {
+                        (shell.settings.fonts, shell.settings.listed) = (fonts, None);
+                    }
+                });
+            }
+            Page::Bar | Page::Language | Page::Connections | Page::Care => {}
+            Page::Desk => {
+                return asked(self, page, system::icons, |shell, icons| shell.settings.icons = icons);
+            }
             Page::Notifications => {
-                own.sounds = system::setting(SOUND, "event-sounds") != "false";
                 own.message_time =
                     kept("message-time").and_then(|text| text.trim().parse().ok()).unwrap_or(6);
                 let corner = kept("message-corner").unwrap_or_default();
                 own.message_corner = CORNERS.iter().position(|name| *name == corner.trim()).unwrap_or(1);
-                self.quiet = is_quiet();
+                self.ask_quiet();
+                return asked(self, page, has_sounds, |shell, sounds| shell.settings.sounds = sounds);
             }
             Page::Accessibility => {
                 own.hands = Hands::read();
-                let factor = system::setting(INTERFACE, "text-scaling-factor").parse::<f32>().unwrap_or(1.0);
-                own.text_size = (factor * 100.0).round() as u32;
                 own.contrast = self.contrast;
+                let size = || system::setting(INTERFACE, "text-scaling-factor").parse::<f32>().unwrap_or(1.0);
+                return asked(self, page, size, |shell, factor| {
+                    shell.settings.text_size = (factor * 100.0).round() as u32;
+                });
             }
             Page::Display => {
-                if own.before.is_none() {
-                    own.screens = system::screens();
-                    own.screen = own.screen.min(own.screens.len().saturating_sub(1));
-                }
-                own.mirrors = is_running("wl-mirror");
+                let ask = || (system::screens(), is_running("wl-mirror"));
+                return asked(self, page, ask, |shell, (screens, mirrors)| {
+                    let own = &mut shell.settings;
+                    // While somebody tries something, only that counts.
+                    if own.before.is_none() {
+                        own.screens = screens;
+                        own.screen = own.screen.min(own.screens.len().saturating_sub(1));
+                    }
+                    own.mirrors = mirrors;
+                });
             }
             Page::Sound => {
-                own.sound = system::sound_devices();
-                own.hearing = system::hearing().filter(|_| !own.sound[1].is_empty());
-                own.sounds = system::setting(SOUND, "event-sounds") != "false";
+                let ask = || (system::sound_devices(), system::hearing(), has_sounds());
+                return asked(self, page, ask, |shell, (devices, hearing, sounds)| {
+                    let own = &mut shell.settings;
+                    own.hearing = hearing.filter(|_| !devices[1].is_empty());
+                    (own.sound, own.sounds) = (devices, sounds);
+                });
             }
             Page::Mouse | Page::Keyboard | Page::Keys => own.hands = Hands::read(),
             Page::Phones => {
                 let there = Path::new("/usr/bin/kdeconnectd").exists();
-                own.phones = there.then(|| is_running("kdeconnectd"));
+                let ask = move || there.then(|| is_running("kdeconnectd"));
+                return asked(self, page, ask, |shell, phones| shell.settings.phones = phones);
             }
             Page::Power => {
-                (own.powers, own.idle) = (powers(), system::idle());
+                own.idle = system::idle();
                 (own.buttons, own.has_lid) = (system::buttons(), system::has_lid());
+                return asked(self, page, powers, |shell, powers| shell.settings.powers = powers);
             }
             Page::Apps => {
-                own.openers = system::KINDS.iter().map(|kinds| system::openers(kinds[0])).collect();
                 own.startup = startup();
+                let ask = || system::KINDS.iter().map(|kinds| system::openers(kinds[0])).collect();
+                return asked(self, page, ask, |shell, openers| shell.settings.openers = openers);
             }
-            Page::Storage => (own.disk, own.old_trash) = (room(), system::is_old_trash_deleted()),
+            Page::Storage => {
+                own.old_trash = system::is_old_trash_deleted();
+                return asked(self, page, room, |shell, disk| shell.settings.disk = disk);
+            }
             Page::Resources => {
                 (own.memory, own.largest) = (resources::memory(), resources::largest(&self.apps));
             }
-            Page::Time => (own.auto_time, own.zone) = (system::is_clock_right(), system::zone()),
+            Page::Time => {
+                own.zone = system::zone();
+                return asked(self, page, system::is_clock_right, |shell, on| shell.settings.auto_time = on);
+            }
             Page::Account => {
                 let people = std::fs::read_to_string("/etc/passwd").unwrap_or_default();
                 own.guest = people.lines().any(|line| line.starts_with("undora-guest:"));
@@ -62,9 +111,10 @@ impl Shell {
                     .is_ok_and(|text| text.lines().any(|line| line == name));
             }
             Page::Privacy => {
-                own.recent = system::setting(PRIVACY, "remember-recent-files") != "false";
                 own.clipboard = is_on("clipboard");
                 own.firewall = Path::new("/run/undora-firewall").exists();
+                let ask = || system::setting(PRIVACY, "remember-recent-files") != "false";
+                return asked(self, page, ask, |shell, recent| shell.settings.recent = recent);
             }
             Page::Ai => {
                 (own.ai, own.ai_level) = (ai::is_on(), ai::level());
@@ -72,12 +122,17 @@ impl Shell {
                 own.copied = false;
             }
             Page::About => {
-                own.facts = facts();
                 let host = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
                 own.host = host.trim().to_string();
+                return asked(self, page, facts, |shell, facts| shell.settings.facts = facts);
             }
         }
+        self.settings.read = Some(page);
     }
+}
+
+fn has_sounds() -> bool {
+    system::setting(SOUND, "event-sounds") != "false"
 }
 
 pub(super) fn startup() -> Vec<String> {
@@ -123,6 +178,34 @@ pub(super) fn facts() -> Vec<(Option<Word>, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_waits_for_the_programs_that_know_what_it_shows() {
+        let mut shell = Shell { open: Some(View::Settings), ..Default::default() };
+        let answer = |shell: &mut Shell| {
+            while shell.worker.is_busy("settings") {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            shell.hear();
+        };
+        shell.turn_to(Page::Bar);
+        assert_eq!(shell.settings.read, Some(Page::Bar));
+        shell.turn_to(Page::Storage);
+        assert_ne!(shell.settings.read, Some(Page::Storage));
+        // Somebody who goes on does not see what belongs to another page.
+        shell.turn_to(Page::Bar);
+        answer(&mut shell);
+        assert!(shell.settings.disk.is_none());
+        shell.turn_to(Page::Storage);
+        answer(&mut shell);
+        assert_eq!(shell.settings.read, Some(Page::Storage));
+        assert!(shell.settings.disk.is_some());
+        // What the hand is changing is newer than an answer.
+        (shell.settings.disk, shell.settings_due) = (None, Some(Instant::now()));
+        shell.read_settings();
+        answer(&mut shell);
+        assert!(shell.settings.disk.is_none());
+    }
 
     #[test]
     fn the_processor_has_a_name() {
