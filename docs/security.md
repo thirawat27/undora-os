@@ -11,7 +11,7 @@ It has no cryptography of its own.
 | Part | State | How it was checked |
 |---|---|---|
 | OpenSSL 3.5, with which `apt` opens `https` | Agrees on keys with `X25519MLKEM768` by itself, and knows signatures with ML-DSA | The check `security` makes a real connection inside the image |
-| Backups | restic encrypts with AES-256 and the password. Quantum computers are not known to break a key of this length | From its documentation |
+| Backups | restic encrypts with AES-256 and the password. One without a password can be read by whoever has the disk. Quantum computers are not known to break a key of this length | From its documentation |
 | Firefox | Agrees on keys with `X25519MLKEM768` by itself | From its documentation |
 | SSH, after `apt install ssh` | OpenSSH 10 agrees on keys with `mlkem768x25519-sha256` by itself | From its documentation |
 | Programs that use GnuTLS, such as the store and Flatpak | Unknown | Not checked |
@@ -40,6 +40,7 @@ sudo undora firewall off         # and on again; also in the settings, under Pri
 
 - The rules are a table of nftables with the name `undora`. Rules of other programs, such as virtual machines and
   containers, stay as they are, and the firewall does not filter what this computer passes on for them.
+- `sudo undora firewall` looks at the rules themselves. Without `sudo` it can only say whether the service is on.
 - A network scanner that is found only by WS-Discovery needs the firewall off. Most answer to Avahi too.
 - LLMNR is off, because anybody in the same network could answer in the name of another computer.
 - The kernel does not follow a computer in the network that tells it to send its data another way.

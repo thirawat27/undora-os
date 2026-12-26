@@ -1,10 +1,9 @@
 //! All languages of Debian. The desktop itself speaks some of them; in the others it speaks English,
 //! and the programs, the dates and the keyboard follow the person.
 
-use crate::run::{output, start};
+use crate::run::{home, output, start_alone, with_rights};
 use crate::words::Word;
-use crate::{dialog, tools};
-use std::io::Write;
+use crate::{apt, dialog, tools};
 use std::path::Path;
 
 const KNOWN: &str = "/usr/share/i18n/SUPPORTED";
@@ -109,24 +108,16 @@ pub fn add(name: &str) -> Result<String, String> {
     if !is_known(name)? {
         return Err(format!("{name} is not in the list of: undora language"));
     }
-    let fail = |error: std::io::Error| format!("{WANTED}: {error}");
-    let wanted = std::fs::read_to_string(WANTED).map_err(fail)?;
-    let line = format!("{name} UTF-8");
-    if !wanted.lines().any(|it| it.trim() == line) {
-        let mut file = std::fs::OpenOptions::new().append(true).open(WANTED).map_err(fail)?;
-        let before = if wanted.is_empty() || wanted.ends_with('\n') { "" } else { "\n" };
-        writeln!(file, "{before}{line}").map_err(fail)?;
-        output("locale-gen", &["--keep-existing"])?;
+    if !is_built(name) {
+        build(name)?;
     }
     let words = || {
-        output("apt-get", &["-q", "update"])?;
+        apt::get(&[], "update", &[])?;
         let there = output("apt-cache", &["pkgnames"])?;
         let packages = packages(name, &there.lines().collect::<Vec<_>>());
         if !packages.is_empty() {
-            let mut command =
-                vec!["DEBIAN_FRONTEND=noninteractive", "apt-get", "-q", "-y", "--no-remove", "install", "--"];
-            command.extend(packages.iter().map(String::as_str));
-            output("env", &command)?;
+            let names: Vec<&str> = packages.iter().map(String::as_str).collect();
+            apt::get(&["--no-remove"], "install", &names)?;
         }
         Ok::<_, String>(packages.join(" "))
     };
@@ -136,11 +127,42 @@ pub fn add(name: &str) -> Result<String, String> {
     }
 }
 
+/// Writes a language into the list of the system and builds it. If that fails the list is as before.
+fn build(name: &str) -> Result<(), String> {
+    let write = |text: &str| std::fs::write(WANTED, text).map_err(|error| format!("{WANTED}: {error}"));
+    let before = std::fs::read_to_string(WANTED).map_err(|error| format!("{WANTED}: {error}"))?;
+    if let Some(text) = with_line(&before, &format!("{name} UTF-8")) {
+        write(&text)?;
+    }
+    let result = output("locale-gen", &["--keep-existing"]);
+    if is_built(name) {
+        return Ok(());
+    }
+    write(&before)?;
+    Err(result.err().unwrap_or_else(|| format!("{name} could not be built")))
+}
+
+/// The text with one more line, unless it has this one.
+fn with_line(text: &str, line: &str) -> Option<String> {
+    let end = if text.is_empty() || text.ends_with('\n') { "" } else { "\n" };
+    (!text.lines().any(|it| it.trim() == line)).then(|| format!("{text}{end}{line}\n"))
+}
+
+/// Whether the system has a language. The list in the file only says what somebody wanted.
+fn is_built(name: &str) -> bool {
+    output("locale", &["-a"]).is_ok_and(|all| has(&all, name))
+}
+
+/// `locale` writes `th_TH.utf8` for `th_TH.UTF-8`.
+fn has(all: &str, name: &str) -> bool {
+    let name = name.replace(".UTF-8", ".utf8");
+    all.lines().any(|line| line.trim() == name)
+}
+
 /// Whether a language is built, and Firefox has its words. The installer only builds it.
 fn is_ready(name: &str) -> bool {
-    let built = std::fs::read_to_string(WANTED).unwrap_or_default();
     let installed = output("dpkg-query", &["-W", "-f", "${Package}\n"]).unwrap_or_default();
-    built.lines().any(|line| line.trim() == format!("{name} UTF-8"))
+    is_built(name)
         && (parts(name).0 == "en" || !packages(name, &installed.lines().collect::<Vec<_>>()).is_empty())
 }
 
@@ -160,21 +182,24 @@ pub fn window() -> Result<String, String> {
     let it = all.iter().find(|it| it.name == name).ok_or("this language is not known")?;
     if !is_ready(&name) {
         let mut wait = dialog::wait(title, &Word::Installing.with(&it.own));
-        let result = output("pkexec", &["undora", "language", "add", &name]);
+        let result = with_rights(&["language", "add", &name], b"");
         dialog::done(&mut wait);
-        if let Err(error) = result {
-            dialog::fail(title, &error);
-            return Err(error);
+        match result {
+            Ok(Some(())) => {}
+            Ok(None) => return Ok(String::new()),
+            Err(error) => {
+                dialog::fail(title, &error);
+                return Err(error);
+            }
         }
     }
-    let home = std::env::var_os("HOME").ok_or("HOME is not set")?;
-    let file = Path::new(&home).join(".config/undora/language");
+    let file = home()?.join(".config/undora/language");
     std::fs::create_dir_all(file.parent().unwrap_or(&file))
         .and_then(|()| std::fs::write(&file, format!("{name}\n")))
         .map_err(|error| format!("{}: {error}", file.display()))?;
     dialog::notify(title, &Word::LanguageLater.with(&it.own));
     // Chinese, Japanese and Korean need more than a keyboard.
-    let _ = start("undora", &["input", &parts(&name).0]);
+    let _ = start_alone("undora", &["input", &parts(&name).0]);
     tools::sound("complete");
     Ok(String::new())
 }
@@ -191,6 +216,16 @@ mod tests {
         assert_eq!(parts("pt_BR.UTF-8"), ("pt".to_string(), "br".to_string()));
         assert_eq!(parts("ca_ES@valencia"), ("ca".to_string(), "es".to_string()));
         assert_eq!(parts("eo"), ("eo".to_string(), String::new()));
+    }
+
+    #[test]
+    fn a_language_is_there_when_it_is_built() {
+        let all = "C\nC.utf8\nfa_IR\nsr_RS@latin\nth_TH.utf8\n";
+        assert!(["th_TH.UTF-8", "fa_IR", "sr_RS@latin"].iter().all(|name| has(all, name)));
+        assert!(!has(all, "he_IL.UTF-8") && !has(all, "th_TH") && !has("", "eo"));
+        assert_eq!(with_line("a", "b UTF-8").as_deref(), Some("a\nb UTF-8\n"));
+        assert_eq!(with_line("a\nb UTF-8\n", "b UTF-8"), None);
+        assert!(with_line("# b UTF-8\n", "b UTF-8").is_some());
     }
 
     #[test]

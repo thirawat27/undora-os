@@ -82,7 +82,7 @@ pub fn choose(title: &str, text: &str, yes: &str, columns: &[&str], rows: &[Vec<
     let mut words = ["--list", "--hide-column=1", "--print-column=1"].map(str::to_string).to_vec();
     words.extend(["--width=620", "--height=440"].map(str::to_string));
     if !text.is_empty() {
-        words.push(format!("--text={text}"));
+        words.push(format!("--text={}", no_markup(text)));
     }
     words.push(format!("--ok-label={yes}"));
     words.push(format!("--cancel-label={}", Word::Close.say()));
@@ -91,7 +91,7 @@ pub fn choose(title: &str, text: &str, yes: &str, columns: &[&str], rows: &[Vec<
         words.push("--hide-header".to_string());
     }
     words.extend(columns.iter().map(|column| format!("--column={column}")));
-    words.extend(rows.iter().flatten().cloned());
+    words.extend(after_all_options(rows.iter().flatten().cloned()));
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     zenity(title, &words).filter(|answer| !answer.is_empty())
 }
@@ -106,12 +106,16 @@ pub fn menu(title: &str, yes: &str, rows: &[[String; 4]]) -> Option<String> {
     words.push(format!("--ok-label={yes}"));
     words.push(format!("--cancel-label={}", Word::Close.say()));
     words.extend(rows[0].iter().map(|_| "--column=".to_string()));
-    for [icon, rest @ ..] in rows {
-        words.push(format!("/usr/share/undora/icons/{icon}.svg"));
-        words.extend(rest.iter().cloned());
-    }
+    let picture = |icon: &str| format!("/usr/share/undora/icons/{icon}.svg");
+    let cells = rows.iter().flat_map(|[icon, rest @ ..]| [&[picture(icon)], &rest[..]].concat());
+    words.extend(after_all_options(cells));
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     zenity(title, &words).filter(|answer| !answer.is_empty())
+}
+
+/// The cells of a table. A name that begins with a hyphen would be an option before the `--`.
+fn after_all_options(cells: impl Iterator<Item = String>) -> impl Iterator<Item = String> {
+    std::iter::once("--".to_string()).chain(cells)
 }
 
 /// Asks for a line of text.
@@ -127,7 +131,7 @@ pub fn folder(title: &str) -> Option<String> {
 pub fn wait(title: &str, text: &str) -> Option<Child> {
     Command::new("zenity")
         .args(["--progress", "--pulsate", "--no-cancel", "--width=440"])
-        .args([format!("--title={title}"), format!("--text={text}")])
+        .args([format!("--title={title}"), format!("--text={}", no_markup(text))])
         // Zenity ends when its input ends.
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
@@ -151,13 +155,11 @@ pub fn check(title: &str, text: &str, yes: &str, rows: &[Vec<String>]) -> Option
             .map(str::to_string)
             .to_vec();
     words.extend(["--width=620", "--height=440", "--column="].map(str::to_string));
-    words.extend([format!("--text={text}"), format!("--ok-label={yes}")]);
+    words.extend([format!("--text={}", no_markup(text)), format!("--ok-label={yes}")]);
     words.push(format!("--cancel-label={}", Word::NotNow.say()));
     words.extend(rows[0].iter().map(|_| "--column=".to_string()));
-    for row in rows {
-        words.push("TRUE".to_string());
-        words.extend(row.iter().cloned());
-    }
+    let cells = rows.iter().flat_map(|row| [&["TRUE".to_string()], &row[..]].concat());
+    words.extend(after_all_options(cells));
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     let answer = zenity(title, &words)?;
     Some(answer.lines().map(str::to_string).collect())
@@ -166,7 +168,10 @@ pub fn check(title: &str, text: &str, yes: &str, rows: &[Vec<String>]) -> Option
 /// Asks for a password; `Some(None)` means that the second one was another than the first.
 pub fn password(title: &str, text: &str, twice: bool) -> Option<Option<String>> {
     let mut words = vec!["--forms".to_string(), "--width=440".to_string(), "--separator=\n".to_string()];
-    words.extend([format!("--text={}", fold(text)), format!("--add-password={}", Word::Password.say())]);
+    words.extend([
+        format!("--text={}", no_markup(&fold(text))),
+        format!("--add-password={}", Word::Password.say()),
+    ]);
     if twice {
         words.push(format!("--add-password={}", Word::PasswordAgain.say()));
     }
@@ -234,7 +239,27 @@ fn zenity(title: &str, words: &[&str]) -> Option<String> {
         .stderr(Stdio::null())
         .output();
     let output = output.map_err(|error| eprintln!("undora: cannot run zenity: {error}")).ok()?;
-    output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim_end().to_string())
+    output.status.success().then(|| answer(&output.stdout))
+}
+
+/// Without the end of the line that Zenity adds. A space at the end can belong to a password or
+/// to the name of a file.
+fn answer(printed: &[u8]) -> String {
+    let text = String::from_utf8_lossy(printed);
+    text.strip_suffix('\n').unwrap_or(&text).to_string()
+}
+
+/// For a text that is read as markup, with a backslash before some letters: `<b>` stays `<b>`, and
+/// does not become bold letters, or no text at all.
+pub fn no_markup(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+/// The question of an AI for something: the heading of the window, and what is below.
+pub fn ai_asks(what: &str) -> (String, String) {
+    let asks = Word::AiAsks.with(what);
+    let (heading, text) = asks.split_once("\n\n").unwrap_or(("Undora OS", &asks));
+    (heading.trim_end_matches([':', '：', ' ', '\u{a0}']).to_string(), text.to_string())
 }
 
 /// A message in the corner that goes away by itself.
@@ -250,8 +275,11 @@ pub fn notify_as(icon: &str, title: &str, text: &str) {
 
 /// Says where a file is, with the picture itself if it is one.
 pub fn notify_of_file(title: &str, file: &str) {
-    let home = std::env::var("HOME").unwrap_or_default();
-    let short = file.strip_prefix(&home).filter(|rest| rest.starts_with('/')).map(|rest| format!("~{rest}"));
+    let home = run::home().unwrap_or_default();
+    let short = file
+        .strip_prefix(&*home.to_string_lossy())
+        .filter(|rest| rest.starts_with('/'))
+        .map(|rest| format!("~{rest}"));
     let text = short.as_deref().unwrap_or(file);
     if file.ends_with(".png") {
         message("picture", file, title, text);
@@ -261,7 +289,8 @@ pub fn notify_of_file(title: &str, file: &str) {
 }
 
 fn message(program: &str, icon: &str, title: &str, text: &str) {
-    let words = [&format!("--app-name={program}"), &format!("--icon={icon}"), "--", title, text];
+    let text = no_markup(text);
+    let words = [&format!("--app-name={program}"), &format!("--icon={icon}"), "--", title, &text];
     if let Err(error) = run::output("notify-send", &words) {
         eprintln!("undora: {error}");
     }
@@ -285,6 +314,23 @@ mod tests {
         assert_eq!(picture(Word::Backup.say(), "text"), "--icon=undora-backup");
         assert_eq!(picture(Word::Center.say(), Word::GuestAsk.say()), "--icon=undora-guest");
         assert_eq!(picture("Undora OS", "text"), "--icon=undora-tools");
+    }
+
+    #[test]
+    fn a_name_is_never_an_option() {
+        let words: Vec<String> =
+            after_all_options(["-x.txt", "--help"].map(str::to_string).into_iter()).collect();
+        assert_eq!(words, ["--", "-x.txt", "--help"]);
+    }
+
+    #[test]
+    fn an_answer_keeps_its_spaces() {
+        assert_eq!([answer(b"pass word \n"), answer(b" \n\n"), answer(b"")], ["pass word ", " \n", ""]);
+    }
+
+    #[test]
+    fn a_text_is_not_read_as_markup() {
+        assert_eq!(no_markup(r"C:\new <b>&"), r"C:\\new &lt;b&gt;&amp;");
     }
 
     #[test]

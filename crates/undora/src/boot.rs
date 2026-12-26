@@ -5,14 +5,15 @@
 //! systemd-boot counts: `undora-6.12+2.conf` has two tries left, `undora-6.12+0-2.conf` has
 //! none and goes to the end of the menu. A good start takes the count away again.
 
-use crate::run::output;
+use crate::run::{output, with_rights};
 use crate::words::Word;
 use crate::{dialog, files, restore};
 use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-const ENTRIES: &str = "/efi/loader/entries";
+/// The boot menu.
+pub const ENTRIES: &str = "/efi/loader/entries";
 const TRIES: u32 = 2;
 /// Written at the start of a restore point that the computer has chosen by itself.
 const FALLBACK: &str = "/run/undora-fallback";
@@ -141,8 +142,9 @@ pub fn tell_fallback() -> Result<String, String> {
     if !dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
         return Ok(String::new());
     }
-    match output("pkexec", &["undora", "restore-point", "restore", number]) {
-        Ok(_) => dialog::tell(title, Word::KeptIt.say()),
+    match with_rights(&["restore-point", "restore", number], b"") {
+        Ok(Some(())) => dialog::tell(title, Word::KeptIt.say()),
+        Ok(None) => {}
         Err(error) => dialog::fail(title, &error),
     }
     Ok(String::new())

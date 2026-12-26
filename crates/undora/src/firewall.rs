@@ -3,22 +3,34 @@
 //! The rules are a table of their own, so those of other programs, such as virtual machines, stay
 //! as they are. What this computer asks for itself always gets its answer.
 
-use crate::run::output;
-use std::io::Write;
-use std::process::{Command, Stdio};
+use crate::run::{filter, is_root, need_root, output};
 
 /// The ports that the person has opened, one in a line, such as `22/tcp`.
 const PORTS: &str = "/etc/undora/open-ports";
 const SERVICE: &str = "undora-firewall.service";
 
+/// Another program can take the rules away while the service still counts as active. Only root may
+/// read them, so for others the service has to do.
 pub fn is_on() -> bool {
-    output("systemctl", &["is-active", SERVICE]).is_ok()
+    let has_rules =
+        || output("nft", &["list", "chain", "inet", "undora", "input"]).is_ok_and(|it| protects(&it));
+    output("systemctl", &["is-active", SERVICE]).is_ok() && (!is_root() || has_rules())
+}
+
+fn protects(chain: &str) -> bool {
+    chain.contains("policy drop")
 }
 
 /// `on` and `off` stay after a new start of the computer.
 pub fn turn(on: bool) -> Result<String, String> {
     need_root()?;
     output("systemctl", &[if on { "enable" } else { "disable" }, "--now", SERVICE])?;
+    // For an active service that is no step at all, even if its rules are gone.
+    if on {
+        start()?
+    } else {
+        stop()?
+    };
     Ok(report())
 }
 
@@ -55,29 +67,19 @@ pub fn change(port: &str, open: bool) -> Result<String, String> {
 
 /// Puts the rules into the kernel, all of them or none.
 pub fn start() -> Result<String, String> {
-    let mut nft = Command::new("nft")
-        .args(["-f", "-"])
-        .stdin(Stdio::piped())
-        .spawn()
-        .map_err(|error| format!("nft: {error}"))?;
-    let written = nft.stdin.take().map(|mut input| input.write_all(rules(&open_ports()).as_bytes()));
-    let status = nft.wait().map_err(|error| format!("nft: {error}"))?;
-    match (written, status.success()) {
-        (Some(Ok(())), true) => Ok(String::new()),
-        _ => Err("nft did not take the rules".to_string()),
-    }
+    load(&rules(&open_ports()))
 }
 
 pub fn stop() -> Result<String, String> {
-    output("nft", &["delete", "table", "inet", "undora"])
+    load(WITHOUT)
 }
 
-fn need_root() -> Result<(), String> {
-    match output("id", &["-u"])?.as_str() {
-        "0" => Ok(()),
-        _ => Err("this needs the rights of an administrator".to_string()),
-    }
+fn load(rules: &str) -> Result<String, String> {
+    filter("nft", &["-f", "-"], rules.as_bytes()).map(|_| String::new())
 }
+
+/// The first line makes the table, so that the second one is no error if there was none.
+const WITHOUT: &str = "table inet undora\ndelete table inet undora\n";
 
 /// A line that makes no sense opens nothing.
 fn open_ports() -> Vec<String> {
@@ -102,11 +104,8 @@ fn rules(open: &[String]) -> String {
             own += &format!("        {way} dport {ports} accept\n");
         }
     }
-    // The first two lines make the table new without an error if there was none.
     format!(
-        "table inet undora
-delete table inet undora
-table inet undora {{
+        "{WITHOUT}table inet undora {{
     chain input {{
         type filter hook input priority filter; policy drop;
         iif lo accept
@@ -151,7 +150,8 @@ mod tests {
     #[test]
     fn the_rules_drop_what_nobody_has_opened() {
         let rules = rules(&["22/tcp".to_string(), "5000-5010/udp".to_string()]);
-        assert!(rules.contains("policy drop;"));
+        assert!(protects(&rules) && !protects(WITHOUT));
+        assert!(rules.starts_with("table inet undora\ndelete table inet undora\ntable inet undora {\n"));
         assert!(rules.contains("        tcp dport 22 accept\n        udp dport 5000-5010 accept\n    }\n"));
         assert_eq!(rules.matches('{').count(), rules.matches('}').count());
     }

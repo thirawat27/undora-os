@@ -14,13 +14,16 @@ const CHECK: char = '\u{f00c}';
 const CROSS: char = '\u{f00d}';
 const BOLT: char = '\u{f0e7}';
 
+/// Bash itself puts the time and the name of the user here, which costs no program.
+const TIME: &str = "\\A";
+const USER: &str = "\\u";
+
 pub struct Facts<'a> {
-    pub user: &'a str,
+    pub is_root: bool,
     pub host: &'a str,
     pub folder: &'a str,
     pub home: &'a str,
     pub branch: Option<String>,
-    pub time: &'a str,
     pub milliseconds: u64,
     pub status: u8,
     pub columns: usize,
@@ -33,17 +36,22 @@ const LIGHT: Color = (250, 244, 255);
 
 /// The prompt with colors, for the variable PS1 of bash.
 pub fn colorful(facts: &Facts) -> String {
-    let mark = if facts.user == "root" { "undora · root" } else { "undora" };
+    let mark = if facts.is_root { "undora · root" } else { "undora" };
+    // For bash: what does not come from here is escaped.
     let mut segments = vec![(format!(" {mark} "), (76, 44, 110), LIGHT)];
     let icon = if facts.folder == facts.home { HOME } else { FOLDER };
     let room = facts.columns.saturating_sub(48).clamp(12, 60);
-    segments.push((format!(" {icon} {} ", shorten(facts.folder, facts.home, room)), (255, 98, 52), DARK));
+    segments.push((
+        format!(" {icon} {} ", escape(&shorten(facts.folder, facts.home, room))),
+        (255, 98, 52),
+        DARK,
+    ));
     if let Some(branch) = &facts.branch {
-        segments.push((format!(" {BRANCH} {} ", cut(branch, 24)), (255, 146, 48), DARK));
+        segments.push((format!(" {BRANCH} {} ", escape(&cut(branch, 24))), (255, 146, 48), DARK));
     }
     if facts.columns >= 60 {
         segments.push((format!(" {HOURGLASS} {} ", duration(facts.milliseconds)), (255, 176, 64), DARK));
-        segments.push((format!(" {CLOCK} {} ", facts.time), (255, 211, 140), DARK));
+        segments.push((format!(" {CLOCK} {TIME} "), (255, 211, 140), DARK));
     }
     segments.push(if facts.status == 0 {
         (format!(" {CHECK} "), (183, 154, 232), DARK)
@@ -53,17 +61,16 @@ pub fn colorful(facts: &Facts) -> String {
 
     let mut line = String::from("\n");
     for (index, (text, back, front)) in segments.iter().enumerate() {
-        line += &format!("{}{}{}", background(*back), foreground(*front), escape(text));
+        line += &format!("{}{}{}", background(*back), foreground(*front), text);
         line += &match segments.get(index + 1) {
             Some((_, next, _)) => format!("{}{}{ARROW}", background(*next), foreground(*back)),
             None => format!("{}{}{ARROW}{}", hidden("0"), foreground(*back), hidden("0")),
         };
     }
     line += &format!(
-        "\n{}{BOLT} {}{} {}❯{}❯{} ",
+        "\n{}{BOLT} {}{USER} {}❯{}❯{} ",
         foreground((255, 146, 48)),
         hidden("0"),
-        escape(facts.user),
         foreground((183, 154, 232)),
         foreground((255, 98, 52)),
         hidden("0"),
@@ -72,9 +79,9 @@ pub fn colorful(facts: &Facts) -> String {
 }
 
 pub fn plain(facts: &Facts) -> String {
-    let sign = if facts.user == "root" { '#' } else { '$' };
+    let sign = if facts.is_root { '#' } else { '$' };
     let folder = shorten(facts.folder, facts.home, usize::MAX);
-    format!("{}@{}:{}{sign} ", escape(facts.user), escape(facts.host), escape(&folder))
+    format!("{USER}@{}:{}{sign} ", escape(facts.host), escape(&folder))
 }
 
 /// The branch of the Git repository around a folder, without running git.
@@ -176,6 +183,25 @@ mod tests {
         assert_eq!(duration(1_250), "1.2s");
         assert_eq!(duration(61_000), "1m 1s");
         assert_eq!(duration(7_260_000), "2h 1m");
+    }
+
+    #[test]
+    fn bash_adds_the_time_and_the_name() {
+        let facts = Facts {
+            is_root: false,
+            host: "ho$t",
+            folder: "/home/me/$(id)",
+            home: "/home/me",
+            branch: Some("a`b".to_string()),
+            milliseconds: 5,
+            status: 0,
+            columns: 80,
+        };
+        let text = colorful(&facts);
+        assert!(text.contains(r"\A") && text.contains(r"\u ") && text.contains(r"~/\\$(id)"), "{text}");
+        assert!(text.contains(r"a\\`b"), "{text}");
+        assert_eq!(plain(&facts), r"\u@ho\\$t:~/\\$(id)$ ");
+        assert!(plain(&Facts { is_root: true, ..facts }).ends_with("# "));
     }
 
     #[test]

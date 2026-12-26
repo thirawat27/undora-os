@@ -32,17 +32,18 @@ pub fn keep() -> Result<String, String> {
     fs::create_dir_all(COPIES).map_err(|error| format!("{COPIES}: {error}"))?;
     let before = copies()?;
     let now = output("date", &["+%Y-%m-%d_%H.%M.%S"])?;
-    let changed = match before.last() {
+    // One of a time when the clock was wrong can be later than now.
+    let changed = match before.iter().rfind(|copy| **copy <= now) {
         Some(last) => has_changed(&format!("{COPIES}/{last}"))?,
         None => true,
     };
     // Two in one second would have the same name.
-    let changed = changed && before.last() != Some(&now);
+    let changed = changed && !before.contains(&now);
     if changed {
         output("btrfs", &["subvolume", "snapshot", "-r", HOME, &format!("{COPIES}/{now}")])?;
     }
     let limits = if is_almost_full()? { LITTLE_SPACE } else { ENOUGH_SPACE };
-    for old in too_old(&copies()?, &limits) {
+    for old in to_remove(&copies()?, &now, &limits) {
         output("btrfs", &["subvolume", "delete", &format!("{COPIES}/{old}")])?;
     }
     Ok(if changed { format!("kept {now}") } else { "nothing has changed".to_string() })
@@ -82,6 +83,13 @@ fn is_copy(name: &str) -> bool {
             .bytes()
             .zip(SHAPE)
             .all(|(c, shape)| if *shape == b'0' { c.is_ascii_digit() } else { c == *shape })
+}
+
+/// Copies from a time when the clock was wrong can be later than now. They would take the places of
+/// the new ones, so they are counted for themselves.
+fn to_remove<'a>(copies: &'a [String], now: &str, limits: &Limits) -> Vec<&'a String> {
+    let (past, future) = copies.split_at(copies.partition_point(|copy| copy.as_str() <= now));
+    [too_old(past, limits), too_old(future, limits)].concat()
 }
 
 fn too_old<'a>(copies: &'a [String], limits: &Limits) -> Vec<&'a String> {
@@ -195,15 +203,18 @@ pub fn window(path: &str) -> Result<String, String> {
         return Ok(String::new());
     };
     let is_folder = first.is_folder;
+    let times = versions.iter().map(|version| {
+        // The time of a folder says little; that of the copy says how old its contents are.
+        if is_folder {
+            version.copy.replacen('_', " ", 1).replace('.', ":")
+        } else {
+            format!("@{}", version.changed)
+        }
+    });
     let rows: Vec<Vec<String>> = versions
         .iter()
-        .map(|version| {
-            // The time of a folder says little; that of the copy says how old its contents are.
-            let time = if is_folder {
-                local_time(&version.copy.replacen('_', " ", 1).replace('.', ":"))
-            } else {
-                local_time(&format!("@{}", version.changed))
-            };
+        .zip(local_times(times))
+        .map(|(version, time)| {
             let size = if is_folder { String::new() } else { readable(version.size) };
             vec![version.copy.clone(), time, size]
         })
@@ -217,7 +228,7 @@ pub fn window(path: &str) -> Result<String, String> {
         return Ok(String::new());
     };
     if is_folder {
-        run::start("thunar", &[&version.path.to_string_lossy()])?;
+        run::start_alone("thunar", &[&version.path.to_string_lossy()])?;
     } else {
         match bring_back(&path.to_string_lossy(), &copy) {
             Ok(target) => {
@@ -232,9 +243,24 @@ pub fn window(path: &str) -> Result<String, String> {
 
 /// A time as people in the language of the session write it.
 pub fn local_time(time: &str) -> String {
-    let words = [format!("--date={time}"), "+%x %H:%M".to_string()];
-    let output = std::process::Command::new("date").args(words).output();
-    output.map_or(time.to_string(), |output| String::from_utf8_lossy(&output.stdout).trim().to_string())
+    run::output_for_person("date", &[&format!("--date={time}"), LOCAL_TIME]).unwrap_or(time.to_string())
+}
+
+const LOCAL_TIME: &str = "+%x %H:%M";
+
+/// The same for a whole list, with one program for all.
+pub fn local_times<T: AsRef<str>>(times: impl Iterator<Item = T>) -> Vec<String> {
+    let times: Vec<T> = times.collect();
+    let lines: String = times.iter().map(|time| format!("{}\n", time.as_ref())).collect();
+    let printed = run::give("date", &["--file=-", LOCAL_TIME], lines.as_bytes());
+    let printed =
+        printed.map_or(String::new(), |output| String::from_utf8_lossy(&output.stdout).into_owned());
+    // It leaves out what is no time, and then the lines do not belong to the times any more.
+    if printed.lines().count() == times.len() {
+        printed.lines().map(str::to_string).collect()
+    } else {
+        times.iter().map(|time| local_time(time.as_ref())).collect()
+    }
 }
 
 pub fn readable(bytes: u64) -> String {
@@ -274,6 +300,23 @@ mod tests {
         assert_eq!(too_old(&copies[..20], &ENOUGH_SPACE).len(), 0);
         assert_eq!(copies.len() - too_old(&copies, &LITTLE_SPACE).len(), 6 + 2);
         assert_eq!(too_old(&[], &LITTLE_SPACE).len(), 0);
+    }
+
+    #[test]
+    fn copies_of_the_future_do_not_push_out_new_ones() {
+        let day = |day: &str| (0..24).map(|hour| format!("{day}_{hour:02}.00.00")).collect::<Vec<_>>();
+        let copies = [day("2026-12-26"), day("2031-01-01"), day("2031-01-02")].concat();
+        let old = to_remove(&copies, "2026-12-26_23.00.00", &ENOUGH_SPACE);
+        assert!(old.iter().all(|copy| copy.starts_with("2031-01-01")), "{old:?}");
+        assert_eq!(old.len(), 23);
+    }
+
+    #[test]
+    fn a_list_of_times_is_read_at_once() {
+        let times = ["2026-12-26 13:37", "@0", "2026-12-26T10:00:00.123456789+07:00"];
+        assert_eq!(local_times(times.iter()), times.map(local_time));
+        let wrong = local_times(["2026-12-26 13:37", "nonsense"].iter());
+        assert_eq!(wrong, [local_time("2026-12-26 13:37"), "nonsense".to_string()]);
     }
 
     #[test]

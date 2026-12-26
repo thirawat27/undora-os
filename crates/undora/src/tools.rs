@@ -1,10 +1,10 @@
 //! The small tools of the desktop: each one joins programs of Debian to one step for a person.
 
-use crate::run::{self, copy, filter, output, start};
+use crate::run::{self, copy, filter, home, output, start, start_alone, with_rights};
 use crate::words::{Word, of_request};
-use crate::{daemon, dialog, doctor, files, layout, reader, share, state};
+use crate::{apt, daemon, dialog, doctor, files, layout, reader, share, state};
+use serde_json::Value;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::time::Duration;
 
 /// Types the selected text again, as it was meant. `layouts` are the letters of each keyboard
@@ -257,35 +257,24 @@ pub fn add(name: &str) -> Result<String, String> {
     if packages.iter().any(|package| package.ends_with(":i386")) {
         output("dpkg", &["--add-architecture", "i386"])?;
     }
-    output("apt-get", &["-q", "update"])?;
-    let mut words = vec![
-        "DEBIAN_FRONTEND=noninteractive",
-        "apt-get",
-        "-q",
-        "-y",
-        "--no-install-recommends",
-        "install",
-        "--",
-    ];
-    words.extend(*packages);
-    output("env", &words)?;
+    apt::get(&[], "update", &[])?;
+    apt::get(&["--no-install-recommends"], "install", packages)?;
     Ok(format!("{title} is ready"))
 }
 
-/// Installs a set for a person who has said yes, with a window meanwhile. Polkit asks who they are.
-fn add_with_window(name: &str) -> Result<(), String> {
+/// Installs a set for a person who has said yes, with a window meanwhile. Polkit asks who they are,
+/// and `false` is somebody who did not say it.
+fn add_with_window(name: &str) -> Result<bool, String> {
     let title = EXTRAS.iter().find(|(known, ..)| *known == name).map_or(name, |(_, title, _)| *title);
     let mut window = dialog::wait(title, &Word::Installing.with(title));
-    let result = output("pkexec", &["undora", "add", name]);
-    if let Some(window) = &mut window {
-        let _ = window.kill();
-        let _ = window.wait();
-    }
+    let result = with_rights(&["add", name], b"");
+    dialog::done(&mut window);
     match result {
-        Ok(_) => {
+        Ok(Some(())) => {
             dialog::notify_as("install", title, &Word::Installed.with(title));
-            Ok(())
+            Ok(true)
         }
+        Ok(None) => Ok(false),
         Err(error) => {
             dialog::fail(title, &error);
             Err(error)
@@ -304,17 +293,15 @@ pub fn windows_program(path: &str) -> Result<String, String> {
     let is_installer = file.extension().is_some_and(|end| end.eq_ignore_ascii_case("msi"));
     // An installer may bring programs of either kind.
     let small = is_installer || needs_32_bit(&start_of_file[..length]);
-    let has = |package: &str| {
-        output("dpkg-query", &["-W", "-f", "${db:Status-Abbrev}", package])
-            .is_ok_and(|state| state.starts_with("ii"))
-    };
-    if !has("wine") || small && !has("wine32:i386") {
+    if !apt::has("wine") || small && !apt::has("wine32:i386") {
         let name = file.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let text = Word::NeedWine.with(&name);
         if !dialog::ask("Wine", &text, Word::Install.say(), Word::NotNow.say()) {
             return Ok(String::new());
         }
-        add_with_window(if small { "wine32" } else { "wine" })?;
+        if !add_with_window(if small { "wine32" } else { "wine" })? {
+            return Ok(String::new());
+        }
     }
     let mut command = std::process::Command::new("wine");
     if is_installer {
@@ -348,10 +335,12 @@ pub fn input(language: &str) -> Result<String, String> {
         if !dialog::ask(name, &text, Word::Install.say(), Word::NotNow.say()) {
             return Ok(String::new());
         }
-        add_with_window(language)?;
+        if !add_with_window(language)? {
+            return Ok(String::new());
+        }
     }
-    let home = std::env::var_os("HOME").ok_or("HOME is not set")?;
-    let folder = Path::new(&home).join(".config/fcitx5");
+    let home = home()?;
+    let folder = home.join(".config/fcitx5");
     let profile = folder.join("profile");
     // The choice of a person who has set it up already stays.
     if !profile.exists() {
@@ -363,7 +352,7 @@ pub fn input(language: &str) -> Result<String, String> {
             .and_then(|()| std::fs::write(&profile, text))
             .map_err(|error| format!("{}: {error}", profile.display()))?;
     }
-    start("fcitx5", &["-d", "-r"])?;
+    start_alone("fcitx5", &["-d", "-r"])?;
     Ok(String::new())
 }
 
@@ -412,7 +401,7 @@ pub fn non_free(on: bool) -> Result<String, String> {
     }
     std::fs::write(file, NON_FREE_SOURCES).map_err(|error| format!("{NON_FREE}: {error}"))?;
     // Without the network apt only warns, and the lists would be missing without a word.
-    if let Err(error) = output("apt-get", &["update", "--error-on=any"]) {
+    if let Err(error) = apt::get(&["--error-on=any"], "update", &[]) {
         let _ = std::fs::remove_file(file);
         return Err(error);
     }
@@ -451,10 +440,7 @@ fn take_over(folder: &Path) -> Result<(), String> {
     if dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
         let mut window = dialog::wait(title, &changes);
         let result = state::apply(folder, true);
-        if let Some(window) = &mut window {
-            let _ = window.kill();
-            let _ = window.wait();
-        }
+        dialog::done(&mut window);
         result?;
         dialog::tell(title, Word::Same.say());
     }
@@ -478,7 +464,7 @@ pub fn choose_state() -> Result<String, String> {
 /// After it: the installer has put that folder into the home of the person. The question comes
 /// back with the next session until it was answered, for example when there was no network.
 pub fn first_session() -> Result<String, String> {
-    let home = PathBuf::from(std::env::var_os("HOME").ok_or("HOME is not set")?);
+    let home = home()?;
     let marker = home.join(".config/undora/take-over");
     if marker.exists() {
         take_over(&home.join("undora"))?;
@@ -500,15 +486,14 @@ fn usual_dotfiles() -> Vec<String> {
         ".config/mimeapps.list",
         ".config/gtk-3.0/bookmarks",
     ];
-    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else { return Vec::new() };
+    let Ok(home) = home() else { return Vec::new() };
     let files = FILES.iter().map(|file| home.join(file)).filter(|file| file.is_file());
     files.map(|file| file.to_string_lossy().into_owned()).collect()
 }
 
 /// Changes the password of the person. The system itself asks whether they may do that.
 pub fn change_password() -> Result<String, String> {
-    use std::io::Write;
-    let (title, name) = (Word::ChangePassword.say(), output("id", &["-un"])?);
+    let title = Word::ChangePassword.say();
     loop {
         let Some(password) = dialog::password(title, Word::NewPassword.say(), true) else {
             return Ok(String::new());
@@ -521,21 +506,10 @@ pub fn change_password() -> Result<String, String> {
             continue;
         }
         // The password goes through a pipe: everybody can read the words of a command.
-        let mut command = Command::new("pkexec");
-        let child = command.arg("/usr/sbin/chpasswd").stdin(Stdio::piped()).stderr(Stdio::piped()).spawn();
-        let mut child = child.map_err(|error| error.to_string())?;
-        let line = format!("{name}:{password}\n");
-        let written = child.stdin.take().map(|mut pipe| pipe.write_all(line.as_bytes()));
-        let result = child.wait_with_output().map_err(|error| error.to_string())?;
-        return match result.status.code() {
-            Some(0) if matches!(written, Some(Ok(()))) => {
-                dialog::notify_as("password", title, Word::PasswordChanged.say());
-                Ok(String::new())
-            }
-            // Nobody said who they are.
-            Some(126 | 127) => Ok(String::new()),
-            _ => Err(String::from_utf8_lossy(&result.stderr).trim().to_string()),
-        };
+        if with_rights(&["set-own", "password"], format!("{password}\n").as_bytes())?.is_some() {
+            dialog::notify_as("password", title, Word::PasswordChanged.say());
+        }
+        return Ok(String::new());
     }
 }
 
@@ -545,6 +519,15 @@ pub fn guest_hello() -> Result<String, String> {
         dialog::tell(Word::Guest.say(), Word::GuestHello.say());
     }
     Ok(String::new())
+}
+
+/// Turns something of the whole computer on or off, after a question.
+fn switch(title: &str, command: &str, is_on: bool, text: Word) -> Result<(), String> {
+    let (button, way) = if is_on { (Word::TurnOff, "off") } else { (Word::TurnOn, "on") };
+    if dialog::ask(title, text.say(), button.say(), Word::Close.say()) {
+        with_rights(&[command, way], b"")?;
+    }
+    Ok(())
 }
 
 /// One place for the tools that have no button of their own.
@@ -587,48 +570,13 @@ pub fn center() -> Result<String, String> {
             "move" => move_computer(),
             "backup" => crate::backup::window(),
             "windows" => crate::windows::window().map(|_| ()),
-            "guest" => {
-                let button = if guest { Word::TurnOff } else { Word::TurnOn }.say();
-                if dialog::ask(title, Word::GuestAsk.say(), button, Word::Close.say()) {
-                    output("pkexec", &["undora", "guest", if guest { "off" } else { "on" }]).map(|_| ())
-                } else {
-                    Ok(())
-                }
-            }
-            "copies" => {
-                let button = if copies { Word::TurnOff } else { Word::TurnOn }.say();
-                if dialog::ask(title, Word::FileCopies.say(), button, Word::Close.say()) {
-                    let way = if copies { "off" } else { "on" };
-                    output("pkexec", &["undora", "files", way]).map(|_| ())
-                } else {
-                    Ok(())
-                }
-            }
+            "guest" => switch(title, "guest", guest, Word::GuestAsk),
+            "copies" => switch(title, "files", copies, Word::FileCopies),
             "non-free" => {
-                let (text, button) = if apart {
-                    (Word::NonFree.say(), Word::TurnOff.say())
-                } else {
-                    (Word::NonFreeAsk.say(), Word::TurnOn.say())
-                };
-                if dialog::ask(title, text, button, Word::Close.say()) {
-                    let way = if apart { "off" } else { "on" };
-                    output("pkexec", &["undora", "non-free", way]).map(|_| ())
-                } else {
-                    Ok(())
-                }
+                switch(title, "non-free", apart, if apart { Word::NonFree } else { Word::NonFreeAsk })
             }
             _ => {
-                let (text, button) = if flathub {
-                    (Word::Flathub.say(), Word::TurnOff.say())
-                } else {
-                    (Word::FlathubAsk.say(), Word::TurnOn.say())
-                };
-                if dialog::ask("Flathub", text, button, Word::Close.say()) {
-                    let way = if flathub { "off" } else { "on" };
-                    output("pkexec", &["undora", "flathub", way]).map(|_| ())
-                } else {
-                    Ok(())
-                }
+                switch("Flathub", "flathub", flathub, if flathub { Word::Flathub } else { Word::FlathubAsk })
             }
         };
         if let Err(error) = result {
@@ -638,41 +586,60 @@ pub fn center() -> Result<String, String> {
 }
 
 /// Asks the person about each request of an AI that waits. A no only leaves it to expire; a yes
-/// needs the password, which polkit asks for.
+/// needs the password, which polkit asks for. Every new request starts this again, so what was
+/// refused stands in a file of the session.
 pub fn ai_window() -> Result<String, String> {
-    let mut asked = Vec::new();
+    let folder = std::env::var_os("XDG_RUNTIME_DIR").ok_or("there is no session")?;
+    let file = Path::new(&folder).join("undora-ai-asked");
+    let mut asked = std::fs::read_to_string(&file).unwrap_or_default();
     loop {
         // One of the requests may have come while the window was open.
         let Ok(text) = std::fs::read_to_string(daemon::WAITING) else { return Ok(String::new()) };
-        let all: serde_json::Value = serde_json::from_str(&text).map_err(|error| error.to_string())?;
-        let next = all["requests"].as_array().into_iter().flatten();
-        let next = next.filter_map(|request| Some((request["number"].as_u64()?, request)));
-        let Some((number, request)) = next.into_iter().find(|(number, _)| !asked.contains(number)) else {
-            return Ok(String::new());
-        };
-        asked.push(number);
+        let all: Value = serde_json::from_str(&text).map_err(|error| error.to_string())?;
+        let (next, known) = next_request(&all, &asked);
+        asked = known;
+        std::fs::write(&file, &asked).map_err(|error| format!("{}: {error}", file.display()))?;
+        let Some((number, request)) = next else { return Ok(String::new()) };
         let part = |name: &str| request[name].as_str().unwrap_or_default();
         // The reason is what the AI wrote; the rest comes from the service.
         let (action, effect) = (of_request(part("action")), of_request(part("effect")));
-        let asks = Word::AiAsks.with(&action);
-        // The first line is the heading of the window.
-        let (heading, first) = asks.split_once("\n\n").unwrap_or(("Undora OS", &asks));
-        let heading = heading.trim_end_matches([':', '：', ' ', '\u{a0}']);
-        let mut text = vec![first.to_string()];
+        let (heading, first) = dialog::ai_asks(&action);
+        let mut text = vec![first];
         for (word, value) in [(Word::AiReason, part("why")), (Word::AiEffect, &effect)] {
             if !value.is_empty() {
                 text.push(word.with(value));
             }
         }
-        let _ = start("undora", &["sound", "dialog-question"]);
-        if !dialog::ask(heading, &text.join("\n\n"), Word::Allow.say(), Word::NotNow.say()) {
+        let _ = start_alone("undora", &["sound", "dialog-question"]);
+        if !dialog::ask(&heading, &text.join("\n\n"), Word::Allow.say(), Word::NotNow.say()) {
             continue;
         }
-        match output("pkexec", &["undora", "ai", "approve", &number.to_string()]) {
-            Ok(_) => dialog::notify("Undora OS", &Word::AiDone.with(&action)),
+        match with_rights(&["ai", "approve", &number.to_string()], b"") {
+            Ok(None) => {}
+            Ok(Some(())) => dialog::notify("Undora OS", &Word::AiDone.with(&action)),
             Err(error) => dialog::fail("Undora OS", &error),
         }
     }
+}
+
+/// The first request that the person was not asked about yet, and the list with it. Those that no
+/// longer wait leave the list. The numbers begin again with the service, so the time belongs to them.
+fn next_request<'a>(all: &'a Value, asked: &str) -> (Option<(u64, &'a Value)>, String) {
+    let requests = all["requests"].as_array().into_iter().flatten();
+    let (mut next, mut known) = (None, String::new());
+    for request in requests {
+        let Some(number) = request["number"].as_u64() else { continue };
+        let line = format!("{number} {}", request["time"]);
+        let is_new = !asked.lines().any(|it| it == line);
+        if is_new && next.is_some() {
+            continue;
+        }
+        if is_new {
+            next = Some((number, request));
+        }
+        known += &format!("{line}\n");
+    }
+    (next, known)
 }
 
 /// Plays a sound of the system, unless the person has turned them off.
@@ -694,16 +661,7 @@ pub fn or_tell(result: Result<String, String>) -> Result<String, String> {
         && !std::io::IsTerminal::is_terminal(&std::io::stderr())
         && std::env::var_os("WAYLAND_DISPLAY").is_some()
     {
-        run::output(
-            "notify-send",
-            &[
-                "--app-name=Undora OS",
-                "--icon=undora-error",
-                "--",
-                Word::Center.say(),
-                &Word::Failed.with(error),
-            ],
-        )?;
+        dialog::notify_as("error", Word::Center.say(), &Word::Failed.with(error));
     }
     result
 }
@@ -711,6 +669,7 @@ pub fn or_tell(result: Result<String, String>) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn spaces_between_thai_letters_go() {
@@ -724,6 +683,25 @@ mod tests {
         assert_eq!(reading_languages("th_TH.UTF-8", known), "tha+eng");
         assert_eq!(reading_languages("ja_JP.UTF-8", known), "eng");
         assert_eq!(reading_languages("", known), "eng");
+    }
+
+    #[test]
+    fn a_request_is_asked_about_once() {
+        let all = |requests: &[(u64, u64)]| {
+            let one = |(number, time): &(u64, u64)| json!({ "number": number, "time": time });
+            json!({ "requests": requests.iter().map(one).collect::<Vec<_>>() })
+        };
+        let next = |all: &Value, asked: &str| {
+            let (next, asked) = next_request(all, asked);
+            (next.map(|(number, _)| number), asked)
+        };
+        let two = all(&[(1, 50), (2, 60)]);
+        assert_eq!(next(&two, ""), (Some(1), "1 50\n".to_string()));
+        assert_eq!(next(&two, "1 50\n"), (Some(2), "1 50\n2 60\n".to_string()));
+        assert_eq!(next(&two, "1 50\n2 60\n").0, None);
+        // The first one was answered, and later the service has begun again with the same number.
+        assert_eq!(next(&all(&[(2, 60)]), "1 50\n2 60\n"), (None, "2 60\n".to_string()));
+        assert_eq!(next(&all(&[(2, 99)]), "2 60\n"), (Some(2), "2 99\n".to_string()));
     }
 
     #[test]
