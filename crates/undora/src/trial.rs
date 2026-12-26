@@ -103,7 +103,7 @@ fn run(name: &str) -> Result<String, String> {
         match line.map_err(fail)?.as_str() {
             "ready" => {
                 dialog::done(&mut window);
-                dialog::notify(name, &Word::TryRunning.with(name));
+                dialog::notify_as("try", name, &Word::TryRunning.with(name));
             }
             "ended" => {
                 if dialog::ask(title, &Word::TryKeep.with(name), Word::Install.say(), Word::Discard.say()) {
@@ -123,7 +123,7 @@ fn run(name: &str) -> Result<String, String> {
     dialog::done(&mut window);
     match status.code() {
         Some(0) if kept => {
-            dialog::notify(name, &Word::Installed.with(name));
+            dialog::notify_as("install", name, &Word::Installed.with(name));
             Ok(String::new())
         }
         // 126: the person has closed the window for the password.

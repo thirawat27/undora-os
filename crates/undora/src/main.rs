@@ -1,6 +1,7 @@
 //! The command line of Undora OS. It runs on Linux only: `cargo undora unit` tests it from Windows.
 #![cfg(target_os = "linux")]
 
+mod agent;
 mod ai;
 mod backup;
 mod boot;
@@ -11,6 +12,8 @@ mod doctor;
 mod files;
 mod firewall;
 mod guest;
+mod hands;
+mod language;
 mod layout;
 mod people;
 mod prompt;
@@ -45,6 +48,9 @@ Usage: undora <command>
   ai requests                     shows what the AI asks for
   ai approve <number>             does what was asked
   ai deny <number>
+  ai level [ask | helper | automatic] [hours]
+                                  how much an AI may do by itself, for 8 hours or as long as you say
+  ai stop                         takes all of that back at once
   files list                      the earlier versions of /home
   files restore <file> <time>     puts a version beside the present file
   files on | off                  keeps a version every hour, or no new ones
@@ -64,6 +70,8 @@ Usage: undora <command>
   people remove <name>            takes an account away; the files stay
   auto-login on <name> | off      lets somebody in without a password after the start
   button lid | power <action>     what the lid and the power button do: suspend, lock, poweroff, ignore
+  language                        lists all languages of Debian; --window chooses one
+  language add <name>             builds one, with the words of the programs, such as: he_IL.UTF-8
   firewall [on | off]             shows the firewall, or turns it on or off
   firewall open | close <port>    lets the network reach a port, such as 22/tcp, or stops that
   send <file...>                  shows a QR code with which a phone loads the file, once
@@ -131,9 +139,9 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["state", "choose"] => tools::choose_state(),
         ["state", "first-session"] => tools::or_tell(tools::first_session()),
         ["ai", "on"] => {
-            run::output("systemctl", &["enable", "--now", "undorad.service"])?;
+            daemon::turn_on()?;
             Ok("An AI can now ask for changes. Its program is: undora ai serve\n\
-                Only members of the group undora-ai can use it: sudo adduser <name> undora-ai"
+                Others on this computer can use it after: sudo adduser <name> undora-ai"
                 .to_string())
         }
         ["ai", "off"] => {
@@ -151,6 +159,15 @@ fn command(arguments: &[&str]) -> Result<String, String> {
             let message = json!({ "number": parse(number)?, "approve": *decision == "approve" });
             daemon::send(daemon::DECIDE, &message).map(|answer| ai::report(&answer))
         }
+        ["ai", "level"] => {
+            daemon::send(daemon::ASK, &json!({ "level": true })).map(|answer| ai::level(&answer))
+        }
+        ["ai", "level", name] => daemon::set_level(name, None),
+        ["ai", "level", name, hours] => daemon::set_level(name, Some(parse(hours)?)),
+        ["ai", "stop"] => {
+            agent::stop();
+            daemon::send(daemon::ASK, &json!({ "stop": true })).map(|_| "stopped".to_string())
+        }
         ["daemon"] => daemon::serve(),
         ["prompt", status, time, columns] => Ok(prompt(status, time, columns)),
         ["restore-point", "after-apt"] => boot::after_change().map(|()| String::new()),
@@ -167,6 +184,10 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["files", "versions", file] => tools::or_tell(files::window(file)),
         ["backup", "use", folder] => backup::choose(folder, &password()?),
         ["backup", "now"] => backup::now(),
+        ["backup", "now", "--window"] => {
+            backup::now_with_messages();
+            Ok(String::new())
+        }
         ["backup", "list"] => backup::list(),
         ["backup", "off"] => backup::forget(),
         ["backup", "restore", id] => backup::restore(id, "").map(|path| path.display().to_string()),
@@ -184,6 +205,9 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["diary"] => diary::list(),
         ["diary", "--window"] => tools::or_tell(diary::window()),
         ["doctor"] => Ok(doctor::report()),
+        ["language"] => language::list(),
+        ["language", "--window"] => tools::or_tell(language::window()),
+        ["language", "add", name] => language::add(name),
         ["firewall"] => Ok(firewall::report()),
         ["firewall", "on"] => firewall::turn(true),
         ["firewall", "off"] => firewall::turn(false),
@@ -292,8 +316,34 @@ fn apt_command() -> String {
             line.split(|byte| *byte == 0).map(|word| String::from_utf8_lossy(word).into_owned()).collect();
         let name = words[0].rsplit('/').next().unwrap_or_default();
         if name.starts_with("apt") {
-            return format!("{name} {}", words[1..].join(" ")).trim().chars().take(80).collect();
+            return format!("{name} {}", without_settings(&words[1..])).trim().chars().take(80).collect();
         }
     }
     "a change of packages".to_string()
+}
+
+/// Without the settings, such as `-o DPkg::Lock::Timeout=120`. They would fill the line, and the
+/// packages at its end would be missing.
+fn without_settings(words: &[String]) -> String {
+    let mut words = words.iter();
+    let mut kept = Vec::new();
+    while let Some(word) = words.next() {
+        if word == "-o" {
+            words.next();
+        } else {
+            kept.push(word.as_str());
+        }
+    }
+    kept.join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_restore_point_names_the_packages() {
+        let line = "-q -y -o Undora::By=AI -o DPkg::Lock::Timeout=120 --no-remove install -- sl";
+        let words: Vec<String> = line.split(' ').map(str::to_string).collect();
+        assert_eq!(super::without_settings(&words), "-q -y --no-remove install -- sl");
+        assert_eq!(super::without_settings(&words[..3]), "-q -y");
+    }
 }

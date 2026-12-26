@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 type Check = fn(&Paths, &mut Option<Vm>) -> Result<(), String>;
 
 /// Checks do not share a machine, so they run at the same time.
-const CHECKS: [(&str, Check); 21] = [
+const CHECKS: [(&str, Check); 22] = [
     ("system", system),
     ("kernel", kernel),
     ("rollback", rollback),
@@ -25,6 +25,7 @@ const CHECKS: [(&str, Check); 21] = [
     ("windows", windows),
     ("guest", guest),
     ("people", people),
+    ("languages", languages),
     ("icons", icons),
     ("desktop", desktop),
     ("trial", trial),
@@ -242,9 +243,74 @@ fn ai(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("undora ai deny 2")?;
     expect(machine.run("undora ai approve 2").is_err(), || "a denied request was approved".to_string())?;
     machine.run("hello")?;
+    levels(machine, &ask, &refused)?;
     machine.run("undora ai off")?;
     refused(machine.run(&ask("request_install", install, "friend"))?)?;
     vm.take().unwrap().power_off()
+}
+
+/// The levels: what an AI may do by itself, what still needs a yes, and how all of it ends.
+fn levels(
+    machine: &mut Vm,
+    ask: &dyn Fn(&str, &str, &str) -> String,
+    refused: &dyn Fn(String) -> Result<(), String>,
+) -> Result<(), String> {
+    let small = r#"{"packages":["sl"],"why":"for fun"}"#;
+    for command in
+        ["su friend -c 'undora ai level automatic'", "undora ai level all", "undora ai level helper 25"]
+    {
+        expect(machine.run(command).is_err(), || format!("this was done: {command}"))?;
+    }
+    let level = |machine: &mut Vm, name: &str| {
+        let said = machine.run("cat /run/undora/level.json")?;
+        expect(said.contains(&format!("\"{name}\"")), || format!("the level is {said}, not {name}"))
+    };
+    level(machine, "ask")?;
+    // A helper moves windows, and still asks before it installs.
+    machine.run("undora ai level helper")?;
+    level(machine, "helper")?;
+    let asked = machine.run(&ask("request_install", small, "friend"))?;
+    expect(asked.contains("waiting for a person"), || asked.clone())?;
+    machine.run("undora ai deny 3")?;
+
+    machine.run("undora ai level automatic 1")?;
+    refused(machine.run(&ask("request_install", small, "stranger"))?)?;
+    machine.run(&ask("request_install", small, "friend"))?;
+    machine.run_for("timeout 300 sh -c 'until test -x /usr/games/sl; do sleep 1; done'", DOWNLOAD)?;
+    machine.run("undora restore-point list | grep -w sl")?;
+    // What takes something away always asks.
+    let asked = machine.run(&ask("request_remove", small, "friend"))?;
+    expect(asked.contains("waiting for a person"), || asked.clone())?;
+    machine.run("test -x /usr/games/sl")?;
+
+    // The same for what protects the computer, and for services that work.
+    for (tool, arguments) in [
+        ("request_firewall", r#"{"on":false,"why":""}"#),
+        ("request_port", r#"{"port":"2222/tcp","open":true,"why":""}"#),
+        ("request_service", r#"{"service":"systemd-timesyncd","way":"stop","why":""}"#),
+    ] {
+        let asked = machine.run(&ask(tool, arguments, "friend"))?;
+        expect(asked.contains("waiting for a person"), || format!("{tool}: {asked}"))?;
+    }
+    machine.run("systemctl is-active systemd-timesyncd && nft list ruleset | grep -q 'policy drop'")?;
+    refused(machine.run(&ask(
+        "request_service",
+        r#"{"service":"undorad","way":"stop","why":""}"#,
+        "friend",
+    ))?)?;
+    machine.run("undora ai approve 6; undora ai approve 7; undora ai approve 8")?;
+    machine.run("! systemctl is-active systemd-timesyncd && ! nft list ruleset | grep -q 'policy drop'")?;
+    machine.run(&ask("request_firewall", r#"{"on":true,"why":""}"#, "friend"))?;
+    machine.run(&ask("request_set_hostname", r#"{"hostname":"phoenix","why":""}"#, "friend"))?;
+    machine.run("timeout 30 sh -c 'until nft list ruleset | grep -q 2222 && test $(uname -n) = phoenix; do sleep 0.5; done'")?;
+
+    // The stop works at once, for the one it works for too, and the time runs out by itself.
+    machine.run("su friend -c 'undora ai stop'")?;
+    level(machine, "ask")?;
+    expect(machine.run("undora ai approve 5").is_err(), || "a stopped request was approved".to_string())?;
+    machine.run("undora ai level automatic 1; timedatectl set-ntp false; date -s '+2 hours'")?;
+    let asked = machine.run(&ask("request_install", r#"{"packages":["cowsay"],"why":""}"#, "friend"))?;
+    expect(asked.contains("waiting for a person"), || format!("after its time: {asked}"))
 }
 
 /// What was written down on one computer comes back, and a file of the user is not lost.
@@ -626,6 +692,44 @@ fn people(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     vm.take().unwrap().power_off()
 }
 
+/// Any language of Debian, with its keyboard and the words of the programs.
+fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, true)?;
+    online(machine)?;
+    let list = machine.run("undora language | wc -l; undora language | grep '^he_IL'")?;
+    let count = list.lines().next().and_then(|count| count.trim().parse::<u32>().ok());
+    expect(count.is_some_and(|count| count > 300) && list.contains("עברית"), || list.clone())?;
+    for command in [
+        "undora language add xx_YY",
+        "undora language add 'he_IL.UTF-8;id'",
+        "undora language add th_TH",
+        "su user -c 'undora language add he_IL.UTF-8'",
+    ] {
+        expect(machine.run(command).is_err(), || format!("this was done: {command}"))?;
+    }
+    // The desktop has its own fourteen, and each of them is built.
+    let missing = machine.run("grep -vc '^#' /etc/locale.gen; locale -a | grep -ci utf8")?;
+    expect(missing.split_whitespace().next() == Some("14"), || format!("built: {missing}"))?;
+
+    machine.run_for("undora language add he_IL.UTF-8", DOWNLOAD)?;
+    machine.run_for("undora language add he_IL.UTF-8", DOWNLOAD)?;
+    let lines = machine.run("grep -c '^he_IL' /etc/locale.gen")?;
+    expect(lines.trim() == "1", || format!("{lines} lines for one language"))?;
+    machine.run("dpkg -s firefox-esr-l10n-he hunspell-he > /dev/null; locale -a | grep he_IL")?;
+
+    // Hebrew has no words on the desktop, but its programs, its dates and its keyboard are there.
+    machine.run(
+        "su user -c 'mkdir -p ~/.config/undora; echo he_IL.UTF-8 > ~/.config/undora/language'; \
+         pkill -u user -x undora-desktop; systemctl restart undora-session",
+    )?;
+    let session = machine.run(
+        "timeout 60 sh -c 'until pgrep -u user -x undora-desktop; do sleep 0.5; done' > /dev/null; sleep 2; \
+         tr '\\0' '\\n' < /proc/$(pgrep -u user -x undora-desktop | head -1)/environ | grep -E '^(LANG|XKB_DEFAULT_LAYOUT)='",
+    )?;
+    expect(session.contains("LANG=he_IL.UTF-8") && session.contains("LAYOUT=us,il"), || session.clone())?;
+    vm.take().unwrap().power_off()
+}
+
 /// The icons on the desktop: there from the start, and gone for good when the person removes them.
 fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
@@ -751,6 +855,9 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
          test -e icons/Undora/scalable/apps/undora-$name || exit 1; done && \
          test -z \"$(find -L icons/Undora icons/Undora-Pointer -type l)\" && \
          test -s icons/Undora-Pointer/cursors/left_ptr && \
+         test -e undora/message-icons/48/notices/undora-update.svg && \
+         test -e undora/message-icons/other/48/apps/undora-ai.svg && \
+         test -z \"$(find -L undora/message-icons -type l)\" && \
          for name in plume geode tide ember pebbles mist; do test -s backgrounds/undora/more/$name.png && \
          test -s undora/papers/$name.png || exit 1; done",
     )?;

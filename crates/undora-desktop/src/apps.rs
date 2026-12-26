@@ -55,19 +55,77 @@ impl Group {
     }
 }
 
+/// The later folder wins: Undora names and hides programs of Debian, a person has the last word.
+fn folders() -> [String; 6] {
+    let home = std::env::var("HOME").unwrap_or_default();
+    [
+        "/var/lib/flatpak/exports/share/applications".to_string(),
+        format!("{home}/.local/share/flatpak/exports/share/applications"),
+        "/usr/share/applications".to_string(),
+        "/usr/share/undora/applications".to_string(),
+        "/usr/local/share/applications".to_string(),
+        format!("{home}/.local/share/applications"),
+    ]
+}
+
+/// The texts of the files of a program that is in the start menu. The first is the one that is shown;
+/// it can say less than the one of the program itself, such as ours that has the name in every language.
+fn texts_of(id: &str) -> Vec<String> {
+    if id.contains('/') {
+        return Vec::new();
+    }
+    let files = folders().into_iter().rev().map(|folder| Path::new(&folder).join(format!("{id}.desktop")));
+    let texts: Vec<String> = files.filter_map(|file| std::fs::read_to_string(file).ok()).collect();
+    let is_shown = texts.first().is_some_and(|text| parse(id, text, &[]).is_some());
+    if is_shown { texts } else { Vec::new() }
+}
+
+/// What a program can do right from its icon: a short name, the name for people, and the command.
+pub fn actions(id: &str, language: &Language) -> Vec<(String, String, Vec<String>)> {
+    let of = |text: &String| actions_in(text, &language.keys());
+    texts_of(id).iter().map(of).find(|actions| !actions.is_empty()).unwrap_or_default()
+}
+
+fn actions_in(text: &str, languages: &[&str]) -> Vec<(String, String, Vec<String>)> {
+    let names = values(text, "Desktop Entry").get("Actions").copied().unwrap_or_default();
+    let read = |action: &str| {
+        let values = values(text, &format!("Desktop Action {action}"));
+        let own = languages.iter().find_map(|language| values.get(format!("Name[{language}]").as_str()));
+        let command = split(values.get("Exec")?, None);
+        let name = own.or(values.get("Name"))?.to_string();
+        (!command.is_empty()).then(|| (action.to_string(), name, command))
+    };
+    names.split(';').filter(|name| !name.is_empty()).filter_map(read).collect()
+}
+
+/// The command that opens a file with a program, if it opens files at all.
+pub fn opening(id: &str, file: &str) -> Option<Vec<String>> {
+    texts_of(id).iter().find_map(|text| opening_in(text, file))
+}
+
+fn opening_in(text: &str, file: &str) -> Option<Vec<String>> {
+    let command = *values(text, "Desktop Entry").get("Exec")?;
+    ["%f", "%F", "%u", "%U"].iter().any(|field| command.contains(field)).then(|| split(command, Some(file)))
+}
+
+/// One part of a .desktop file.
+fn values<'a>(text: &'a str, part: &str) -> BTreeMap<&'a str, &'a str> {
+    let mut values = BTreeMap::new();
+    let mut inside = false;
+    for line in text.lines().map(str::trim) {
+        if line.starts_with('[') {
+            inside = line.strip_prefix('[').and_then(|line| line.strip_suffix(']')) == Some(part);
+        } else if let Some((key, value)) = line.split_once('=').filter(|_| inside) {
+            values.insert(key.trim(), value.trim());
+        }
+    }
+    values
+}
+
 pub fn installed(language: &Language) -> Vec<App> {
     let mut found: BTreeMap<String, App> = BTreeMap::new();
-    let home = std::env::var("HOME").unwrap_or_default();
-    // The later folder wins: Undora names and hides programs of Debian, a person has the last word.
-    for folder in [
-        "/var/lib/flatpak/exports/share/applications",
-        &format!("{home}/.local/share/flatpak/exports/share/applications"),
-        "/usr/share/applications",
-        "/usr/share/undora/applications",
-        "/usr/local/share/applications",
-        &format!("{home}/.local/share/applications"),
-    ] {
-        for file in Path::new(folder).read_dir().into_iter().flatten().flatten() {
+    for folder in folders() {
+        for file in Path::new(&folder).read_dir().into_iter().flatten().flatten() {
             let path = file.path();
             if path.extension().is_none_or(|end| end != "desktop") {
                 continue;
@@ -85,22 +143,14 @@ pub fn installed(language: &Language) -> Vec<App> {
 }
 
 fn parse(id: &str, text: &str, languages: &[&str]) -> Option<App> {
-    let mut values = BTreeMap::new();
-    let mut inside = false;
-    for line in text.lines().map(str::trim) {
-        if line.starts_with('[') {
-            inside = line == "[Desktop Entry]";
-        } else if let Some((key, value)) = line.split_once('=').filter(|_| inside) {
-            values.insert(key.trim(), value.trim());
-        }
-    }
+    let values = values(text, "Desktop Entry");
     let yes = |key: &str| values.get(key).is_some_and(|value| *value == "true");
     if yes("NoDisplay") || yes("Hidden") || values.get("Type") != Some(&"Application") {
         return None;
     }
     let own = languages.iter().find_map(|language| values.get(format!("Name[{language}]").as_str()));
     let name = own.or(values.get("Name"))?;
-    let command = split(values.get("Exec")?);
+    let command = split(values.get("Exec")?, None);
     if command.is_empty() {
         return None;
     }
@@ -118,20 +168,20 @@ fn parse(id: &str, text: &str, languages: &[&str]) -> Option<App> {
     })
 }
 
-/// The words of a command: quotes hold words together, and fields such as `%U` stay empty,
-/// because no file is opened.
-fn split(command: &str) -> Vec<String> {
+/// The words of a command: quotes hold words together, and fields such as `%U` have the file that
+/// is opened, or stay empty.
+fn split(command: &str, file: Option<&str>) -> Vec<String> {
     let (mut words, mut word, mut quoted, mut any) = (Vec::new(), String::new(), false, false);
     let mut letters = command.chars();
     while let Some(letter) = letters.next() {
         match letter {
             '"' => (quoted, any) = (!quoted, true),
             '\\' if quoted => word.extend(letters.next()),
-            '%' => {
-                if letters.next() == Some('%') {
-                    word.push('%');
-                }
-            }
+            '%' => match (letters.next(), file) {
+                (Some('%'), _) => word.push('%'),
+                (Some('f' | 'F' | 'u' | 'U'), Some(file)) => word.push_str(file),
+                _ => {}
+            },
             ' ' if !quoted => {
                 if any || !word.is_empty() {
                     words.push(std::mem::take(&mut word));
@@ -307,9 +357,9 @@ mod tests {
 
     #[test]
     fn commands_are_split_like_the_standard_says() {
-        assert_eq!(split("foot --title \"a b\" %U"), ["foot", "--title", "a b"]);
-        assert_eq!(split(r#"sh -c "echo \"x\" 100%%""#), ["sh", "-c", "echo \"x\" 100%"]);
-        assert!(split("  %f ").is_empty());
+        assert_eq!(split("foot --title \"a b\" %U", None), ["foot", "--title", "a b"]);
+        assert_eq!(split(r#"sh -c "echo \"x\" 100%%""#, None), ["sh", "-c", "echo \"x\" 100%"]);
+        assert!(split("  %f ", None).is_empty());
     }
 
     #[test]
@@ -332,6 +382,15 @@ mod tests {
         assert_eq!(["vs-code", "code", ""].map(|name| code.owns(name)), [true, false, false]);
         assert_eq!(["Code", "files", ""].map(|name| code.runs_as(name)), [true, false, false]);
         assert!(parse("Mousepad", text, &["th"]).unwrap().fits("mouse"));
+        let actions = format!(
+            "{text}Actions=new;gone;\n[Desktop Action new]\nName=New\nName[th]=ใหม่\nExec=files --new %U\n"
+        )
+        .replace("[Other]\nName=No\n", "");
+        let command = vec!["files".to_string(), "--new".to_string()];
+        assert_eq!(actions_in(&actions, &["th"]), [("new".to_string(), "ใหม่".to_string(), command)]);
+        assert_eq!(opening_in(text, "/a b"), None);
+        let opening = opening_in(&text.replace("Exec=files", "Exec=files -- %U"), "/a b");
+        assert_eq!(opening.unwrap(), ["files", "--", "/a b"]);
         assert_eq!(Group::of("Graphics;Viewer;"), Group::Media);
         assert_eq!(Group::of("Office;Viewer;"), Group::Office);
         assert_eq!(Group::of("System;TerminalEmulator;"), Group::System);

@@ -16,6 +16,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+mod ai;
+pub mod changes;
 mod choices;
 pub mod level;
 mod motion;
@@ -104,12 +106,20 @@ pub struct Picture {
     pub turn: u64,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Size {
+    Own,
+    Maximized,
+    Full,
+}
+
 /// What the desktop wants from the compositor.
 #[derive(Clone, Copy, Debug)]
 pub enum Wish {
     Activate(u32),
     Minimize(u32),
     Close(u32),
+    Size(u32, Size),
     /// Goes to a workspace: the number of its screen, or 0 for all, and its own.
     Go(u32, u32),
 }
@@ -530,7 +540,9 @@ impl Shell {
         let counting = if self.timer.is_some() { timer::WIDTH } else { 0.0 };
         let mut shown = self.shown();
         let staging = if self.stage.is_some() { stage::WIDTH } else { 0.0 };
-        let free = area.width() - 114.0 - status - counting - staging;
+        let task = ai::task();
+        let trusting = ai::width(task.as_ref(), area.width());
+        let free = area.width() - 114.0 - status - counting - staging - trusting;
         shown.truncate((free / 48.0).max(1.0) as usize);
         let mut style = TextStyle::new(13.5);
         style.max_lines = 1;
@@ -608,6 +620,10 @@ impl Shell {
         if self.stage.is_some() {
             let place = rect(timer.min.x - staging, area.min.y, staging - 4.0, BUTTON);
             self.show_stage(ui, self.turn(area, place));
+        }
+        if trusting > 0.0 {
+            let place = rect(timer.min.x - staging - trusting, area.min.y, trusting - 4.0, BUTTON);
+            self.show_ai(ui, self.turn(area, place), task.as_ref());
         }
         let status = self.turn(area, rect(area.max.x - status, area.min.y, status, BUTTON));
         let r = spot(ui, "quick", status, self.open == Some(View::Quick));
@@ -694,8 +710,7 @@ impl Shell {
 
     /// What the person has chosen for the calendar, over what is usual in the language.
     pub fn follow_calendar(&mut self) {
-        let usual = Language::new(self.language.index);
-        self.language.first_day = self.style.week_start.unwrap_or(usual.first_day);
+        self.language.first_day = self.style.week_start.unwrap_or(self.language.usual_first_day);
         self.language.since_christ = self.style.since_christ;
     }
 
@@ -1059,6 +1074,7 @@ impl Shell {
             Some((level, _)) => format!("{level}%"),
             None => energy.to_string(),
         };
+        let language = self.language.name().to_string();
         let tiles = [
             (self.network_icon(), Word::Network, self.say(connected), self.connected),
             (
@@ -1068,7 +1084,7 @@ impl Shell {
                 self.bluetooth == Some(true),
             ),
             (icons::BOLT, Word::Power, &energy, self.power.is_some_and(|power| power != Power::Balanced)),
-            (icons::TRANSLATE, Word::Language, self.language.name(), self.choosing),
+            (icons::TRANSLATE, Word::Language, &language, self.choosing),
         ];
         let width = (area.width() - 8.0) / 2.0;
         for (index, (icon, name, state, on)) in tiles.into_iter().enumerate() {
@@ -1211,12 +1227,14 @@ impl Shell {
         run(&["brightnessctl", "--quiet", "set", &format!("{:.0}%", level * 100.0)]);
     }
 
+    pub fn set_dark(&mut self, on: bool) {
+        self.dark = on;
+        look::tell_programs(on, &self.style);
+    }
+
     fn press_button(&mut self, button: usize) {
         let tool: &[&str] = match button {
-            0 => {
-                self.dark = !self.dark;
-                return look::tell_programs(self.dark, &self.style);
-            }
+            0 => return self.set_dark(!self.dark),
             1 => return self.set_warm(!self.warm),
             2 => &["undora", "doctor", "--window"],
             3 => &["undora", "picture"],
@@ -1236,15 +1254,25 @@ impl Shell {
         ui.at(Id::new("languages"), list, |ui| {
             Scroll::vertical().height(list.height()).show(ui, |ui| {
                 const HIGH: f32 = 54.0;
-                let rows = LANGUAGES.len().div_ceil(2);
+                // The last place leads to all others.
+                let rows = (LANGUAGES.len() + 1).div_ceil(2);
                 let all = ui.allocate(vec2(ui.available_width(), (HIGH + 6.0) * rows as f32));
                 let width = (all.width() - 10.0) / 2.0;
-                for (index, (locale, name)) in LANGUAGES.into_iter().enumerate() {
+                let foreign = self.language.is_foreign();
+                let (more, about) = (self.say(Word::MoreLanguages), self.say(Word::AllOfDebian));
+                let more = if foreign { self.language.name() } else { more };
+                for index in 0..=LANGUAGES.len() {
+                    let (letters, name, small_name) = match LANGUAGES.get(index) {
+                        Some((locale, name)) => {
+                            (locale[..2].to_uppercase(), *name, crate::words::IN_ENGLISH[index])
+                        }
+                        None => ("…".to_string(), more, about),
+                    };
                     let corner =
                         all.min + vec2((width + 6.0) * (index % 2) as f32, (HIGH + 6.0) * (index / 2) as f32);
                     let place = self.turn(all, rect(corner.x, corner.y, width, HIGH));
                     let r = spot(ui, ("language", index), place, true);
-                    let is_on = index == self.language.index;
+                    let is_on = if foreign { index == LANGUAGES.len() } else { index == self.language.index };
                     if is_on {
                         let (tint, accent) = (self.tint(), ui.ctx.theme.accent);
                         ui.painter().fill(place, 12.0, tint);
@@ -1252,27 +1280,30 @@ impl Shell {
                     }
                     let sign = self.turn(place, rect(place.min.x + 10.0, place.min.y + 12.0, 30.0, 30.0));
                     let ground = ui.surface.fill();
-                    show_letters(ui, sign, &locale[..2].to_uppercase(), ground);
+                    show_letters(ui, sign, &letters, ground);
                     let line = |top: f32, height: f32| {
                         self.turn(place, rect(place.min.x + 50.0, place.min.y + top, width - 60.0, height))
                     };
                     let bold = TextStyle::new(13.5).weight(Weight::Bold).max_lines(1);
                     self.write(ui, line(8.0, 20.0), name, bold, color);
                     let small = TextStyle::new(11.5).max_lines(1);
-                    self.write(ui, line(28.0, 17.0), crate::words::IN_ENGLISH[index], small, quiet);
+                    self.write(ui, line(28.0, 17.0), small_name, small, quiet);
                     if r.clicked {
                         chosen = Some(index);
                     }
                 }
             });
         });
-        if let Some(index) = chosen {
+        if chosen == Some(LANGUAGES.len()) {
+            self.open = None;
+            run(&["undora", "language", "--window"]);
+        } else if let Some(index) = chosen {
             self.language = Language::new(index);
             self.follow_calendar();
             self.apps = apps::installed(&self.language);
             remember_language(self.language.locale());
             // Chinese, Japanese and Korean need more than a keyboard.
-            run(&["undora", "input", &self.language.locale()[..2]]);
+            run(&["undora", "input", self.language.code()]);
         }
     }
 

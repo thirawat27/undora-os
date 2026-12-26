@@ -31,6 +31,12 @@ impl Files {
     }
 }
 
+/// The files with these letters in their name, for a program that ends then.
+pub fn named(wanted: &str, most: usize) -> Vec<PathBuf> {
+    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
+    Files(Arc::new(Mutex::new(walk(&home)))).find(&wanted.trim().to_lowercase(), most)
+}
+
 /// The nearest folders first, without what is hidden.
 fn walk(home: &Path) -> Vec<(String, PathBuf)> {
     let mut found = Vec::new();

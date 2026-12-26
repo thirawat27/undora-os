@@ -272,9 +272,25 @@ pub enum Word {
     GoodMorning,
     GoodDay,
     GoodEvening,
+    AiPrograms,
+    AiConnect,
+    AiConnectNote,
+    CopyConnection,
+    CopyConnectionNote,
+    AiLevel,
+    StopAi,
+    AskFirst,
+    AskFirstAbout,
+    Helper,
+    HelperAbout,
+    Automatic,
+    AutomaticAbout,
+    Until,
     CapsLockOn,
     Checking,
     WrongPassword,
+    MoreLanguages,
+    AllOfDebian,
     AfterLogin,
     Messages,
     DoNotDisturb,
@@ -546,12 +562,28 @@ impl Word {
             Self::GoodMorning => ["Good morning", "สวัสดีตอนเช้า", "صباح الخير", "Guten Morgen", "Buenos días", "Bonjour", "Selamat pagi", "Buongiorno", "おはようございます", "좋은 아침입니다", "Bom dia", "Доброе утро", "Chào buổi sáng", "早上好"],
             Self::GoodDay => ["Good afternoon", "สวัสดีตอนบ่าย", "طاب يومك", "Guten Tag", "Buenas tardes", "Bon après-midi", "Selamat siang", "Buon pomeriggio", "こんにちは", "안녕하세요", "Boa tarde", "Добрый день", "Chào buổi chiều", "下午好"],
             Self::GoodEvening => ["Good evening", "สวัสดีตอนค่ำ", "مساء الخير", "Guten Abend", "Buenas noches", "Bonsoir", "Selamat malam", "Buonasera", "こんばんは", "좋은 저녁입니다", "Boa noite", "Добрый вечер", "Chào buổi tối", "晚上好"],
+            Self::AiPrograms => ["AI programs", "โปรแกรม AI", "برامج الذكاء الاصطناعي", "KI-Programme", "Programas de IA", "Programmes d’IA", "Program AI", "Programmi di IA", "AI プログラム", "AI 프로그램", "Programas de IA", "Программы с ИИ", "Chương trình AI", "AI 程序"],
+            Self::AiConnect => ["Let AI programs control this computer", "ให้โปรแกรม AI สั่งงานเครื่องนี้ได้", "السماح لبرامج الذكاء الاصطناعي بالتحكم", "KI-Programme dürfen den Computer steuern", "Permitir que la IA controle el equipo", "Laisser l’IA piloter cet ordinateur", "Izinkan AI mengendalikan komputer", "Lascia che l’IA controlli il computer", "AI にこのコンピューターの操作を許可", "AI가 이 컴퓨터를 제어하도록 허용", "Deixar a IA controlar o computador", "Разрешить ИИ управлять компьютером", "Cho phép AI điều khiển máy này", "允许 AI 控制此电脑"],
+            Self::AiConnectNote => ["They connect with MCP. Without your yes, they cannot change anything.", "เชื่อมต่อผ่าน MCP และเปลี่ยนอะไรไม่ได้ถ้าคุณไม่อนุญาต", "تتصل عبر MCP، ولا تغيّر شيئًا دون موافقتك.", "Sie verbinden sich über MCP. Ohne Ihr Ja ändern sie nichts.", "Se conectan con MCP. Sin su permiso no cambian nada.", "Ils se connectent par MCP. Sans votre accord, ils ne changent rien.", "Terhubung lewat MCP. Tanpa izin Anda, tidak ada yang berubah.", "Si collegano con MCP. Senza il suo sì non cambiano nulla.", "MCP で接続します。許可なしには何も変更できません。", "MCP로 연결합니다. 허락 없이는 아무것도 바꿀 수 없습니다.", "Conectam-se por MCP. Sem a sua permissão, não mudam nada.", "Подключаются по MCP. Без вашего согласия ничего не меняют.", "Kết nối qua MCP. Không có sự đồng ý của bạn thì không thay đổi gì.", "通过 MCP 连接。未经你同意，无法更改任何内容。"],
+            Self::CopyConnection => ["Copy the connection", "คัดลอกค่าสำหรับเชื่อมต่อ", "نسخ إعداد الاتصال", "Verbindung kopieren", "Copiar la conexión", "Copier la connexion", "Salin koneksi", "Copia la connessione", "接続設定をコピー", "연결 설정 복사", "Copiar a conexão", "Скопировать подключение", "Chép thông tin kết nối", "复制连接配置"],
+            Self::CopyConnectionNote => ["Paste it into the MCP settings of your AI program.", "นำไปวางในการตั้งค่า MCP ของโปรแกรม AI ที่ใช้", "ألصقه في إعدادات MCP لبرنامج الذكاء الاصطناعي.", "In die MCP-Einstellungen Ihres KI-Programms einfügen.", "Péguela en los ajustes MCP de su programa de IA.", "Collez-la dans les réglages MCP de votre programme d’IA.", "Tempelkan ke pengaturan MCP program AI Anda.", "La incolli nelle impostazioni MCP del programma di IA.", "お使いの AI プログラムの MCP 設定に貼り付けます。", "사용하는 AI 프로그램의 MCP 설정에 붙여넣으세요.", "Cole nas configurações MCP do seu programa de IA.", "Вставьте в настройки MCP вашей программы с ИИ.", "Dán vào cài đặt MCP của chương trình AI.", "粘贴到 AI 程序的 MCP 设置中。"],
+            Self::AiLevel => ["What it may do by itself", "สิ่งที่ AI ทำเองได้", "ما يفعله من تلقاء نفسه", "Was sie selbst tun darf", "Lo que puede hacer sola", "Ce qu’elle peut faire seule", "Yang boleh dilakukan sendiri", "Che cosa può fare da sola", "自分で行えること", "스스로 할 수 있는 일", "O que pode fazer sozinha", "Что ИИ делает сам", "Việc AI được tự làm", "可自行执行的操作"],
+            Self::StopAi => ["Stop it now", "หยุด AI เดี๋ยวนี้", "إيقافه الآن", "Jetzt stoppen", "Detenerla ahora", "L’arrêter maintenant", "Hentikan sekarang", "Ferma subito", "今すぐ停止", "지금 중지", "Parar agora", "Остановить сейчас", "Dừng ngay", "立即停止"],
+            Self::AskFirst => ["Ask first", "ถามก่อน", "السؤال أولًا", "Erst fragen", "Preguntar", "Demander", "Tanya dulu", "Chiedi prima", "先に確認", "먼저 묻기", "Perguntar", "Спрашивать", "Hỏi trước", "先询问"],
+            Self::AskFirstAbout => ["It asks you before everything that it does.", "ถามคุณก่อนทำทุกอย่าง", "يسألك قبل كل ما يفعله.", "Er fragt dich vor allem, was er tut.", "Te pregunta antes de todo lo que hace.", "Il vous demande avant tout ce qu’il fait.", "Bertanya sebelum melakukan apa pun.", "Ti chiede prima di ogni cosa che fa.", "何をするにも先に確認します。", "모든 일을 하기 전에 묻습니다.", "Pergunta antes de tudo o que faz.", "Спрашивает перед каждым действием.", "Hỏi bạn trước mọi việc.", "做任何事之前都会询问你。"],
+            Self::Helper => ["Helper", "ผู้ช่วยงาน", "مُعين", "Helfer", "Ayudante", "Aide", "Pembantu", "Aiutante", "お手伝い", "보조", "Ajudante", "Помогает", "Phụ giúp", "帮手"],
+            Self::HelperAbout => ["It uses the desktop by itself, and asks before it installs something.", "ใช้หน้าจอได้เอง แต่ถามก่อนติดตั้งอะไร", "يستخدم سطح المكتب بنفسه، ويسأل قبل تثبيت أي شيء.", "Er bedient den Desktop selbst und fragt, bevor er etwas installiert.", "Usa el escritorio por sí mismo y pregunta antes de instalar algo.", "Il utilise le bureau seul et demande avant d’installer.", "Memakai desktop sendiri, dan bertanya sebelum memasang sesuatu.", "Usa il desktop da solo e chiede prima di installare qualcosa.", "デスクトップは自分で操作し、インストール前には確認します。", "바탕 화면은 스스로 쓰고, 설치하기 전에는 묻습니다.", "Usa a área de trabalho sozinho e pergunta antes de instalar algo.", "Сам работает с рабочим столом, но спрашивает перед установкой.", "Tự dùng màn hình, và hỏi trước khi cài đặt.", "可自行操作桌面，安装前会询问。"],
+            Self::Automatic => ["Automatic", "อัตโนมัติ", "تلقائي", "Automatisch", "Automático", "Automatique", "Otomatis", "Automatico", "自動", "자동", "Automático", "Сам", "Tự động", "自动"],
+            Self::AutomaticAbout => ["It also installs and updates by itself. It always asks before it removes something.", "ติดตั้งและอัปเดตได้เองด้วย แต่ถามก่อนถอนอะไรออกเสมอ", "يثبّت ويحدّث بنفسه أيضًا، ويسأل دائمًا قبل إزالة أي شيء.", "Er installiert und aktualisiert auch selbst. Vor dem Entfernen fragt er immer.", "También instala y actualiza por sí mismo. Siempre pregunta antes de quitar algo.", "Il installe et met à jour seul. Il demande toujours avant de supprimer.", "Juga memasang dan memperbarui sendiri. Selalu bertanya sebelum menghapus.", "Installa e aggiorna anche da solo. Chiede sempre prima di rimuovere.", "インストールと更新も自分で行います。削除の前には必ず確認します。", "설치와 업데이트도 스스로 합니다. 제거하기 전에는 항상 묻습니다.", "Também instala e atualiza sozinho. Pergunta sempre antes de remover.", "Сам устанавливает и обновляет. Перед удалением всегда спрашивает.", "Tự cài đặt và cập nhật. Luôn hỏi trước khi gỡ bỏ.", "还可自行安装和更新，移除前始终会询问。"],
+            Self::Until => ["Until {}.", "ถึง {}", "حتى {}.", "Bis {}.", "Hasta las {}.", "Jusqu’à {}.", "Sampai {}.", "Fino alle {}.", "{} まで。", "{}까지.", "Até {}.", "До {}.", "Đến {}.", "到 {}。"],
             Self::CapsLockOn => ["Caps Lock is on", "Caps Lock เปิดอยู่", "مفتاح Caps Lock مفعل", "Die Feststelltaste ist an", "Bloq Mayús está activado", "Verr. Maj. est activé", "Caps Lock aktif", "Bloc Maiusc è attivo", "Caps Lock がオンです", "Caps Lock이 켜져 있습니다", "Caps Lock está ativado", "Caps Lock включён", "Caps Lock đang bật", "大写锁定已开启"],
             Self::Messages => ["Notifications", "การแจ้งเตือน", "الإشعارات", "Benachrichtigungen", "Notificaciones", "Notifications", "Notifikasi", "Notifiche", "通知", "알림", "Notificações", "Уведомления", "Thông báo", "通知"],
             Self::DoNotDisturb => ["Do not disturb", "ห้ามรบกวน", "عدم الإزعاج", "Nicht stören", "No molestar", "Ne pas déranger", "Jangan ganggu", "Non disturbare", "おやすみモード", "방해 금지", "Não perturbe", "Не беспокоить", "Không làm phiền", "勿扰"],
             Self::NothingNew => ["No notifications", "ไม่มีการแจ้งเตือน", "لا إشعارات", "Keine Benachrichtigungen", "Sin notificaciones", "Aucune notification", "Tidak ada notifikasi", "Nessuna notifica", "通知はありません", "알림 없음", "Sem notificações", "Нет уведомлений", "Không có thông báo", "没有通知"],
             Self::Checking => ["Checking…", "กำลังตรวจสอบ…", "جارٍ التحقق…", "Wird geprüft…", "Comprobando…", "Vérification…", "Memeriksa…", "Verifica…", "確認中…", "확인 중…", "Verificando…", "Проверка…", "Đang kiểm tra…", "正在验证…"],
             Self::WrongPassword => ["The password is wrong. Try again.", "รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง", "كلمة المرور غير صحيحة. حاول مرة أخرى.", "Das Passwort ist falsch. Bitte noch einmal.", "La contraseña es incorrecta. Inténtalo de nuevo.", "Mot de passe incorrect. Réessayez.", "Kata sandi salah. Coba lagi.", "Password errata. Riprova.", "パスワードが違います。もう一度入力してください。", "암호가 틀렸습니다. 다시 시도하세요.", "Senha incorreta. Tente de novo.", "Неверный пароль. Попробуйте ещё раз.", "Sai mật khẩu. Hãy thử lại.", "密码错误，请重试。"],
+            Self::MoreLanguages => ["More languages", "ภาษาอื่นๆ", "لغات أخرى", "Weitere Sprachen", "Más idiomas", "Autres langues", "Bahasa lainnya", "Altre lingue", "その他の言語", "다른 언어", "Mais idiomas", "Другие языки", "Ngôn ngữ khác", "更多语言"],
+            Self::AllOfDebian => ["All that Debian has", "ทุกภาษาที่ Debian มี", "كل ما في Debian", "Alle, die Debian hat", "Todos los de Debian", "Toutes celles de Debian", "Semua yang ada di Debian", "Tutte quelle di Debian", "Debian のすべての言語", "Debian의 모든 언어", "Todos os do Debian", "Все языки Debian", "Mọi ngôn ngữ của Debian", "Debian 的所有语言"],
             Self::AfterLogin => ["Apps change after you log in again", "แอปจะเปลี่ยนภาษาหลังเข้าสู่ระบบใหม่", "تتغير التطبيقات بعد تسجيل الدخول مجددا", "Apps wechseln nach erneuter Anmeldung", "Las aplicaciones cambian al iniciar sesión de nuevo", "Les applis changent à la prochaine connexion", "Aplikasi berubah setelah masuk lagi", "Le app cambiano al prossimo accesso", "アプリには次回ログイン後に反映されます", "앱은 다시 로그인하면 바뀝니다", "Os aplicativos mudam no próximo login", "Приложения сменят язык после входа", "Ứng dụng đổi sau khi đăng nhập lại", "重新登录后应用会切换语言"],
             Self::NewWindow => ["New window", "เปิดหน้าต่างใหม่", "نافذة جديدة", "Neues Fenster", "Ventana nueva", "Nouvelle fenêtre", "Jendela baru", "Nuova finestra", "新しいウィンドウ", "새 창", "Nova janela", "Новое окно", "Cửa sổ mới", "新窗口"],
             Self::Pin => ["Keep on the bar", "ปักหมุดบนแถบ", "تثبيت في الشريط", "An Leiste anheften", "Anclar a la barra", "Épingler à la barre", "Sematkan di bilah", "Fissa sulla barra", "バーに固定", "표시줄에 고정", "Fixar na barra", "Закрепить на панели", "Ghim vào thanh", "固定到任务栏"],
@@ -571,8 +603,12 @@ impl Word {
 /// A language, with what the system knows about its calendar.
 #[derive(Clone, Debug, Default)]
 pub struct Language {
-    /// Its place in `LANGUAGES`.
+    /// Its place in `LANGUAGES`: the words of the desktop. English stands for all that it lacks.
     pub index: usize,
+    /// Such as `th_TH.UTF-8`, also one that is not in `LANGUAGES`.
+    locale: String,
+    /// As its people call it.
+    name: String,
     /// From Monday.
     short_days: Vec<String>,
     days: Vec<String>,
@@ -582,6 +618,8 @@ pub struct Language {
     months_of_days: Vec<String>,
     /// The day on which a week starts; 0 is Monday.
     pub first_day: usize,
+    /// The same before the person has chosen one.
+    pub usual_first_day: usize,
     /// Whether years are counted since Christ where they usually are since the Buddha.
     pub since_christ: bool,
 }
@@ -591,14 +629,27 @@ impl Language {
     pub fn of_session() -> Self {
         let set = |name: &&str| std::env::var(name).ok().filter(|value| !value.is_empty());
         let locale = ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(set).unwrap_or_default();
-        Self::new(find(&locale))
+        let index = find(&locale);
+        // Its brothers have the same words, and their own calendar. A name without a language is English.
+        if parts(&locale).0.len() < 2 { Self::new(index) } else { Self::of(index, &locale) }
     }
 
     pub fn new(index: usize) -> Self {
+        Self::of(index, LANGUAGES[index].0)
+    }
+
+    fn of(index: usize, locale: &str) -> Self {
         let output =
-            Command::new("locale").args(["-k", "LC_TIME"]).env("LC_ALL", LANGUAGES[index].0).output();
-        let text = output.map(|output| String::from_utf8_lossy(&output.stdout).into_owned());
-        Self::from_calendar(index, &text.unwrap_or_default())
+            Command::new("locale").args(["-k", "LC_TIME", "LC_ADDRESS"]).env("LC_ALL", locale).output();
+        let text =
+            output.map(|output| String::from_utf8_lossy(&output.stdout).into_owned()).unwrap_or_default();
+        let mut language = Self::from_calendar(index, &text);
+        if parts(locale).0 != parts(LANGUAGES[index].0).0 {
+            let name = text.lines().find_map(|line| line.strip_prefix("lang_name=")).unwrap_or_default();
+            language.name = name.trim_matches('"').to_string();
+        }
+        language.locale = locale.to_string();
+        language
     }
 
     /// From lines such as `abday="Sun;Mon;Tue;Wed;Thu;Fri;Sat"`.
@@ -622,16 +673,20 @@ impl Language {
         let number = |key: &str| values.get(key).and_then(|value| value.parse::<usize>().ok());
         let base = if number("week-1stday") == Some(19_971_201) { 0 } else { 6 };
         let first_day = (base + number("first_weekday").unwrap_or(2) + 6) % 7;
+        // People in Thailand read their calendar from Monday.
+        let first_day = if LANGUAGES[index].0.starts_with("th") { 0 } else { first_day };
         Self {
             index,
+            locale: LANGUAGES[index].0.to_string(),
+            name: LANGUAGES[index].1.to_string(),
             short_days,
             days,
             short_months: list("abmon", 12, MONTHS),
             months: list(months, 12, MONTHS),
             months_of_days: list("mon", 12, MONTHS),
             since_christ: false,
-            // People in Thailand read their calendar from Monday.
-            first_day: if LANGUAGES[index].0.starts_with("th") { 0 } else { first_day },
+            first_day,
+            usual_first_day: first_day,
         }
     }
 
@@ -639,22 +694,27 @@ impl Language {
         word.all()[self.index]
     }
 
-    pub fn locale(&self) -> &'static str {
-        LANGUAGES[self.index].0
+    pub fn locale(&self) -> &str {
+        &self.locale
+    }
+
+    /// Whether the desktop has no words of its own for it.
+    pub fn is_foreign(&self) -> bool {
+        self.code() != parts(LANGUAGES[self.index].0).0
     }
 
     /// Such as `th`.
-    fn code(&self) -> &'static str {
-        &self.locale()[..2]
+    pub fn code(&self) -> &str {
+        parts(&self.locale).0
     }
 
-    pub fn name(&self) -> &'static str {
-        LANGUAGES[self.index].1
+    pub fn name(&self) -> &str {
+        &self.name
     }
 
-    /// Whether it is read from the right.
+    /// Whether the words of the desktop are read from the right. In Hebrew they are English.
     pub fn starts_right(&self) -> bool {
-        self.code() == "ar"
+        parts(LANGUAGES[self.index].0).0 == "ar"
     }
 
     pub fn day(&self, weekday: usize) -> &str {
@@ -692,9 +752,15 @@ impl Language {
 
     /// Whether a key of a .desktop file, such as `pt_BR` in `Name[pt_BR]`, is this language.
     /// The longer name fits better.
-    pub fn keys(&self) -> [&'static str; 2] {
-        [&self.locale()[..5], self.code()]
+    pub fn keys(&self) -> [&str; 2] {
+        [parts(&self.locale).1, self.code()]
     }
+}
+
+/// The language of a name such as `sr_RS@latin`, which is `sr`, and with its country `sr_RS`.
+fn parts(locale: &str) -> (&str, &str) {
+    let place = locale.split(['.', '@']).next().unwrap_or_default();
+    (place.split('_').next().unwrap_or_default(), place)
 }
 
 /// The languages for those who cannot read their names.
@@ -717,8 +783,9 @@ pub const IN_ENGLISH: [&str; LANGUAGES.len()] = [
 
 /// The language that fits a locale best.
 fn find(locale: &str) -> usize {
-    let exact = LANGUAGES.iter().position(|(known, _)| locale.get(..5) == known.get(..5));
-    let same = || LANGUAGES.iter().position(|(known, _)| locale.get(..2) == known.get(..2));
+    let exact = LANGUAGES.iter().position(|(known, _)| parts(locale).1 == parts(known).1);
+    // Not only the first two letters: `the_NP` is not Thai.
+    let same = || LANGUAGES.iter().position(|(known, _)| parts(locale).0 == parts(known).0);
     exact.or_else(same).unwrap_or(0)
 }
 
@@ -732,6 +799,18 @@ mod tests {
         assert_eq!(LANGUAGES[find("th_TH.UTF-8")].1, "ไทย");
         assert_eq!(LANGUAGES[find("de_AT.UTF-8")].1, "Deutsch");
         assert_eq!([find("C.UTF-8"), find(""), find("xx_YY")], [0, 0, 0]);
+        assert_eq!([find("the_NP"), find("kok_IN"), find("he_IL.UTF-8")], [0, 0, 0]);
+        assert_eq!(LANGUAGES[find("zh_TW.UTF-8")].1, "简体中文");
+    }
+
+    #[test]
+    fn a_language_without_words_keeps_its_name_and_its_programs() {
+        let hebrew = Language::of(find("he_IL.UTF-8"), "he_IL.UTF-8");
+        assert_eq!((hebrew.code(), hebrew.keys(), hebrew.say(Word::Close)), ("he", ["he_IL", "he"], "Close"));
+        assert!(hebrew.is_foreign() && !hebrew.starts_right());
+        let austrian = Language::of(find("de_AT.UTF-8"), "de_AT.UTF-8");
+        assert_eq!((austrian.name(), austrian.locale()), ("Deutsch", "de_AT.UTF-8"));
+        assert!(!austrian.is_foreign());
     }
 
     #[test]

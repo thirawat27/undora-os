@@ -248,6 +248,41 @@ Undora-Dark #F7F7FA #C3C5D0 #5A5B68
 THEMES
 mkdir -p /usr/share/icons/Undora-Dark
 ln -sfn ../Undora/scalable /usr/share/icons/Undora-Dark/scalable
+# Messages have icons of their own, also under the names that other programs ask for. The program
+# that shows them looks only into folders that have a size as their name.
+notices=/usr/share/undora/message-icons/48/notices
+mkdir -p "$notices" /usr/share/undora/message-icons/other
+ln -sfn /usr/share/icons/Undora/scalable /usr/share/undora/message-icons/other/48
+for drawing in /usr/share/undora/notices/*.svg; do
+    ln -sf "$drawing" "$notices/undora-${drawing##*/}"
+done
+while read -r file names; do
+    for name in $names; do
+        ln -sf "/usr/share/undora/notices/$file.svg" "$notices/$name.svg"
+    done
+done <<'END'
+info dialog-information help-about
+warning dialog-warning security-low
+error dialog-error process-stop
+password dialog-password
+success emblem-default emblem-ok-symbolic
+battery-low battery-low battery-caution battery-empty
+network network-wireless network-wired network-transmit-receive nm-device-wireless nm-device-wired
+network-off network-offline network-error
+bluetooth bluetooth blueman bluetooth-active
+printer printer cups
+usb drive-removable-media media-removable drive-harddisk-usb
+sound audio-volume-high multimedia-volume-control
+update system-software-update software-update-available software-update-urgent
+install system-software-install package-x-generic
+mail mail-unread mail-message-new internet-mail
+message user-available internet-chat
+calendar x-office-calendar appointment-soon
+timer alarm-symbolic preferences-system-time
+camera applets-screenshooter camera-photo
+trash user-trash user-trash-full
+phone kdeconnect phone smartphone
+END
 
 if [ -n "$before" ]; then
     # Undora has a part in the initramfs.

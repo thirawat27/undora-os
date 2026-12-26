@@ -114,6 +114,7 @@ install -D -m 644 -t "$pointer" {cursors}/index.theme
 install -D -m 644 -t "$pointer/cursors" {cursors}/cursors/*
 while read -r name other; do ln -s "$name" "$pointer/cursors/$other"; done < {cursors}/links
 install -D -m 644 -t "$root/usr/share/undora/icons" {assets}/icons/*.svg
+install -D -m 644 -t "$root/usr/share/undora/notices" {assets}/notices/*.svg
 install -D -m 644 {license} "$root/usr/share/doc/undora/copyright"
 # Without the key of the person who publishes Undora there is no place for updates yet.
 if [ -f "$parts/undora-archive-keyring.asc" ]; then
@@ -196,7 +197,7 @@ cd "$cache/source"
 # The files of the image would fill the memory of WSL as a cache, up to more than Windows can
 # give: then WSL stops as a whole. The limit counts this cache too.
 limit=
-[ ! -d /run/systemd/system ] || limit="systemd-run --quiet --scope --property=MemoryMax=6G"
+[ ! -d /run/systemd/system ] || limit="systemd-run --quiet --scope --property=MemoryMax=5G"
 $limit mkosi --force --architecture={mkosi} --output-directory="$cache/{output}" {options} \
     --package-cache-directory="$cache/packages" --workspace-directory="$cache/work" build
 {after}
@@ -212,7 +213,7 @@ $limit mkosi --force --architecture={mkosi} --output-directory="$cache/{output}"
             ""
         },
         after = if release {
-            "xz --threads=0 -2 --force --keep \"$cache/release/undora.raw\"\n\
+            "$limit xz --threads=0 -2 --force --keep \"$cache/release/undora.raw\"\n\
              cd \"$cache/release\" && sha256sum undora.raw.xz | tee undora.raw.xz.sha256"
         } else {
             ""

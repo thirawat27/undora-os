@@ -368,7 +368,13 @@ impl Hands {
         hands
     }
 
-    fn text(&self) -> String {
+    /// With another value for one of them, if that is possible.
+    pub fn with(&self, name: &str, value: &str) -> Option<Self> {
+        let read = |text: &str| Self::from_text(text).text();
+        crate::shell::changes::replaced(&self.text(), name, value, read).map(|text| Self::from_text(&text))
+    }
+
+    pub fn text(&self) -> String {
         let yes = |on: bool| if on { "yes" } else { "no" };
         format!(
             "speed={:.2}\nnatural={}\nleft={}\ntap={}\nrate={}\ndelay={}\npointer={}\nwheel={}\n\

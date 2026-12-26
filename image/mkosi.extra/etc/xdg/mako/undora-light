@@ -7,14 +7,17 @@ text-color=#26272C
 border-color=#DFDFE5
 progress-color=over #E2DDFA
 border-size=1
-border-radius=14
-padding=14,18
-margin=6
+border-radius=18
+padding=16,20,16,16
+margin=8
 outer-margin=6
-width=380
-height=160
+width=384
+height=180
 icon-location=left
-max-icon-size=40
+icon-path=/usr/share/undora/message-icons:/usr/share/undora/message-icons/other
+max-icon-size=48
+# The title stands out, the text is quieter.
+format=<span weight="600" size="108%%">%s</span>\n<span color="#5F616B">%b</span>
 max-visible=4
 # The quick panel lists them.
 max-history=30
@@ -22,8 +25,20 @@ default-timeout=6000
 group-by=app-name,summary
 on-notify=exec undora sound message-new-instant
 
+[body=""]
+format=<span weight="600" size="108%%">%s</span>
+
+[grouped]
+format=<span weight="600" size="108%%">%s</span>  <span size="85%%" color="#5F616B">%g</span>\n<span color="#5F616B">%b</span>
+
+# It shows what was saved.
+[app-name=picture]
+max-icon-size=112
+icon-border-radius=10
+
 [urgency=critical]
 border-color=#D6455D
+background-color=#FFF1F2
 default-timeout=0
 
 # The bar shows it too, and the charger may be in long before anybody closes this.

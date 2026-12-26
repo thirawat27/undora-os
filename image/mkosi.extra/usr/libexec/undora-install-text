@@ -1,0 +1,272 @@
+#!/bin/sh
+# The installer without a desktop: it asks in the terminal, and does what Calamares does.
+# undora-installer runs it as root and gives it the system to copy.
+set -eu
+source=$1 target=/run/undora/target
+mapper=undora-new
+least=16 # GB, as in the settings of Calamares
+
+say() { printf '%s\n' "$*"; }
+stop() { say "$*" >&2; exit 1; }
+
+# ask <question> <answer for Enter alone>: the answer is in $answer.
+ask() {
+    if [ -n "$2" ]; then printf '%s [%s]: ' "$1" "$2"; else printf '%s: ' "$1"; fi
+    IFS= read -r answer || stop "
+Nothing was changed."
+    [ -n "$answer" ] || answer=$2
+}
+
+# ask_secret <question> <least length>: asks twice, and shows nothing.
+ask_secret() {
+    while :; do
+        printf '%s: ' "$1"
+        stty -echo 2>/dev/null || true
+        IFS= read -r answer || stop "
+Nothing was changed."
+        printf '\nOnce more: '
+        IFS= read -r again || stop "
+Nothing was changed."
+        stty echo 2>/dev/null || true
+        say
+        if [ "$answer" != "$again" ]; then say "The two are not the same."
+        elif [ "$(printf %s "$answer" | LC_ALL=C.UTF-8 wc -m)" -lt "$2" ]; then say "It needs at least $2 characters."
+        else return; fi
+    done
+}
+
+# Disks of which nothing is in use, so never the one that this system runs from.
+disks() {
+    lsblk --noheadings --nodeps --list --paths --bytes --output NAME,TYPE,RO,SIZE |
+        while read -r name type locked size; do
+            case $type:$locked:$name in disk:0:/dev/zram* | disk:0:/dev/fd*) continue ;; disk:0:*) ;; *) continue ;; esac
+            [ "$size" -ge $((least * 1000 * 1000 * 1000)) ] || continue
+            [ -z "$(lsblk --noheadings --list --output MOUNTPOINTS "$name" | tr -d ' \n')" ] || continue
+            say "$name"
+        done
+}
+
+# What a disk is, whatever its name: another one can get the name while somebody reads.
+identity() { lsblk --noheadings --nodeps --bytes --output SIZE,MODEL,SERIAL,WWN "$1"; }
+
+clean() {
+    status=$?
+    trap - EXIT
+    stty echo 2>/dev/null || true
+    ! mountpoint -q "$target" || umount --recursive "$target" || true
+    [ ! -e "/dev/mapper/$mapper" ] || cryptsetup close "$mapper" || true
+    [ "$status" = 0 ] || [ -z "${begun:-}" ] ||
+        say "The installation did not end. $disk cannot start a computer now; you can begin again." >&2
+    exit "$status"
+}
+trap clean EXIT
+trap 'exit 1' INT TERM HUP
+
+[ -d /sys/firmware/efi ] ||
+    stop "This computer has started in the old way (BIOS). Turn on UEFI in its settings, and start again."
+found=$(disks)
+[ -n "$found" ] || stop "There is no free disk with $least GB or more."
+
+say "This installs Undora OS. Nothing is written before you have confirmed it at the end."
+say "Enter takes what is in [ ]. Ctrl+C ends it."
+say
+while :; do
+    ask "Language, such as th_TH or en_US" "th_TH"
+    language=${answer%.UTF-8}
+    case $language in *[!A-Za-z_@]* | "") ;; *)
+        for name in "$language.UTF-8" "$language"; do
+            ! grep -qxE "(# )?$name UTF-8" "$source/etc/locale.gen" || { language=$name; break 2; }
+        done ;;
+    esac
+    say "Debian does not have it. All of them: undora language"
+done
+while :; do
+    ask "Time zone, such as Asia/Bangkok" "Asia/Bangkok"
+    zone=$answer
+    case $zone in *[!A-Za-z0-9_/+-]* | /* | "") ;; *)
+        [ ! -f "$source/usr/share/zoneinfo/$zone" ] || break ;;
+    esac
+    say "There is no such zone. All of them: timedatectl list-timezones"
+done
+while :; do
+    ask "Keyboard, such as us or de; Enter takes the usual one of the language" ""
+    layout=$answer variant=
+    if [ -z "$layout" ]; then
+        layout=$(sh "$source/usr/libexec/undora-keyboard" "$language")
+        variant=${layout#* } layout=${layout%% *}
+        break
+    fi
+    case $layout in *[!a-z]*) ;; *)
+        # Only the part of the list between "! layout" and the next heading.
+        ! sed -n '/^! layout/,/^! variant/p' "$source/usr/share/X11/xkb/rules/evdev.lst" |
+            awk '{ print $1 }' | grep -qxF -- "$layout" || break ;;
+    esac
+    say "There is no such keyboard. All of them: localectl list-x11-keymap-layouts"
+done
+# English comes first beside letters that are not Latin: passwords are typed with it.
+[ "$(sh "$source/usr/libexec/undora-keyboard" --latin "$layout")" = yes ] || layout=us,$layout variant=,
+say
+say "Disks:"
+for name in $found; do
+    say "  $name  $(lsblk --noheadings --nodeps --output SIZE,MODEL "$name")"
+    lsblk --noheadings --list --output NAME,SIZE,FSTYPE,LABEL "$name" | tail -n +2 | sed 's/^/      has /'
+done
+while :; do
+    # With several of them Enter chooses none: the first can be a disk with a backup.
+    only=$found
+    [ "$(say "$found" | wc -l)" = 1 ] || only=
+    ask "Install on which disk? All that is on it will be deleted" "$only"
+    disk=$answer
+    case $disk in /dev/*) ;; *) disk=/dev/$disk ;; esac
+    ! say "$found" | grep -qxF -- "$disk" || break
+    say "It is not in the list."
+done
+chosen=$(identity "$disk")
+say
+ask "Encrypt the disk? Without the password nobody can read it, not even you (yes/no)" "no"
+secret=
+case $answer in y | Y | yes | Yes | YES)
+    say "This password is shown, so that you see what the keys write. When the computer starts, the keyboard is: ${layout%%,*}"
+    while :; do
+        ask "Password of the disk, with letters, digits and signs of English" ""
+        secret=$answer
+        [ "${#secret}" -lt 8 ] || printf %s "$secret" | LC_ALL=C grep -q '[^ -~]' || break
+        say "It needs at least 8 characters, all of English."
+    done ;;
+esac
+say
+while :; do
+    ask "Your name" ""
+    full=$answer
+    case $full in "" | *[:,=]* | *[[:cntrl:]]*) say "It cannot be empty or have : , or = in it." ;; *) break ;; esac
+done
+while :; do
+    ask "Name for the login, in small letters" ""
+    login=$answer
+    if [ "${#login}" -gt 32 ] || ! say "$login" | grep -qxE '[a-z][a-z0-9-]*'; then
+        say "Only small letters, digits and -, with a letter first."
+    elif [ "$login" = user ] || grep -q "^$login:" "$source/etc/passwd" "$source/etc/group"; then
+        say "The system needs this name for itself."
+    else break; fi
+done
+ask_secret "Password for the login" 6
+password=$answer
+while :; do
+    ask "Name of the computer" "undora"
+    host=$answer
+    [ "${#host}" -gt 63 ] || ! say "$host" | grep -qxE '[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?' || break
+    say "Only letters, digits and -."
+done
+ask "Start with the desktop, or with the terminal only (desktop/terminal)" "desktop"
+case $answer in t* | T*) start=terminal ;; *) start=desktop ;; esac
+
+say
+say "  Language   $language"
+say "  Time zone  $zone"
+say "  Keyboard   $layout"
+say "  Disk       $disk $(lsblk --noheadings --nodeps --output SIZE,MODEL "$disk")"
+say "  Encrypted  $([ -n "$secret" ] && echo yes || echo no)"
+say "  Login      $login ($full)"
+say "  Computer   $host, starts with the $start"
+say
+say "ALL FILES ON $disk WILL BE DELETED. This cannot be undone."
+ask "Type ${disk#/dev/} to begin" ""
+[ "$answer" = "${disk#/dev/}" ] || stop "Nothing was changed."
+
+[ "$(identity "$disk")" = "$chosen" ] || stop "$disk is another disk now. Nothing was changed."
+say "[1/5] Preparing the disk"
+# It refuses, and changes nothing, if something uses the disk.
+sfdisk --quiet --wipe always --wipe-partitions always "$disk" <<END
+label: gpt
+size=1GiB, type=uefi, name="UNDORA-ESP"
+type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, name="undora"
+END
+begun=1
+udevadm settle
+parts=$(lsblk --noheadings --list --paths --output NAME,TYPE "$disk" | awk '$2 == "part" { print $1 }')
+esp=$(say "$parts" | sed -n 1p) root=$(say "$parts" | sed -n 2p)
+[ -b "$esp" ]
+[ -b "$root" ]
+if [ -n "$secret" ]; then
+    printf %s "$secret" | cryptsetup luksFormat --batch-mode --type luks2 --key-file - "$root"
+    printf %s "$secret" | cryptsetup open --key-file - "$root" "$mapper"
+    root=/dev/mapper/$mapper
+fi
+# Without the names that the image has: its stick would start this disk instead of itself.
+mkfs.vfat -F 32 "$esp" >/dev/null
+mkfs.btrfs --quiet --force "$root"
+options=noatime,compress=zstd:1
+mkdir -p "$target"
+mount "$root" "$target"
+for part in @ @home @log @snapshots; do btrfs --quiet subvolume create "$target/$part"; done
+umount "$target"
+mount -o "subvol=@,$options" "$root" "$target"
+mkdir -p "$target/home" "$target/var/log" "$target/.snapshots" "$target/efi"
+mount -o "subvol=@home,$options" "$root" "$target/home"
+mount -o "subvol=@log,$options" "$root" "$target/var/log"
+mount -o "subvol=@snapshots,$options" "$root" "$target/.snapshots"
+mount -o umask=0077 "$esp" "$target/efi"
+
+say "[2/5] Copying the system; this takes some minutes"
+# Without the same folders as in unpackfs.conf of Calamares.
+rsync -aHAXS --filter='-x trusted.overlay.*' --info=progress2 --no-inc-recursive \
+    --exclude='/efi/*' --exclude='/home/*' --exclude='/tmp/*' --exclude='/var/tmp/*' --exclude='/var/log/*' \
+    --exclude='/var/cache/apt/archives/*.deb' --exclude='/.snapshots/*' "$source/" "$target/" || {
+    # 24: a file of the running system was gone before its turn.
+    status=$?
+    [ "$status" = 24 ] || exit "$status"
+}
+
+say "[3/5] Setting the language, the keyboard and the time"
+for folder in proc sys dev run; do mkdir -p "$target/$folder"; done
+mount -t proc proc "$target/proc"
+mount --rbind --make-rslave /sys "$target/sys"
+mount --rbind --make-rslave /dev "$target/dev"
+mount -t tmpfs tmpfs "$target/run"
+mkdir "$target/run/udev"
+mount --bind /run/udev "$target/run/udev"
+rm -f "$target/etc/machine-id" "$target/var/lib/dbus/machine-id"
+systemd-machine-id-setup --root="$target" >/dev/null 2>&1
+mkdir -p "$target/var/lib/dbus"
+ln -s /etc/machine-id "$target/var/lib/dbus/machine-id"
+ln -sfn "/usr/share/zoneinfo/$zone" "$target/etc/localtime"
+say "$zone" > "$target/etc/timezone"
+say "LANG=$language" > "$target/etc/locale.conf"
+mkdir -p "$target/etc/default"
+say "LANG=$language" > "$target/etc/default/locale"
+if ! grep -qx "$language UTF-8" "$target/etc/locale.gen"; then
+    say "$language UTF-8" >> "$target/etc/locale.gen"
+    chroot "$target" locale-gen --keep-existing >/dev/null
+fi
+cat > "$target/etc/default/keyboard" <<END
+XKBMODEL=pc105
+XKBLAYOUT=$layout
+XKBVARIANT=$variant
+XKBOPTIONS=grp:win_space_toggle
+BACKSPACE=guess
+END
+
+say "[4/5] Making the account"
+chroot "$target" /usr/libexec/undora-setup prepare
+# The groups are those of users.conf of Calamares.
+chroot "$target" useradd --create-home --shell /bin/bash --comment "$full" \
+    --groups users,sudo,audio,video,lpadmin,netdev,bluetooth,plugdev "$login"
+printf '%s:%s\n' "$login" "$password" | chroot "$target" chpasswd
+say "$host" > "$target/etc/hostname"
+cat > "$target/etc/hosts" <<END
+127.0.0.1 localhost
+127.0.1.1 $host
+::1       localhost ip6-localhost ip6-loopback
+ff02::1   ip6-allnodes
+ff02::2   ip6-allrouters
+END
+[ "$start" != terminal ] || chroot "$target" systemctl --quiet set-default multi-user.target
+
+say "[5/5] Making the computer start Undora OS"
+chroot "$target" /usr/libexec/undora-setup finish
+sync
+umount --recursive "$target"
+[ -z "$secret" ] || cryptsetup close "$mapper"
+begun=
+say
+say "Undora OS is installed. Take out the stick and start again with: systemctl reboot"

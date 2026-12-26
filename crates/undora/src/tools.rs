@@ -148,7 +148,7 @@ pub fn picture(everything: bool) -> Result<String, String> {
     let file = new_file("PICTURES", "png")?;
     std::fs::write(&file, &contents).map_err(|error| format!("{}: {error}", file.display()))?;
     copy("image/png", &contents)?;
-    dialog::notify(Word::PictureSaved.say(), &file.to_string_lossy());
+    dialog::notify_of_file(Word::PictureSaved.say(), &file.to_string_lossy());
     Ok(String::new())
 }
 
@@ -171,7 +171,7 @@ pub fn record() -> Result<String, String> {
             output("kill", &["-INT", number])?;
             for _ in 0..100 {
                 if !is_recorder(number) {
-                    dialog::notify(Word::RecordingSaved.say(), file);
+                    dialog::notify_of_file(Word::RecordingSaved.say(), file);
                     return Ok(String::new());
                 }
                 std::thread::sleep(Duration::from_millis(100));
@@ -193,7 +193,7 @@ pub fn record() -> Result<String, String> {
         // It ended by itself, which is a failure.
         let _ = std::fs::remove_file(&mark);
         let error = Word::Failed.with(&format!("wf-recorder ({status})"));
-        dialog::notify(Word::Center.say(), &error);
+        dialog::notify_as("error", Word::Center.say(), &error);
         return Err(error);
     }
     Ok(String::new())
@@ -283,7 +283,7 @@ fn add_with_window(name: &str) -> Result<(), String> {
     }
     match result {
         Ok(_) => {
-            dialog::notify(title, &Word::Installed.with(title));
+            dialog::notify_as("install", title, &Word::Installed.with(title));
             Ok(())
         }
         Err(error) => {
@@ -529,7 +529,7 @@ pub fn change_password() -> Result<String, String> {
         let result = child.wait_with_output().map_err(|error| error.to_string())?;
         return match result.status.code() {
             Some(0) if matches!(written, Some(Ok(()))) => {
-                dialog::notify(title, Word::PasswordChanged.say());
+                dialog::notify_as("password", title, Word::PasswordChanged.say());
                 Ok(String::new())
             }
             // Nobody said who they are.
@@ -696,7 +696,13 @@ pub fn or_tell(result: Result<String, String>) -> Result<String, String> {
     {
         run::output(
             "notify-send",
-            &["--app-name=Undora OS", "--", Word::Center.say(), &Word::Failed.with(error)],
+            &[
+                "--app-name=Undora OS",
+                "--icon=undora-error",
+                "--",
+                Word::Center.say(),
+                &Word::Failed.with(error),
+            ],
         )?;
     }
     result

@@ -57,6 +57,7 @@ pub(super) enum Page {
     Time,
     Account,
     Privacy,
+    Ai,
     Care,
     About,
 }
@@ -99,6 +100,7 @@ const SECTIONS: [Section; 3] = [
             (Page::Time, "clock", Word::DateTime),
             (Page::Account, "users", Word::Account),
             (Page::Privacy, "security", Word::Privacy),
+            (Page::Ai, "ai", Word::AiPrograms),
             (Page::Care, "tools", Word::Care),
             (Page::About, "computer", Word::About),
         ],
@@ -111,7 +113,7 @@ const BELOW: [(Page, Page); 3] =
     [(Page::Keys, Page::Keyboard), (Page::Phones, Page::Connections), (Page::Resources, Page::Storage)];
 
 /// What a page changes itself, for the search.
-const INSIDE: [(Page, &[Word]); 21] = [
+const INSIDE: [(Page, &[Word]); 22] = [
     (
         Page::Windows,
         &[
@@ -251,13 +253,18 @@ const INSIDE: [(Page, &[Word]); 21] = [
         ],
     ),
     (Page::Account, &[Word::ChangePassword, Word::Guest, Word::People, Word::MyPicture, Word::AutoLogin]),
+    (Page::Ai, &[Word::AiConnect, Word::CopyConnection, Word::AiLevel, Word::StopAi]),
     (Page::Privacy, &[Word::Firewall, Word::RecentFiles, Word::ClipboardKept, Word::Lock, Word::Security]),
 ];
 
 /// What a row changes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum Act {
+pub(super) enum Act {
     Night,
+    AiConnect,
+    CopyConnection,
+    AiLevel,
+    StopAi,
     Animations,
     /// The place among those that are offered; one more is the way to all others.
     Accent,
@@ -455,9 +462,9 @@ pub(super) struct Settings {
     idle: [u32; 3],
     openers: Vec<(Option<String>, Vec<String>)>,
     startup: Vec<String>,
-    text_size: u32,
-    contrast: bool,
-    sounds: bool,
+    pub(super) text_size: u32,
+    pub(super) contrast: bool,
+    pub(super) sounds: bool,
     message_time: u32,
     /// A place in `CORNERS`.
     message_corner: usize,
@@ -483,12 +490,25 @@ pub(super) struct Settings {
     zone: String,
     guest: bool,
     firewall: bool,
+    /// Whether AI programs may ask, what they may do by themselves and until when, and what they did.
+    ai: bool,
+    ai_level: (usize, u64),
+    ai_task: Option<ai::Task>,
+    ai_done: Vec<(String, String)>,
+    /// Whether the connection for them was just copied.
+    copied: bool,
     powers: Vec<Power>,
     /// What is in use and all there is, of the memory and of the disk, in bytes.
     memory: Option<(u64, u64)>,
     disk: Option<(u64, u64)>,
     largest: Vec<(String, u64)>,
     facts: Vec<(Option<Word>, String)>,
+}
+
+impl Settings {
+    pub(super) fn is_at(&self, page: Page) -> bool {
+        self.page == page
+    }
 }
 
 impl Shell {
@@ -1205,6 +1225,46 @@ impl Shell {
                 );
                 card(vec![Row::Door(9)], None);
             }
+            Page::Ai => {
+                if let Some(task) = &own.ai_task {
+                    let sign = |index: usize| match index.cmp(&task.step) {
+                        std::cmp::Ordering::Less => "✓",
+                        std::cmp::Ordering::Equal => "…",
+                        std::cmp::Ordering::Greater => "",
+                    };
+                    let steps = task.steps.iter().enumerate();
+                    let mut rows = vec![Row::Ask(Word::StopAi, task.goal.clone(), Act::StopAi)];
+                    rows.extend(steps.map(|(index, step)| {
+                        Row::Fact(format!("{}. {step}", index + 1), sign(index).to_string())
+                    }));
+                    card(rows, None);
+                }
+                let connect = vec![Row::Switch(Word::AiConnect, own.ai, Act::AiConnect)];
+                card(connect, Some(Word::AiConnectNote));
+                let state = if own.copied { "✓" } else { "MCP" };
+                let copy = Row::Ask(Word::CopyConnection, state.to_string(), Act::CopyConnection);
+                card(vec![copy], Some(Word::CopyConnectionNote));
+                if own.ai {
+                    let (level, until) = own.ai_level;
+                    let names = [Word::AskFirst, Word::Helper, Word::Automatic].into_iter().enumerate();
+                    let names = names.map(|(index, word)| (self.name(word), index == level)).collect();
+                    let abouts = [Word::AskFirstAbout, Word::HelperAbout, Word::AutomaticAbout];
+                    let mut rows = vec![Row::Pick(Word::AiLevel, names, Act::AiLevel)];
+                    if level > 0 {
+                        let end = Now::at(until as i64).time(self.style.half_days);
+                        rows.push(Row::Ask(
+                            Word::StopAi,
+                            self.say(Word::Until).replace("{}", &end),
+                            Act::StopAi,
+                        ));
+                    }
+                    card(rows, Some(abouts[level]));
+                }
+                if !own.ai_done.is_empty() {
+                    let done = own.ai_done.iter();
+                    card(done.map(|(what, time)| Row::Fact(what.clone(), time.clone())).collect(), None);
+                }
+            }
             Page::Care => card(vec![Row::Door(6), Row::Door(8), Row::Door(7)], None),
             Page::About => {
                 card(vec![Row::Logo], None);
@@ -1741,9 +1801,21 @@ impl Shell {
     // ---- Changes
 
     /// Does what a row is for, with the place of what was chosen.
-    fn act(&mut self, act: Act, index: usize) {
+    pub(super) fn act(&mut self, act: Act, index: usize) {
         match act {
             Act::Night => self.press_button(1),
+            Act::AiConnect => {
+                let way = if self.settings.ai { "off" } else { "on" };
+                self.ask_right(&["pkexec", "undora", "ai", way]);
+            }
+            Act::CopyConnection => {
+                run(&["sh", "-c", "exec wl-copy --type text/plain < /usr/share/undora/mcp.json"]);
+                self.settings.copied = true;
+            }
+            // Fewer rights need no password.
+            Act::StopAi => run(&["undora", "ai", "stop"]),
+            Act::AiLevel if index == 0 => run(&["undora", "ai", "stop"]),
+            Act::AiLevel => self.ask_right(&["pkexec", "undora", "ai", "level", ai::LEVELS[index]]),
             Act::Animations => self.set_still(!self.still),
             Act::Accent | Act::PointerColor | Act::Ground => {
                 let (offered, now) = match act {
@@ -2138,7 +2210,7 @@ impl Shell {
     }
 
     /// A slider says something new many times in a second. The others hear it when the hand rests.
-    fn later(&mut self, act: Act) {
+    pub(super) fn later(&mut self, act: Act) {
         if !self.settings.waiting.contains(&act) {
             self.settings.waiting.push(act);
         }
@@ -2364,6 +2436,11 @@ impl Shell {
                 own.clipboard = is_on("clipboard");
                 own.firewall = Path::new("/run/undora-firewall").exists();
             }
+            Page::Ai => {
+                (own.ai, own.ai_level) = (ai::is_on(), ai::level());
+                (own.ai_task, own.ai_done) = (ai::task(), ai::done());
+                own.copied = false;
+            }
             Page::About => {
                 own.facts = facts();
                 let host = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
@@ -2400,7 +2477,7 @@ impl Shell {
     }
 
     /// The programs of GTK follow, as they do with the look.
-    fn set_still(&mut self, still: bool) {
+    pub(super) fn set_still(&mut self, still: bool) {
         self.still = still;
         keep("animations", if still { "off\n" } else { "on\n" });
         let value = if still { "false" } else { "true" };
@@ -2410,7 +2487,15 @@ impl Shell {
 
     /// The look of the first day. What the person has is only gone after a question.
     pub fn usual_look(&mut self) {
-        self.style = Style::default();
+        self.take_style(Style::default());
+    }
+
+    /// Everything that it says, at once.
+    pub(super) fn take_style(&mut self, style: Style) {
+        let was_warm = std::mem::replace(&mut self.style, style).warmth;
+        if self.warm && was_warm != self.style.warmth {
+            self.set_warm(true);
+        }
         self.follow_calendar();
         self.show_paper();
         look::tell_accent(&self.style, self.dark);
@@ -2419,7 +2504,11 @@ impl Shell {
 
     /// The next way in which the windows arrange themselves.
     pub fn next_tiling(&mut self) {
-        self.style.tiling = (self.style.tiling + 1) % TILINGS.len();
+        self.arrange(TILINGS[(self.style.tiling + 1) % TILINGS.len()]);
+    }
+
+    pub fn arrange(&mut self, way: &str) {
+        self.style.tiling = TILINGS.iter().position(|known| *known == way).unwrap_or(0);
         self.style.keep();
         self.style.tell_windows(self.dark);
     }
@@ -2429,12 +2518,12 @@ impl Shell {
 const CHANGES_OF_PICTURE: [(u32, &str); 5] =
     [(0, ""), (10, "10 min"), (60, "1 h"), (360, "6 h"), (1440, "24 h")];
 /// Where messages can appear, in the words of mako.
-const CORNERS: [&str; 4] = ["top-left", "top-right", "bottom-left", "bottom-right"];
+pub(super) const CORNERS: [&str; 4] = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
-const INTERFACE: &str = "org.gnome.desktop.interface";
-const ACCESS: &str = "org.gnome.desktop.a11y.interface";
+pub(super) const INTERFACE: &str = "org.gnome.desktop.interface";
+pub(super) const ACCESS: &str = "org.gnome.desktop.a11y.interface";
 const PRIVACY: &str = "org.gnome.desktop.privacy";
-const SOUND: &str = "org.gnome.desktop.sound";
+pub(super) const SOUND: &str = "org.gnome.desktop.sound";
 
 /// The small picture of a wallpaper, with room around it for the mark.
 fn paper_size(width: f32) -> Vec2 {
@@ -2547,6 +2636,7 @@ mod tests {
     fn all_rows() -> Vec<Row> {
         let mut shell = Shell { language: Language::new(0), ..Default::default() };
         shell.settings.phones = Some(true);
+        shell.settings.ai = true;
         shell.style.picture = Some("/a.png".into());
         shell.style.whole = true;
         let pages = SECTIONS.iter().flat_map(|(_, pages)| pages.iter());

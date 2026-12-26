@@ -19,7 +19,7 @@ while kill -0 "$LABWC_PID" 2>/dev/null; do
     sleep 1
 done) >/dev/null 2>&1 &
 # Opens a window when an AI asks for something. The service of the system may start later.
-systemctl --user start undora-ask.path &
+systemctl --user start undora-ask.path undora-level.path &
 # Once in a session; a desktop that starts again stays quiet. The sound system needs a moment.
 (sleep 1.5; undora sound service-login) >/dev/null 2>&1 &
 # Messages of programs.

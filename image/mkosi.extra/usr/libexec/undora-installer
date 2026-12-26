@@ -4,9 +4,15 @@ set -eu
 source=/run/undora/source
 mkdir -p "$source"
 mountpoint -q "$source" || mount --bind / "$source"
-# What an earlier computer had goes along with the copy; undora-setup gives it to the person.
 from=/var/lib/undora/from
 rm -rf "$from"
+if [ "${1:-}" = --text ]; then
+    status=0
+    /usr/libexec/undora-install-text "$source" || status=$?
+    umount "$source" || true
+    exit "$status"
+fi
+# What an earlier computer had goes along with the copy; undora-setup gives it to the person.
 if [ -n "${1:-}" ]; then
     mkdir -p "$from"
     cp --no-dereference -- "$1/undora.toml" "$from/"

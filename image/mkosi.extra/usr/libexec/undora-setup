@@ -17,7 +17,8 @@ prepare() {
 finish() {
     root=$(findmnt --noheadings --first-only --output UUID /)
     esp=$(findmnt --noheadings --first-only --output UUID /efi)
-    [ -n "$root" ] && [ -n "$esp" ]
+    [ -n "$root" ]
+    [ -n "$esp" ]
     options=compress=zstd:1,noatime
     cat > /etc/fstab <<END
 # The kernel command line chooses the root subvolume, so that a restore point can start
@@ -54,7 +55,8 @@ END
     if [ -d /var/lib/undora/from ]; then
         person=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
         home=/home/$person
-        [ -n "$person" ] && [ -d "$home" ]
+        [ -n "$person" ]
+        [ -d "$home" ]
         mkdir -p "$home/.config/undora"
         mv /var/lib/undora/from "$home/undora"
         : > "$home/.config/undora/take-over"
@@ -63,6 +65,7 @@ END
 
     dpkg --purge calamares
     rm -rf /etc/calamares /usr/bin/undora-install /usr/libexec/undora-installer \
+        /usr/libexec/undora-install-text \
         /usr/share/undora/applications/calamares.desktop
 }
 

@@ -35,9 +35,11 @@ Its own parts are written in Rust: the desktop, the `undora` command, the servic
 - **One theme for all apps:** switch between light and dark once. GTK, Qt and window frames follow.
 - **Ready for quantum computers:** `apt` and other programs with OpenSSL agree on keys with ML-KEM where the other side
   can. [Security](docs/security.md) says what is protected and what is not yet.
-- **AI on your terms:** AI programs connect through MCP and must ask before every change. Off at first.
-- **Thai from the first start:** the desktop has 14 languages. In Thai it uses the Buddhist calendar, with
-  weeks that begin on Monday.
+- **AI on your terms:** connect any AI program through MCP. Its tools reach programs, windows, sound, network, settings,
+  packages and services, and it asks before every change unless you allow it more for some hours. Say yes once to a whole
+  task, and the bar shows each step and stops it. Off at first.
+- **Thai from the first start:** the desktop has 14 languages, and the programs all others of Debian. In Thai it uses the
+  Buddhist calendar, with weeks that begin on Monday.
 
 ## Everything it can do
 
@@ -47,7 +49,7 @@ Its own parts are written in Rust: the desktop, the `undora` command, the servic
 | **Windows** | Arranged freely, in halves or as main and side, up to nine workspaces, a place to put windows aside, swipes with three fingers, movement, and frames in the accent colour |
 | **Several screens** | A desktop for each screen, jumping between them, swapping them, a stage with a held picture, mirroring, and windows that return when a screen is plugged in again |
 | **Your own look** | Light and dark, also by the time of day, any colour for accent, pointer and background, own pictures that change by themselves, the bar above or below, hidden or in the middle, fonts, round corners, solid or clear panels, text size, and contrast |
-| **Settings** | 23 pages with a search: where windows open and their buttons go, six keys for your own programs, what Caps Lock does, double click and wheel, night light, messages, and the name of the computer |
+| **Settings** | 24 pages with a search: where windows open and their buttons go, six keys for your own programs, what Caps Lock does, double click and wheel, night light, messages, and the name of the computer |
 | **Search** | Programs, files, settings, sums, units, timers, and programs that are not installed yet |
 | **Safety net** | Restore points before each change, going back by itself, earlier versions of files, encrypted backups, a diary, and a health check |
 | **Programs** | `apt` and the store with everything in Debian, a trial before installing, and on request Flathub, non-free programs and Windows programs through Wine |
@@ -56,7 +58,7 @@ Its own parts are written in Rust: the desktop, the `undora` command, the servic
 | **Tools** | Screenshots, screen recording, text out of pictures in 14 languages, clipboard history, repair of the wrong layout, timer and focus |
 | **Resources** | The program in front goes first, compressed memory, energy modes, and if the memory is full, only the program that fills it is closed |
 | **Privacy** | Nothing is sent anywhere by itself, a guest login that leaves nothing, a lock screen, and keys that resist quantum computers |
-| **AI** | An MCP server with fixed tools, where a person approves every change |
+| **AI** | An MCP server with fixed tools, three levels of what an AI may do by itself, tasks in one folder, and a button that stops it |
 | **Languages** | 14, with Arabic from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
 
 [The desktop](docs/desktop.md) has all keys and every page of the settings, [The tools](docs/tools.md) says how to use each
@@ -103,7 +105,7 @@ All of them were taken in a virtual machine. Most show the system in Thai.
 <td width="50%"><img src="docs/screenshots/send.png" alt="Send a file to a phone with a QR code"><br>Send a file to a phone with a QR code</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/ai.png" alt="An AI has to ask before every change"><br>An AI has to ask before every change</td>
+<td width="50%"><img src="docs/screenshots/ai.png" alt="At first an AI has to ask before every change"><br>At first an AI has to ask before every change</td>
 <td width="50%"><img src="docs/screenshots/doctor.png" alt="Computer health, and how to repair what is wrong"><br>Computer health, and how to repair what is wrong</td>
 </tr>
 <tr>
@@ -124,20 +126,33 @@ All of them were taken in a virtual machine. Most show the system in Thai.
 
 Undora has an MCP server built in, so an AI program can work with the system through fixed tools.
 
-| At once | Only after you allow it | Never through this server |
+It can read the state of the system without asking. An administrator chooses how much more it may do by itself:
+
+| Level | Use the desktop: programs, windows, sound, settings, network | Change the system: packages, services, firewall |
 |---|---|---|
-| Read the state of the system, disk and memory | Install or remove packages | Run shell commands |
-| List failed services and installed packages | Make a restore point, or go back to one | Read or change your files |
-| Search for packages, list restore points | Change the time zone | See the screen or use the keyboard |
-| Repair text typed in the wrong layout | | Approve its own requests |
+| **Ask first**, the usual one | Asks each time | Asks each time, and needs the password |
+| **Helper** | By itself | Asks each time, and needs the password |
+| **Automatic** | By itself | Installs and updates by itself. Asks before it removes something, goes back, protects less, or touches a service, except to restart one that failed |
 
-To connect one:
+- **A task** gets one yes for its goal and steps, also at the lowest level. It ends after two hours at most. Changes of the
+  system still follow the level. If it names a folder, the AI can read, write, move and trash the files in it, and it always
+  asks for that folder.
+- **It always asks**, at every level, before it opens a link or a file, moves or trashes a file outside the folder of its
+  task, ends a program, or turns the computer off.
+- **There is no tool** to run a shell command, read or write what is in other files, see the screen, use the keyboard, or
+  approve its own requests.
+- A higher level ends by itself, after 8 hours unless you choose another time. **Stop** ends it at once.
 
-1. Turn on the service: `sudo undora ai on`
-2. Give a user the right to ask: `sudo adduser <name> undora-ai`, then log in again
-3. Set the AI program to start `undora ai serve` as an MCP server
+This limits only what goes through Undora. An AI program that has a terminal of its own has your rights there.
 
-`sudo undora ai off` turns it off. [What an AI can do](docs/ai.md) describes every tool, the approval and the limits.
+To connect one, open "AI programs" in the settings, turn it on, and paste the connection into the AI program. The same
+switch turns it off. [What an AI can do](docs/ai.md) describes every tool, the approval and the limits.
+
+## Install it
+
+There is no version to download yet. [Make the ISO](docs/releasing.md#an-iso) yourself, write it to a USB stick, and
+start the computer from it. You can try the system first, and install it on the desktop or in the terminal.
+[Install Undora OS](docs/installing.md) has the steps. **The ISO and the installer in the terminal have not been tested yet.**
 
 ## Build it and try it
 
@@ -151,8 +166,12 @@ You can build it on Windows through WSL2 with Debian, or directly on Debian. Tes
 - In Debian, the programs that build and run the image:
 
 ```sh
-sudo apt install --no-install-recommends mkosi qemu-system-x86 qemu-utils ovmf
+sudo apt install --no-install-recommends ca-certificates curl mkosi ovmf qemu-system-x86 qemu-utils \
+    apt-utils gnupg xz-utils
 ```
+
+  The last three are for the check `updates` and for `cargo undora release`. If you build directly on Debian, Rust also
+  needs `gcc` and `libc6-dev`.
 
 - The targets of Rust:
 
@@ -180,6 +199,7 @@ If WSL has more than one system, set `UNDORA_WSL_DISTRO` to the one to use, such
 | `cargo undora build` | Builds the image. The first time it downloads more than 1 GB of packages |
 | `cargo undora package` | Builds only the package `undora`, with which installed systems are updated |
 | `cargo undora release` | Builds the image for a USB stick, in which nobody can log in as `root` without a password |
+| `sudo sh tools/make-iso.sh <undora.raw> <new file.iso>` | Makes an ISO out of the image of `release`, in Debian ([how](docs/releasing.md#an-iso)) |
 | `cargo undora run` | Starts the image in the terminal. Changes are gone when it ends |
 | `cargo undora unit` | Runs the unit tests of the `undora` command |
 | `cargo undora test` | Starts the image and checks the whole system |
@@ -218,12 +238,14 @@ For that, plug a USB disk in or see [Backup to another disk](docs/tools.md).
 | `crates/undora-wallpapers` | Draws the six wallpapers beside the usual one from code |
 | `crates/undora-sounds` | Makes the sounds of the system from code |
 | `tools/undora-dev` | `cargo undora`, which builds and checks the image |
+| `tools` | The scripts that make the ISO and the `apt` repository |
 | `image` | The settings of `mkosi` and the files that go into the system |
-| `assets` | The logo, the icons and the wallpapers |
+| `assets` | The logo, the icons, also those of messages, and the wallpapers |
 | `docs` | The documents |
 
 ## Documents
 
+- [Install Undora OS](docs/installing.md): the USB stick, both ways to install, and the desktop or the terminal
 - [The desktop](docs/desktop.md): windows, screens, every page of the settings, and all keys
 - [The tools](docs/tools.md): how to use each one and how to turn it off
 - [The commands](docs/commands.md): what works in a terminal

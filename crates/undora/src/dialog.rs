@@ -5,7 +5,7 @@ use crate::words::Word;
 use std::process::{Child, Command, Stdio};
 
 /// The pictures of the windows, by what is in the title or in the text.
-const PICTURES: [(&str, &[Word]); 14] = [
+const PICTURES: [(&str, &[Word]); 17] = [
     ("monitor", &[Word::Health]),
     ("security", &[Word::Security]),
     ("try", &[Word::TryOut]),
@@ -20,17 +20,33 @@ const PICTURES: [(&str, &[Word]); 14] = [
     ("phone", &[Word::Send]),
     ("password", &[Word::WrongPassword, Word::NotTheSame]),
     ("update", &[Word::KeptIt]),
+    ("note", &[Word::TextCopied, Word::NoText, Word::SelectFirst, Word::NothingCopied]),
+    ("language", &[Word::Languages]),
+    ("users", &[Word::People]),
 ];
 /// The layout of Zenity with the picture above the text, which the package `undora` makes.
 const LAYOUT: (&str, &str) = ("G_RESOURCE_OVERLAYS", "/org/gnome/Zenity=/usr/share/undora/zenity");
 
 /// Asks for a decision; everything but the button counts as no.
 pub fn ask(title: &str, text: &str, yes: &str, no: &str) -> bool {
+    question(&picture(title, text), 0, title, text, yes, no)
+}
+
+/// The question of an AI. After some seconds it counts as no.
+pub fn ask_for_ai(seconds: u32, title: &str, text: &str, yes: &str, no: &str) -> bool {
+    question("--icon=undora-ai", seconds, title, text, yes, no)
+}
+
+/// 0 seconds wait for ever.
+fn question(picture: &str, seconds: u32, title: &str, text: &str, yes: &str, no: &str) -> bool {
+    let end = format!("--timeout={seconds}");
     let labels = [format!("--ok-label={yes}"), format!("--cancel-label={no}")];
-    let picture = picture(title, text);
     let text = [format!("--text={text}"), room(text)];
-    zenity(title, &["--question", &picture, "--no-markup", &text[0], &text[1], &labels[0], &labels[1]])
-        .is_some()
+    let mut words = vec!["--question", picture, "--no-markup", &text[0], &text[1], &labels[0], &labels[1]];
+    if seconds > 0 {
+        words.push(&end);
+    }
+    zenity(title, &words).is_some()
 }
 
 pub fn tell(title: &str, text: &str) {
@@ -45,10 +61,14 @@ pub fn fail(title: &str, error: &str) {
     zenity(title, &["--info", picture, "--no-markup", &format!("--text={text}"), &room(&text), &label]);
 }
 
-/// The text says more than the title, so it comes first.
 fn picture(title: &str, text: &str) -> String {
+    format!("--icon=undora-{}", subject(title, text).unwrap_or("tools"))
+}
+
+/// The text says more than the title, so it comes first.
+fn subject(title: &str, text: &str) -> Option<&'static str> {
     let of = |wanted: &str| PICTURES.iter().find(|(_, words)| words.iter().any(|word| word.say() == wanted));
-    format!("--icon=undora-{}", of(text).or_else(|| of(title)).map_or("tools", |(name, _)| name))
+    of(text).or_else(|| of(title)).map(|(name, _)| *name)
 }
 
 /// A window is as wide as a short text; a long one gets the width at which it is easy to read.
@@ -219,7 +239,29 @@ fn zenity(title: &str, words: &[&str]) -> Option<String> {
 
 /// A message in the corner that goes away by itself.
 pub fn notify(title: &str, text: &str) {
-    let words = ["--app-name=Undora OS", "--icon=undora", "--", title, text];
+    let icon = subject(title, text).map_or("undora".to_string(), |name| format!("undora-{name}"));
+    message("Undora OS", &icon, title, text);
+}
+
+/// The same with one of the icons in `assets/notices`.
+pub fn notify_as(icon: &str, title: &str, text: &str) {
+    message("Undora OS", &format!("undora-{icon}"), title, text);
+}
+
+/// Says where a file is, with the picture itself if it is one.
+pub fn notify_of_file(title: &str, file: &str) {
+    let home = std::env::var("HOME").unwrap_or_default();
+    let short = file.strip_prefix(&home).filter(|rest| rest.starts_with('/')).map(|rest| format!("~{rest}"));
+    let text = short.as_deref().unwrap_or(file);
+    if file.ends_with(".png") {
+        message("picture", file, title, text);
+    } else {
+        message("Undora OS", "undora-media", title, text);
+    }
+}
+
+fn message(program: &str, icon: &str, title: &str, text: &str) {
+    let words = [&format!("--app-name={program}"), &format!("--icon={icon}"), "--", title, text];
     if let Err(error) = run::output("notify-send", &words) {
         eprintln!("undora: {error}");
     }
@@ -228,6 +270,15 @@ pub fn notify(title: &str, text: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_message_has_an_icon() {
+        // Relative, because the tests run in Linux also when Windows has built them.
+        let folder = "../../assets/notices";
+        for (name, _) in PICTURES {
+            assert!(std::path::Path::new(folder).join(format!("{name}.svg")).exists(), "{name}");
+        }
+    }
 
     #[test]
     fn windows_have_the_picture_of_their_subject() {

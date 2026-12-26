@@ -15,7 +15,7 @@ pub struct Level {
 
 /// Does what a key means and says what the desktop shall show. This happens in the program that
 /// the key has started: the keys work even if no desktop runs.
-pub fn change(key: &str) -> Option<Vec<String>> {
+pub fn change(words: &[String]) -> Option<Vec<String>> {
     let call = |words: &[&str]| {
         let result = std::process::Command::new(words[0]).args(&words[1..]).status();
         if let Err(error) = result {
@@ -23,15 +23,21 @@ pub fn change(key: &str) -> Option<Vec<String>> {
         }
     };
     const SINK: &str = "@DEFAULT_AUDIO_SINK@";
-    match key {
-        "louder" => call(&["wpctl", "set-volume", "-l", "1", SINK, "5%+"]),
-        "quieter" => call(&["wpctl", "set-volume", SINK, "5%-"]),
-        "mute" => call(&["wpctl", "set-mute", SINK, "toggle"]),
-        "brighter" => call(&["brightnessctl", "--quiet", "set", "10%+"]),
-        "darker" => call(&["brightnessctl", "--quiet", "--min-value=1", "set", "10%-"]),
+    let percent = |text: &str| text.parse::<u32>().ok().filter(|percent| *percent <= 100);
+    let key = words.first()?.as_str();
+    match (key, &words[1..]) {
+        ("volume", [value]) => call(&["wpctl", "set-volume", SINK, &format!("{}%", percent(value)?)]),
+        ("brightness", [value]) => {
+            call(&["brightnessctl", "--quiet", "--min-value=1", "set", &format!("{}%", percent(value)?)]);
+        }
+        ("louder", []) => call(&["wpctl", "set-volume", "-l", "1", SINK, "5%+"]),
+        ("quieter", []) => call(&["wpctl", "set-volume", SINK, "5%-"]),
+        ("mute", []) => call(&["wpctl", "set-mute", SINK, "toggle"]),
+        ("brighter", []) => call(&["brightnessctl", "--quiet", "set", "10%+"]),
+        ("darker", []) => call(&["brightnessctl", "--quiet", "--min-value=1", "set", "10%-"]),
         _ => return None,
     }
-    let light = matches!(key, "brighter" | "darker");
+    let light = matches!(key, "brighter" | "darker" | "brightness");
     let (value, muted) = if light { (brightness()?, false) } else { sound()? };
     if !light {
         run(&["undora", "sound", "audio-volume-change"]);

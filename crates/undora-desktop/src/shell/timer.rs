@@ -34,7 +34,7 @@ fn read(text: &str) -> Option<Timer> {
 }
 
 impl Shell {
-    pub(super) fn start_timer(&mut self, length: u64, focus: bool) {
+    pub fn start_timer(&mut self, length: u64, focus: bool) {
         // One that takes the place of another also takes over its silence.
         let before = self.timer.take().is_some_and(|timer| timer.quiet);
         let quiet = focus && (before || !is_quiet());
@@ -69,7 +69,7 @@ impl Shell {
             let again = if timer.quiet { "makoctl mode -r do-not-disturb; " } else { "" };
             let script = format!(
                 "{again}undora sound complete & exec notify-send --app-name=timer \
-                 --icon=/usr/share/undora/pictures/timer.png --urgency=critical \"$1\" \"$2\""
+                 --icon=undora-timer --urgency=critical \"$1\" \"$2\""
             );
             let title = self.say(Word::TimeIsUp);
             return run(&["sh", "-c", &script, "sh", title, &clock(timer.length)]);

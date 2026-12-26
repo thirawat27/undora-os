@@ -1,5 +1,9 @@
 #!/bin/sh
 # Opens the installer. Only the trial system may do this without a password.
+# Without a desktop, or with --text, it asks in the terminal.
+if [ "${1:-}" = --text ] || [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    exec sudo /usr/libexec/undora-installer --text
+fi
 # It may begin with the programs and settings of an earlier computer.
 from=$(undora state choose) || from=
 exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,LANG /usr/libexec/undora-installer "$from"

@@ -305,7 +305,7 @@ fn add_window(there: &[Person]) -> Result<(), String> {
             let way = if rights == choices[1] { "add-administrator" } else { "add" };
             let done = with_rights(&["people", way, &name, full.trim()], format!("{password}\n").as_bytes())?;
             if done.is_some() {
-                dialog::notify(title, Word::PersonAdded.with(full.trim()).as_str());
+                dialog::notify_as("users", title, Word::PersonAdded.with(full.trim()).as_str());
             }
             return Ok(());
         }

@@ -1,0 +1,7 @@
+[Unit]
+Description=Shows on the bar that an AI may act
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/undora-desktop ai changed
+Slice=session.slice

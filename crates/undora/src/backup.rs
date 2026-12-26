@@ -347,7 +347,7 @@ pub fn plugged_in() -> Result<String, String> {
     Ok(String::new())
 }
 
-fn now_with_messages() {
+pub fn now_with_messages() {
     let title = Word::Backup.say();
     dialog::notify(title, Word::BackingUp.say());
     match now() {
