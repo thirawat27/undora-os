@@ -7,6 +7,8 @@ disable systemd-networkd.service
 disable systemd-networkd.socket
 disable systemd-networkd-wait-online.service
 enable fstrim.timer
+# Undora has a firewall of its own; this one begins with the removal of all rules.
+disable nftables.service
 # D-Bus starts it when somebody opens the Bluetooth window.
 disable blueman-mechanism.service
 # kmscon draws the console, with a font of its own.

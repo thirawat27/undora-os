@@ -24,7 +24,20 @@ unsafe extern "C" {
         error: Object,
     ) -> c_int;
     fn gtk_style_context_add_provider_for_screen(screen: Object, provider: Object, priority: c_uint);
+    fn unsetenv(name: *const c_char) -> c_int;
 }
+
+/// Runs before `xfdesktop` itself. The programs that it starts must not load this library: they
+/// lack the functions above, and would end at once.
+extern "C" fn keep_to_xfdesktop() {
+    // SAFETY: no other thread exists yet, and the name ends with a zero.
+    unsafe { unsetenv(c"LD_PRELOAD".as_ptr()) };
+}
+
+// SAFETY: the loader calls what this section lists, once, with arguments that may be ignored.
+#[used]
+#[unsafe(link_section = ".init_array")]
+static BEFORE_XFDESKTOP: extern "C" fn() = keep_to_xfdesktop;
 
 /// The windows of the desktop itself; its questions and menus keep their background.
 const CLEAR: &std::ffi::CStr =

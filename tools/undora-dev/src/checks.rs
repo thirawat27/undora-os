@@ -741,6 +741,12 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let wait = "until pgrep -x xfdesktop; do sleep 0.2; done; sleep 3";
     machine.run(wait)?;
     machine.run("grep -q icons-screen.so /proc/$(pgrep -x xfdesktop)/maps")?;
+    // What it starts must not load the library: `sh` has the functions here, so that it can start.
+    let left = machine.run(
+        "LD_PRELOAD='/usr/lib/undora/icons-screen.so libxfce4windowing-0.so.0 libgtk-3.so.0' sh -c 'env; echo end' \
+         | grep -E '^LD_PRELOAD|^end'",
+    )?;
+    expect(left == "end", || format!("programs on the desktop get {left}"))?;
     let desktop = machine.run("su - user -c 'xdg-user-dir DESKTOP'")?;
     for program in ["firefox-esr", "org.gnome.Software", "org.xfce.mousepad", "undora-tools", "calamares"] {
         machine.run(&format!("test -x '{desktop}/{program}.desktop'"))?;
@@ -834,6 +840,7 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         expect(reached == wanted, || format!("{what}: another computer reaches the port: {reached}"))
     };
     reach(machine, "at first", false)?;
+    machine.run("! systemctl is-enabled nftables.service && nft list ruleset | grep -q 'policy drop'")?;
     machine.run("undora firewall open 4433")?;
     reach(machine, "open", true)?;
     machine.run("undora firewall close 4433/tcp")?;

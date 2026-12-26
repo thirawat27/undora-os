@@ -4,7 +4,8 @@ Documentation=https://github.com/thirawat27/undora-os/blob/main/docs/security.md
 DefaultDependencies=no
 Wants=network-pre.target
 Before=network-pre.target shutdown.target
-After=local-fs.target
+# That of Debian, if somebody has turned it on, removes all rules first.
+After=local-fs.target nftables.service
 Conflicts=shutdown.target
 
 [Service]

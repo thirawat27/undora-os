@@ -61,7 +61,7 @@ jobs:
         run: |
           failed=0
           for check in system kernel rollback offline ai state files fallback tools speed wifi \
-            non-free backup windows guest people icons desktop trial security updates; do
+            non-free backup windows guest people languages icons desktop trial security updates; do
             echo "::group::$check"
             cargo undora test "$check" || { failed=1; echo "::error::the check $check failed"; }
             echo "::endgroup::"

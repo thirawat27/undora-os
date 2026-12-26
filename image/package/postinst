@@ -71,7 +71,6 @@ for language in th ar de es fr id it ja ko pt_BR ru vi zh_CN; do
 done
 undora-desktop lock-words /usr/share/locale
 zenity_layout
-# Only at first: what the person turned off later stays off.
 if [ -z "$before" ]; then
     echo 'Undora OS' > /etc/issue
     cat > /etc/motd <<'END'
@@ -79,9 +78,15 @@ if [ -z "$before" ]; then
 Undora OS is built on Debian. Its programs are free software, without any warranty:
 their terms are in /usr/share/doc/*/copyright.
 END
-    systemctl enable kmsconvt@tty1.service undora-files.timer undora-firewall.service undora-started.service \
-        undora-fallback.service undora-emergency.service
 fi
+# Each of them only once, also one that comes with an update: what the person turned off stays off.
+mkdir -p /var/lib/undora/enabled
+for unit in kmsconvt@tty1.service undora-files.timer undora-firewall.service undora-started.service \
+    undora-fallback.service undora-emergency.service; do
+    [ ! -e "/var/lib/undora/enabled/$unit" ] || continue
+    systemctl enable "$unit"
+    : > "/var/lib/undora/enabled/$unit"
+done
 
 # The pictures come from drawings.
 draw() { rsvg-convert --width "$2" --height "$3" --output "$4" "$1"; }
@@ -285,7 +290,11 @@ phone kdeconnect phone smartphone
 END
 
 if [ -n "$before" ]; then
-    # Undora has a part in the initramfs.
-    dpkg-trigger --no-await update-initramfs
+    # Undora has a part in the initramfs, which takes long to make again.
+    part=/etc/initramfs-tools/scripts/init-bottom/undora
+    if ! cmp -s "$part" /var/lib/undora/initramfs-part; then
+        dpkg-trigger --no-await update-initramfs
+        cp "$part" /var/lib/undora/initramfs-part
+    fi
     [ ! -d /run/systemd/system ] || systemctl daemon-reload
 fi

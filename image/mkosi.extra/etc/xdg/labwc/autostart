@@ -14,9 +14,16 @@ while kill -0 "$LABWC_PID" 2>/dev/null && ! undora-desktop; do sleep 1; done) >/
 (until pgrep -U "$USER" -x undora-desktop >/dev/null; do sleep 0.2; done; sleep 1
 /usr/libexec/undora-desktop-icons
 # undora-desktop ends it when the names of the icons need another color, so it always starts again.
+# One that crashes at once, again and again, waits longer each time.
+pause=1
 while kill -0 "$LABWC_PID" 2>/dev/null; do
-    LD_PRELOAD=/usr/lib/undora/icons-screen.so xfdesktop
-    sleep 1
+    start=$(date +%s)
+    if LD_PRELOAD=/usr/lib/undora/icons-screen.so xfdesktop || [ $(($(date +%s) - start)) -ge 10 ]; then
+        pause=1
+    elif [ "$pause" -lt 60 ]; then
+        pause=$((pause * 2))
+    fi
+    sleep "$pause"
 done) >/dev/null 2>&1 &
 # Opens a window when an AI asks for something. The service of the system may start later.
 systemctl --user start undora-ask.path undora-level.path &
