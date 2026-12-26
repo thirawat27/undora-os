@@ -22,6 +22,7 @@ undora-desktop usr/share/backgrounds/undora
 undora-desktop usr/share/doc/undora-desktop
 undora-desktop usr/share/glib-2.0/schemas/90_undora.gschema.override
 undora-desktop usr/share/icons
+undora-desktop usr/share/polkit-1
 undora-desktop usr/share/sounds
 undora-desktop usr/share/themes
 undora-desktop usr/share/undora/applications
@@ -56,6 +57,7 @@ undora usr/lib/systemd/logind.conf.d
 undora usr/lib/systemd/resolved.conf.d
 undora usr/lib/systemd/system
 undora usr/lib/systemd/system-preset
+undora usr/lib/systemd/user-preset
 undora usr/lib/systemd/user/undora-ask.path
 undora usr/lib/systemd/user/undora-ask.service
 undora usr/lib/systemd/user/undora-backup.service
