@@ -3,6 +3,7 @@
 use crate::shell::{self, Now, Shell, View};
 use crate::words::Word;
 use alovira::icons;
+use alovira::input::Key;
 use alovira::prelude::*;
 use serde_json::{Value, json};
 use std::io::{self, Read, Write};
@@ -59,6 +60,11 @@ impl Login {
         let people = people(&std::fs::read_to_string("/etc/passwd").unwrap_or_default());
         let computer = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
         Self { people, computer: computer.trim().to_string(), ..Default::default() }
+    }
+
+    fn choose(&mut self, person: usize) {
+        self.chosen = person;
+        (self.failure, self.password) = (None, String::new());
     }
 
     fn enter(&mut self) {
@@ -232,7 +238,16 @@ impl Shell {
     fn show_people(&self, login: &mut Login, ui: &mut Ui, list: Rect) {
         let (color, accent, count) = (ui.surface.text(), ui.ctx.theme.accent, login.people.len());
         ui.at(Id::new("people"), list, |ui| {
-            Scroll::vertical().height(list.height()).show(ui, |ui| {
+            let scroll = Scroll::vertical().height(list.height());
+            if login.answer.is_none()
+                && let Some(next) = next_person(ui, login.chosen, count)
+            {
+                login.choose(next);
+                // As far down as it takes to see the whole row.
+                let offset = PERSON * (next + 1) as f32 - list.height();
+                scroll.scroll_to(ui, vec2(0.0, offset.max(0.0)));
+            }
+            scroll.show(ui, |ui| {
                 let place = ui.allocate(vec2(ui.available_width(), PERSON * count as f32));
                 for index in 0..count {
                     let top = place.min.y + PERSON * index as f32;
@@ -248,8 +263,7 @@ impl Shell {
                     let style = TextStyle::new(14.5).max_lines(1);
                     self.write(ui, self.turn(row, text), &person.full, style, color);
                     if r.clicked && login.answer.is_none() {
-                        login.chosen = index;
-                        (login.failure, login.password) = (None, String::new());
+                        login.choose(index);
                     }
                 }
             });
@@ -391,6 +405,18 @@ impl Shell {
             }
         });
     }
+}
+
+/// Whom the arrows up and down have reached, if one was pressed.
+fn next_person(ui: &mut Ui, chosen: usize, count: usize) -> Option<usize> {
+    let mut next = chosen;
+    while ui.ctx.input.take_key(Key::Up) {
+        next = next.saturating_sub(1);
+    }
+    while ui.ctx.input.take_key(Key::Down) {
+        next = (next + 1).min(count - 1);
+    }
+    (next != chosen).then_some(next)
 }
 
 /// The picture that somebody has chosen, as every desktop finds it.

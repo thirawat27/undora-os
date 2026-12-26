@@ -1,7 +1,7 @@
 //! What has changed on this computer, when, and by whom, and the way back to before it.
 
 use crate::restore::{self, Info};
-use crate::run::{output, with_rights};
+use crate::run::output;
 use crate::words::Word;
 use crate::{dialog, files};
 use std::fs;
@@ -175,7 +175,8 @@ pub fn window() -> Result<String, String> {
         };
         let text = Word::GoBeforeAsk.with(&files::local_time(&event.time));
         if dialog::ask(title, &text, Word::GoBefore.say(), Word::NotNow.say()) {
-            if with_rights(&["restore-point", "restore", &number.to_string()], b"")?.is_some() {
+            let words = ["restore-point", "restore", &number.to_string()];
+            if dialog::wait_for_admin(title, Word::Working.say(), &words)?.is_some() {
                 dialog::tell(title, Word::RestartNow.say());
             }
             return Ok(String::new());

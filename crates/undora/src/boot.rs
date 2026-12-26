@@ -6,7 +6,7 @@
 //! none and goes to the end of the menu. A good start takes the count away again.
 
 use crate::kernels::version_key;
-use crate::run::{output, with_rights};
+use crate::run::output;
 use crate::words::Word;
 use crate::{dialog, files, restore};
 use serde_json::Value;
@@ -155,7 +155,7 @@ pub fn tell_fallback() -> Result<String, String> {
     if !dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
         return Ok(String::new());
     }
-    match with_rights(&["restore-point", "restore", number], b"") {
+    match dialog::wait_for_admin(title, Word::Working.say(), &["restore-point", "restore", number]) {
         Ok(Some(())) => dialog::tell(title, Word::KeptIt.say()),
         Ok(None) => {}
         Err(error) => dialog::fail(title, &error),

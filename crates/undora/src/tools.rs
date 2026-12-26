@@ -522,7 +522,7 @@ pub fn guest_hello() -> Result<String, String> {
 fn switch(title: &str, command: &str, is_on: bool, text: Word) -> Result<(), String> {
     let (button, way) = if is_on { (Word::TurnOff, "off") } else { (Word::TurnOn, "on") };
     if dialog::ask(title, text.say(), button.say(), Word::Close.say()) {
-        with_rights(&[command, way], b"")?;
+        dialog::wait_for_admin(title, Word::Working.say(), &[command, way])?;
     }
     Ok(())
 }
@@ -611,7 +611,7 @@ pub fn ai_window() -> Result<String, String> {
         if !dialog::ask(&heading, &text.join("\n\n"), Word::Allow.say(), Word::NotNow.say()) {
             continue;
         }
-        match with_rights(&["ai", "approve", &number.to_string()], b"") {
+        match dialog::wait_for_admin(&heading, Word::Working.say(), &["ai", "approve", &number.to_string()]) {
             Ok(None) => {}
             Ok(Some(())) => dialog::notify("Undora OS", &Word::AiDone.with(&action)),
             Err(error) => dialog::fail("Undora OS", &error),

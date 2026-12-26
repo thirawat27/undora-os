@@ -148,7 +148,8 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
     let kernels = kernels::list(Path::new(&new))?;
     let ready = install_kernels(&new, &kernels).and_then(|()| {
         // The new restore point holds a copy of the chosen one until the two change places.
-        let before = add(&system, &format!("{WENT_BACK}{}", info.reason), false, |number| {
+        let reason = format!("{WENT_BACK}{}", info.reason.trim_start_matches(WENT_BACK));
+        let before = add(&system, &reason, false, |number| {
             fs::rename(&new, inside(number)).map_err(|error| format!("cannot put {new} there: {error}"))
         })?;
         output("sync", &[])?;
