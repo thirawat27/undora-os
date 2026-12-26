@@ -103,6 +103,7 @@ install -D -m 644 -t "$pointer" {cursors}/index.theme
 install -D -m 644 -t "$pointer/cursors" {cursors}/cursors/*
 while read -r name other; do ln -s "$name" "$pointer/cursors/$other"; done < {cursors}/links
 install -D -m 644 -t "$root/usr/share/undora/icons" {assets}/icons/*.svg
+install -D -m 644 -t "$root/usr/share/undora/notices" {assets}/notices/*.svg
 install -D -m 644 {license} "$root/usr/share/doc/undora/copyright"
 # Without the key of the person who publishes Undora there is no place for updates yet.
 if [ -f "$parts/undora-archive-keyring.asc" ]; then
