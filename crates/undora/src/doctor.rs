@@ -77,7 +77,7 @@ pub fn window() {
 }
 
 /// The size of a file system and what is free, in bytes.
-fn space(place: &str) -> Option<(u64, u64)> {
+pub fn space(place: &str) -> Option<(u64, u64)> {
     let text = output("df", &["-B1", "--output=size,avail", place]).ok()?;
     let mut numbers = text.lines().last()?.split_whitespace().map(|word| word.parse().ok());
     Some((numbers.next()??, numbers.next()??))

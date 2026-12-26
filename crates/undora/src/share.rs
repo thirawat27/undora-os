@@ -15,6 +15,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
+/// The firewall leaves these open for it.
+pub const PORTS: (u16, u16) = (47800, 47809);
 const TIME: Duration = Duration::from_secs(600);
 /// More phones than this at once is no use of a person.
 const MOST: usize = 8;
@@ -45,7 +47,7 @@ pub fn send(paths: &[&str]) -> Result<String, String> {
         Ok(None) => Ok(String::new()),
         Err(error) => {
             if std::env::var_os("WAYLAND_DISPLAY").is_some() {
-                dialog::tell(title, &Word::Failed.with(&error));
+                dialog::fail(title, &error);
             }
             Err(error)
         }
@@ -71,7 +73,10 @@ fn pack(paths: &[&str]) -> Result<PathBuf, String> {
 fn serve(path: &Path) -> Result<Option<String>, String> {
     File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    let listener = TcpListener::bind("0.0.0.0:0").map_err(|error| error.to_string())?;
+    let mut ports = (PORTS.0..=PORTS.1).map(|port| TcpListener::bind(("0.0.0.0", port)));
+    let free =
+        ports.find(|listener| !matches!(listener, Err(error) if error.kind() == io::ErrorKind::AddrInUse));
+    let listener = free.ok_or("too many files are sent at once")?.map_err(|error| error.to_string())?;
     let port = listener.local_addr().map_err(|error| error.to_string())?.port();
     let secret = secret().map_err(|error| error.to_string())?;
     let address = format!("http://{}:{port}/{secret}", own_address().ok_or(Word::NoNetwork.say())?);

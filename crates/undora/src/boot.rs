@@ -143,7 +143,7 @@ pub fn tell_fallback() -> Result<String, String> {
     }
     match output("pkexec", &["undora", "restore-point", "restore", number]) {
         Ok(_) => dialog::tell(title, Word::KeptIt.say()),
-        Err(error) => dialog::tell(title, &Word::Failed.with(&error)),
+        Err(error) => dialog::fail(title, &error),
     }
     Ok(String::new())
 }

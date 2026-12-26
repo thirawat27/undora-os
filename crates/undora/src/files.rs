@@ -224,7 +224,7 @@ pub fn window(path: &str) -> Result<String, String> {
                 let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
                 dialog::notify(title, &Word::BroughtBack.with(&name));
             }
-            Err(error) => dialog::tell(title, &Word::Failed.with(&error)),
+            Err(error) => dialog::fail(title, &error),
         }
     }
     Ok(String::new())

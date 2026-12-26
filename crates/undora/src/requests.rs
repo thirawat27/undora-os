@@ -3,6 +3,8 @@
 //! There is no free command: every request is one of these actions, and its words are checked
 //! before anything runs.
 
+use crate::diary::BY_AI;
+use crate::words::Word;
 use crate::{restore, run::output};
 use serde_json::Value;
 
@@ -44,11 +46,11 @@ impl Action {
     /// What a person reads before the decision.
     pub fn title(&self) -> String {
         match self {
-            Action::Install(packages) => format!("install {}", packages.join(" ")),
-            Action::Remove(packages) => format!("remove {}", packages.join(" ")),
-            Action::CreateRestorePoint(reason) => format!("make a restore point: {reason}"),
-            Action::Restore(number) => format!("go back to restore point {number}"),
-            Action::SetTimezone(zone) => format!("set the time zone to {zone}"),
+            Action::Install(packages) => Word::DoInstall.english(&packages.join(" ")),
+            Action::Remove(packages) => Word::DoRemove.english(&packages.join(" ")),
+            Action::CreateRestorePoint(reason) => Word::DoKeep.english(reason),
+            Action::Restore(number) => Word::DoRestore.english(&number.to_string()),
+            Action::SetTimezone(zone) => Word::DoZone.english(zone),
         }
     }
 
@@ -57,22 +59,16 @@ impl Action {
         match self {
             Action::Install(packages) => simulate("install", packages),
             Action::Remove(packages) => simulate("remove", packages),
-            Action::CreateRestorePoint(_) => Ok("The present system is kept. Nothing changes.".to_string()),
+            Action::CreateRestorePoint(_) => Ok(Word::WillKeep.english("")),
             Action::Restore(number) => {
                 let point = restore::list()?.into_iter().find(|point| point.number == *number);
                 let point = point.ok_or_else(|| format!("there is no restore point {number}"))?;
-                Ok(format!(
-                    "The system becomes what it was at {} ({}). Files in /home stay as they are.",
-                    point.created, point.reason
-                ))
+                Ok(Word::WillRestore.english(&format!("{} ({})", point.created, point.reason)))
             }
             Action::SetTimezone(zone) => {
                 let zones = output("timedatectl", &["list-timezones"])?;
                 if zones.lines().any(|line| line == zone) {
-                    Ok(format!(
-                        "The time zone is now {}.",
-                        output("timedatectl", &["show", "-P", "Timezone"])?
-                    ))
+                    Ok(Word::NowZone.english(&output("timedatectl", &["show", "-P", "Timezone"])?))
                 } else {
                     Err(format!("there is no time zone {zone}"))
                 }
@@ -83,8 +79,8 @@ impl Action {
     pub fn perform(&self) -> Result<String, String> {
         match self {
             // The hook of apt makes a restore point before these two.
-            Action::Install(packages) => apt("install", packages, &["-y"]),
-            Action::Remove(packages) => apt("remove", packages, &["-y"]),
+            Action::Install(packages) => apt("install", packages, &["-y", "-o", BY_AI]),
+            Action::Remove(packages) => apt("remove", packages, &["-y", "-o", BY_AI]),
             Action::CreateRestorePoint(reason) => {
                 restore::create(reason, false).map(|point| format!("restore point {}", point.number))
             }
@@ -107,14 +103,14 @@ fn simulate(verb: &str, packages: &[String]) -> Result<String, String> {
         text.lines().filter_map(|line| line.strip_prefix(start)?.split(' ').next()).collect()
     };
     let (new, gone) = (list("Inst "), list("Remv "));
-    let line = |label: &str, names: Vec<&str>| {
+    let line = |word: Word, names: Vec<&str>| {
         if names.is_empty() {
             String::new()
         } else {
-            format!("{label} ({}): {}\n", names.len(), names.join(" "))
+            word.english(&format!("({}): {}", names.len(), names.join(" "))) + "\n"
         }
     };
-    let summary = line("Installs or upgrades", new) + &line("Removes", gone);
+    let summary = line(Word::WillInstall, new) + &line(Word::WillRemove, gone);
     if summary.is_empty() {
         Err("nothing would change".to_string())
     } else {
@@ -139,15 +135,22 @@ fn packages(value: &Value) -> Result<Vec<String>, String> {
         .iter()
         .map(|name| {
             let name = name.as_str().unwrap_or_default();
-            // The rules of Debian. A name at apt can also carry an operator at its end ("vim-" removes
-            // vim, "vim+" installs it); a request must not say something else than it seems to.
-            let valid = name.len() >= 2
-                && name.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
-                && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "+-.".contains(c))
-                && !name.ends_with('-');
-            if valid { Ok(name.to_string()) } else { Err(format!("{:?} is not a package", plain(name, 40))) }
+            if is_package(name) {
+                Ok(name.to_string())
+            } else {
+                Err(format!("{:?} is not a package", plain(name, 40)))
+            }
         })
         .collect()
+}
+
+/// The rules of Debian. A name at apt can also carry an operator at its end ("vim-" removes vim,
+/// "vim+" installs it); a request must not say something else than it seems to.
+pub fn is_package(name: &str) -> bool {
+    name.len() >= 2
+        && name.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
+        && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "+-.".contains(c))
+        && !name.ends_with('-')
 }
 
 /// A text for one line of a terminal: without control characters, and not longer than `limit`.

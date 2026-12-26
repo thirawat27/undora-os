@@ -1,0 +1,221 @@
+//! What has changed on this computer, when, and by whom, and the way back to before it.
+
+use crate::restore::{self, Info};
+use crate::run::output;
+use crate::words::Word;
+use crate::{dialog, files};
+use std::fs;
+
+/// apt writes this down by itself.
+const HISTORY: &str = "/var/log/apt/history.log";
+/// The service for an AI gives this to apt, which writes it down with the command.
+pub const BY_AI: &str = "Undora::By=AI";
+/// A list that nobody would read to its end.
+const MOST: usize = 200;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Kind {
+    Installed,
+    Removed,
+    Updated,
+    WentBack,
+}
+
+#[derive(Debug, PartialEq)]
+struct Event {
+    /// As `2026-12-26 13:37`.
+    time: String,
+    kind: Kind,
+    what: String,
+    /// The name of a person, `AI`, or nothing if the system did it by itself.
+    who: String,
+    /// The restore point from right before it.
+    before: Option<u32>,
+}
+
+/// All that is known, the newest first.
+fn events() -> Result<Vec<Event>, String> {
+    // apt starts a new file each month.
+    let old = output("zcat", &["-f", &format!("{HISTORY}.1.gz")]).unwrap_or_default();
+    let new = fs::read_to_string(HISTORY).unwrap_or_default();
+    let points = restore::list()?;
+    let mut events = read_history(&format!("{old}\n\n{new}"), &points);
+    events.extend(points.iter().filter_map(|point| {
+        let what = point.reason.strip_prefix("before going back to: ")?;
+        Some(Event {
+            time: point.created.clone(),
+            kind: Kind::WentBack,
+            what: what.to_string(),
+            who: String::new(),
+            before: Some(point.number),
+        })
+    }));
+    events.sort_by(|a, b| b.time.cmp(&a.time));
+    events.truncate(MOST);
+    Ok(events)
+}
+
+fn read_history(text: &str, points: &[Info]) -> Vec<Event> {
+    let mut events = Vec::new();
+    for block in text.split("\n\n") {
+        let field = |name: &str| block.lines().find_map(|line| line.strip_prefix(name)?.strip_prefix(": "));
+        let Some(start) = field("Start-Date") else { continue };
+        let Some(time) = start.split_whitespace().collect::<Vec<_>>().join(" ").get(..16).map(str::to_string)
+        else {
+            continue;
+        };
+        let who = if field("Commandline").is_some_and(|line| line.contains(BY_AI)) {
+            "AI".to_string()
+        } else {
+            field("Requested-By").and_then(|by| by.split(' ').next()).unwrap_or_default().to_string()
+        };
+        // Names with (version), or (version, automatic) for what another package needs.
+        let names = |name: &str| -> Vec<(String, bool)> {
+            let list = field(name).unwrap_or_default().split("), ").filter(|item| !item.is_empty());
+            list.map(|item| {
+                let name = item.split([':', ' ']).next().unwrap_or_default();
+                (name.to_string(), item.contains(", automatic"))
+            })
+            .collect()
+        };
+        let before = before(&time, points);
+        for (kind, fields) in [
+            (Kind::Installed, &["Install", "Reinstall"][..]),
+            (Kind::Updated, &["Upgrade", "Downgrade"]),
+            (Kind::Removed, &["Remove", "Purge"]),
+        ] {
+            let all: Vec<(String, bool)> = fields.iter().flat_map(|field| names(field)).collect();
+            if !all.is_empty() {
+                let (time, who) = (time.clone(), who.clone());
+                events.push(Event { time, kind, what: summary(&all), who, before });
+            }
+        }
+    }
+    events
+}
+
+/// The names that were asked for, and how many came with them.
+fn summary(all: &[(String, bool)]) -> String {
+    let asked = all.iter().filter(|(_, automatic)| !automatic);
+    let mut names: Vec<&str> = asked.map(|(name, _)| name.as_str()).collect();
+    if names.is_empty() {
+        names = all.iter().map(|(name, _)| name.as_str()).collect();
+    }
+    names.truncate(4);
+    let more = all.len() - names.len();
+    names.join(", ") + &if more > 0 { format!(" +{more}") } else { String::new() }
+}
+
+/// The restore point that the hook of apt made just before: at most a few minutes earlier.
+fn before(time: &str, points: &[Info]) -> Option<u32> {
+    let minutes = |time: &str| -> Option<i64> {
+        let mut parts = time.split(['-', ' ', ':']).map(|part| part.parse::<i64>().ok());
+        let mut next = || parts.next().flatten();
+        let (year, month, day) = (next()?, next()?, next()?);
+        Some((((year * 12 + month) * 31 + day) * 24 + next()?) * 60 + next()?)
+    };
+    let then = minutes(time)?;
+    let near = |point: &&Info| {
+        point.automatic && minutes(&point.created).is_some_and(|made| (0..=5).contains(&(then - made)))
+    };
+    points.iter().rfind(near).map(|point| point.number)
+}
+
+/// For a terminal.
+pub fn list() -> Result<String, String> {
+    let lines = events()?.into_iter().map(|event| {
+        let kind = match event.kind {
+            Kind::Installed => "installed",
+            Kind::Removed => "removed",
+            Kind::Updated => "updated",
+            Kind::WentBack => "went back to",
+        };
+        let who = if event.who.is_empty() { String::new() } else { format!("  by {}", event.who) };
+        let back = event.before.map_or(String::new(), |number| format!("  [restore point {number}]"));
+        format!("{}  {kind} {}{who}{back}", event.time, event.what)
+    });
+    let lines: Vec<String> = lines.collect();
+    Ok(if lines.is_empty() { "nothing has changed yet".to_string() } else { lines.join("\n") })
+}
+
+pub fn window() -> Result<String, String> {
+    let title = Word::Diary.say();
+    let events = events()?;
+    if events.is_empty() {
+        dialog::tell(title, Word::DiaryNothing.say());
+        return Ok(String::new());
+    }
+    let rows: Vec<Vec<String>> = events
+        .iter()
+        .enumerate()
+        .map(|(index, event)| {
+            let word = match event.kind {
+                Kind::Installed => Word::DiaryInstalled,
+                Kind::Removed => Word::DiaryRemoved,
+                Kind::Updated => Word::DiaryUpdated,
+                Kind::WentBack => Word::DiaryWentBack,
+            };
+            let who = if event.who.is_empty() { "Undora OS" } else { &event.who };
+            vec![index.to_string(), files::local_time(&event.time), word.with(&event.what), who.to_string()]
+        })
+        .collect();
+    loop {
+        let heads = [Word::Time, Word::What, Word::Who].map(Word::say);
+        let Some(chosen) = dialog::choose(title, "", Word::GoBefore.say(), &heads, &rows) else {
+            return Ok(String::new());
+        };
+        let Some(event) = chosen.parse().ok().and_then(|index: usize| events.get(index)) else {
+            return Ok(String::new());
+        };
+        let Some(number) = event.before else {
+            dialog::tell(title, Word::NoPoint.say());
+            continue;
+        };
+        let text = Word::GoBeforeAsk.with(&files::local_time(&event.time));
+        if dialog::ask(title, &text, Word::GoBefore.say(), Word::NotNow.say()) {
+            output("pkexec", &["undora", "restore-point", "restore", &number.to_string()])?;
+            dialog::tell(title, Word::RestartNow.say());
+            return Ok(String::new());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn point(number: u32, created: &str) -> Info {
+        let text = format!("created={created}\nreason=apt\nkernel=6\nautomatic=true\ncopy=a\n");
+        Info::from_text(number, &text).unwrap()
+    }
+
+    #[test]
+    fn the_history_of_apt_is_read() {
+        let text = "\nStart-Date: 2026-12-26  13:02:11\nCommandline: apt install gimp\nRequested-By: anna (1000)\n\
+            Install: gimp:amd64 (3.0), libgegl:amd64 (1.2, automatic), libbabl:amd64 (1, automatic)\n\
+            End-Date: 2026-12-26  13:02:40\n\n\
+            Start-Date: 2026-12-26  14:00:00\nCommandline: apt-get -q -o Undora::By=AI -y remove -- vim\n\
+            Upgrade: a:amd64 (1, 2), b:amd64 (1, 2)\nRemove: vim:amd64 (9)\n\nStart-Date: broken\n";
+        let points =
+            [point(3, "2026-12-26 12:00"), point(4, "2026-12-26 13:01"), point(5, "2026-12-26 13:30")];
+        let events = read_history(text, &points);
+        let seen: Vec<_> =
+            events.iter().map(|event| (event.kind, &*event.what, &*event.who, event.before)).collect();
+        assert_eq!(
+            seen,
+            [
+                (Kind::Installed, "gimp +2", "anna", Some(4)),
+                (Kind::Updated, "a, b", "AI", None),
+                (Kind::Removed, "vim", "AI", None),
+            ]
+        );
+        assert_eq!(events[0].time, "2026-12-26 13:02");
+    }
+
+    #[test]
+    fn a_point_over_midnight_is_near() {
+        assert_eq!(before("2026-12-26 00:01", &[point(1, "2026-12-25 23:59")]), Some(1));
+        assert_eq!(before("2026-12-26 00:01", &[point(1, "2026-12-26 00:02")]), None);
+        assert_eq!(before("broken", &[point(1, "2026-12-26 00:02")]), None);
+    }
+}

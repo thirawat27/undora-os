@@ -1,9 +1,10 @@
 //! The small tools of the desktop: each one joins programs of Debian to one step for a person.
 
 use crate::run::{self, copy, filter, output, start};
-use crate::words::Word;
+use crate::words::{Word, of_request};
 use crate::{daemon, dialog, doctor, files, layout, reader, share, state};
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::time::Duration;
 
 /// Types the selected text again, as it was meant. `layouts` are the letters of each keyboard
@@ -135,6 +136,12 @@ pub fn picture(everything: bool) -> Result<String, String> {
         Some(None) => return Ok(String::new()),
         Some(Some(area)) => words.extend(["-g", area]),
         None => {}
+    }
+    // A screen whose picture is held gives none before it goes on.
+    let held = std::env::var_os("XDG_RUNTIME_DIR").map(|folder| Path::new(&folder).join("undora-messages"));
+    let held = held.and_then(|file| std::fs::read_to_string(file).ok()).unwrap_or_default();
+    if let (true, Some((screen, "frozen"))) = (everything, held.trim_end().split_once('\t')) {
+        words.extend(["-o", screen]);
     }
     words.push("-");
     let contents = filter("grim", &words, b"")?;
@@ -269,7 +276,7 @@ fn add_with_window(name: &str) -> Result<(), String> {
             Ok(())
         }
         Err(error) => {
-            dialog::tell(title, &Word::Failed.with(&error));
+            dialog::fail(title, &error);
             Err(error)
         }
     }
@@ -366,6 +373,40 @@ pub fn flathub(on: bool) -> Result<String, String> {
     Ok(String::new())
 }
 
+/// The parts of Debian whose programs are not free, or need one that is not.
+const NON_FREE: &str = "/etc/apt/sources.list.d/undora-non-free.sources";
+const NON_FREE_SOURCES: &str = "\
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: contrib non-free
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.debian.org/debian-security
+Suites: trixie-security
+Components: contrib non-free
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+";
+
+pub fn non_free(on: bool) -> Result<String, String> {
+    let file = Path::new(NON_FREE);
+    if !on {
+        // What was installed stays, but gets no updates.
+        return match std::fs::remove_file(file) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(format!("{NON_FREE}: {error}")),
+            _ => Ok(String::new()),
+        };
+    }
+    std::fs::write(file, NON_FREE_SOURCES).map_err(|error| format!("{NON_FREE}: {error}"))?;
+    // Without the network apt only warns, and the lists would be missing without a word.
+    if let Err(error) = output("apt-get", &["update", "--error-on=any"]) {
+        let _ = std::fs::remove_file(file);
+        return Err(error);
+    }
+    Ok(String::new())
+}
+
 /// Moves the programs and settings of a person to another computer, or takes them over.
 fn move_computer() -> Result<(), String> {
     let title = Word::MoveComputer.say();
@@ -379,17 +420,25 @@ fn move_computer() -> Result<(), String> {
         dialog::tell(title, &Word::Wrote.with(&folder.to_string_lossy()));
         return Ok(());
     }
-    // The person may choose the folder itself, or the one in which it was put.
-    let inside = Path::new(&folder).join("undora");
-    let folder = if inside.join("undora.toml").exists() { inside } else { PathBuf::from(folder) };
-    let Some(changes) = state::changes_as_text(&folder)? else {
+    take_over(&inside(&folder))
+}
+
+/// The person may choose the folder itself, or the one in which it was put.
+fn inside(folder: &str) -> PathBuf {
+    let inside = Path::new(folder).join("undora");
+    if inside.join("undora.toml").exists() { inside } else { PathBuf::from(folder) }
+}
+
+fn take_over(folder: &Path) -> Result<(), String> {
+    let title = Word::MoveComputer.say();
+    let Some(changes) = state::changes_as_text(folder)? else {
         dialog::tell(title, Word::Same.say());
         return Ok(());
     };
     let text = format!("{}\n\n{changes}", Word::WillChange.say());
     if dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
         let mut window = dialog::wait(title, &changes);
-        let result = state::apply(&folder, true);
+        let result = state::apply(folder, true);
         if let Some(window) = &mut window {
             let _ = window.kill();
             let _ = window.wait();
@@ -398,6 +447,32 @@ fn move_computer() -> Result<(), String> {
         dialog::tell(title, Word::Same.say());
     }
     Ok(())
+}
+
+/// Before the installation: prints the folder of an earlier computer, if the person has one.
+pub fn choose_state() -> Result<String, String> {
+    let title = Word::MoveComputer.say();
+    while dialog::ask(title, Word::StartFrom.say(), Word::TakeOver.say(), Word::NotNow.say()) {
+        let Some(folder) = dialog::folder(title) else { continue };
+        let folder = inside(&folder);
+        match state::changes_as_text(&folder) {
+            Ok(_) => return Ok(folder.to_string_lossy().into_owned()),
+            Err(error) => dialog::fail(title, &error),
+        }
+    }
+    Ok(String::new())
+}
+
+/// After it: the installer has put that folder into the home of the person. The question comes
+/// back with the next session until it was answered, for example when there was no network.
+pub fn first_session() -> Result<String, String> {
+    let home = PathBuf::from(std::env::var_os("HOME").ok_or("HOME is not set")?);
+    let marker = home.join(".config/undora/take-over");
+    if marker.exists() {
+        take_over(&home.join("undora"))?;
+        std::fs::remove_file(&marker).map_err(|error| format!("{}: {error}", marker.display()))?;
+    }
+    Ok(String::new())
 }
 
 /// The settings that people change most often, as far as they are there.
@@ -418,20 +493,72 @@ fn usual_dotfiles() -> Vec<String> {
     files.map(|file| file.to_string_lossy().into_owned()).collect()
 }
 
+/// Changes the password of the person. The system itself asks whether they may do that.
+pub fn change_password() -> Result<String, String> {
+    use std::io::Write;
+    let (title, name) = (Word::ChangePassword.say(), output("id", &["-un"])?);
+    loop {
+        let Some(password) = dialog::password(title, Word::NewPassword.say(), true) else {
+            return Ok(String::new());
+        };
+        let Some(password) = password else {
+            dialog::tell(title, Word::NotTheSame.say());
+            continue;
+        };
+        if password.is_empty() {
+            continue;
+        }
+        // The password goes through a pipe: everybody can read the words of a command.
+        let mut command = Command::new("pkexec");
+        let child = command.arg("/usr/sbin/chpasswd").stdin(Stdio::piped()).stderr(Stdio::piped()).spawn();
+        let mut child = child.map_err(|error| error.to_string())?;
+        let line = format!("{name}:{password}\n");
+        let written = child.stdin.take().map(|mut pipe| pipe.write_all(line.as_bytes()));
+        let result = child.wait_with_output().map_err(|error| error.to_string())?;
+        return match result.status.code() {
+            Some(0) if matches!(written, Some(Ok(()))) => {
+                dialog::notify(title, Word::PasswordChanged.say());
+                Ok(String::new())
+            }
+            // Nobody said who they are.
+            Some(126 | 127) => Ok(String::new()),
+            _ => Err(String::from_utf8_lossy(&result.stderr).trim().to_string()),
+        };
+    }
+}
+
+/// At the beginning of the session of a guest.
+pub fn guest_hello() -> Result<String, String> {
+    if output("id", &["-un"])? == crate::guest::NAME {
+        dialog::tell(Word::Guest.say(), Word::GuestHello.say());
+    }
+    Ok(String::new())
+}
+
 /// One place for the tools that have no button of their own.
 pub fn center() -> Result<String, String> {
     let title = Word::Center.say();
     loop {
         let state = |on: bool| if on { Word::On } else { Word::Off }.say().to_string();
-        let row = |key: &str, word: Word, state: String| vec![key.to_string(), word.say().to_string(), state];
-        let (copies, flathub) = (files::is_on(), has_flathub());
+        let row = |icon: &str, key: &str, word: Word, state: String| {
+            [icon.to_string(), key.to_string(), word.say().to_string(), state]
+        };
+        let (copies, flathub, apart) = (files::is_on(), has_flathub(), Path::new(NON_FREE).exists());
+        let guest = crate::guest::is_on();
         let rows = [
-            row("health", Word::Health, String::new()),
-            row("move", Word::MoveComputer, String::new()),
-            row("copies", Word::FileCopies, state(copies)),
-            row("flathub", Word::Flathub, state(flathub)),
+            row("monitor", "health", Word::Health, String::new()),
+            row("security", "security", Word::Security, String::new()),
+            row("try", "try", Word::TryOut, String::new()),
+            row("diary", "diary", Word::Diary, String::new()),
+            row("move", "move", Word::MoveComputer, String::new()),
+            row("backup", "backup", Word::Backup, state(crate::backup::is_on())),
+            row("from-windows", "windows", Word::FromWindows, String::new()),
+            row("recent", "copies", Word::FileCopies, state(copies)),
+            row("guest", "guest", Word::Guest, state(guest)),
+            row("store", "flathub", Word::Flathub, state(flathub)),
+            row("program", "non-free", Word::NonFree, state(apart)),
         ];
-        let Some(chosen) = dialog::choose(title, "", Word::Show.say(), &["", ""], &rows) else {
+        let Some(chosen) = dialog::menu(title, Word::Show.say(), &rows) else {
             return Ok(String::new());
         };
         let result = match chosen.as_str() {
@@ -439,12 +566,41 @@ pub fn center() -> Result<String, String> {
                 doctor::window();
                 Ok(())
             }
+            "security" => {
+                crate::security::window();
+                Ok(())
+            }
+            "try" => crate::trial::window("").map(|_| ()),
+            "diary" => crate::diary::window().map(|_| ()),
             "move" => move_computer(),
+            "backup" => crate::backup::window(),
+            "windows" => crate::windows::window().map(|_| ()),
+            "guest" => {
+                let button = if guest { Word::TurnOff } else { Word::TurnOn }.say();
+                if dialog::ask(title, Word::GuestAsk.say(), button, Word::Close.say()) {
+                    output("pkexec", &["undora", "guest", if guest { "off" } else { "on" }]).map(|_| ())
+                } else {
+                    Ok(())
+                }
+            }
             "copies" => {
                 let button = if copies { Word::TurnOff } else { Word::TurnOn }.say();
                 if dialog::ask(title, Word::FileCopies.say(), button, Word::Close.say()) {
                     let way = if copies { "off" } else { "on" };
                     output("pkexec", &["undora", "files", way]).map(|_| ())
+                } else {
+                    Ok(())
+                }
+            }
+            "non-free" => {
+                let (text, button) = if apart {
+                    (Word::NonFree.say(), Word::TurnOff.say())
+                } else {
+                    (Word::NonFreeAsk.say(), Word::TurnOn.say())
+                };
+                if dialog::ask(title, text, button, Word::Close.say()) {
+                    let way = if apart { "off" } else { "on" };
+                    output("pkexec", &["undora", "non-free", way]).map(|_| ())
                 } else {
                     Ok(())
                 }
@@ -464,7 +620,7 @@ pub fn center() -> Result<String, String> {
             }
         };
         if let Err(error) = result {
-            dialog::tell(title, &Word::Failed.with(&error));
+            dialog::fail(title, &error);
         }
     }
 }
@@ -484,19 +640,25 @@ pub fn ai_window() -> Result<String, String> {
         };
         asked.push(number);
         let part = |name: &str| request[name].as_str().unwrap_or_default();
-        let mut text = vec![Word::AiAsks.with(part("action"))];
-        for (word, name) in [(Word::AiReason, "why"), (Word::AiEffect, "effect")] {
-            if !part(name).is_empty() {
-                text.push(word.with(part(name)));
+        // The reason is what the AI wrote; the rest comes from the service.
+        let (action, effect) = (of_request(part("action")), of_request(part("effect")));
+        let asks = Word::AiAsks.with(&action);
+        // The first line is the heading of the window.
+        let (heading, first) = asks.split_once("\n\n").unwrap_or(("Undora OS", &asks));
+        let heading = heading.trim_end_matches([':', '：', ' ', '\u{a0}']);
+        let mut text = vec![first.to_string()];
+        for (word, value) in [(Word::AiReason, part("why")), (Word::AiEffect, &effect)] {
+            if !value.is_empty() {
+                text.push(word.with(value));
             }
         }
         let _ = start("undora", &["sound", "dialog-question"]);
-        if !dialog::ask("Undora OS", &text.join("\n\n"), Word::Allow.say(), Word::NotNow.say()) {
+        if !dialog::ask(heading, &text.join("\n\n"), Word::Allow.say(), Word::NotNow.say()) {
             continue;
         }
         match output("pkexec", &["undora", "ai", "approve", &number.to_string()]) {
-            Ok(_) => dialog::notify("Undora OS", &Word::AiDone.with(part("action"))),
-            Err(error) => dialog::tell("Undora OS", &Word::Failed.with(&error)),
+            Ok(_) => dialog::notify("Undora OS", &Word::AiDone.with(&action)),
+            Err(error) => dialog::fail("Undora OS", &error),
         }
     }
 }

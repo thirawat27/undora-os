@@ -40,7 +40,7 @@ impl Info {
         )
     }
 
-    fn from_text(number: u32, text: &str) -> Option<Info> {
+    pub fn from_text(number: u32, text: &str) -> Option<Info> {
         let field = |name: &str| {
             text.lines().find_map(|line| line.strip_prefix(name)?.strip_prefix('=')).map(str::to_string)
         };

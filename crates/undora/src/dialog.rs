@@ -4,38 +4,67 @@ use crate::run;
 use crate::words::Word;
 use std::process::{Child, Command, Stdio};
 
-const ICON: &str = "--icon=undora-tools";
+/// The pictures of the windows, by what is in the title or in the text.
+const PICTURES: [(&str, &[Word]); 14] = [
+    ("monitor", &[Word::Health]),
+    ("security", &[Word::Security]),
+    ("try", &[Word::TryOut]),
+    ("diary", &[Word::Diary]),
+    ("move", &[Word::MoveComputer]),
+    ("backup", &[Word::Backup, Word::FilesBack]),
+    ("from-windows", &[Word::FromWindows]),
+    ("recent", &[Word::FileCopies, Word::Versions]),
+    ("guest", &[Word::Guest, Word::GuestAsk]),
+    ("store", &[Word::Flathub, Word::FlathubAsk]),
+    ("program", &[Word::NonFree, Word::NonFreeAsk]),
+    ("phone", &[Word::Send]),
+    ("password", &[Word::WrongPassword, Word::NotTheSame]),
+    ("update", &[Word::KeptIt]),
+];
+/// The layout of Zenity with the picture above the text, which the package `undora` makes.
+const LAYOUT: (&str, &str) = ("G_RESOURCE_OVERLAYS", "/org/gnome/Zenity=/usr/share/undora/zenity");
 
 /// Asks for a decision; everything but the button counts as no.
 pub fn ask(title: &str, text: &str, yes: &str, no: &str) -> bool {
     let labels = [format!("--ok-label={yes}"), format!("--cancel-label={no}")];
-    zenity(
-        title,
-        &[
-            "--question",
-            ICON,
-            "--no-markup",
-            "--width=440",
-            &format!("--text={text}"),
-            &labels[0],
-            &labels[1],
-        ],
-    )
-    .is_some()
+    let picture = picture(title, text);
+    let text = [format!("--text={text}"), room(text)];
+    zenity(title, &["--question", &picture, "--no-markup", &text[0], &text[1], &labels[0], &labels[1]])
+        .is_some()
 }
 
 pub fn tell(title: &str, text: &str) {
     let label = format!("--ok-label={}", Word::Close.say());
-    zenity(title, &["--info", ICON, "--no-markup", "--width=440", &format!("--text={text}"), &label]);
+    let picture = picture(title, text);
+    zenity(title, &["--info", &picture, "--no-markup", &format!("--text={text}"), &room(text), &label]);
+}
+
+pub fn fail(title: &str, error: &str) {
+    let (text, label) = (Word::Failed.with(error), format!("--ok-label={}", Word::Close.say()));
+    let picture = "--icon=undora-error";
+    zenity(title, &["--info", picture, "--no-markup", &format!("--text={text}"), &room(&text), &label]);
+}
+
+/// The text says more than the title, so it comes first.
+fn picture(title: &str, text: &str) -> String {
+    let of = |wanted: &str| PICTURES.iter().find(|(_, words)| words.iter().any(|word| word.say() == wanted));
+    format!("--icon=undora-{}", of(text).or_else(|| of(title)).map_or("tools", |(name, _)| name))
+}
+
+/// A window is as wide as a short text; a long one gets the width at which it is easy to read.
+fn room(text: &str) -> String {
+    let long = text.lines().any(|line| width(line) > 26);
+    format!("--width={}", if long { 330 } else { 200 })
 }
 
 /// Shows a table. The first column is hidden and names the row that was chosen.
 pub fn choose(title: &str, text: &str, yes: &str, columns: &[&str], rows: &[Vec<String>]) -> Option<String> {
-    let mut words: Vec<String> =
-        ["--list", "--hide-column=1", "--print-column=1", "--width=620", "--height=440"]
-            .map(str::to_string)
-            .to_vec();
-    words.extend([format!("--text={text}"), format!("--ok-label={yes}")]);
+    let mut words = ["--list", "--hide-column=1", "--print-column=1"].map(str::to_string).to_vec();
+    words.extend(["--width=620", "--height=440"].map(str::to_string));
+    if !text.is_empty() {
+        words.push(format!("--text={text}"));
+    }
+    words.push(format!("--ok-label={yes}"));
     words.push(format!("--cancel-label={}", Word::Close.say()));
     words.push("--column=".to_string());
     if columns.iter().all(|column| column.is_empty()) {
@@ -45,6 +74,29 @@ pub fn choose(title: &str, text: &str, yes: &str, columns: &[&str], rows: &[Vec<
     words.extend(rows.iter().flatten().cloned());
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     zenity(title, &words).filter(|answer| !answer.is_empty())
+}
+
+/// Shows what can be opened: each row has the name of its icon, the word for the answer, what the
+/// person reads, and its state.
+pub fn menu(title: &str, yes: &str, rows: &[[String; 4]]) -> Option<String> {
+    let mut words = ["--list", "--imagelist", "--hide-header", "--hide-column=2", "--print-column=2"]
+        .map(str::to_string)
+        .to_vec();
+    words.extend(["--width=620", "--height=680"].map(str::to_string));
+    words.push(format!("--ok-label={yes}"));
+    words.push(format!("--cancel-label={}", Word::Close.say()));
+    words.extend(rows[0].iter().map(|_| "--column=".to_string()));
+    for [icon, rest @ ..] in rows {
+        words.push(format!("/usr/share/undora/icons/{icon}.svg"));
+        words.extend(rest.iter().cloned());
+    }
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    zenity(title, &words).filter(|answer| !answer.is_empty())
+}
+
+/// Asks for a line of text.
+pub fn entry(title: &str, text: &str) -> Option<String> {
+    zenity(title, &["--entry", &format!("--text={}", fold(text)), "--width=440"])
 }
 
 pub fn folder(title: &str) -> Option<String> {
@@ -64,10 +116,103 @@ pub fn wait(title: &str, text: &str) -> Option<Child> {
         .ok()
 }
 
+/// Closes the window of `wait`.
+pub fn done(window: &mut Option<Child>) {
+    if let Some(window) = window {
+        let _ = window.kill();
+        let _ = window.wait();
+    }
+}
+
+/// Like `choose`, but several rows can be ticked, and all are at first.
+pub fn check(title: &str, text: &str, yes: &str, rows: &[Vec<String>]) -> Option<Vec<String>> {
+    let mut words: Vec<String> =
+        ["--list", "--checklist", "--hide-header", "--hide-column=2", "--print-column=2", "--separator=\n"]
+            .map(str::to_string)
+            .to_vec();
+    words.extend(["--width=620", "--height=440", "--column="].map(str::to_string));
+    words.extend([format!("--text={text}"), format!("--ok-label={yes}")]);
+    words.push(format!("--cancel-label={}", Word::NotNow.say()));
+    words.extend(rows[0].iter().map(|_| "--column=".to_string()));
+    for row in rows {
+        words.push("TRUE".to_string());
+        words.extend(row.iter().cloned());
+    }
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let answer = zenity(title, &words)?;
+    Some(answer.lines().map(str::to_string).collect())
+}
+
+/// Asks for a password; `Some(None)` means that the second one was another than the first.
+pub fn password(title: &str, text: &str, twice: bool) -> Option<Option<String>> {
+    let mut words = vec!["--forms".to_string(), "--width=440".to_string(), "--separator=\n".to_string()];
+    words.extend([format!("--text={}", fold(text)), format!("--add-password={}", Word::Password.say())]);
+    if twice {
+        words.push(format!("--add-password={}", Word::PasswordAgain.say()));
+    }
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let answer = zenity(title, &words)?;
+    let mut answers = answer.split('\n');
+    let first = answers.next().unwrap_or_default().to_string();
+    let same = !twice || answers.next().unwrap_or_default() == first;
+    Some(same.then_some(first))
+}
+
+/// Asks for a new person: two names, the password twice, and what they may do.
+pub fn person(title: &str, entries: &[Word; 2], rights: &[&str; 2]) -> Option<[String; 5]> {
+    let mut words = vec!["--forms".to_string(), "--width=440".to_string(), "--separator=\n".to_string()];
+    words.push("--text=".to_string());
+    words.extend(entries.iter().map(|entry| format!("--add-entry={}", entry.say())));
+    words.extend([Word::Password, Word::PasswordAgain].map(|word| format!("--add-password={}", word.say())));
+    words.push(format!("--add-combo={}", Word::Rights.say()));
+    words.push(format!("--combo-values={}", rights.join("|")));
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let answer = zenity(title, &words)?;
+    let mut answers = answer.split('\n').map(str::to_string);
+    Some(std::array::from_fn(|_| answers.next().unwrap_or_default()))
+}
+
+pub fn picture_file(title: &str) -> Option<String> {
+    let kinds = "--file-filter=PNG, JPEG, WebP | *.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG";
+    zenity(title, &["--file-selection", kinds])
+}
+
+/// About how many letters wide a text is.
+fn width(text: &str) -> usize {
+    let one = |c| match c {
+        // The vowels and tones of Thai above and below a letter.
+        '\u{e31}' | '\u{e34}'..='\u{e3a}' | '\u{e47}'..='\u{e4e}' => 0,
+        // The signs of Chinese, Japanese and Korean are twice as wide.
+        '\u{1100}'.. => 2,
+        _ => 1,
+    };
+    text.chars().map(one).sum()
+}
+
+/// Breaks a text into lines, where the window would become as wide as the text instead.
+fn fold(text: &str) -> String {
+    let mut lines = vec![String::new()];
+    // Chinese and Japanese have no spaces, but they may break after the end of a sentence.
+    for word in text.split_inclusive([' ', '。', '，', '、']) {
+        let line = lines.last_mut().unwrap();
+        if !line.is_empty() && width(line) + width(word.trim_end()) > 64 {
+            lines.push(word.to_string());
+        } else {
+            line.push_str(word);
+        }
+    }
+    lines.iter().map(|line| line.trim_end()).collect::<Vec<_>>().join("\n")
+}
+
 fn zenity(title: &str, words: &[&str]) -> Option<String> {
     let mut all = vec![words[0].to_string(), format!("--title={title}")];
     all.extend(words[1..].iter().map(|word| word.to_string()));
-    let output = Command::new("zenity").args(all).stdin(Stdio::null()).stderr(Stdio::null()).output();
+    let output = Command::new("zenity")
+        .env(LAYOUT.0, LAYOUT.1)
+        .args(all)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output();
     let output = output.map_err(|error| eprintln!("undora: cannot run zenity: {error}")).ok()?;
     output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim_end().to_string())
 }
@@ -77,5 +222,33 @@ pub fn notify(title: &str, text: &str) {
     let words = ["--app-name=Undora OS", "--icon=undora", "--", title, text];
     if let Err(error) = run::output("notify-send", &words) {
         eprintln!("undora: {error}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_have_the_picture_of_their_subject() {
+        assert_eq!(picture(Word::Backup.say(), "text"), "--icon=undora-backup");
+        assert_eq!(picture(Word::Center.say(), Word::GuestAsk.say()), "--icon=undora-guest");
+        assert_eq!(picture("Undora OS", "text"), "--icon=undora-tools");
+    }
+
+    #[test]
+    fn long_texts_get_room() {
+        assert_eq!((width("ที่นี่"), width("abc"), width("字")), (2, 3, 2));
+        assert_eq!(room("It is done"), "--width=200");
+        assert_eq!(room("short\nThe disk is nearly full. Delete files."), "--width=330");
+    }
+
+    #[test]
+    fn long_texts_get_lines() {
+        assert_eq!(fold("short text"), "short text");
+        let folded = fold(&"twelve signs ".repeat(12));
+        assert!(folded.lines().count() == 3 && folded.lines().all(|line| line.len() <= 64), "{folded}");
+        assert_eq!(fold(&format!("{0}。{0}。", "字".repeat(20))).lines().count(), 2);
+        assert_eq!(fold(&"ก".repeat(90)).lines().count(), 1);
     }
 }

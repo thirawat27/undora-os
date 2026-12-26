@@ -1,0 +1,401 @@
+//! Brings files, bookmarks and similar programs over from Windows on the same computer.
+//!
+//! The disk of Windows is only read. Passwords that a browser has kept are left alone.
+
+use crate::files::readable;
+use crate::run::output;
+use crate::words::Word;
+use crate::{dialog, state};
+use serde_json::Value;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+/// The folder in Windows, and its name for `xdg-user-dir`.
+const FOLDERS: [(&str, &str); 6] = [
+    ("Desktop", "DESKTOP"),
+    ("Documents", "DOCUMENTS"),
+    ("Downloads", "DOWNLOAD"),
+    ("Music", "MUSIC"),
+    ("Pictures", "PICTURES"),
+    ("Videos", "VIDEOS"),
+];
+
+const BROWSERS: [(&str, &str); 3] = [
+    ("Chrome", "AppData/Local/Google/Chrome/User Data"),
+    ("Edge", "AppData/Local/Microsoft/Edge/User Data"),
+    ("Brave", "AppData/Local/BraveSoftware/Brave-Browser/User Data"),
+];
+
+/// A part of the name of a program's folder in Windows, and what does the same here.
+const PROGRAMS: [(&str, &str, &[&str]); 12] = [
+    (
+        "microsoft office",
+        "LibreOffice",
+        &["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-gtk3"],
+    ),
+    (
+        "libreoffice",
+        "LibreOffice",
+        &["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-gtk3"],
+    ),
+    ("adobe photoshop", "GIMP", &["gimp"]),
+    ("gimp", "GIMP", &["gimp"]),
+    ("adobe illustrator", "Inkscape", &["inkscape"]),
+    ("inkscape", "Inkscape", &["inkscape"]),
+    ("videolan", "VLC", &["vlc"]),
+    ("obs-studio", "OBS Studio", &["obs-studio"]),
+    ("audacity", "Audacity", &["audacity"]),
+    ("blender foundation", "Blender", &["blender"]),
+    ("mozilla thunderbird", "Thunderbird", &["thunderbird"]),
+    ("telegram desktop", "Telegram", &["telegram-desktop"]),
+];
+
+enum Found {
+    Nothing,
+    Encrypted,
+    Disks(Vec<PathBuf>),
+}
+
+/// The disks with Windows. Reading one that is part of this computer needs the password.
+fn find() -> Result<Found, String> {
+    let text = output("lsblk", &["--json", "--list", "--output", "PATH,FSTYPE,MOUNTPOINTS"])?;
+    let all: Value = serde_json::from_str(&text).map_err(|error| format!("lsblk: {error}"))?;
+    let (mut found, mut encrypted) = (Vec::new(), false);
+    for disk in all["blockdevices"].as_array().into_iter().flatten() {
+        let path = disk["path"].as_str().unwrap_or_default();
+        match disk["fstype"].as_str() {
+            Some("BitLocker") => encrypted = true,
+            Some("ntfs") => {
+                let places = disk["mountpoints"].as_array().into_iter().flatten();
+                let place = match places.filter_map(Value::as_str).next() {
+                    Some(place) => PathBuf::from(place),
+                    None => {
+                        output("udisksctl", &["mount", "--options", "ro", "--block-device", path])?;
+                        PathBuf::from(output("findmnt", &["-no", "TARGET", "--source", path])?)
+                    }
+                };
+                if !people(&place).is_empty() {
+                    found.push(place);
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(match (found.is_empty(), encrypted) {
+        (false, _) => Found::Disks(found),
+        (true, true) => Found::Encrypted,
+        (true, false) => Found::Nothing,
+    })
+}
+
+/// The people of a Windows, by their folders.
+fn people(windows: &Path) -> Vec<String> {
+    const OTHERS: [&str; 5] = ["public", "default", "all users", "default user", "defaultuser0"];
+    let Ok(folder) = fs::read_dir(windows.join("Users")) else { return Vec::new() };
+    let mut names: Vec<String> = folder
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| !OTHERS.contains(&name.to_lowercase().as_str()))
+        .collect();
+    names.sort_unstable();
+    names
+}
+
+/// Where the files of one kind are. OneDrive moves some folders into its own.
+fn sources(person: &Path, name: &str) -> Vec<(PathBuf, bool)> {
+    let places = [(person.join(name), false), (person.join("OneDrive").join(name), true)];
+    let filled = |path: &Path| {
+        fs::read_dir(path)
+            .is_ok_and(|folder| folder.flatten().any(|entry| entry.file_name() != "desktop.ini"))
+    };
+    places.into_iter().filter(|(path, _)| !path.is_symlink() && filled(path)).collect()
+}
+
+fn size(paths: &[(PathBuf, bool)]) -> u64 {
+    let sizes = paths.iter().filter_map(|(path, _)| {
+        // It also counts what it could, when some files cannot be read.
+        let output = std::process::Command::new("du").args(["-sb", "--"]).arg(path).output().ok()?;
+        String::from_utf8_lossy(&output.stdout).split('\t').next()?.parse::<u64>().ok()
+    });
+    sizes.sum()
+}
+
+/// Copies one kind of files and returns how many could not be read. What is there stays.
+fn copy(from: &[(PathBuf, bool)], kind: &str) -> Result<usize, String> {
+    let mut lost = 0;
+    for (source, one_drive) in from {
+        let mut target = PathBuf::from(output("xdg-user-dir", &[kind])?).join(Word::WindowsFolder.say());
+        if *one_drive {
+            target.push("OneDrive");
+        }
+        fs::create_dir_all(&target).map_err(|error| format!("{}: {error}", target.display()))?;
+        let words = ["-rt", "--ignore-existing", "--exclude=desktop.ini", "--exclude=Thumbs.db", "--"];
+        let answer = std::process::Command::new("rsync")
+            .args(words)
+            .arg(source.join(""))
+            .arg(target.join(""))
+            .env("LC_ALL", "C.UTF-8")
+            .output()
+            .map_err(|error| format!("cannot run rsync: {error}"))?;
+        let errors = String::from_utf8_lossy(&answer.stderr).into_owned();
+        lost += unread(&(String::from_utf8_lossy(&answer.stdout).into_owned() + &errors));
+        // 23 and 24: some files could not be read. Anything else ended the copy.
+        if !matches!(answer.status.code(), Some(0 | 23 | 24)) {
+            return Err(errors.trim().lines().last().unwrap_or("rsync failed").to_string());
+        }
+    }
+    Ok(lost)
+}
+
+/// The files that rsync has left out: links of Windows, and files that are only in OneDrive.
+fn unread(text: &str) -> usize {
+    let starts =
+        ["skipping non-regular file", "rsync: [sender] send_files failed", "rsync: [sender] read errors"];
+    text.lines().filter(|line| starts.iter().any(|start| line.starts_with(start))).count()
+}
+
+/// The bookmarks of one browser as a page that every browser can read, or nothing.
+fn bookmarks(text: &str) -> Option<String> {
+    let all: Value = serde_json::from_str(text).ok()?;
+    let mut page = String::from(
+        "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n\
+         <TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n",
+    );
+    let start = page.len();
+    for root in ["bookmark_bar", "other", "synced"] {
+        add(&all["roots"][root], &mut page, 0);
+    }
+    (page.len() > start).then(|| page + "</DL><p>\n")
+}
+
+fn add(entry: &Value, page: &mut String, depth: usize) {
+    let safe = |name: &str| {
+        let text = entry[name].as_str().unwrap_or_default();
+        text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    };
+    if entry["type"] == "url" {
+        // A bookmark can also hold a program, which nobody expects to bring along.
+        let url = safe("url");
+        if ["http://", "https://", "ftp://"].iter().any(|start| url.starts_with(start)) {
+            *page += &format!("<DT><A HREF=\"{url}\">{}</A>\n", safe("name"));
+        }
+        return;
+    }
+    let children = entry["children"].as_array().map_or(&[][..], Vec::as_slice);
+    if children.is_empty() || depth > 50 {
+        return;
+    }
+    *page += &format!("<DT><H3>{}</H3>\n<DL><p>\n", safe("name"));
+    for child in children {
+        add(child, page, depth + 1);
+    }
+    *page += "</DL><p>\n";
+}
+
+/// Every profile of every browser that has bookmarks: a name for the file, and the page.
+fn all_bookmarks(person: &Path) -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    for (browser, folder) in BROWSERS {
+        let Ok(profiles) = fs::read_dir(person.join(folder)) else { continue };
+        let mut profiles: Vec<PathBuf> = profiles.flatten().map(|entry| entry.path()).collect();
+        profiles.sort_unstable();
+        for profile in profiles {
+            let page = fs::read_to_string(profile.join("Bookmarks")).ok().and_then(|text| bookmarks(&text));
+            if let Some(page) = page {
+                let name = profile.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                found.push((format!("{browser} - {name}.html"), page));
+            }
+        }
+    }
+    found
+}
+
+/// Programs like those in Windows that this computer does not have.
+fn programs(windows: &Path, person: &Path) -> Vec<(&'static str, &'static [&'static str])> {
+    let mut names = Vec::new();
+    for place in [
+        windows.join("Program Files"),
+        windows.join("Program Files (x86)"),
+        person.join("AppData/Local/Programs"),
+        person.join("AppData/Roaming"),
+    ] {
+        for entry in fs::read_dir(place).into_iter().flatten().flatten() {
+            names.push(entry.file_name().to_string_lossy().to_lowercase());
+            // Adobe keeps its programs in a folder of its own.
+            if names.last().is_some_and(|name| name == "adobe") {
+                let inside = fs::read_dir(entry.path()).into_iter().flatten().flatten();
+                names.extend(inside.map(|entry| entry.file_name().to_string_lossy().to_lowercase()));
+            }
+        }
+    }
+    let there = |package: &str| {
+        output("dpkg-query", &["-W", "-f", "${db:Status-Abbrev}", package])
+            .is_ok_and(|state| state.starts_with("ii"))
+    };
+    similar(&names).into_iter().filter(|(_, packages)| !there(packages[0])).collect()
+}
+
+fn similar(names: &[String]) -> Vec<(&'static str, &'static [&'static str])> {
+    let mut found: Vec<(&str, &[&str])> = Vec::new();
+    for (part, name, packages) in PROGRAMS {
+        if names.iter().any(|there| there.contains(part)) && !found.iter().any(|(known, _)| *known == name) {
+            found.push((name, packages));
+        }
+    }
+    found
+}
+
+pub fn window() -> Result<String, String> {
+    let title = Word::FromWindows.say();
+    let disks = match find()? {
+        Found::Disks(disks) => disks,
+        Found::Encrypted => {
+            dialog::tell(title, Word::BitLocker.say());
+            return Ok(String::new());
+        }
+        Found::Nothing => {
+            dialog::tell(title, Word::NoWindows.say());
+            return Ok(String::new());
+        }
+    };
+    let all: Vec<(PathBuf, String)> =
+        disks.iter().flat_map(|disk| people(disk).into_iter().map(|name| (disk.clone(), name))).collect();
+    let chosen = if all.len() == 1 {
+        0
+    } else {
+        let rows: Vec<_> =
+            all.iter().enumerate().map(|(index, (_, name))| vec![index.to_string(), name.clone()]).collect();
+        match dialog::choose(title, Word::WhosePerson.say(), Word::Show.say(), &[""], &rows) {
+            Some(index) => index.parse::<usize>().unwrap_or(0),
+            None => return Ok(String::new()),
+        }
+    };
+    let (windows, name) = &all[chosen];
+    let person = windows.join("Users").join(name);
+
+    let mut wait = dialog::wait(title, name);
+    let kinds: Vec<_> = FOLDERS
+        .iter()
+        .map(|(name, kind)| (*name, *kind, sources(&person, name)))
+        .filter(|(_, _, from)| !from.is_empty())
+        .collect();
+    let sizes: Vec<u64> = kinds.iter().map(|(_, _, from)| size(from)).collect();
+    let pages = all_bookmarks(&person);
+    dialog::done(&mut wait);
+    let mut rows: Vec<Vec<String>> = kinds
+        .iter()
+        .zip(&sizes)
+        .map(|((name, kind, _), size)| {
+            // The name that this folder has here, in the language of the person.
+            let here = output("xdg-user-dir", &[kind]).unwrap_or_default();
+            let here = Path::new(&here)
+                .file_name()
+                .map_or(name.to_string(), |here| here.to_string_lossy().into_owned());
+            vec![kind.to_string(), here, readable(*size)]
+        })
+        .collect();
+    if !pages.is_empty() {
+        rows.push(vec!["bookmarks".to_string(), Word::Bookmarks.say().to_string(), pages.len().to_string()]);
+    }
+    if rows.is_empty() {
+        dialog::tell(title, Word::NoWindows.say());
+        return Ok(String::new());
+    }
+    let Some(chosen) = dialog::check(title, Word::WhichFolders.say(), Word::CopyFiles.say(), &rows) else {
+        return Ok(String::new());
+    };
+    let wanted: u64 = kinds
+        .iter()
+        .zip(&sizes)
+        .filter(|((_, kind, _), _)| chosen.iter().any(|one| one == kind))
+        .map(|(_, size)| size)
+        .sum();
+    let home = std::env::var("HOME").map_err(|_| "HOME is not set")?;
+    let free = output("df", &["--output=avail", "-B1", &home])?;
+    let free = free.lines().last().and_then(|line| line.trim().parse::<u64>().ok()).unwrap_or(0);
+    // One gigabyte stays for the system.
+    if wanted + 1_000_000_000 > free {
+        return Err(Word::NoSpace.with(&readable(wanted)));
+    }
+    let mut lost = 0;
+    for (_, kind, from) in kinds.iter().filter(|(_, kind, _)| chosen.iter().any(|one| one == kind)) {
+        let here = output("xdg-user-dir", &[kind])?;
+        let mut wait = dialog::wait(title, &Word::Copying.with(&here));
+        let result = copy(from, kind);
+        dialog::done(&mut wait);
+        lost += result?;
+    }
+    let mut text = vec![Word::CopiedAll.with(Word::WindowsFolder.say())];
+    if chosen.iter().any(|one| one == "bookmarks") {
+        let folder = PathBuf::from(output("xdg-user-dir", &["DOCUMENTS"])?).join(Word::WindowsFolder.say());
+        fs::create_dir_all(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
+        for (name, page) in &pages {
+            let file = folder.join(name);
+            fs::write(&file, page).map_err(|error| format!("{}: {error}", file.display()))?;
+        }
+        text.push(Word::ImportHint.say().to_string());
+    }
+    if lost > 0 {
+        text.push(Word::SomeLeft.with(&lost.to_string()));
+    }
+    dialog::tell(title, &text.join("\n\n"));
+
+    let programs = programs(windows, &person);
+    if programs.is_empty() {
+        return Ok(String::new());
+    }
+    let rows: Vec<_> = programs
+        .iter()
+        .map(|(name, packages)| vec![name.to_string(), name.to_string(), packages[0].to_string()])
+        .collect();
+    let Some(chosen) = dialog::check(title, Word::SimilarPrograms.say(), Word::Install.say(), &rows) else {
+        return Ok(String::new());
+    };
+    let packages: Vec<String> = programs
+        .iter()
+        .filter(|(name, _)| chosen.iter().any(|one| one == name))
+        .flat_map(|(_, packages)| packages.iter().map(|package| package.to_string()))
+        .collect();
+    if !packages.is_empty() {
+        let mut wait = dialog::wait(title, &Word::Installing.with(&chosen.join(", ")));
+        let result = state::install(&packages);
+        dialog::done(&mut wait);
+        result?;
+        dialog::notify(title, &Word::Installed.with(&chosen.join(", ")));
+    }
+    Ok(String::new())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bookmarks_become_a_page() {
+        let text = r#"{"roots":{"bookmark_bar":{"type":"folder","name":"Bar","children":[
+            {"type":"url","name":"ข่าว <b>","url":"https://example.org/?a=1&b=\"2\""},
+            {"type":"url","name":"bad","url":"javascript:alert(1)"},
+            {"type":"folder","name":"Empty","children":[]}]},"other":{"type":"folder","name":"Other","children":[]}}}"#;
+        let page = bookmarks(text).unwrap();
+        assert!(
+            page.contains("<A HREF=\"https://example.org/?a=1&amp;b=&quot;2&quot;\">ข่าว &lt;b&gt;</A>"),
+            "{page}"
+        );
+        assert!(!page.contains("javascript") && !page.contains("Empty") && !page.contains("Other"));
+        assert_eq!(bookmarks("{}"), None);
+        assert_eq!(bookmarks("no JSON"), None);
+    }
+
+    #[test]
+    fn similar_programs_are_named_once() {
+        let names = ["microsoft office 15", "libreoffice", "videolan", "windows nt"].map(str::to_string);
+        assert_eq!(similar(&names).iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["LibreOffice", "VLC"]);
+    }
+
+    #[test]
+    fn files_that_were_left_out_are_counted() {
+        let text = "skipping non-regular file \"a\"\nrsync: [sender] send_files failed to open \"/b\": x\nrsync error: some files\n";
+        assert_eq!(unread(text), 2);
+    }
+}

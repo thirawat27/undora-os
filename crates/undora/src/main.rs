@@ -2,20 +2,28 @@
 #![cfg(target_os = "linux")]
 
 mod ai;
+mod backup;
 mod boot;
 mod daemon;
 mod dialog;
+mod diary;
 mod doctor;
 mod files;
+mod firewall;
+mod guest;
 mod layout;
+mod people;
 mod prompt;
 mod reader;
 mod requests;
 mod restore;
 mod run;
+mod security;
 mod share;
 mod state;
 mod tools;
+mod trial;
+mod windows;
 mod words;
 
 use serde_json::json;
@@ -40,13 +48,31 @@ Usage: undora <command>
   files list                      the earlier versions of /home
   files restore <file> <time>     puts a version beside the present file
   files on | off                  keeps a version every hour, or no new ones
+  backup use <folder>             backs up your files to that disk; asks for a password
+  backup now | list | off
+  backup restore <id> [name]      brings a backup, or a part of it, into a new folder
+  from-windows                    copies files from a Windows on this computer
+  password                        changes your own password
+  guest on | off                  lets anyone in without a password; nothing they save stays
+  try <package>                   runs a program in a copy of the system, before you install it
+  diary                           what has changed, when, by whom, and the way back
   doctor                          says what is wrong with this computer, and what helps
+  security                        what protects this computer, and what does not
+  people                          lists who uses this computer; --window adds and removes somebody
+  people add | add-administrator <name> <full name>
+                                  makes an account; the password is the first line of the input
+  people remove <name>            takes an account away; the files stay
+  auto-login on <name> | off      lets somebody in without a password after the start
+  button lid | power <action>     what the lid and the power button do: suspend, lock, poweroff, ignore
+  firewall [on | off]             shows the firewall, or turns it on or off
+  firewall open | close <port>    lets the network reach a port, such as 22/tcp, or stops that
   send <file...>                  shows a QR code with which a phone loads the file, once
   copy-text                       copies the text in a part of the screen
   copy-text <picture>             prints the text in a picture
   picture [all]                   a picture of a part of the screen, or of everything
   record                          records a part of the screen; the second time ends it
   flathub on | off                shows the programs of Flathub in the store
+  non-free on | off               lets apt install what Debian keeps apart, such as Steam
   fix-layout <text>               repairs text that was typed with the wrong keyboard layout";
 
 fn main() -> ExitCode {
@@ -102,6 +128,8 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["state", "diff", folder] => state::diff(Path::new(folder)),
         ["state", "apply", folder] => state::apply(Path::new(folder), false),
         ["state", "apply", folder, "--yes"] => state::apply(Path::new(folder), true),
+        ["state", "choose"] => tools::choose_state(),
+        ["state", "first-session"] => tools::or_tell(tools::first_session()),
         ["ai", "on"] => {
             run::output("systemctl", &["enable", "--now", "undorad.service"])?;
             Ok("An AI can now ask for changes. Its program is: undora ai serve\n\
@@ -137,7 +165,47 @@ fn command(arguments: &[&str]) -> Result<String, String> {
             files::bring_back(file, copy).map(|path| path.display().to_string())
         }
         ["files", "versions", file] => tools::or_tell(files::window(file)),
+        ["backup", "use", folder] => backup::choose(folder, &password()?),
+        ["backup", "now"] => backup::now(),
+        ["backup", "list"] => backup::list(),
+        ["backup", "off"] => backup::forget(),
+        ["backup", "restore", id] => backup::restore(id, "").map(|path| path.display().to_string()),
+        ["backup", "restore", id, name] => backup::restore(id, name).map(|path| path.display().to_string()),
+        ["backup", "plugged-in"] => tools::or_tell(backup::plugged_in()),
+        ["from-windows"] => tools::or_tell(windows::window()),
+        ["password"] => tools::or_tell(tools::change_password()),
+        ["guest", "on"] => guest::turn(true),
+        ["guest", "off"] => guest::turn(false),
+        ["guest", "prepare"] => guest::prepare(),
+        ["guest", "clean"] => guest::clean(),
+        ["guest", "hello"] => tools::guest_hello(),
+        ["try", "--serve", name, wayland, display, lang] => trial::serve(name, wayland, display, lang),
+        ["try", text @ ..] => tools::or_tell(trial::window(&text.join(" "))),
+        ["diary"] => diary::list(),
+        ["diary", "--window"] => tools::or_tell(diary::window()),
         ["doctor"] => Ok(doctor::report()),
+        ["firewall"] => Ok(firewall::report()),
+        ["firewall", "on"] => firewall::turn(true),
+        ["firewall", "off"] => firewall::turn(false),
+        ["firewall", "open", port] => firewall::change(port, true),
+        ["firewall", "close", port] => firewall::change(port, false),
+        ["firewall", "start"] => firewall::start(),
+        ["firewall", "stop"] => firewall::stop(),
+        ["people"] => people::list(),
+        ["people", "--window"] => tools::or_tell(people::window()),
+        ["people", "add", name, full] => people::add(name, full, false),
+        ["people", "add-administrator", name, full] => people::add(name, full, true),
+        ["people", "remove", name] => people::remove(name),
+        ["people", "face"] => people::set_face(),
+        ["people", "face", "--window"] => tools::or_tell(people::face_window()),
+        ["auto-login", "off"] => people::set_auto_login(None),
+        ["auto-login", "on", name] => people::set_auto_login(Some(name)),
+        ["button", button, action] => people::set_button(button, action),
+        ["security"] => Ok(security::report()),
+        ["security", "--window"] => {
+            security::window();
+            Ok(String::new())
+        }
         ["doctor", "--window"] => {
             doctor::window();
             Ok(String::new())
@@ -154,6 +222,8 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["input", language] => tools::or_tell(tools::input(language)),
         ["flathub", "on"] => tools::flathub(true),
         ["flathub", "off"] => tools::flathub(false),
+        ["non-free", "on"] => tools::non_free(true),
+        ["non-free", "off"] => tools::non_free(false),
         ["add", name] => tools::add(name),
         ["ai", "window"] => tools::or_tell(tools::ai_window()),
         ["sound", name] => {
@@ -164,6 +234,24 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["fix-layout", text @ ..] if !text.is_empty() => Ok(layout::fix(&text.join(" "))),
         _ => Err(format!("unknown command\n{USAGE}")),
     }
+}
+
+/// One line of the input; a terminal does not show it.
+fn password() -> Result<String, String> {
+    use std::io::IsTerminal;
+    let terminal = std::io::stdin().is_terminal();
+    if terminal {
+        eprint!("Password for the backup (empty for none): ");
+        run::show("stty", &["-echo"])?;
+    }
+    let mut line = String::new();
+    let result = std::io::stdin().read_line(&mut line);
+    if terminal {
+        run::show("stty", &["echo"])?;
+        eprintln!();
+    }
+    result.map_err(|error| error.to_string())?;
+    Ok(line.trim_end_matches('\n').to_string())
 }
 
 fn prompt(status: &str, time: &str, columns: &str) -> String {

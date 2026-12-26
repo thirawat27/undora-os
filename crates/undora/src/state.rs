@@ -128,10 +128,7 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     for change in &changes {
         match change {
             Change::Install(packages) => {
-                // The hook of apt makes a restore point.
-                let mut words = vec!["apt-get", "install", "-y", "--"];
-                words.extend(packages.iter().map(String::as_str));
-                as_root(&words)?;
+                install(packages)?;
             }
             Change::Timezone(zone) => as_root(&["timedatectl", "set-timezone", zone])?,
             Change::Create(dotfile) | Change::Replace(dotfile) => {
@@ -149,6 +146,16 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     } else {
         "done".to_string()
     })
+}
+
+/// Installs packages of apt, whose hook makes a restore point.
+pub fn install(packages: &[String]) -> Result<(), String> {
+    // A new computer has no lists of packages yet. Both steps are one command, so that the
+    // password is asked for once.
+    const BOTH: &str = "apt-get -q update && exec apt-get install -y -- \"$@\"";
+    let mut words = vec!["sh", "-c", BOTH, "sh"];
+    words.extend(packages.iter().map(String::as_str));
+    as_root(&words)
 }
 
 fn read(folder: &Path) -> Result<State, String> {
