@@ -65,6 +65,7 @@ fn find() -> Result<Found, String> {
     let text = output("lsblk", &["--json", "--list", "--output", "PATH,FSTYPE,MOUNTPOINTS"])?;
     let all: Value = serde_json::from_str(&text).map_err(|error| format!("lsblk: {error}"))?;
     let (mut found, mut encrypted) = (Vec::new(), false);
+    let mut problem = None;
     for disk in all["blockdevices"].as_array().into_iter().flatten() {
         let path = disk["path"].as_str().unwrap_or_default();
         match disk["fstype"].as_str() {
@@ -72,8 +73,18 @@ fn find() -> Result<Found, String> {
             Some("ntfs") => {
                 let places = disk["mountpoints"].as_array().into_iter().flatten();
                 let place = match places.filter_map(Value::as_str).next() {
-                    Some(place) => Place::there(place),
-                    None => Place::mount(path, &["--options", "ro"])?,
+                    Some(place) => Ok(Place::there(place)),
+                    None => Place::mount(path, &["--options", "ro"]),
+                };
+                let place = match place {
+                    Ok(place) => place,
+                    // Whoever does not give the password is not asked again for the next disk.
+                    Err(error) if error.contains("NotAuthorized") => return Err(error),
+                    // One that is broken or asleep does not hide the others.
+                    Err(error) => {
+                        problem = problem.or(Some(error));
+                        continue;
+                    }
                 };
                 if !people(&place.path).is_empty() {
                     found.push(place);
@@ -81,6 +92,9 @@ fn find() -> Result<Found, String> {
             }
             _ => {}
         }
+    }
+    if let (true, Some(problem)) = (found.is_empty(), problem) {
+        return Err(problem);
     }
     Ok(match (found.is_empty(), encrypted) {
         (false, _) => Found::Disks(found),

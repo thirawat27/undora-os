@@ -299,19 +299,23 @@ fn own_options(text: &str) -> String {
     names.filter(is_safe).collect::<Vec<_>>().join(",")
 }
 
-/// A text with our lines in it, in the place of those of the last time.
+/// A text with our lines in it, in the place of those of the last time. If somebody has deleted the
+/// line that ends them, nobody knows which lines are ours: all stay, and the new ones come later.
 fn with_block(text: &str, block: &str) -> String {
     let mut rest = String::new();
-    let mut inside = false;
+    let mut ours: Option<String> = None;
     for line in text.lines() {
         if line == OUR_BLOCK[0] {
-            inside = true;
+            rest += &ours.replace(String::new()).unwrap_or_default();
         } else if line == OUR_BLOCK[1] {
-            inside = false;
-        } else if !inside {
-            rest = rest + line + "\n";
+            ours = None;
+        } else {
+            let kept = ours.as_mut().unwrap_or(&mut rest);
+            kept.push_str(line);
+            kept.push('\n');
         }
     }
+    rest += &ours.unwrap_or_default();
     format!("{rest}{}\n{block}\n{}\n", OUR_BLOCK[0], OUR_BLOCK[1])
 }
 
@@ -426,6 +430,12 @@ mod tests {
         let first = with_block(own, "A=1");
         assert_eq!(first, "GTK_THEME=x\n# Undora settings\nA=1\n# End of the Undora settings\n");
         assert_eq!(with_block(&first, "A=2"), first.replace("A=1", "A=2"));
+        // The end of our lines is gone: what a person wrote after them stays.
+        let broken = format!("{}\nA=1\nMINE=1\n", OUR_BLOCK[0]);
+        assert_eq!(
+            with_block(&broken, "A=2"),
+            format!("A=1\nMINE=1\n{}\nA=2\n{}\n", OUR_BLOCK[0], OUR_BLOCK[1])
+        );
     }
 
     #[test]

@@ -113,10 +113,11 @@ pub fn tell_icons(ink: Option<bool>) {
     crate::shell::run(&["pkill", "-x", "xfdesktop"]);
 }
 
-/// A file with our lines at its end, in the place of those of the last time.
+/// A file with our lines at its end, in the place of those of the last time. If somebody has deleted
+/// the line that ends them, nobody knows which lines are ours: all stay.
 fn with_ours(text: &str, ours: &str) -> String {
     let own = text.split_once(OURS[0]).map_or(text.to_string(), |(before, rest)| {
-        let after = rest.split_once(OURS[1]).map_or("", |(_, after)| after);
+        let after = rest.split_once(OURS[1]).map_or(rest, |(_, after)| after);
         format!("{before}{}", after.trim_start_matches('\n'))
     });
     if ours.is_empty() {
@@ -249,6 +250,7 @@ mod tests {
         assert_eq!(with_ours(&first, "b"), first.replace("\na\n", "\nb\n"));
         assert_eq!(with_ours(&first, "").trim_end(), own);
         assert_eq!(with_ours("", ""), "");
+        assert_eq!(with_ours(&format!("{}\na\nmine\n", OURS[0]), ""), "a\nmine\n");
     }
 
     #[test]
