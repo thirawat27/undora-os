@@ -378,9 +378,6 @@ kernel is signed by Debian for Secure Boot. 6.12 of Debian 13 stays beside it in
 - `labwc` keeps about 8 KB each time a view of the desktop opens (measured 2026-12-27). Mesa 25.0 asks it for the list of
   everything it offers whenever a surface is set up, and has no way to give that back. The desktop now asks only once for
   all views what the graphics card can do. The rest is in the libraries; a logout frees it.
-- The icons on the desktop are drawn by `xfdesktop`. It crashes now and then when the dark look changes (seen in 1 of 4
-  changes on 2026-12-27, in its library `libxfce4windowing`). It starts again within a second, as it does after each
-  change anyway.
 
 ## Not planned
 - A modified kernel, or a new package system in place of `apt`

@@ -834,6 +834,12 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(settings.contains("/etc/xdg/undora") && !settings.contains("DCONF_PROFILE="), || {
         format!("the second session gives its services: {settings}")
     })?;
+    // labwc reads its settings again whenever they change, and the icons stay the same program.
+    machine.run(
+        "before=$(pgrep -x xfdesktop); for way in main none main none; do \
+         runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0 \
+         undora-desktop arrange $way; sleep 1; done; test \"$(pgrep -x xfdesktop)\" = \"$before\"",
+    )?;
     // It starts again after a crash, and does not outlive its session.
     machine.run(&format!("pkill -SEGV -x xfdesktop; sleep 0.5; {wait}"))?;
     machine.run("systemctl stop undora-session; sleep 3; ! pgrep -x xfdesktop")?;
