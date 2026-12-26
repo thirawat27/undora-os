@@ -113,7 +113,7 @@ Super+I opens them, and the field at the top searches in all pages. Each page be
 | Personalize | Light or dark, dark by itself in the evening, any accent colour, the font, how round the corners are and how solid the panels, animations, and the way back to the usual look |
 | Desktop | The sky that follows the time of day, one of six other wallpapers, an own picture or one colour; how the picture fits, how dark it is, and the next one of its folder after some time; the icons and their size; the clock and its outline |
 | Bar | Below or above, the apps at the start or in the middle, hidden while it is not used, how solid it is, and whether it shows the names of windows, seconds, the date and in which form, and the battery in percent |
-| Windows and workspaces | How windows arrange themselves, the gap, where a new window opens, the buttons at the left or the right, a half at the edge of the screen, the keyboard that follows the pointer, shadows, windows without the focus, the frame, the number of workspaces, the swipe, and whether each screen has its own |
+| Multitasking | How windows arrange themselves, the gap, where a new window opens, the buttons at the left or the right, a half at the edge of the screen, the keyboard that follows the pointer, shadows, windows without the focus, the frame, the number of workspaces, the swipe, and whether each screen has its own |
 | Notifications | "Do not disturb", how long a message stays and in which corner |
 | Accessibility | The size of text and pointer, a magnifier (Super+Plus and Super+Minus), more contrast, animations |
 | Language | The desktop in 14 languages, and every other language of Debian for the programs, the dates and the keyboard |
