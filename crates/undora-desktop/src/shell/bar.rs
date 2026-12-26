@@ -15,12 +15,28 @@ const BATTERY_TIME: Duration = Duration::from_secs(5);
 const LOOK_TIME: Duration = Duration::from_secs(1);
 
 impl Shell {
+    /// Whether what the computer says about itself is too old to be shown again.
+    fn is_look_due(&mut self) -> bool {
+        let is_due = self.looked.is_none_or(|looked| looked.elapsed() >= LOOK_TIME);
+        if is_due {
+            self.looked = Some(std::time::Instant::now());
+        }
+        is_due
+    }
+
+    /// How much the battery has, and whether it is charged, for whoever is not logged in yet.
+    pub fn look_at_battery(&mut self) -> Option<(u32, bool)> {
+        if self.is_look_due() {
+            self.battery = battery();
+        }
+        self.battery
+    }
+
     /// Reads the network and the battery, which can say that it is empty.
     fn look_at_computer(&mut self) {
-        if self.looked.is_some_and(|looked| looked.elapsed() < LOOK_TIME) {
+        if !self.is_look_due() {
             return;
         }
-        self.looked = Some(std::time::Instant::now());
         let before = self.battery;
         (self.connected, self.battery) = (is_connected(), battery());
         self.save_energy();

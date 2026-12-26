@@ -348,9 +348,9 @@ impl Shell {
 
     /// Which letters the keys type, because a password in the wrong layout is the usual mistake, how
     /// full the battery is, and which computer this is.
-    fn show_facts(&self, login: &Login, ui: &mut Ui, screen: Rect) {
+    fn show_facts(&mut self, login: &Login, ui: &mut Ui, screen: Rect) {
         let style = TextStyle::new(12.5).max_lines(1);
-        let battery = shell::battery();
+        let battery = self.look_at_battery();
         let mut facts = Vec::new();
         if !login.computer.is_empty() {
             facts.push((Some(icons::DISPLAY), login.computer.clone()));
