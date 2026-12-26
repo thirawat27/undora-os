@@ -92,7 +92,7 @@ starts with an empty folder even if the power went out. Files that a guest saves
 Wi-Fi network they have joined.
 
 **Send a file to a phone:** the phone must be in the same network. The link holds a random code, works once, and
-ends after 10 minutes. It uses HTTP without encryption, so do not send secret files in a public network.
+ends after 10 minutes, unless a phone is still loading the file. It uses HTTP without encryption, so do not send secret files in a public network.
 
 **Clipboard history** keeps the last 200 entries in `~/.cache/cliphist`. It leaves out what a password manager
 marks as secret.

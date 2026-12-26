@@ -156,6 +156,19 @@ fn rollback(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.reboot()?;
     expect_root(machine, "/@snapshots/1/root")?;
     expect_clean(machine, &old)?;
+    // Going back that fails changes nothing.
+    machine.run(
+        "echo here > /still; mv /etc/kernel/cmdline /etc/kernel/away; echo quiet > /etc/kernel/cmdline",
+    )?;
+    let count = "undora restore-point list | wc -l";
+    let points = machine.run(count)?;
+    expect(machine.run("undora restore-point restore 1").is_err(), || {
+        "it went back without a root".to_string()
+    })?;
+    machine
+        .run("mv /etc/kernel/away /etc/kernel/cmdline; mount --mkdir -o subvolid=5 LABEL=undora /run/top")?;
+    machine.run("test -d /run/top/@/usr && test ! -e /run/top/@new && umount /run/top")?;
+    expect(machine.run(count)? == points, || "a restore point was left behind".to_string())?;
     machine.run("undora restore-point restore 1")?;
     machine.reboot()?;
     expect_root(machine, "/@")?;
@@ -689,6 +702,19 @@ fn people(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(machine.run("pgrep -u user -x undora-desktop").is_err(), || {
         "somebody came in without a password".to_string()
     })?;
+    // The next one gets neither these files nor the number to which they belong.
+    let add = |name: &str| format!("printf 'orange tree\\n' | undora people add {name} Other");
+    expect(machine.run(&add("mali")).is_err(), || "a new person got the files of another".to_string())?;
+    machine.run(&add("noah"))?;
+    let numbers = machine.run("stat -c %u /home/mali; id -u noah")?;
+    expect(numbers.split_whitespace().eq(["1001", "1002"]), || format!("the numbers are {numbers}"))?;
+    // Everybody may change their own password, and nobody that of another.
+    let policy = machine.run("pkaction --action-id org.undora.set-own --verbose")?;
+    expect(policy.contains("auth_self") && policy.contains("exec.argv1 -> set-own"), || policy.clone())?;
+    machine.run("printf 'green tree\\n' | PKEXEC_UID=1002 undora set-own password")?;
+    expect(machine.run("printf 'x\\n' | PKEXEC_UID=0 undora set-own password").is_err(), || {
+        "the password of root can be changed".to_string()
+    })?;
     vm.take().unwrap().power_off()
 }
 
@@ -848,6 +874,8 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("undora firewall off && ! systemctl is-enabled undora-firewall")?;
     reach(machine, "off", true)?;
     machine.run("undora firewall on && systemctl is-enabled undora-firewall")?;
+    // Somebody else takes the rules away: this is seen, and can be repaired.
+    machine.run("nft flush ruleset; undora firewall | grep -q off && undora firewall on | grep -q on")?;
     reach(machine, "on again", false)?;
     expect(machine.run("undora firewall open '22 accept'").is_err(), || {
         "a port can be anything".to_string()

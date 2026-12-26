@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <!-- The password and the picture of the one who asks. The program takes no name, so that this
+       cannot reach anybody else, and the present password is enough. -->
+  <action id="org.undora.set-own">
+    <description>Change your own password or picture</description>
+    <message>Enter your present password to change your account</message>
+    <message xml:lang="th">ใส่รหัสผ่านปัจจุบันเพื่อเปลี่ยนบัญชีของคุณ</message>
+    <message xml:lang="ar">أدخل كلمة مرورك الحالية لتغيير حسابك</message>
+    <message xml:lang="de">Geben Sie Ihr jetziges Passwort ein, um Ihr Konto zu ändern</message>
+    <message xml:lang="es">Escriba su contraseña actual para cambiar su cuenta</message>
+    <message xml:lang="fr">Saisissez votre mot de passe actuel pour modifier votre compte</message>
+    <message xml:lang="id">Masukkan kata sandi Anda saat ini untuk mengubah akun</message>
+    <message xml:lang="it">Inserisci la password attuale per modificare il tuo account</message>
+    <message xml:lang="ja">アカウントを変更するには現在のパスワードを入力してください</message>
+    <message xml:lang="ko">계정을 변경하려면 현재 암호를 입력하세요</message>
+    <message xml:lang="pt">Digite sua senha atual para alterar sua conta</message>
+    <message xml:lang="ru">Введите текущий пароль, чтобы изменить свою учётную запись</message>
+    <message xml:lang="vi">Nhập mật khẩu hiện tại để thay đổi tài khoản của bạn</message>
+    <message xml:lang="zh">请输入当前密码以更改您的帐户</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/undora</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">set-own</annotate>
+  </action>
+</policyconfig>
