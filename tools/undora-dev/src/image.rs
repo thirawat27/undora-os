@@ -149,7 +149,7 @@ size=$(du -sk "$root" | cut -f1)
 mkdir "$root/DEBIAN"
 for part in control triggers preinst postinst postrm; do
     sed -e "/^@DIVERTED@$/{{r $parts/diverted" -e "d}}" -e "s/@VERSION@/{version}/" -e "s/@SIZE@/$size/" \
-        -e "s/@ARCHITECTURE@/{debian}/" -e "s/@LIBRARIES@/{libraries}/" \
+        -e "s/@ARCHITECTURE@/{debian}/" \
         "$parts/$part" > "$root/DEBIAN/$part"
 done
 chmod 755 "$root"/DEBIAN/p*
@@ -170,7 +170,6 @@ rm -rf "$root"
         version = env!("CARGO_PKG_VERSION"),
         mkosi = arch.mkosi,
         debian = arch.debian,
-        libraries = arch.libraries(),
         serial = serial_script(arch),
     ))
 }

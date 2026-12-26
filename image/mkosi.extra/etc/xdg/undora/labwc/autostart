@@ -1,5 +1,6 @@
-# Programs that others start, such as the portal, find the screen through this.
-dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE LANG
+# Programs that others start, such as the portal, find the screen through this, and the settings.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE LANG \
+    XDG_CONFIG_DIRS
 # The folders Documents, Pictures and so on, in the language of the first session.
 xdg-user-dirs-update
 # Asks for the password when a program needs more rights.

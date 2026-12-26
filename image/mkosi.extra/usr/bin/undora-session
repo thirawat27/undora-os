@@ -1,6 +1,8 @@
 #!/bin/sh
 # The desktop: labwc puts the windows on the screen, undora-desktop is everything around them.
 export XDG_CURRENT_DESKTOP=Undora:labwc:wlroots XDG_SESSION_TYPE=wayland
+# Our settings for programs come before those of Debian, and only here: other desktops keep theirs.
+export XDG_CONFIG_DIRS="/etc/xdg/undora:${XDG_CONFIG_DIRS:-/etc/xdg}"
 # Thai, unless the installer or the person has chosen another language, such as en_US.UTF-8.
 LANG=
 [ ! -r /etc/locale.conf ] || . /etc/locale.conf

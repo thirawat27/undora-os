@@ -55,7 +55,6 @@ done <<'END'
 END
 
 systemd-sysusers undora.conf
-/usr/lib/@LIBRARIES@/glib-2.0/glib-compile-schemas /usr/share/glib-2.0/schemas
 undora-desktop lock-words /usr/share/locale
 zenity_layout
 if [ -z "$before" ]; then
