@@ -15,6 +15,7 @@ mod files;
 mod firewall;
 mod guest;
 mod hands;
+mod kernels;
 mod language;
 mod layout;
 mod people;

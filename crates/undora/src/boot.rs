@@ -121,8 +121,7 @@ pub fn note_fallback() -> Result<String, String> {
     if entries.is_empty() || !entries.iter().all(|entry| entry.left == Some(0)) {
         return Ok(String::new());
     }
-    let point = restore::list()?.into_iter().find(|point| point.number == number);
-    let point = point.ok_or_else(|| format!("restore point {number} is not listed"))?;
+    let point = restore::find(number)?;
     fs::write(FALLBACK, format!("{number}\n{}\n{}\n", point.created, point.reason))
         .map_err(|error| format!("{FALLBACK}: {error}"))?;
     Ok(format!("the computer went back to restore point {number}"))

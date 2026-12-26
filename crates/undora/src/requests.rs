@@ -153,7 +153,7 @@ impl Action {
             Action::Update => return packages(apt::UPGRADE, &[]),
             Action::CreateRestorePoint(_) => Ok(Word::WillKeep.english("")),
             Action::DeleteRestorePoint(number) => {
-                let point = known(*number)?;
+                let point = restore::find(*number)?;
                 let what = format!("{} ({})", point.created, point.reason);
                 Ok(format!("{what}\n{}", Word::WillForget.english("")))
             }
@@ -182,7 +182,7 @@ impl Action {
             }
             Action::SetNetworkTime(_) => output("timedatectl", &["show", "--property=NTP,NTPSynchronized"]),
             Action::Restore(number) => {
-                let point = known(*number)?;
+                let point = restore::find(*number)?;
                 Ok(Word::WillRestore.english(&format!("{} ({})", point.created, point.reason)))
             }
             Action::SetTimezone(zone) => {
@@ -292,11 +292,6 @@ fn on_or_off(on: bool) -> &'static str {
 fn point(value: &Value) -> Result<u32, String> {
     let number = value["number"].as_u64().and_then(|number| u32::try_from(number).ok());
     number.ok_or_else(|| "the number of a restore point is missing".to_string())
-}
-
-fn known(number: u32) -> Result<restore::Info, String> {
-    let point = restore::list()?.into_iter().find(|point| point.number == number);
-    point.ok_or_else(|| format!("there is no restore point {number}"))
 }
 
 /// The name of a service, a timer or a socket of systemd.

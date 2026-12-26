@@ -1,6 +1,7 @@
 //! Looks for what goes wrong most often, and says in plain words what helps.
 
 use crate::files::{self, readable};
+use crate::kernels::ROOM_FOR_NEXT;
 use crate::run::output;
 use crate::words::Word;
 use crate::{dialog, restore};
@@ -23,7 +24,7 @@ pub fn examine() -> Vec<Finding> {
         }
     }
     // /efi needs room for the next kernel, the rest a tenth of the disk.
-    for (place, least) in [("/", None), ("/efi", Some(150 << 20))] {
+    for (place, least) in [("/", None), ("/efi", Some(ROOM_FOR_NEXT))] {
         if let Some((size, free)) = space(place)
             && free < least.unwrap_or(size / 10)
         {
