@@ -42,10 +42,14 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
 
 mod input;
 mod panes;
+mod repeat;
+mod wake;
 mod windows;
 mod words;
 
 use panes::{Pane, Spot};
+use repeat::{Held, Rhythm};
+use wake::Wake;
 use windows::SpaceGroup;
 use words::wishes;
 
@@ -91,6 +95,8 @@ pub struct Desktop {
     keyboard: Option<wl_keyboard::WlKeyboard>,
     touch: Option<wl_touch::WlTouch>,
     keys: Option<Keys>,
+    held: Option<Held>,
+    rhythm: Rhythm,
     instance: wgpu::Instance,
     gpu: Option<Gpu>,
     panes: Vec<Pane>,
@@ -140,6 +146,8 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         keyboard: None,
         touch: None,
         keys: None,
+        held: None,
+        rhythm: Rhythm::default(),
         instance: Gpu::quick_instance(),
         gpu: None,
         panes: Vec::new(),
@@ -179,6 +187,8 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         eprintln!("the Windows key does not open the menu: {error}");
     }
 
+    let wake = Wake::new().inspect_err(|error| eprintln!("the clock can be late after sleep: {error}")).ok();
+
     let mut word = [0; 4096];
     loop {
         // First of all: while something moves, there is always more to do below, and a key had to wait
@@ -186,10 +196,11 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         while let Some(length) = wishes.as_ref().ok().and_then(|socket| socket.recv(&mut word).ok()) {
             desktop.wish(&word[..length]);
         }
-        if desktop.shell.hear() {
+        if wake.as_ref().is_some_and(Wake::has_jumped) | desktop.shell.hear() {
             desktop.refresh();
         }
         queue.dispatch_pending(&mut desktop)?;
+        desktop.repeat();
         desktop.follow(&handle)?;
         desktop.draw(&handle)?;
         if let Some(failure) = desktop.failure.take() {
@@ -209,7 +220,8 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         connection.flush()?;
         let Some(guard) = queue.prepare_read() else { continue };
         let panes = desktop.panes.iter().filter(|pane| pane.canvas.is_some()).filter_map(Pane::next);
-        let wait = panes.chain(desktop.pictures.as_ref().and_then(Pictures::due)).chain(desktop.tidy).min();
+        let others = [desktop.pictures.as_ref().and_then(Pictures::due), desktop.tidy];
+        let wait = panes.chain(others.into_iter().flatten()).chain(desktop.held.map(|held| held.due)).min();
         let wait = wait.map(|due| due.saturating_duration_since(Instant::now()));
         let wait =
             wait.map(|wait| Timespec { tv_sec: wait.as_secs() as _, tv_nsec: wait.subsec_nanos() as _ });
@@ -217,6 +229,7 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
             let mut files = vec![PollFd::from_borrowed_fd(guard.connection_fd(), PollFlags::IN)];
             files.extend(wishes.as_ref().ok().map(|socket| PollFd::new(socket, PollFlags::IN)));
             files.extend(desktop.shell.worker.bell().map(|bell| PollFd::new(bell, PollFlags::IN)));
+            files.extend(wake.as_ref().map(|wake| PollFd::new(wake.file(), PollFlags::IN)));
             match poll(&mut files, wait.as_ref()) {
                 Ok(_) => !files[0].revents().is_empty(),
                 Err(rustix::io::Errno::INTR) => false,

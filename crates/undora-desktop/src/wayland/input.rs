@@ -29,6 +29,31 @@ impl Desktop {
         }
     }
 
+    /// A key goes down, or comes again while it is held.
+    pub(super) fn press(&mut self, code: u32, again: bool) {
+        if code == ESCAPE && self.shell.login.is_none() {
+            self.shell.open = None;
+            self.refresh();
+        } else if let Some(known) = known_key(code) {
+            // Space also presses a button, which nobody wants again and again.
+            if !(again && known == Key::Space) {
+                self.tell_open(Event::Key(known));
+            }
+            if known == Key::Space {
+                self.tell_open(Event::Text(" ".to_string()));
+            }
+        } else if let Some(text) = self.keys.as_ref().and_then(|keys| keys.text(code)) {
+            self.tell_open(Event::Text(text));
+        }
+    }
+
+    /// Whether a key comes again while it is held. Enter answers a question only once.
+    fn is_repeated(&self, code: u32) -> bool {
+        code != ESCAPE
+            && known_key(code) != Some(Key::Enter)
+            && self.keys.as_ref().is_some_and(|keys| keys.repeats(code))
+    }
+
     /// Keys are for what is open.
     pub(super) fn tell_open(&mut self, event: Event) {
         self.tell(self.shell.open.map(Spot::from), event);
@@ -183,18 +208,18 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for Desktop {
             wl_keyboard::Event::Keymap { format: WEnum::Value(KeymapFormat::XkbV1), fd, size } => {
                 desktop.keys = Keys::read(fd, size);
             }
+            wl_keyboard::Event::RepeatInfo { rate, delay } => {
+                (desktop.rhythm, desktop.held) = (Rhythm::new(rate, delay), None);
+            }
             wl_keyboard::Event::Key { key, state: WEnum::Value(wl_keyboard::KeyState::Pressed), .. } => {
-                if key == ESCAPE && desktop.shell.login.is_none() {
-                    desktop.shell.open = None;
-                    desktop.refresh();
-                } else if let Some(known) = known_key(key) {
-                    desktop.tell_open(Event::Key(known));
-                    if known == Key::Space {
-                        desktop.tell_open(Event::Text(" ".to_string()));
-                    }
-                } else if let Some(text) = desktop.keys.as_ref().and_then(|keys| keys.text(key)) {
-                    desktop.tell_open(Event::Text(text));
+                desktop.press(key, false);
+                // Another key such as Shift does not end the one that is held.
+                if desktop.is_repeated(key) {
+                    desktop.held = Held::new(key, desktop.shell.open, desktop.rhythm, Instant::now());
                 }
+            }
+            wl_keyboard::Event::Key { key, state: WEnum::Value(wl_keyboard::KeyState::Released), .. } => {
+                desktop.held = desktop.held.filter(|held| !held.is(key));
             }
             wl_keyboard::Event::Modifiers { mods_depressed, mods_latched, mods_locked, group, .. } => {
                 if let Some(keys) = &mut desktop.keys {
@@ -208,12 +233,13 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for Desktop {
                 }
             }
             // Something else has the keyboard now, such as a program that was clicked.
-            wl_keyboard::Event::Leave { surface, .. }
-                if surface.data::<Spot>().map(|spot| spot.view) == desktop.shell.open
-                    && desktop.shell.login.is_none() =>
-            {
-                desktop.shell.open = None;
-                desktop.refresh();
+            wl_keyboard::Event::Leave { surface, .. } => {
+                desktop.held = None;
+                let view = surface.data::<Spot>().map(|spot| spot.view);
+                if view == desktop.shell.open && desktop.shell.login.is_none() {
+                    desktop.shell.open = None;
+                    desktop.refresh();
+                }
             }
             _ => {}
         }
