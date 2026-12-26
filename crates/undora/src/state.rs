@@ -4,8 +4,9 @@
 //! The file describes and never commands: it has no place for a script, because people
 //! also use the files of others.
 
-use crate::requests::{Action, plain};
-use crate::run::{output, show};
+use crate::apt;
+use crate::requests::{Action, is_package, plain};
+use crate::run::{home, is_root, output, show};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -90,7 +91,7 @@ pub fn export<T: AsRef<str>>(folder: &Path, dotfiles: &[T]) -> Result<String, St
     }
     state.check()?;
     for dotfile in &state.dotfiles {
-        let contents = read_dotfile(&target(&home, dotfile)?)?;
+        let contents = read_dotfile(&behind_link(&home, target(&home, dotfile)?)?)?;
         write(&folder.join(&dotfile.source), &contents)?;
     }
     let text = toml::to_string(&state).map_err(|error| error.to_string())?;
@@ -136,7 +137,7 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
                 if target.exists() {
                     write(&replaced.join(&dotfile.target[2..]), &read_any(&target)?)?;
                 }
-                write(&target, &read_dotfile(&folder.join(&dotfile.source))?)?;
+                write(&target, &read_source(folder, dotfile)?)?;
             }
         }
     }
@@ -152,10 +153,44 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
 pub fn install(packages: &[String]) -> Result<(), String> {
     // A new computer has no lists of packages yet. Both steps are one command, so that the
     // password is asked for once.
-    const BOTH: &str = "apt-get -q update && exec apt-get install -y -- \"$@\"";
-    let mut words = vec!["sh", "-c", BOTH, "sh"];
+    // At a terminal a person can answer the questions of apt.
+    let get = if std::io::stdin().is_terminal() { "apt-get -y" } else { apt::GET };
+    let script = format!(
+        "for kind in $1; do dpkg --add-architecture \"$kind\" || exit; done; shift; \
+         {get} update && exec {get} install -- \"$@\""
+    );
+    let own = output("dpkg", &["--print-architecture"])?;
+    let kinds = foreign(packages, &own).into_iter().collect::<Vec<_>>().join(" ");
+    let mut words = vec!["sh", "-c", &script, "sh", &kinds];
     words.extend(packages.iter().map(String::as_str));
     as_root(&words)
+}
+
+/// The processors for which Debian has packages.
+const KINDS: [&str; 9] =
+    ["amd64", "arm64", "armel", "armhf", "i386", "mips64el", "ppc64el", "riscv64", "s390x"];
+
+/// A name such as `wine32:i386` in its two parts; most have only one.
+fn parts(name: &str) -> (&str, Option<&str>) {
+    name.split_once(':').map_or((name, None), |(name, kind)| (name, Some(kind)))
+}
+
+/// The other processors whose packages are among these.
+fn foreign<'a>(packages: &'a [String], own: &str) -> BTreeSet<&'a str> {
+    packages.iter().filter_map(|name| parts(name).1).filter(|kind| *kind != own).collect()
+}
+
+/// Those that are not in the output of dpkg-query, which has lines such as `ii wine32:i386`.
+fn missing(wanted: &[String], installed: &str) -> Vec<String> {
+    // The second letter is the state; the first one says whether it may be updated.
+    let there: BTreeSet<&str> =
+        installed.lines().filter_map(|line| line.get(1..)?.strip_prefix("i ")).collect();
+    let bare: BTreeSet<&str> = there.iter().map(|name| parts(name).0).collect();
+    wanted
+        .iter()
+        .filter(|name| !there.contains(name.as_str()) && !bare.contains(name.as_str()))
+        .cloned()
+        .collect()
 }
 
 fn read(folder: &Path) -> Result<State, String> {
@@ -176,8 +211,11 @@ fn parse(text: &str) -> Result<State, String> {
 impl State {
     /// The file may come from someone else: every word has to be what it seems.
     fn check(&self) -> Result<(), String> {
-        for packages in self.packages.install.chunks(50) {
-            Action::from_json(&json!({ "action": "install", "packages": packages }))?;
+        for package in &self.packages.install {
+            let (name, kind) = parts(package);
+            if !is_package(name) || kind.is_some_and(|kind| !KINDS.contains(&kind)) {
+                return Err(format!("{:?} is not a package", plain(package, 40)));
+            }
         }
         if let Some(zone) = &self.system.timezone {
             Action::from_json(&json!({ "action": "set_timezone", "timezone": zone }))?;
@@ -212,13 +250,7 @@ fn is_secret(path: &str) -> bool {
 fn changes(folder: &Path, state: &State) -> Result<Vec<Change>, String> {
     let mut changes = Vec::new();
     let installed = output("dpkg-query", &["-W", "-f", "${db:Status-Abbrev}${binary:Package}\\n"])?;
-    let installed: BTreeSet<&str> = installed
-        .lines()
-        .filter_map(|line| line.strip_prefix("ii "))
-        .map(|name| name.split(':').next().unwrap_or(name))
-        .collect();
-    let missing: Vec<String> =
-        state.packages.install.iter().filter(|name| !installed.contains(name.as_str())).cloned().collect();
+    let missing = missing(&state.packages.install, &installed);
     if !missing.is_empty() {
         changes.push(Change::Install(missing));
     }
@@ -230,7 +262,7 @@ fn changes(folder: &Path, state: &State) -> Result<Vec<Change>, String> {
     let home = home()?;
     for dotfile in &state.dotfiles {
         let target = target(&home, dotfile)?;
-        let wanted = read_dotfile(&folder.join(&dotfile.source))?;
+        let wanted = read_source(folder, dotfile)?;
         if !target.exists() {
             changes.push(Change::Create(dotfile.clone()));
         } else if read_any(&target)? != wanted {
@@ -254,12 +286,41 @@ fn describe(changes: &[Change]) -> String {
 fn target(home: &Path, dotfile: &Dotfile) -> Result<PathBuf, String> {
     let path = home.join(&dotfile.target[2..]);
     let real_home = home.canonicalize().map_err(|error| format!("{}: {error}", home.display()))?;
+    // A link that leads to nothing would make a file there.
+    if path.is_symlink() && !path.exists() {
+        return Err(format!("{} is a link to something that is not there", dotfile.target));
+    }
     let there = path.ancestors().find(|folder| folder.exists()).unwrap_or(home);
     let real = there.canonicalize().map_err(|error| format!("{}: {error}", there.display()))?;
     if real.starts_with(real_home) && !path.is_dir() {
         Ok(path)
     } else {
         Err(format!("{} is not a file in the home folder", dotfile.target))
+    }
+}
+
+/// The file that a link of the person themselves leads to. Many keep their dotfiles in one folder.
+fn behind_link(home: &Path, path: PathBuf) -> Result<PathBuf, String> {
+    if !path.is_symlink() {
+        return Ok(path);
+    }
+    let fail = |path: &Path, error: std::io::Error| format!("{}: {error}", path.display());
+    let real = path.canonicalize().map_err(|error| fail(&path, error))?;
+    let home = home.canonicalize().map_err(|error| fail(home, error))?;
+    match real.strip_prefix(home) {
+        Ok(inside) if !is_secret(&inside.to_string_lossy()) => Ok(real),
+        _ => Err(format!("{} leads to a file that does not belong here", path.display())),
+    }
+}
+
+/// A dotfile in the folder of a state. That folder can be of someone else: no link in it counts.
+fn read_source(folder: &Path, dotfile: &Dotfile) -> Result<Vec<u8>, String> {
+    let path = folder.join(&dotfile.source);
+    let is_inside = folder.canonicalize().and_then(|real| Ok(path.canonicalize()?.starts_with(real)));
+    match is_inside {
+        Ok(true) => read_dotfile(&path),
+        Ok(false) => Err(format!("{} leads out of the folder", path.display())),
+        Err(error) => Err(format!("{}: {error}", path.display())),
     }
 }
 
@@ -288,7 +349,7 @@ fn write(path: &Path, contents: &[u8]) -> Result<(), String> {
 }
 
 fn as_root(words: &[&str]) -> Result<(), String> {
-    if output("id", &["-u"])? == "0" {
+    if is_root() {
         return show(words[0], &words[1..]);
     }
     // Without a terminal, sudo cannot ask for the password; pkexec opens a window.
@@ -301,13 +362,6 @@ fn confirmed() -> Result<bool, String> {
     let mut answer = String::new();
     std::io::stdin().read_line(&mut answer).map_err(|error| error.to_string())?;
     Ok(["y", "yes"].contains(&answer.trim().to_lowercase().as_str()))
-}
-
-fn home() -> Result<PathBuf, String> {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .filter(|home| home.is_absolute())
-        .ok_or("HOME is not set".to_string())
 }
 
 #[cfg(test)]
@@ -353,6 +407,49 @@ mod tests {
         for path in [".bashrc", ".config/foot/foot.ini", ".gitconfig"] {
             assert!(with_dotfile("dotfiles/a", &format!("~/{path}")).is_ok(), "{path}");
         }
+    }
+
+    #[test]
+    fn packages_for_another_processor_are_known() {
+        let state = |name: &str| parse(&format!("version = 1\n[packages]\ninstall = [{name:?}]"));
+        assert!(state("wine32:i386").is_ok() && state("git").is_ok());
+        for wrong in ["wine32:", "wine32:pdp11", ":i386", "vim-:i386", "a:i386:i386", "-o:i386"] {
+            assert!(state(wrong).is_err(), "{wrong}");
+        }
+        let names = |names: &[&str]| names.iter().map(|name| name.to_string()).collect::<Vec<_>>();
+        let there = "ii git\nii libc6:amd64\nii libc6:i386\nhi vim\nrc wine32:i386\n";
+        assert_eq!(missing(&names(&["git", "libc6:i386", "libc6", "vim"]), there), names(&[]));
+        assert_eq!(missing(&names(&["wine32:i386", "git"]), there), ["wine32:i386"]);
+        assert_eq!(missing(&names(&["wine32:i386"]), "ii wine32:i386"), names(&[]));
+        let wanted = names(&["wine32:i386", "git:amd64", "zlib:i386", "vim"]);
+        assert_eq!(foreign(&wanted, "amd64").into_iter().collect::<Vec<_>>(), ["i386"]);
+    }
+
+    #[test]
+    fn a_dotfile_can_be_a_link_in_the_home_folder() {
+        let folder = std::env::temp_dir().join(format!("undora-link-{}", std::process::id()));
+        let home = folder.join("home");
+        fs::create_dir_all(home.join("dots")).unwrap();
+        fs::create_dir_all(home.join(".ssh")).unwrap();
+        for file in ["home/dots/bashrc", "home/.ssh/config", "outside"] {
+            fs::write(folder.join(file), file).unwrap();
+        }
+        let link = |to: &str, name: &str| {
+            std::os::unix::fs::symlink(folder.join(to), home.join(name)).unwrap();
+            home.join(name)
+        };
+        let real = behind_link(&home, link("home/dots/bashrc", ".bashrc")).unwrap();
+        assert_eq!(read_dotfile(&real), Ok(b"home/dots/bashrc".to_vec()));
+        assert!(behind_link(&home, link("home/.ssh/config", "a")).is_err());
+        assert!(behind_link(&home, link("outside", "b")).is_err());
+        // For a state of others: neither into the home folder of somebody, nor out of it.
+        let dotfile = |name: &str| Dotfile { source: name.into(), target: format!("~/{name}") };
+        link("not-there", "c");
+        assert!(target(&home, &dotfile("c")).is_err());
+        assert!(read_source(&home.join("dots"), &dotfile("bashrc")).is_ok());
+        std::os::unix::fs::symlink(home.join(".ssh"), home.join("dots/deep")).unwrap();
+        assert!(read_source(&home.join("dots"), &dotfile("deep/config")).is_err());
+        fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]
