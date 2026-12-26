@@ -6,7 +6,7 @@
 
 use crate::run::output;
 use crate::words::Word;
-use crate::{dialog, doctor, requests};
+use crate::{apt, dialog, doctor, requests};
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::PermissionsExt;
@@ -17,14 +17,14 @@ use std::process::{Command, Stdio};
 const FOLDER: &str = "/.snapshots/try";
 const ROOM: u64 = 3_000_000_000;
 /// The lists of Debian are large, so they are loaded only if they are a day old, or if one of the
-/// packages in them is no longer there.
+/// packages in them is no longer there. `$get` is the one way to call apt.
 const INSTALL: &str = r#"
-install() { apt-get -q -y install -- "$1"; }
+install() { $get install -- "$1"; }
 lists=/var/lib/apt/lists
 if [ -n "$(find $lists/partial -maxdepth 0 -mtime -1)" ] && ls $lists/*Packages* >/dev/null 2>&1; then
     install "$1" 2>/dev/null && exit
 fi
-apt-get -q update && install "$1""#;
+$get update && install "$1""#;
 
 /// Asks which program, unless `text` names one, and tries it out.
 pub fn window(text: &str) -> Result<String, String> {
@@ -82,8 +82,7 @@ fn matches(text: &str, asked: &str) -> Vec<[String; 2]> {
 /// The side of the person: the windows. The other side has the rights of root, asked for once.
 fn run(name: &str) -> Result<String, String> {
     let title = Word::TryOut.say();
-    let state = output("dpkg-query", &["-W", "-f=${db:Status-Status}", "--", name]);
-    if state.is_ok_and(|state| state == "installed") {
+    if apt::has(name) {
         return Err(Word::TryThere.with(name));
     }
     let value = |name: &str| std::env::var(name).unwrap_or_default();
@@ -164,17 +163,17 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
     fs::write(&policy, "#!/bin/sh\nexit 101\n").map_err(fail)?;
     fs::set_permissions(&policy, fs::Permissions::from_mode(0o755)).map_err(fail)?;
 
+    let install = format!("get='{}'\n{INSTALL}", apt::GET);
     let inside = format!("--property=RootDirectory={root}");
     let start = ["--quiet", "--wait", "--collect", "--expand-environment=no", "--property=MountAPIVFS=yes"];
     let words = [
         inside.as_str(),
         "--pipe",
         "--property=BindReadOnlyPaths=-/run/systemd/resolve",
-        "--setenv=DEBIAN_FRONTEND=noninteractive",
         "--",
         "sh",
         "-c",
-        INSTALL,
+        &install,
         "sh",
         name,
     ];
@@ -222,7 +221,7 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         let copy = "cp -n -- \"$1\"/var/cache/apt/archives/*.deb /var/cache/apt/archives/; \
                     cp -a -- \"$1\"/var/lib/apt/lists/. /var/lib/apt/lists/";
         let _ = output("sh", &["-c", copy, "sh", &root]);
-        output("env", &["DEBIAN_FRONTEND=noninteractive", "sh", "-c", INSTALL, "sh", name])?;
+        output("sh", &["-c", &install, "sh", name])?;
         say("kept")?;
     }
     Ok(String::new())

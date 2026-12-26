@@ -3,7 +3,7 @@
 //! The home folder is not in /home and is a subvolume of its own, so neither the earlier versions
 //! of files nor a restore point keeps what a guest has written.
 
-use crate::run::output;
+use crate::run::{need_root, output};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
@@ -18,9 +18,7 @@ pub fn is_on() -> bool {
 }
 
 pub fn turn(on: bool) -> Result<String, String> {
-    if output("id", &["-u"])? != "0" {
-        return Err("this needs the rights of an administrator".to_string());
-    }
+    need_root()?;
     if !on {
         if is_on() {
             clean()?;
