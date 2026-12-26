@@ -95,11 +95,23 @@ impl Shell {
 
 /// Whether a cable or a radio is connected.
 pub(super) fn is_connected() -> bool {
-    let mut cards =
-        Path::new("/sys/class/net").read_dir().into_iter().flatten().flatten().map(|card| card.path());
+    is_connected_in(Path::new("/sys/class/net"))
+}
+
+fn is_connected_in(folder: &Path) -> bool {
+    /// The kernel's number for a modem that is dialed, which has no device of its own.
+    const DIALED: &str = "512";
+    let mut cards = folder.read_dir().into_iter().flatten().flatten().map(|card| card.path());
     cards.any(|card| {
-        card.join("device").exists()
-            && std::fs::read_to_string(card.join("operstate")).is_ok_and(|state| state.trim() == "up")
+        let read = |name: &str| std::fs::read_to_string(card.join(name)).unwrap_or_default();
+        let is_real = card.join("device").exists() || read("type").trim() == DIALED;
+        is_real
+            && match read("operstate").trim() {
+                "up" => true,
+                // Some drivers, such as those of phones and modems, never say more than this.
+                "unknown" => read("carrier").trim() == "1",
+                _ => false,
+            }
     })
 }
 
@@ -156,10 +168,17 @@ pub(super) fn powers() -> Vec<Power> {
         .collect()
 }
 
+/// The first adapter. One that is plugged in again can be `hci1`, and `hci0:42` is a connection.
+fn adapter_in(folder: &Path) -> Option<String> {
+    let names =
+        folder.read_dir().ok()?.flatten().map(|entry| entry.file_name().to_string_lossy().into_owned());
+    names.filter(|name| name.starts_with("hci") && !name.contains(':')).min()
+}
+
 pub(super) fn bluetooth() -> Option<bool> {
     // Without an adapter nobody starts the service.
-    Path::new("/sys/class/bluetooth").read_dir().ok()?.next()?.ok()?;
-    let service = ["org.bluez", "/org/bluez/hci0", "org.bluez.Adapter1"];
+    let adapter = adapter_in(Path::new("/sys/class/bluetooth"))?;
+    let service = ["org.bluez", &format!("/org/bluez/{adapter}"), "org.bluez.Adapter1"];
     ask_system(&["get-property"], service, &["Powered"]).map(|answer| answer == "b true")
 }
 
@@ -200,6 +219,41 @@ fn is_evening(minutes: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_connection_is_found_with_every_driver() {
+        let folder = std::env::temp_dir().join(format!("undora-net-{}", std::process::id()));
+        let connected = |cards: &[(&str, bool, &str, &str, &str)]| {
+            _ = std::fs::remove_dir_all(&folder);
+            for (name, has_device, state, carrier, kind) in cards {
+                let card = folder.join(name);
+                std::fs::create_dir_all(if *has_device { card.join("device") } else { card.clone() })
+                    .unwrap();
+                for (file, text) in [("operstate", state), ("carrier", carrier), ("type", kind)] {
+                    std::fs::write(card.join(file), format!("{text}\n")).unwrap();
+                }
+            }
+            is_connected_in(&folder)
+        };
+        let nobody = [("lo", false, "unknown", "1", "772"), ("docker0", false, "up", "1", "1")];
+        assert!(!connected(&nobody));
+        assert!(connected(&[("wlan0", true, "up", "1", "1")]));
+        assert!(connected(&[("usb0", true, "unknown", "1", "1")]));
+        assert!(connected(&[("ppp0", false, "unknown", "1", "512")]));
+        assert!(!connected(&[("usb0", true, "unknown", "0", "1"), ("eth0", true, "down", "0", "1")]));
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn the_adapter_for_bluetooth_has_any_number() {
+        let folder = std::env::temp_dir().join(format!("undora-hci-{}", std::process::id()));
+        for name in ["hci2", "hci1", "hci1:42"] {
+            std::fs::create_dir_all(folder.join(name)).unwrap();
+        }
+        assert_eq!(adapter_in(&folder).as_deref(), Some("hci1"));
+        std::fs::remove_dir_all(&folder).unwrap();
+        assert_eq!(adapter_in(&folder), None);
+    }
 
     #[test]
     fn the_evening_ends_in_the_morning() {
