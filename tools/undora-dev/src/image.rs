@@ -160,7 +160,7 @@ for package in {packages}; do
     mkdir "$root/DEBIAN"
     for part in "$parts/$package"/*; do
         [ "${{part##*/}}" != diverted ] || continue
-        sed -e "/^@DIVERTED@$/{{r $parts/undora/diverted" -e "d}}" -e "s/@VERSION@/{version}/" \
+        sed -e "/^@DIVERTED@$/{{r $parts/undora/diverted" -e "d}}" -e "s/@VERSION@/{ordered}/" \
             -e "s/@SIZE@/$size/" -e "s/@ARCHITECTURE@/{debian}/" "$part" > "$root/DEBIAN/${{part##*/}}"
     done
     chmod 755 "$root"/DEBIAN/p*
@@ -180,6 +180,8 @@ rm -rf "$cache/undora" "$cache/split"
         assets = quote(&assets),
         packages = PACKAGES.join(" "),
         version = env!("CARGO_PKG_VERSION"),
+        // For dpkg only this is older than the final version: 0.2.0~rc1 comes before 0.2.0.
+        ordered = env!("CARGO_PKG_VERSION").replacen('-', "~", 1),
         mkosi = arch.mkosi,
         debian = arch.debian,
         serial = serial_script(arch),
