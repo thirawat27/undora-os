@@ -306,16 +306,18 @@ impl Shell {
         let (color, line) = (ui.surface.text(), ui.surface.separator());
         let hint = self.say(Word::FindSetting);
         let place = self.turn(area, rect(area.min.x, area.min.y, SIDE, 36.0));
+        let mut entered = false;
         ui.at(Id::new("find"), place, |ui| {
             // A field has a ground of its own only on glass; here nobody would see where it is.
             ui.surface.glass = true;
-            ui.add(TextField::new(hint, &mut self.settings.search).search().width(SIDE))
+            let field = ui.add(TextField::new(hint, &mut self.settings.search).search().width(SIDE));
+            entered = field.submitted(ui);
         });
         let side =
             Rect::from_min_max(vec2(area.min.x, area.min.y + 48.0), vec2(area.min.x + SIDE, area.max.y));
         let side = self.turn(area, side);
         ui.at(Id::new("side"), side, |ui| {
-            Scroll::vertical().height(side.height()).show(ui, |ui| self.side(ui));
+            Scroll::vertical().height(side.height()).show(ui, |ui| self.side(ui, entered));
         });
         let middle = self.turn(area, rect(area.min.x + SIDE + 14.0, area.min.y, 1.0, area.height()));
         ui.painter().line(middle.min, vec2(middle.min.x, area.max.y), 1.0, line);

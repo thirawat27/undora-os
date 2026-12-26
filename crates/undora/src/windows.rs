@@ -378,10 +378,7 @@ fn offer(programs: &[(&str, &[&str])]) -> Result<(), String> {
         .flat_map(|(_, packages)| packages.iter().map(|package| package.to_string()))
         .collect();
     if !packages.is_empty() {
-        let mut wait = dialog::wait(title, &Word::Installing.with(&chosen.join(", ")));
-        let result = state::install(&packages);
-        dialog::done(&mut wait);
-        result?;
+        state::install(&packages, title, &chosen.join(", "))?;
         dialog::notify_as("install", title, &Word::Installed.with(&chosen.join(", ")));
     }
     Ok(())

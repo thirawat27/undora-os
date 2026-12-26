@@ -23,8 +23,11 @@ pub(super) const PAGES: [(&str, Word, &[&str]); 17] = [
     ("camera", Word::MyPicture, &["undora", "people", "face", "--window"]),
 ];
 
+/// A page, its picture and its name.
+type Entry = (Page, &'static str, Word);
+
 /// A group: its name and its pages.
-type Section = (Word, &'static [(Page, &'static str, Word)]);
+type Section = (Word, &'static [Entry]);
 
 pub(super) const SECTIONS: [Section; 3] = [
     (
@@ -237,24 +240,18 @@ const INSIDE: [(Page, &[Word]); 22] = [
 ];
 
 impl Shell {
-    /// All pages, or those in which something has the name that is searched.
-    pub(super) fn side(&mut self, ui: &mut Ui) {
+    /// All pages, or those in which something has the name that is searched. The key Enter opens the
+    /// first one that was found.
+    pub(super) fn side(&mut self, ui: &mut Ui, entered: bool) {
         let (color, quiet) = (ui.surface.text(), ui.surface.secondary());
         let wanted = self.settings.search.trim().to_lowercase();
-        let is_below = |page: Page| BELOW.iter().any(|(below, _)| *below == page);
-        let fits = |page: &(Page, &str, Word)| {
-            self.is_page_for(page, &wanted) && !(wanted.is_empty() && is_below(page.0))
-        };
-        let shown: Vec<_> = SECTIONS
-            .iter()
-            .map(|(group, pages)| (*group, pages.iter().filter(|page| fits(page)).collect::<Vec<_>>()))
-            .filter(|(_, pages)| !pages.is_empty())
-            .collect();
+        let shown = self.groups_for(&wanted);
         let count: usize = shown.iter().map(|(_, pages)| pages.len()).sum();
         let height = shown.len() as f32 * 34.0 + count as f32 * 36.0;
         let area = ui.allocate(vec2(ui.available_width(), height.max(30.0)));
         let mut top = area.min.y;
-        let mut chosen = None;
+        let first = shown.first().map(|(_, pages)| pages[0].0);
+        let mut chosen = first.filter(|_| entered && !wanted.is_empty());
         if shown.is_empty() {
             self.write(ui, area, self.say(Word::NothingFound), TextStyle::new(13.0), quiet);
         }
@@ -287,10 +284,30 @@ impl Shell {
         }
     }
 
-    fn is_page_for(&self, (page, _, word): &(Page, &str, Word), wanted: &str) -> bool {
+    /// The groups at the side, with the pages for what is searched.
+    pub(super) fn groups_for(&self, wanted: &str) -> Vec<(Word, Vec<&'static Entry>)> {
+        let is_below = |page: Page| BELOW.iter().any(|(below, _)| *below == page);
+        // Many know the English name of a setting, whatever language they read.
+        let names = |word: Word| [self.say(word), word.english()];
+        let fits =
+            |page: &Entry| self.is_page_for(page, wanted, names) && !(wanted.is_empty() && is_below(page.0));
+        SECTIONS
+            .iter()
+            .map(|(group, pages)| (*group, pages.iter().filter(|page| fits(page)).collect::<Vec<_>>()))
+            .filter(|(_, pages)| !pages.is_empty())
+            .collect()
+    }
+
+    fn is_page_for<const N: usize>(
+        &self,
+        (page, _, word): &Entry,
+        wanted: &str,
+        names: impl Fn(Word) -> [&'static str; N],
+    ) -> bool {
         let inside = INSIDE.iter().find(|(known, _)| known == page).map_or(&[][..], |(_, words)| words);
         let mut words = std::iter::once(word).chain(inside).filter(|word| self.is_there(**word));
-        self.is_there(*word) && words.any(|word| self.say(*word).to_lowercase().contains(wanted))
+        self.is_there(*word)
+            && words.any(|word| names(*word).iter().any(|name| name.to_lowercase().contains(wanted)))
     }
 
     /// Whether this computer has what a page or a row with this name is for.
@@ -304,8 +321,8 @@ impl Shell {
     }
 
     /// The pages for the search of the start menu: the picture and the name of each.
-    pub(in crate::shell) fn pages_for(&self, wanted: &str) -> Vec<(Page, &'static str, Word)> {
+    pub(in crate::shell) fn pages_for(&self, wanted: &str) -> Vec<Entry> {
         let all = SECTIONS.iter().flat_map(|(_, pages)| pages.iter());
-        all.filter(|page| self.is_page_for(page, wanted)).copied().collect()
+        all.filter(|page| self.is_page_for(page, wanted, |word| [self.say(word)])).copied().collect()
     }
 }

@@ -53,7 +53,7 @@ impl Shell {
             Act::Night => self.set_warm(!self.warm),
             Act::AiConnect => {
                 let way = if self.settings.ai { "off" } else { "on" };
-                self.ask_right(&["pkexec", "undora", "ai", way]);
+                self.ask_right(&["pkexec", "undora", "as-admin", "ai", way]);
             }
             Act::CopyConnection => {
                 run(&["sh", "-c", "exec wl-copy --type text/plain < /usr/share/undora/mcp.json"]);
@@ -62,7 +62,9 @@ impl Shell {
             // Fewer rights need no password.
             Act::StopAi => run(&["undora", "ai", "stop"]),
             Act::AiLevel if index == 0 => run(&["undora", "ai", "stop"]),
-            Act::AiLevel => self.ask_right(&["pkexec", "undora", "ai", "level", ai::LEVELS[index]]),
+            Act::AiLevel => {
+                self.ask_right(&["pkexec", "undora", "as-admin", "ai", "level", ai::LEVELS[index]])
+            }
             Act::Animations => self.set_still(!self.still),
             Act::Accent | Act::PointerColor | Act::Ground => {
                 let (offered, now) = match act {
@@ -162,7 +164,7 @@ impl Shell {
             Act::Lid | Act::PowerButton => {
                 let (name, ways) = BUTTONS[usize::from(act == Act::PowerButton)];
                 if let Some((way, _)) = ways.get(index) {
-                    self.ask_right(&["pkexec", "undora", "button", name, way]);
+                    self.ask_right(&["pkexec", "undora", "as-admin", "button", name, way]);
                 }
             }
             Act::OldTrash => {
@@ -172,9 +174,9 @@ impl Shell {
             }
             Act::AutoLogin => {
                 let name = std::env::var("USER").unwrap_or_default();
-                let on = ["pkexec", "undora", "auto-login", "on", &name];
+                let on = ["pkexec", "undora", "as-admin", "auto-login", "on", &name];
                 self.ask_right(if self.settings.auto_login {
-                    &["pkexec", "undora", "auto-login", "off"]
+                    &["pkexec", "undora", "as-admin", "auto-login", "off"]
                 } else {
                     &on
                 });
@@ -279,11 +281,11 @@ impl Shell {
             }
             Act::Guest => {
                 let way = if self.settings.guest { "off" } else { "on" };
-                self.ask_right(&["pkexec", "undora", "guest", way]);
+                self.ask_right(&["pkexec", "undora", "as-admin", "guest", way]);
             }
             Act::Firewall => {
                 let way = if self.settings.firewall { "off" } else { "on" };
-                self.ask_right(&["pkexec", "undora", "firewall", way]);
+                self.ask_right(&["pkexec", "undora", "as-admin", "firewall", way]);
             }
             Act::Recent => {
                 self.settings.recent = !self.settings.recent;

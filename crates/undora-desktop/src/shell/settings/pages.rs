@@ -844,6 +844,20 @@ mod tests {
     }
 
     #[test]
+    fn a_setting_is_found_by_its_english_name_too() {
+        for index in 0..crate::words::LANGUAGES.len() {
+            let shell = Shell { language: Language::new(index), whole: true, ..Default::default() };
+            let found = |text: &str| {
+                let groups = shell.groups_for(&text.to_lowercase());
+                groups.into_iter().flat_map(|(_, pages)| pages).map(|page| page.0).collect::<Vec<_>>()
+            };
+            assert_eq!(found("firewall"), [Page::Privacy], "{index}");
+            assert_eq!(found(shell.say(Word::TimeZone)), [Page::Time], "{index}");
+            assert!(found("no such thing").is_empty());
+        }
+    }
+
+    #[test]
     fn everything_can_be_found() {
         let shell = Shell { whole: true, ..Default::default() };
         let found = |text: &str| shell.pages_for(text).iter().map(|(page, ..)| *page).collect::<Vec<_>>();

@@ -4,9 +4,10 @@
 //! The file describes and never commands: it has no place for a script, because people
 //! also use the files of others.
 
-use crate::apt;
 use crate::requests::{Action, is_package, plain};
-use crate::run::{home, is_root, output, show};
+use crate::run::{home, is_root, need_root, output, show};
+use crate::words::Word;
+use crate::{apt, dialog};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -128,9 +129,7 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     let replaced = home.join(".local/state/undora/replaced").join(stamp);
     for change in &changes {
         match change {
-            Change::Install(packages) => {
-                install(packages)?;
-            }
+            Change::Install(packages) => install(packages, Word::MoveComputer.say(), &packages.join(", "))?,
             Change::Timezone(zone) => as_root(&["timedatectl", "set-timezone", zone])?,
             Change::Create(dotfile) | Change::Replace(dotfile) => {
                 let target = target(&home, dotfile)?;
@@ -149,8 +148,29 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     })
 }
 
-/// Installs packages of apt, whose hook makes a restore point.
-pub fn install(packages: &[String]) -> Result<(), String> {
+/// Installs packages of apt. Without a terminal, windows ask for the password, and then say what is
+/// being installed.
+pub fn install(packages: &[String], title: &str, names: &str) -> Result<(), String> {
+    if is_root() || std::io::stdin().is_terminal() {
+        return install_here(packages);
+    }
+    let words: Vec<&str> =
+        ["state", "install"].into_iter().chain(packages.iter().map(String::as_str)).collect();
+    let done = dialog::wait_for_admin(title, &Word::Installing.with(names), &words)?;
+    done.ok_or_else(|| "nothing was installed without the password".to_string())
+}
+
+/// The side of root of `install`.
+pub fn install_checked(packages: &[&str]) -> Result<String, String> {
+    need_root()?;
+    let packages: Vec<String> = packages.iter().map(|name| name.to_string()).collect();
+    check_packages(&packages)?;
+    install_here(&packages)?;
+    Ok(String::new())
+}
+
+/// The hook of apt makes a restore point.
+fn install_here(packages: &[String]) -> Result<(), String> {
     // A new computer has no lists of packages yet. Both steps are one command, so that the
     // password is asked for once.
     // At a terminal a person can answer the questions of apt.
@@ -208,15 +228,20 @@ fn parse(text: &str) -> Result<State, String> {
     Ok(state)
 }
 
+fn check_packages(packages: &[String]) -> Result<(), String> {
+    for package in packages {
+        let (name, kind) = parts(package);
+        if !is_package(name) || kind.is_some_and(|kind| !KINDS.contains(&kind)) {
+            return Err(format!("{:?} is not a package", plain(package, 40)));
+        }
+    }
+    Ok(())
+}
+
 impl State {
     /// The file may come from someone else: every word has to be what it seems.
     fn check(&self) -> Result<(), String> {
-        for package in &self.packages.install {
-            let (name, kind) = parts(package);
-            if !is_package(name) || kind.is_some_and(|kind| !KINDS.contains(&kind)) {
-                return Err(format!("{:?} is not a package", plain(package, 40)));
-            }
-        }
+        check_packages(&self.packages.install)?;
         if let Some(zone) = &self.system.timezone {
             Action::from_json(&json!({ "action": "set_timezone", "timezone": zone }))?;
         }
@@ -348,12 +373,12 @@ fn write(path: &Path, contents: &[u8]) -> Result<(), String> {
         .map_err(|error| format!("{}: {error}", path.display()))
 }
 
+/// At a terminal, sudo asks for the password. Without one, `timedatectl` opens a window for it.
 fn as_root(words: &[&str]) -> Result<(), String> {
-    if is_root() {
+    if is_root() || !std::io::stdin().is_terminal() {
         return show(words[0], &words[1..]);
     }
-    // Without a terminal, sudo cannot ask for the password; pkexec opens a window.
-    show(if std::io::stdin().is_terminal() { "sudo" } else { "pkexec" }, words)
+    show("sudo", words)
 }
 
 fn confirmed() -> Result<bool, String> {

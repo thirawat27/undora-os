@@ -308,6 +308,10 @@ pub enum Word {
 }
 
 impl Word {
+    pub fn english(self) -> &'static str {
+        self.all()[0]
+    }
+
     /// In the order of `LANGUAGES`.
     #[rustfmt::skip]
     pub const fn all(self) -> [&'static str; LANGUAGES.len()] {

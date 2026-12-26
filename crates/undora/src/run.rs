@@ -1,11 +1,11 @@
 //! Runs other programs.
 
 use std::fs::{File, Permissions};
-use std::io::Write;
+use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Output, Stdio};
+use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -118,15 +118,73 @@ pub fn filter(program: &str, arguments: &[&str], input: &[u8]) -> Result<Vec<u8>
     if output.status.success() { Ok(output.stdout) } else { Err(problem(program, &output)) }
 }
 
+/// What `undora as-admin` says first: the person has given the password.
+pub const ALLOWED: &str = "allowed";
+
 /// Runs `undora` again with the rights of an administrator. `None` is somebody who did not say who
 /// they are.
 pub fn with_rights(words: &[&str], input: &[u8]) -> Result<Option<()>, String> {
-    let result = give("pkexec", &[&["/usr/bin/undora"], words].concat(), input)?;
-    match result.status.code() {
+    with_rights_then(words, input, || ())
+}
+
+/// The same, and calls `begun` as soon as the person has given the password.
+pub fn with_rights_then(words: &[&str], input: &[u8], mut begun: impl FnMut()) -> Result<Option<()>, String> {
+    let fail = |error: std::io::Error| format!("cannot run pkexec: {error}");
+    // The first word tells the question for the password what it is about. "set-own" has its own.
+    let asked: &[&str] = if words.first() == Some(&"set-own") { &[] } else { &["as-admin"] };
+    let mut child = Command::new("pkexec")
+        .arg("/usr/bin/undora")
+        .args(asked)
+        .args(words)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(fail)?;
+    let mut to = child.stdin.take().ok_or("no input")?;
+    let (status, errors) = std::thread::scope(|scope| {
+        // One that ends before it has read everything says why.
+        scope.spawn(move || to.write_all(input));
+        follow(child, |line| {
+            if line == ALLOWED {
+                begun();
+            }
+            None
+        })
+    })
+    .map_err(fail)?;
+    match status.code() {
         Some(0) => Ok(Some(())),
         Some(126 | 127) => Ok(None),
-        _ => Err(problem("undora", &result).replacen("undora: undora: ", "undora: ", 1)),
+        _ => {
+            let output = Output { status, stdout: Vec::new(), stderr: errors.into_bytes() };
+            Err(problem("undora", &output).replacen("undora: undora: ", "undora: ", 1))
+        }
     }
+}
+
+/// Hears every line of a program and gives it the answers, until it ends. Returns how it ended, and
+/// its errors.
+pub fn follow(
+    mut other: Child,
+    mut hear: impl FnMut(&str) -> Option<&'static str>,
+) -> std::io::Result<(ExitStatus, String)> {
+    let errors = other.stderr.take();
+    // Both at once: a program that cannot get rid of its errors does not come to its next line.
+    let errors = std::thread::spawn(move || {
+        let mut text = Vec::new();
+        let _ = errors.map(|mut errors| errors.read_to_end(&mut text));
+        String::from_utf8_lossy(&text).into_owned()
+    });
+    let lines = other.stdout.take().into_iter().flat_map(|from| BufReader::new(from).lines());
+    for line in lines.map_while(Result::ok) {
+        if let (Some(answer), Some(to)) = (hear(&line), &mut other.stdin) {
+            // One that has ended already says why in its errors.
+            let _ = writeln!(to, "{answer}");
+        }
+    }
+    let status = other.wait()?;
+    Ok((status, errors.join().unwrap_or_default()))
 }
 
 /// Fails unless this program runs with the rights of root.
@@ -206,6 +264,42 @@ fn hand(program: &str, arguments: &[&str], input: &[u8]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_program_with_many_errors_comes_to_its_end() {
+        let start = |script: &str| {
+            let pipe = Stdio::piped;
+            Command::new("sh")
+                .args(["-c", script])
+                .stdin(pipe())
+                .stdout(pipe())
+                .stderr(pipe())
+                .spawn()
+                .unwrap()
+        };
+        // More than fits between two programs, before the next line.
+        let noisy =
+            start("echo ready; head -c 300000 /dev/zero | tr '\\0' e >&2; echo ended; read a; echo $a");
+        let (tell, told) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut lines = Vec::new();
+            let end = follow(noisy, |line| {
+                lines.push(line.to_string());
+                (line == "ended").then_some("keep")
+            });
+            tell.send((end.unwrap(), lines))
+        });
+        let ((status, errors), lines) = told.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
+        assert!(status.success());
+        assert_eq!((errors.len(), lines), (300_000, ["ready", "ended", "keep"].map(String::from).to_vec()));
+        // One that has gone before it reads the answer still says why.
+        let (status, errors) = follow(start("exec <&-; echo ended; echo why >&2; exit 4"), |_| {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            Some("keep")
+        })
+        .unwrap();
+        assert_eq!((status.code(), errors.as_str()), (Some(4), "why\n"));
+    }
 
     #[test]
     fn a_program_gets_all_of_its_input() {

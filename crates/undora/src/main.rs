@@ -32,8 +32,10 @@ mod trial;
 mod windows;
 mod words;
 
+use run::ALLOWED;
 use serde_json::json;
 use std::ffi::OsString;
+use std::io::Write;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -154,6 +156,13 @@ fn texts(arguments: impl Iterator<Item = OsString>) -> Result<Vec<String>, Strin
 }
 
 fn command(arguments: &[&str]) -> Result<String, String> {
+    // `pkexec` finds the words of its question by this one; it gives no rights by itself.
+    if let ["as-admin", wanted @ ..] = arguments {
+        // The one who has asked opens its next window now. If nobody listens, the work goes on.
+        let mut out = std::io::stdout();
+        let _ = writeln!(out, "{ALLOWED}").and_then(|()| out.flush());
+        return command(wanted);
+    }
     if needs_system(arguments) && !Path::new(SYSTEM).exists() {
         return tools::without_system(arguments[0]);
     }
@@ -192,6 +201,7 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["state", "diff", folder] => state::diff(Path::new(folder)),
         ["state", "apply", folder] => state::apply(Path::new(folder), false),
         ["state", "apply", folder, "--yes"] => state::apply(Path::new(folder), true),
+        ["state", "install", packages @ ..] => state::install_checked(packages),
         ["state", "choose"] => tools::choose_state(),
         ["state", "first-session"] => tools::or_tell(tools::first_session()),
         ["ai", "on"] => {

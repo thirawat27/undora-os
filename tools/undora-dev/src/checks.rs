@@ -751,6 +751,12 @@ fn people(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     // Everybody may change their own password, and nobody that of another.
     let policy = machine.run("pkaction --action-id org.undora.set-own --verbose")?;
     expect(policy.contains("auth_self") && policy.contains("exec.argv1 -> set-own"), || policy.clone())?;
+    // The question for the password of an administrator is in words, and needs that password.
+    let policy = machine.run("pkaction --action-id org.undora.as-admin --verbose")?;
+    expect(policy.matches("auth_admin").count() == 3 && policy.contains("exec.argv1 -> as-admin"), || {
+        policy.clone()
+    })?;
+    machine.run("test \"$(undora as-admin firewall | tail -n +2)\" = \"$(undora firewall)\"")?;
     machine.run("printf 'green tree\\n' | PKEXEC_UID=1002 undora set-own password")?;
     expect(machine.run("printf 'x\\n' | PKEXEC_UID=0 undora set-own password").is_err(), || {
         "the password of root can be changed".to_string()
@@ -964,13 +970,14 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 fn trial(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
     machine.run("until pgrep -x undora-desktop; do sleep 0.2; done")?;
+    // In the folder of the games, where a program is found only as after a login.
     let program = "#!/bin/sh\\nset -e\\ntest ! -e $HOME/own.txt\\ntouch $HOME/left\\nfoot true\\n\
                    id -un > $XDG_RUNTIME_DIR/try-me\\n";
     machine.run(&format!(
-        "cd /srv && mkdir -p new/DEBIAN new/usr/bin new/usr/share/applications && \
+        "cd /srv && mkdir -p new/DEBIAN new/usr/games new/usr/share/applications && \
          printf 'Package: try-me\\nVersion: 1\\nArchitecture: all\\nMaintainer: a <a@example.org>\\nDescription: A test\\n' > new/DEBIAN/control && \
          printf '[Desktop Entry]\\nType=Application\\nName=Try me\\nExec=try-me %%U\\n' > new/usr/share/applications/try-me.desktop && \
-         printf '{program}' > new/usr/bin/try-me && chmod 755 new/usr/bin/try-me && \
+         printf '{program}' > new/usr/games/try-me && chmod 755 new/usr/games/try-me && \
          dpkg-deb --root-owner-group --build new try-me.deb && \
          (cat new/DEBIAN/control; echo Filename: ./try-me.deb; echo Size: $(stat -c %s try-me.deb); \
           echo SHA256: $(sha256sum try-me.deb | cut -d ' ' -f 1)) > Packages && \
@@ -986,7 +993,7 @@ fn trial(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         expect(said == "ready\nended", || format!("the trial said: {said}"))?;
         let ran = machine.run("cat /run/user/$(id -u user)/try-me; rm /run/user/$(id -u user)/try-me")?;
         expect(ran == "user", || format!("it ran as {ran}"))?;
-        machine.run(&format!("{nothing} && ! test -e /usr/bin/try-me && ! dpkg -s try-me"))?;
+        machine.run(&format!("{nothing} && ! test -e /usr/games/try-me && ! dpkg -s try-me"))?;
     }
     expect(machine.run(&serve.replace("try-me", "no-such-program")).is_err(), || {
         "a trial of nothing goes well".to_string()

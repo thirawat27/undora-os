@@ -140,6 +140,15 @@ pub fn wait(title: &str, text: &str) -> Option<Child> {
         .ok()
 }
 
+/// Runs `undora` with the rights of an administrator, and shows this window meanwhile. It comes only
+/// after the password was given: one that opens beside that question would take the keyboard from it.
+pub fn wait_for_admin(title: &str, text: &str, words: &[&str]) -> Result<Option<()>, String> {
+    let mut window = None;
+    let result = run::with_rights_then(words, b"", || window = wait(title, text));
+    done(&mut window);
+    result
+}
+
 /// Closes the window of `wait`.
 pub fn done(window: &mut Option<Child>) {
     if let Some(window) = window {

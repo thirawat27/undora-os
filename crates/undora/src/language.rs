@@ -1,7 +1,7 @@
 //! All languages of Debian. The desktop itself speaks some of them; in the others it speaks English,
 //! and the programs, the dates and the keyboard follow the person.
 
-use crate::run::{home, output, replace, start_alone, with_rights};
+use crate::run::{home, output, replace, start_alone};
 use crate::words::Word;
 use crate::{apt, dialog, tools};
 use std::path::Path;
@@ -174,10 +174,7 @@ pub fn choose(name: &str) -> Result<String, String> {
     let all = all()?;
     let it = all.iter().find(|it| it.name == name).ok_or("this language is not known")?;
     if !is_ready(name) {
-        let mut wait = dialog::wait(title, &Word::Installing.with(&it.own));
-        let result = with_rights(&["language", "add", name], b"");
-        dialog::done(&mut wait);
-        match result {
+        match dialog::wait_for_admin(title, &Word::Installing.with(&it.own), &["language", "add", name]) {
             Ok(Some(())) => {}
             Ok(None) => return Ok(String::new()),
             Err(error) => {

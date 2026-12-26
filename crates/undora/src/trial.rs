@@ -4,14 +4,14 @@
 //! This keeps the system and the home folder clean. It is no wall against harmful programs: a trial
 //! talks to the same desktop as every other program.
 
-use crate::run::output;
+use crate::run::{ALLOWED, follow, output};
 use crate::words::Word;
 use crate::{apt, dialog, doctor, requests};
 use std::fs::{self, File};
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::process::{Command, Stdio};
 
 /// Beside the restore points, whose folders have numbers. tmpfiles.d deletes what a crash has left.
 const FOLDER: &str = "/.snapshots/try";
@@ -90,9 +90,10 @@ fn run(name: &str) -> Result<String, String> {
     }
     let value = |name: &str| std::env::var(name).unwrap_or_default();
     let fail = |error: std::io::Error| format!("pkexec: {error}");
-    let mut window = dialog::wait(title, &Word::TryPreparing.with(name));
+    // Only when the password was given: a window that comes later would take the keyboard from it.
+    let mut window = None;
     let started = Command::new("pkexec")
-        .args(["undora", "try", "--serve", name])
+        .args(["undora", "as-admin", "try", "--serve", name])
         .args([value("WAYLAND_DISPLAY"), value("DISPLAY"), value("LANG")])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -101,6 +102,7 @@ fn run(name: &str) -> Result<String, String> {
     let mut kept = false;
     let mut hear = |line: &str| {
         match line {
+            ALLOWED => window = dialog::wait(title, &Word::TryPreparing.with(name)),
             "ready" => {
                 dialog::done(&mut window);
                 dialog::notify_as("try", name, &Word::TryRunning.with(name));
@@ -129,30 +131,6 @@ fn run(name: &str) -> Result<String, String> {
         Some(0 | 126) => Ok(String::new()),
         _ => Err(message.trim().trim_start_matches("undora: ").to_string()),
     }
-}
-
-/// Hears every line of a program and gives it the answers, until it ends. Returns how it ended, and
-/// its errors.
-fn follow(
-    mut other: Child,
-    mut hear: impl FnMut(&str) -> Option<&'static str>,
-) -> std::io::Result<(ExitStatus, String)> {
-    let errors = other.stderr.take();
-    // Both at once: a program that cannot get rid of its errors does not come to its next line.
-    let errors = std::thread::spawn(move || {
-        let mut text = Vec::new();
-        let _ = errors.map(|mut errors| errors.read_to_end(&mut text));
-        String::from_utf8_lossy(&text).into_owned()
-    });
-    let lines = other.stdout.take().into_iter().flat_map(|from| BufReader::new(from).lines());
-    for line in lines.map_while(Result::ok) {
-        if let (Some(answer), Some(to)) = (hear(&line), &mut other.stdin) {
-            // One that has ended already says why in its errors.
-            let _ = writeln!(to, "{answer}");
-        }
-    }
-    let status = other.wait()?;
-    Ok((status, errors.join().unwrap_or_default()))
 }
 
 /// The side of root. It says on its output how far it is, and is told whether to keep the program.
@@ -212,6 +190,10 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         format!("--setenv=DISPLAY={display}"),
         format!("--setenv=LANG={lang}"),
         "--setenv=XDG_SESSION_TYPE=wayland".to_string(),
+        // As after a login. Games are in a folder of their own.
+        "--setenv=PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games".to_string(),
+        // Such as the colors and the letters of the terminal.
+        "--setenv=XDG_CONFIG_DIRS=/etc/xdg/undora:/etc/xdg".to_string(),
         "--".to_string(),
         "sh".to_string(),
         "-c".to_string(),
@@ -344,42 +326,6 @@ mod tests {
         for nothing in ["", "Exec=a\nNoDisplay=true", "Exec=%f"] {
             assert_eq!(entry(nothing), None, "{nothing}");
         }
-    }
-
-    #[test]
-    fn a_program_with_many_errors_comes_to_its_end() {
-        let start = |script: &str| {
-            let pipe = Stdio::piped;
-            Command::new("sh")
-                .args(["-c", script])
-                .stdin(pipe())
-                .stdout(pipe())
-                .stderr(pipe())
-                .spawn()
-                .unwrap()
-        };
-        // More than fits between two programs, before the next line.
-        let noisy =
-            start("echo ready; head -c 300000 /dev/zero | tr '\\0' e >&2; echo ended; read a; echo $a");
-        let (tell, told) = std::sync::mpsc::channel();
-        std::thread::spawn(move || {
-            let mut lines = Vec::new();
-            let end = follow(noisy, |line| {
-                lines.push(line.to_string());
-                (line == "ended").then_some("keep")
-            });
-            tell.send((end.unwrap(), lines))
-        });
-        let ((status, errors), lines) = told.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
-        assert!(status.success());
-        assert_eq!((errors.len(), lines), (300_000, ["ready", "ended", "keep"].map(String::from).to_vec()));
-        // One that has gone before it reads the answer still says why.
-        let (status, errors) = follow(start("exec <&-; echo ended; echo why >&2; exit 4"), |_| {
-            std::thread::sleep(std::time::Duration::from_millis(300));
-            Some("keep")
-        })
-        .unwrap();
-        assert_eq!((status.code(), errors.as_str()), (Some(4), "why\n"));
     }
 
     #[test]

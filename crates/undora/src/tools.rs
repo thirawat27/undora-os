@@ -266,10 +266,7 @@ pub fn add(name: &str) -> Result<String, String> {
 /// and `false` is somebody who did not say it.
 fn add_with_window(name: &str) -> Result<bool, String> {
     let title = EXTRAS.iter().find(|(known, ..)| *known == name).map_or(name, |(_, title, _)| *title);
-    let mut window = dialog::wait(title, &Word::Installing.with(title));
-    let result = with_rights(&["add", name], b"");
-    dialog::done(&mut window);
-    match result {
+    match dialog::wait_for_admin(title, &Word::Installing.with(title), &["add", name]) {
         Ok(Some(())) => {
             dialog::notify_as("install", title, &Word::Installed.with(title));
             Ok(true)
@@ -441,10 +438,7 @@ fn take_over(folder: &Path) -> Result<(), String> {
     };
     let text = format!("{}\n\n{changes}", Word::WillChange.say());
     if dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
-        let mut window = dialog::wait(title, &changes);
-        let result = state::apply(folder, true);
-        dialog::done(&mut window);
-        result?;
+        state::apply(folder, true)?;
         dialog::tell(title, Word::Same.say());
     }
     Ok(())
