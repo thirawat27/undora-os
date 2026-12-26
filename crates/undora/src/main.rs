@@ -238,7 +238,6 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["people", "add", name, full] => people::add(name, full, false),
         ["people", "add-administrator", name, full] => people::add(name, full, true),
         ["people", "remove", name] => people::remove(name),
-        ["people", "face"] => people::set_face(),
         // Of the one who asks. The rules of polkit know these by their first word.
         ["set-own", "password"] => people::set_own_password(),
         ["set-own", "face"] => people::set_face(),
