@@ -477,8 +477,9 @@ impl Hands {
         )
     }
 
-    /// The names for the compositor, which knows two lists instead of one.
-    fn environment(&self, style: &Style) -> String {
+    /// The names for the compositor, which knows two lists instead of one. `own` are the options of the
+    /// keyboard that the person has chosen for the whole computer.
+    fn environment(&self, style: &Style, own: &str) -> String {
         let split = |name: &String| {
             let (name, variant) = name.split_once('(').unwrap_or((name, ""));
             (name.to_string(), variant.trim_end_matches(')').to_string())
@@ -486,8 +487,14 @@ impl Hands {
         let (names, variants): (Vec<_>, Vec<_>) = self.layouts.iter().map(split).unzip();
         let theme = pointer_theme(style.pointer);
         let mut lines = vec![format!("XCURSOR_SIZE={}", self.pointer), format!("XCURSOR_THEME={theme}")];
-        let options = [CHANGES[self.change].0, CAPS[self.caps].0];
-        let options: Vec<_> = options.into_iter().filter(|name| !name.is_empty()).collect();
+        // What was chosen in the settings takes the place of what does the same.
+        let is_replaced = |name: &str| {
+            let is_caps = name.starts_with("caps:") || name.starts_with("ctrl:") && name.contains("caps");
+            (self.change > 0 && name.starts_with("grp:")) || (self.caps > 0 && is_caps)
+        };
+        let chosen = [CHANGES[self.change].0, CAPS[self.caps].0];
+        let own = own.split(',').filter(|name| !chosen.contains(name) && !is_replaced(name));
+        let options: Vec<_> = chosen.into_iter().chain(own).filter(|name| !name.is_empty()).collect();
         lines.push(format!("XKB_DEFAULT_OPTIONS={}", options.join(",")));
         if !names.is_empty() {
             lines.push(format!("XKB_DEFAULT_LAYOUT={}", names.join(",")));
@@ -510,7 +517,8 @@ impl Hands {
             }
             let file = folder.join("environment");
             let there = std::fs::read_to_string(&file).unwrap_or_default();
-            std::fs::write(&file, with_block(&there, &self.environment(&style)))
+            let options = own_options(&std::fs::read_to_string(KEYBOARD).unwrap_or_default());
+            std::fs::write(&file, with_block(&there, &self.environment(&style, &options)))
         });
         if let Err(error) = written {
             eprintln!("the settings of the mouse and the keyboard were not kept: {error}");
@@ -526,6 +534,18 @@ impl Hands {
         ]);
         run(&["labwc", "--reconfigure"]);
     }
+}
+
+/// Where Debian keeps the keyboard. `undora-session` begins with it, but the file of the compositor
+/// comes later and replaces that.
+const KEYBOARD: &str = "/etc/default/keyboard";
+
+/// The options in that file, without what could be more than a name for the compositor.
+fn own_options(text: &str) -> String {
+    let line = text.lines().rev().find_map(|line| line.trim().strip_prefix("XKBOPTIONS="));
+    let is_safe = |name: &&str| name.chars().all(|c| c.is_ascii_alphanumeric() || "_-:.+()".contains(c));
+    let names = line.unwrap_or_default().trim_matches(['"', '\'']).split(',').map(str::trim);
+    names.filter(is_safe).collect::<Vec<_>>().join(",")
 }
 
 /// A text with our lines in it, in the place of those of the last time.
@@ -931,7 +951,7 @@ mod tests {
         assert_eq!(Hands::from_text("nonsense\nrate=x\n"), Hands::default());
         // What is kept becomes a command of the compositor.
         assert!(Hands::from_text("layouts=us$(x),`y`,\n").layouts.is_empty());
-        let text = hands.environment(&Style::default());
+        let text = hands.environment(&Style::default(), "");
         assert!(text.contains("XKB_DEFAULT_LAYOUT=us,de,th\nXKB_DEFAULT_VARIANT=,nodeadkeys,"));
         assert_eq!(
             hands.window_settings(&Style::default()).matches("<leftHanded>yes</leftHanded>").count(),
@@ -956,6 +976,24 @@ mod tests {
         let odd = Hands { keys: ["a\"/><b", "", "", "", "", ""].map(str::to_string), ..Hands::default() };
         assert!(!odd.window_settings(&style).contains("W-F1"));
         assert_eq!(Hands::from_text(&odd.text()).keys[0], "");
+    }
+
+    #[test]
+    fn options_of_the_keyboard_stay() {
+        let options = |hands: Hands, file: &str| {
+            let text = hands.environment(&Style::default(), &own_options(file));
+            text.lines().find_map(|line| line.strip_prefix("XKB_DEFAULT_OPTIONS=")).unwrap().to_string()
+        };
+        let file = "XKBLAYOUT=\"us\"\nXKBOPTIONS=\"ctrl:nocaps,compose:ralt,grp:win_space_toggle\"\n";
+        assert_eq!(options(Hands::default(), file), "grp:win_space_toggle,ctrl:nocaps,compose:ralt");
+        // Two ways to change, or two meanings of one key, are not what somebody has chosen.
+        let chosen = Hands { change: 1, caps: 2, ..Hands::default() };
+        assert_eq!(options(chosen, file), "grp:alt_shift_toggle,caps:escape,compose:ralt");
+        for nothing in
+            ["", "XKBOPTIONS=\n", "XKBOPTIONS=\"\"\n", "#XKBOPTIONS=a:b\n", "XKBOPTIONS=$(x),`y`\n"]
+        {
+            assert_eq!(options(Hands::default(), nothing), "grp:win_space_toggle", "{nothing}");
+        }
     }
 
     #[test]
