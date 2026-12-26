@@ -6,11 +6,14 @@ The release on GitHub takes its text from the section with the same version.
 
 The first version. It has run only in virtual machines so far, never on a real computer.
 
-- Debian 13 with a desktop, tools and a look of its own, in 14 languages
+- Debian 13 with a desktop, tools and a look of its own, in 14 languages, with all other languages of Debian for the programs
 - Restore points before every change of packages, and a way back by itself if an update does not start
 - An installer that can begin with the programs and settings of an earlier computer
+- An ISO for USB sticks and virtual machines, which also starts without the desktop, and an installer in the terminal
 - Backups to an external disk, files from Windows, and a guest without a password
-- An AI may ask for changes over MCP; a person approves each one
+- AI programs connect over MCP, from a page in the settings. They can look after the system, the desktop and its settings;
+  a person approves each change, or allows more for some hours, and one button stops everything
+- Tasks of an AI: it shows its goal and steps, gets one yes, works in one folder, and the bar shows each step live
 - An overview of all windows, up to nine workspaces, programs that can be kept on the bar, a window for the settings, and a
   start menu that also finds files and does sums
 - Programs can be tried out in a copy of the system before they are installed, and a diary shows what has changed on the
@@ -32,7 +35,8 @@ The first version. It has run only in virtual machines so far, never on a real c
   screen that looks the same, with your picture, wallpaper and accent colour
 - A large clock on the desktop, with an edge that fits the wallpaper; it goes when a window covers it
 - The messages of the day in the panel, and "Do not disturb"
+- Messages with 37 icons of their own in 15 colors, and with a preview of a saved picture
 - A firewall that is on from the start, an installer that can encrypt the disk, and a start with Secure Boot on
-- A window with 23 pages of settings and a search, phones over KDE Connect, and processor time that goes to the program in
+- A window with 24 pages of settings and a search, phones over KDE Connect, and processor time that goes to the program in
   front
 - Updates of Undora itself through `apt`

@@ -116,7 +116,7 @@ Super+I opens them, and the field at the top searches in all pages. Each page be
 | Windows and workspaces | How windows arrange themselves, the gap, where a new window opens, the buttons at the left or the right, a half at the edge of the screen, the keyboard that follows the pointer, shadows, windows without the focus, the frame, the number of workspaces, the swipe, and whether each screen has its own |
 | Notifications | "Do not disturb", how long a message stays and in which corner |
 | Accessibility | The size of text and pointer, a magnifier (Super+Plus and Super+Minus), more contrast, animations |
-| Language | 14 languages |
+| Language | The desktop in 14 languages, and every other language of Debian for the programs, the dates and the keyboard |
 | Display | Resolution, scale, rotation, order, the same picture on both, brightness, night light with its warmth, by itself in the evening, a variable refresh rate |
 | Volume | The volume, where sound plays, the microphone, the sounds of the system, the volume of each program |
 | Mouse and touchpad | Any colour and size for the pointer, its speed and whether it goes faster when moved quickly, the speed of the wheel, the time of a double click, left hand, both buttons as the middle one, tapping, the direction of scrolling, a touchpad that rests while typing |
@@ -131,6 +131,7 @@ Super+I opens them, and the field at the top searches in all pages. Each page be
 | Date and time | Time from the network, time zone, the form of the date on the desktop and on the bar, 12-hour clock, seconds, the first day and the numbers of the weeks, and the way to count years where there are two |
 | Account | Your picture and password, a start without a password, other people who use the computer, and the guest login |
 | Privacy | The firewall, recent files, the clipboard history, what protects the computer |
+| AI programs | Whether AI programs can control the computer, the connection to copy into them, how much they may do by themselves, the steps of a task, what was done last, and the button that stops it |
 | Care and tools | The tools, updates and the health of the computer |
 | About | The version, the hardware, the name of the computer and the author |
 
@@ -173,6 +174,8 @@ Super is the key with the Windows logo on most keyboards.
 | Ctrl+Super+Left, Right | Workspace before or after |
 | Super+\`, Super+O, Super+Shift+O | Next screen, send the window there, swap two screens |
 | Super+P, Super+Shift+P | Stage, hold its picture |
+| Super+Plus, Super+Minus | Magnifier |
+| Super+F1 to F6 | The programs that you chose under "Shortcuts" |
 | Keys for sound and brightness | Change them, and show how far |
 
 To change one, put your own `<keybind>` into `~/.config/labwc/rc.xml`. It is added to those of the system, and an update
@@ -193,5 +196,9 @@ Thai and Vietnamese.
 - Thai uses the Buddhist calendar with weeks that begin on Monday.
 - Chinese, Japanese and Korean get their input method when you choose them.
 - Text in pictures is read in all 14 languages.
+- **More languages** at the end of the list leads to all others of Debian, more than 300 with their countries, such as
+  Hebrew, Hindi, Polish, Ukrainian or Swahili. Undora builds the language, installs the words of Firefox and a dictionary
+  where Debian has them, and sets the usual keyboard. Undora itself speaks English in these languages. In a terminal:
+  `undora language` lists them, and `sudo undora language add he_IL.UTF-8` adds one.
 - In a terminal the commands speak English on a Thai system, because Thai does not fit its cells well.
   `touch ~/.config/undora-thai-terminal` changes that.

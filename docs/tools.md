@@ -41,6 +41,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Connect my devices, with KDE Connect | "Phones and devices" under "Connections" in the settings | `kdeconnect-app` | The same switch; off at first |
 | Share the processor and memory by itself | "Resources" under "Storage" in the settings | - | The same switch |
 | Lock the screen | Super+L, or the menu for shutting down | `undora-lock` | "Power" in the settings: never |
+| AI programs that control the computer, with MCP | "AI programs" in the settings; [what they can do](ai.md) | `sudo undora ai on` | The same switch; off at first |
 | Requests of an AI | A window asks by itself | `sudo undora ai requests` | `sudo undora ai off` |
 
 What an AI can and cannot do has [a page of its own](ai.md).

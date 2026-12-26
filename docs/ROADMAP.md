@@ -13,7 +13,7 @@ computer as a whole.
 | Portable state of the computer | Done | 2 (command), 3 (screen), 4 (installer) |
 | One theme for all apps | Done | 3 |
 | Easy like Windows, but more flexible | Done | 3 |
-| Any AI can control the computer, with a person who approves | Done | 2 (command), 3 (screen) |
+| Any AI can control the computer, and a person decides how far | Done | 2 (command), 3 (screen) |
 | Sounds of its own | Done | 3 |
 | Mouse pointers of its own | Done | 3 |
 | Thai works well from the first start | Done | 2 and 3 |
@@ -29,6 +29,8 @@ computer as a whole.
 5. **Release:** real computers and updates
 6. **Final polish:** performance, and then tools that set Undora apart. It begins when stages 1–4 have passed all
    checks, and comes before the release ([details](#final-polish))
+7. **The desktop on its own:** packages with which a plain Debian 13 gets only the desktop. Planned, after everything else
+   ([details](#the-desktop-on-its-own))
 
 On 2026-12-26, stages 1–4 and 6 work in a virtual machine. The way of updates and releases is written
 ([how](releasing.md)), but nothing has been released with it yet. Still missing: tests on real
@@ -126,7 +128,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - The keys for sound and brightness show for a moment how loud or how bright it is.
 - The start menu also finds files, settings, sums and units, starts a timer, and offers to try a program that is missing. It reads only names, only in the home folder, and
   leaves out hidden files.
-- One window for all settings, with a search. [The desktop](desktop.md) describes its 20 pages.
+- One window for all settings, with a search. [The desktop](desktop.md) describes its 24 pages.
 - For languages written from the right, such as Arabic, the bar, the menu and the panels are mirrored.
 - Names of days and months come from the locale of the system. Thai uses the Buddhist calendar, with weeks from Monday.
 - To add a language: `crates/undora-desktop/src/words.rs`, the list of locales in `image/mkosi.postinst.chroot`, and the
@@ -146,6 +148,8 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   - Apps with a brand of their own, such as Firefox, and all apps the user adds, keep the real logo from their package. It
     is not redrawn and gets no frame.
   - Basic tools that Undora names by their job, such as Files and Calculator, use Undora's icons in `assets/icons`.
+- Messages have a set of their own in `assets/notices`: a bubble with one sharp corner, each kind with its color. Red is only for
+  errors. The usual names, such as `dialog-warning`, lead to it, so that other programs get it too.
 - No code is copied from a local source of Alovira. What is missing is proposed to Alovira.
 - Alovira cannot place a window at the edge of the screen on Wayland. `undora-desktop` opens the layer-shell surface and
   lets Alovira draw through `Embedded`, a part marked `unstable` that has to be checked with every new version.
@@ -178,13 +182,20 @@ Alovira is used for the desktop itself only: the bar, the start menu, the contro
 ## Installer, as in Ubuntu
 
 Start from USB and try it first. The installer is Calamares from Debian, dressed as Undora: language, time zone, keyboard,
-disk, user, summary, and only then the installation.
+disk, user, summary, and only then the installation. [Install Undora OS](installing.md) has the steps.
+
+- `tools/make-iso.sh` makes an ISO for USB sticks and virtual machines out of the image of a release. Its start menu can
+  also start without the desktop.
+- `undora-install --text` asks in the terminal instead, and so does `undora-install` where there is no desktop. It makes
+  the same disk as Calamares, always takes a whole disk, and can leave the computer starting in the terminal.
+- **Both are written, but not tested yet.**
 
 - Nothing is written to a disk before the summary is confirmed.
 - An installed system has the same subvolumes as the image, so it can go back too.
 - An installed system must not have the accounts without passwords of the development image.
-- It can start from the folder with the `undora.toml` of an earlier computer. The first session of the new system then
-  shows what would change and asks. If that fails, for example without a network, it asks again at the next login.
+- On the desktop it can start from the folder with the `undora.toml` of an earlier computer. The first session of the
+  new system then shows what would change and asks. If that fails, for example without a network, it asks again at the
+  next login.
 
 ## One theme for all apps (Native Cross-Toolkit Theming)
 
@@ -227,9 +238,13 @@ supports it can work with the system through fixed tools instead of guessing fro
 | `undora ai approve` | A command for people. It needs administrator rights; an AI cannot approve its own request through MCP |
 
 - **At once:** read about the computer, packages, restore points and failed services.
-- **With approval every time:** install or remove programs, go back, and change settings.
-- **Not offered:** free shell commands, reading private files, and turning off the log.
-- A restore point is made before packages change. Every request and its result is logged.
+- **By level:** at first it asks before each use of the desktop and each change of the system. An administrator can
+  raise the level for some hours: a helper uses the desktop by itself, and "Automatic" also installs and updates.
+- **With a task:** one yes for a goal and its steps, and for the files of one folder.
+- **With a yes every time:** removing programs, going back, protecting less, opening links and files, ending programs, and
+  turning the computer off.
+- **Not offered:** free shell commands, reading files outside the folder of a task, and approving its own requests.
+- A restore point is made before packages change. Every request and what became of it is logged.
 - Off at first; the user turns it on. No data leaves the computer unless the chosen AI is an online service.
 
 ## Mouse pointers
@@ -312,6 +327,33 @@ work, and Rust connects them.
 - Memory and size are measured for each one. What keeps running needs a reason.
 - 2 and 3 touch the files of the user and the start of the computer. They get the full set of tests and take the safest
   way: nothing is deleted or overwritten, and they can be turned off.
+
+## The desktop on its own
+
+Planned by the wish of the owner, as the last stage and after everything else: somebody with a plain Debian 13 installs
+only the desktop of Undora, and the rest of the system stays that of Debian. Nothing of it is there yet.
+
+Today one package, `undora` (`image/package`), holds everything. It has to be split:
+
+| Part | What belongs to it |
+|---|---|
+| Desktop | `undora-desktop`, `undora-session`, `undora-lock`, our labwc in `/usr/lib/undora/labwc`, and the settings in `/etc/xdg` |
+| Look | The themes, icons, mouse pointers, sounds and wallpapers |
+| Tools | The `undora` command and the `undorad` service |
+| The whole system | Restore points on Btrfs with the hook of `apt`, the start of the computer and its way back, the login screen (greetd), the console (kmscon), `/etc/os-release`, the firewall and the settings of the memory |
+
+- **Diversions:** `image/package/diverted` moves six files of Debian aside. Those of greetd, kmscon and `os-release`
+  belong to the whole system; those of foot, Thunar and the empty wallpaper of Xfce to the desktop.
+- **`postinst`** writes the identity of the system and turns on services. A package for the desktop must do neither.
+- **`Protected: yes`** in `image/package/control` keeps `apt` from removing Undora. A desktop on a plain Debian must be
+  easy to remove.
+- **Complete `Depends`:** the package names five packages now, because `image/mkosi.conf` installs all others. Each new
+  package has to name what it needs, such as `xfdesktop4`, `mako-notifier`, `zenity` and `wl-clipboard`.
+- **The `undora` command** holds the tools and the restore points in one program. Without Btrfs the tools must still
+  work, and the others must say why they cannot.
+
+It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a
+trace in the rest of the system.
 
 ## Not planned
 - A modified kernel, or a new package system in place of `apt`

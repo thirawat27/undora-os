@@ -9,6 +9,7 @@ etc/systemd/system/kmsconvt@tty1.service.d
 etc/systemd/system/serial-getty@ttyS0.service.d
 usr/bin/undora-install
 usr/lib/tmpfiles.d/undora-user.conf
+usr/libexec/undora-install-text
 usr/libexec/undora-installer
 usr/libexec/undora-setup
 usr/share/undora/applications/calamares.desktop

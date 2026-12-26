@@ -52,6 +52,11 @@ Last updated: 2026-12-26. Everything here can be done on the screen too; [The to
 |---|---|
 | `undora doctor` | Says what is wrong, and what helps |
 | `undora security` | What protects this computer, and what does not |
+| `undora firewall` | Shows whether the firewall is on, and the open ports |
+| `sudo undora firewall on`, `off` | Turns it on or off |
+| `sudo undora firewall open <port>`, `close <port>` | Lets the network reach a port, such as `22/tcp`, or stops that |
+| `undora language` | Lists all languages of Debian |
+| `sudo undora language add <name>` | Adds one, such as `he_IL.UTF-8`, with the words of the programs |
 | `undora password` | Changes your own password |
 | `undora people` | Lists who uses this computer; `--window` adds and removes people |
 | `sudo undora people add <name> <full name>` | Makes an account. The password is the first line of the input. `add-administrator` also lets them manage the computer, and `remove` takes the account away but keeps the files |
@@ -74,6 +79,8 @@ Last updated: 2026-12-26. Everything here can be done on the screen too; [The to
 | Command | What it does |
 |---|---|
 | `sudo undora ai on`, `off` | Lets an AI ask for changes, or stops that. Off at first |
+| `sudo undora ai level [name] [hours]` | Shows or sets how much an AI may do by itself: `ask`, `helper` or `automatic`, for 8 hours unless you say otherwise, 24 at most |
+| `undora ai stop` | Ends everything an AI does now, and sets the level back to `ask` |
 | `undora ai serve` | The connection for an AI program, which starts it by itself |
 | `sudo undora ai requests` | Shows what the AI asks for |
 | `sudo undora ai approve <number>`, `deny <number>` | Answers it |

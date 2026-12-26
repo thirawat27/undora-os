@@ -46,8 +46,9 @@ sudo undora firewall off         # and on again; also in the settings, under Pri
 
 ## The disk
 
-The installer can encrypt the disk: choose "Encrypt system" where you choose the disk, and type a password. The computer
-then asks for it at every start, before the login. LUKS 2 does the work, from Debian.
+The installer can encrypt the disk: choose "Encrypt system" where you choose the disk, and type a password. The
+installer in the terminal asks for it after the disk. The computer then asks for it at every start, before the login.
+LUKS 2 does the work, from Debian.
 
 - **Without this password nobody can read the files, and that includes you.** There is no way around it, so keep it safe.
 - The kernels and the start menu of the computer are not encrypted.

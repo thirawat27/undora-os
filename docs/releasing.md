@@ -37,6 +37,26 @@ the tags `v*`.
 
 A pre-release can be downloaded, but it does not go into the `apt` repository.
 
+## An ISO
+
+`tools/make-iso.sh` makes an ISO out of the image of `cargo undora release`, for USB sticks and virtual machines. It has
+not been tested yet, and the release on GitHub does not make one. It runs in Debian (on Windows: in WSL), in the folder
+of the project, with the rights of root and with a connection to the internet:
+
+```sh
+sudo apt install --no-install-recommends squashfs-tools xorriso mtools dosfstools
+sudo sh tools/make-iso.sh ~/.cache/undora/release/undora.raw ~/undora.iso
+```
+
+- It refuses the image of `cargo undora build`, in which anybody could log in as `root`.
+- The ISO holds the system packed and read-only. `live-boot` of Debian starts it and keeps all changes in the memory. It
+  is only in the ISO, not in the installed system.
+- The start is that of the image: shim and systemd-boot, both signed, for UEFI only.
+- The start menu has a second entry, "Undora OS without the desktop".
+- `undora.iso.sha256` is written beside it.
+
+[Install Undora OS](installing.md) says how to use it.
+
 ## Going back
 
 - On one computer: `undora restore-point list` and `undora restore-point restore <number>`.
