@@ -290,6 +290,8 @@ fn levels(
     refused(machine.run(&ask("request_install", small, "stranger"))?)?;
     machine.run(&ask("request_install", small, "friend"))?;
     machine.run_for("timeout 300 sh -c 'until test -x /usr/games/sl; do sleep 1; done'", DOWNLOAD)?;
+    // The program is there before apt is done with it.
+    machine.run("timeout 60 sh -c 'until dpkg --status sl | grep -q ok.installed; do sleep 1; done'")?;
     machine.run("undora restore-point list | grep -w sl")?;
     // What takes something away always asks.
     let asked = machine.run(&ask("request_remove", small, "friend"))?;
@@ -651,6 +653,11 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         "test ! -e {home} && test ! -e /tmp/mine && test ! -e /var/tmp/mine && test ! -e /dev/shm/mine"
     ))?;
     expect(machine.run("pgrep -U 60000").is_err(), || "a program of the guest still runs".to_string())?;
+    // Many short visits in a row leave nothing either.
+    let visit = session("touch $HOME/mine /tmp/mine");
+    machine.run(&format!("for visit in 1 2 3 4 5 6 7 8; do {visit} || exit 1; done"))?;
+    machine
+        .run(&format!("timeout 30 sh -c 'while test -e {home} || test -e /tmp/mine; do sleep 1; done'"))?;
     // The next one begins with an empty folder, also after the power went away.
     machine.run(&format!("mkdir -p {home}; touch {home}/old"))?;
     machine.run(&session("test -O $HOME/.bashrc && test ! -e $HOME/old"))?;
