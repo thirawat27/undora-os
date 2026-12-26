@@ -638,7 +638,7 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         )
     };
     machine.run(&session(
-        "test -O $HOME && touch $HOME/mine /tmp/mine /var/tmp/mine /dev/shm/mine && (setsid sleep 900 > /dev/null 2>&1 &)",
+        "test -O $HOME && touch $HOME/mine /tmp/mine /var/tmp/mine /dev/shm/mine /run/lock/mine && (setsid sleep 900 > /dev/null 2>&1 &)",
     ))?;
     expect(machine.run(&session("cat /home/user/secret")).is_err(), || {
         "a guest reads the files of others".to_string()
@@ -649,7 +649,8 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         "timeout 60 sh -c 'until [ \"$(systemctl show -P ActiveState user@60000)\" = inactive ]; do sleep 1; done'",
     )?;
     machine.run(&format!(
-        "test ! -e {home} && test ! -e /tmp/mine && test ! -e /var/tmp/mine && test ! -e /dev/shm/mine"
+        "test ! -e {home} && test ! -e /tmp/mine && test ! -e /var/tmp/mine && test ! -e /dev/shm/mine && \
+         test ! -e /run/lock/mine"
     ))?;
     expect(machine.run("pgrep -U 60000").is_err(), || "a program of the guest still runs".to_string())?;
     // Many short visits in a row leave nothing either.
