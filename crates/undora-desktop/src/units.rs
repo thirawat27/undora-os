@@ -1,6 +1,6 @@
 //! Turns one unit into another in the search, such as `5 km in mi` or `2 ไร่`.
 
-use crate::find::number;
+use crate::find::{number, plain_numbers};
 
 /// What can be compared. A unit has the factor to the first one of its kind.
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -72,12 +72,13 @@ fn find(name: &str) -> Option<&'static Unit> {
     UNITS.iter().find(|unit| unit.names.contains(&name))
 }
 
-/// The answer, if this asks for one. The text is in small letters.
-pub fn convert(text: &str) -> Option<String> {
+/// The answer, if this asks for one. The text is in small letters, and `comma` is for
+/// `plain_numbers`.
+pub fn convert(text: &str, comma: bool) -> Option<String> {
     let text = text.trim();
     let end =
         text.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | ',' | '-'))).filter(|end| *end > 0)?;
-    let value: f64 = text[..end].replace(',', "").parse().ok()?;
+    let value: f64 = plain_numbers(&text[..end], comma)?.parse().ok()?;
     let rest = text[end..].trim();
     let (from, to) = match find(rest) {
         Some(from) => (from, find(from.other)?),
@@ -133,14 +134,21 @@ mod tests {
             ("0 kg", "0 lb"),
         ];
         for (text, answer) in all {
-            assert_eq!(convert(text).as_deref(), Some(answer), "{text}");
+            assert_eq!(convert(text, false).as_deref(), Some(answer), "{text}");
         }
+    }
+
+    #[test]
+    fn a_comma_can_begin_the_smaller_part_of_a_number() {
+        assert_eq!(convert("1,5 km in m", false).as_deref(), Some("1500 m"));
+        assert_eq!(convert("-1,5 km in m", true).as_deref(), Some("-1500 m"));
+        assert_eq!(convert("1,250 km in m", true).as_deref(), Some("1250 m"));
     }
 
     #[test]
     fn other_words_ask_for_nothing() {
         for text in ["", "5", "km", "5 km in kg", "5 km in km", "7zip", "5 apples", "- km", "1.2.3 km"] {
-            assert_eq!(convert(text), None, "{text}");
+            assert_eq!(convert(text, false), None, "{text}");
         }
     }
 

@@ -97,7 +97,9 @@ impl Shell {
             if let Some(length) = timer::time_in(&wanted) {
                 others.extend([Other::Timer(length, false), Other::Timer(length, true)]);
             }
-            others.extend(find::sum(&wanted).or_else(|| units::convert(&wanted)).map(Other::Sum));
+            let comma = self.language.has_comma();
+            others
+                .extend(find::sum(&wanted, comma).or_else(|| units::convert(&wanted, comma)).map(Other::Sum));
             others.extend(self.pages_for(&wanted).into_iter().map(Other::Page));
             others.extend(self.files.find(&wanted, 8).into_iter().map(Other::File));
             // The last hope: Debian may have it.
