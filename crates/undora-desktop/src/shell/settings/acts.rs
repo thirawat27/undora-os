@@ -324,7 +324,7 @@ impl Shell {
     /// The least and the most that a slider gives.
     pub(super) fn span(&self, act: Act) -> (f32, f32) {
         match act {
-            Act::TextSize => (75.0, 250.0),
+            Act::TextSize => (*TEXT_SIZES.start() as f32, *TEXT_SIZES.end() as f32),
             Act::PointerSize => (16.0, 96.0),
             Act::MessageTime => (2.0, 60.0),
             Act::Corners => (0.0, 24.0),
@@ -533,6 +533,14 @@ pub(super) fn idle_place(minutes: u32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn programs_can_choose_what_the_slider_can() {
+        let (least, most) = Shell::default().span(Act::TextSize);
+        for size in [least, most] {
+            assert!(TEXT_SIZES.contains(&(size as u32)), "{size}");
+        }
+    }
 
     #[test]
     fn a_slider_can_give_every_minute_again() {

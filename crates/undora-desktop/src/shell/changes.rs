@@ -1,6 +1,6 @@
 //! The settings by their names, for programs: `undora-desktop setting <name> <value>`.
 
-use super::settings::{ACCESS, Act, CORNERS, INTERFACE, SOUND};
+use super::settings::{ACCESS, Act, CORNERS, INTERFACE, SOUND, TEXT_SIZES};
 use super::*;
 use crate::system::{self, Hands};
 
@@ -9,7 +9,6 @@ const INPUT: &str = "input-";
 /// Those that are not in a file of ours.
 const OTHERS: [&str; 7] =
     ["quiet", "night", "animations", "sounds", "contrast", "text-size", "message-corner"];
-const TEXT_SIZES: std::ops::RangeInclusive<u32> = 75..=200;
 
 fn other(name: &str) -> String {
     let yes = |on: bool| if on { "yes" } else { "no" }.to_string();
