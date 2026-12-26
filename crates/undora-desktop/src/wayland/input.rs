@@ -1,0 +1,241 @@
+//! The pointer, the finger and the keyboard.
+
+use super::*;
+use crate::keys::Keys;
+use alovira::input::{Key, Touch};
+use wayland_client::protocol::wl_keyboard::KeymapFormat;
+
+/// Codes of the kernel for the buttons of a mouse and the Escape key.
+const LEFT: u32 = 0x110;
+const RIGHT: u32 = 0x111;
+const MIDDLE: u32 = 0x112;
+const ESCAPE: u32 = 1;
+
+impl Desktop {
+    /// Gives the pointer a picture, while it is over one of the views.
+    pub(super) fn look(&mut self, pointer: Pointer) {
+        let (serial, now) = self.pointer_now;
+        if let Some(device) = self.pointer_look.as_ref().filter(|_| now != Some(pointer)) {
+            device.set_shape(serial, pointer);
+            self.pointer_now.1 = Some(pointer);
+        }
+    }
+
+    pub(super) fn tell(&mut self, spot: Option<Spot>, event: Event) {
+        if let Some(pane) = self.panes.iter_mut().find(|pane| Some(pane.spot) == spot) {
+            pane.events.push(event);
+        }
+    }
+
+    /// Keys are for what is open.
+    pub(super) fn tell_open(&mut self, event: Event) {
+        self.tell(self.shell.open.map(Spot::from), event);
+    }
+}
+
+impl Dispatch<wl_seat::WlSeat, ()> for Desktop {
+    fn event(
+        desktop: &mut Self,
+        seat: &wl_seat::WlSeat,
+        event: wl_seat::Event,
+        _: &(),
+        _: &Connection,
+        handle: &QueueHandle<Self>,
+    ) {
+        if let wl_seat::Event::Capabilities { capabilities: WEnum::Value(has) } = event {
+            use wl_seat::Capability;
+            let wants = |on: bool, known: bool| on && !known;
+            if wants(has.contains(Capability::Pointer), desktop.pointer.is_some()) {
+                let pointer = seat.get_pointer(handle, ());
+                let pointers = desktop.pointers.as_ref();
+                desktop.pointer_look = pointers.map(|pointers| pointers.get_pointer(&pointer, handle, ()));
+                desktop.pointer = Some(pointer);
+            }
+            if wants(has.contains(Capability::Keyboard), desktop.keyboard.is_some()) {
+                desktop.keyboard = Some(seat.get_keyboard(handle, ()));
+            }
+            if wants(has.contains(Capability::Touch), desktop.touch.is_some()) {
+                desktop.touch = Some(seat.get_touch(handle, ()));
+            }
+        }
+    }
+}
+
+impl Dispatch<wl_pointer::WlPointer, ()> for Desktop {
+    fn event(
+        desktop: &mut Self,
+        _: &wl_pointer::WlPointer,
+        event: wl_pointer::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        let spot = desktop.pointed;
+        let view = spot.map(|spot| spot.view);
+        match event {
+            wl_pointer::Event::Enter { serial, surface, surface_x, surface_y } => {
+                desktop.pointer_now = (serial, None);
+                desktop.look(Pointer::Default);
+                desktop.pointed = surface.data::<Spot>().copied();
+                desktop.come(desktop.pointed);
+                desktop.pointer_at = point(surface_x, surface_y);
+                desktop.tell(desktop.pointed, Event::PointerMoved(point(surface_x, surface_y)));
+            }
+            wl_pointer::Event::Leave { .. } => {
+                desktop.tell(spot, Event::PointerLeft);
+                desktop.pointed = None;
+                desktop.used = None;
+                desktop.measure();
+            }
+            wl_pointer::Event::Motion { surface_x, surface_y, .. } => {
+                desktop.pointer_at = point(surface_x, surface_y);
+                desktop.tell(spot, Event::PointerMoved(point(surface_x, surface_y)));
+            }
+            wl_pointer::Event::Button { button, state: WEnum::Value(state), .. } => {
+                let down = state == wl_pointer::ButtonState::Pressed;
+                desktop.come(spot);
+                if down && view == Some(View::Wallpaper) {
+                    desktop.shell.open = None;
+                    desktop.refresh();
+                }
+                match (button, down) {
+                    (LEFT, true) => desktop.tell(spot, Event::PointerDown),
+                    (LEFT, false) => desktop.tell(spot, Event::PointerUp),
+                    (RIGHT, true) => desktop.tell(spot, Event::SecondaryClick),
+                    (MIDDLE, true) if view == Some(View::Bar) => {
+                        desktop.shell.press_wheel(desktop.pointer_at)
+                    }
+                    _ => {}
+                }
+            }
+            wl_pointer::Event::Axis { axis: WEnum::Value(axis), value, .. } => {
+                let distance = -value as f32;
+                let way = if axis == wl_pointer::Axis::HorizontalScroll {
+                    vec2(distance, 0.0)
+                } else {
+                    vec2(0.0, distance)
+                };
+                if view == Some(View::Bar) {
+                    desktop.come(spot);
+                    desktop.shell.roll(desktop.pointer_at, distance);
+                } else {
+                    desktop.tell(spot, Event::Scroll(way));
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<wl_touch::WlTouch, ()> for Desktop {
+    fn event(
+        desktop: &mut Self,
+        _: &wl_touch::WlTouch,
+        event: wl_touch::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        match event {
+            wl_touch::Event::Down { surface, id, x, y, .. } if desktop.touched.is_none() => {
+                if let Some(spot) = surface.data::<Spot>().copied() {
+                    desktop.come(Some(spot));
+                    desktop.touched = Some((spot, id, point(x, y)));
+                    desktop.tell(Some(spot), Event::Touch(Touch::Down, point(x, y)));
+                }
+            }
+            wl_touch::Event::Motion { id, x, y, .. } => {
+                if let Some((view, finger, at)) = &mut desktop.touched
+                    && *finger == id
+                {
+                    *at = point(x, y);
+                    let view = *view;
+                    desktop.tell(Some(view), Event::Touch(Touch::Moved, point(x, y)));
+                }
+            }
+            wl_touch::Event::Up { id, .. } => {
+                if let Some((view, _, at)) = desktop.touched.take_if(|(_, finger, _)| *finger == id) {
+                    desktop.tell(Some(view), Event::Touch(Touch::Up, at));
+                }
+            }
+            wl_touch::Event::Cancel => {
+                if let Some((view, _, at)) = desktop.touched.take() {
+                    desktop.tell(Some(view), Event::Touch(Touch::Canceled, at));
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<wl_keyboard::WlKeyboard, ()> for Desktop {
+    fn event(
+        desktop: &mut Self,
+        _: &wl_keyboard::WlKeyboard,
+        event: wl_keyboard::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        match event {
+            wl_keyboard::Event::Keymap { format: WEnum::Value(KeymapFormat::XkbV1), fd, size } => {
+                desktop.keys = Keys::read(fd, size);
+            }
+            wl_keyboard::Event::Key { key, state: WEnum::Value(wl_keyboard::KeyState::Pressed), .. } => {
+                if key == ESCAPE && desktop.shell.login.is_none() {
+                    desktop.shell.open = None;
+                    desktop.refresh();
+                } else if let Some(known) = known_key(key) {
+                    desktop.tell_open(Event::Key(known));
+                    if known == Key::Space {
+                        desktop.tell_open(Event::Text(" ".to_string()));
+                    }
+                } else if let Some(text) = desktop.keys.as_ref().and_then(|keys| keys.text(key)) {
+                    desktop.tell_open(Event::Text(text));
+                }
+            }
+            wl_keyboard::Event::Modifiers { mods_depressed, mods_latched, mods_locked, group, .. } => {
+                if let Some(keys) = &mut desktop.keys {
+                    keys.hold(mods_depressed, mods_latched, mods_locked, group);
+                    if let Some(login) = &mut desktop.shell.login {
+                        login.layout = keys.layout();
+                        // The second modifier is Caps Lock in every layout.
+                        login.capitals = mods_locked & 2 != 0;
+                        desktop.refresh();
+                    }
+                }
+            }
+            // Something else has the keyboard now, such as a program that was clicked.
+            wl_keyboard::Event::Leave { surface, .. }
+                if surface.data::<Spot>().map(|spot| spot.view) == desktop.shell.open
+                    && desktop.shell.login.is_none() =>
+            {
+                desktop.shell.open = None;
+                desktop.refresh();
+            }
+            _ => {}
+        }
+    }
+}
+
+fn point(x: f64, y: f64) -> Vec2 {
+    vec2(x as f32, y as f32)
+}
+
+/// Keys that mean the same on every keyboard.
+fn known_key(code: u32) -> Option<Key> {
+    Some(match code {
+        14 => Key::Backspace,
+        15 => Key::Tab,
+        28 | 96 => Key::Enter,
+        57 => Key::Space,
+        102 => Key::Home,
+        103 => Key::Up,
+        105 => Key::Left,
+        106 => Key::Right,
+        107 => Key::End,
+        108 => Key::Down,
+        111 => Key::Delete,
+        _ => return None,
+    })
+}
