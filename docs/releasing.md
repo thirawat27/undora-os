@@ -16,24 +16,49 @@ deconfigure it for a `Breaks`: try such an update with the packages of the last 
 
 Every update makes a restore point first. If the system then does not reach the desktop, it goes back by itself.
 
-## Once: the signing key
+## Once: the signing key and GitHub Pages
+
+Only the owner of the repository can do this, and it has to be done before the first tag. Until then the release stops at
+its first step, and an image has no source for updates of Undora.
 
 `apt` accepts an update only if it was signed with this key. Whoever has the secret part can change every installed
-Undora, and without it nobody can update them any more. Make it yourself, on your own computer:
+Undora, and without it nobody can update them any more.
 
-```sh
-gpg --quick-generate-key "Undora OS archive" ed25519 sign never
-gpg --armor --export "Undora OS archive" > image/package/undora-archive-keyring.asc
-gpg --armor --export-secret-keys "Undora OS archive" > undora-secret-key.asc
-gh secret set UNDORA_SIGNING_KEY < undora-secret-key.asc
-```
+1. **Make the key** on your own computer, in the folder of the project, in Debian (on Windows: in WSL). It gets a folder of
+   its own, and no passphrase, because on GitHub nobody is there to type one:
 
-`UNDORA_SIGNING_KEY` must be a key without a passphrase, because nobody is there to type one. Keep
-`undora-secret-key.asc` offline, for example on a USB stick in a drawer, and delete it from the computer. Never commit
-it. The file in `image/package` is the public part and belongs into the source code.
+   ```sh
+   export GNUPGHOME=~/undora-key
+   mkdir -m 700 "$GNUPGHOME"
+   gpg --batch --passphrase '' --quick-generate-key "Undora OS archive" ed25519 sign never
+   gpg --armor --export "Undora OS archive" > image/package/undora-archive-keyring.asc
+   (umask 077 && gpg --armor --export-secret-keys "Undora OS archive" > "$GNUPGHOME/undora-secret-key.asc")
+   ```
 
-On GitHub, choose *Settings → Pages → Source: GitHub Actions*, and in *Settings → Environments → github-pages* allow
-the tags `v*`.
+2. **Compare them.** Both commands must show the same fingerprint, and the first one `pub`, not `sec`:
+
+   ```sh
+   gpg --show-keys image/package/undora-archive-keyring.asc
+   gpg --show-keys ~/undora-key/undora-secret-key.asc
+   ```
+
+3. **Commit the public part**, `image/package/undora-archive-keyring.asc`, and nothing else of this. It goes into the
+   package `undora`, and a release is only published if it was signed with it.
+4. **Turn on Pages:** on GitHub, *Settings → Pages → Build and deployment → Source: GitHub Actions*. The address has to stay
+   `https://thirawat27.github.io/undora-os`, which `image/package/undora.sources` names.
+5. **Say who may publish:** *Settings → Environments → github-pages* (make it with *New environment* if it is not there). Under
+   *Deployment branches and tags* choose *Selected branches and tags*, and allow the branch `main` and the tags `v*`. Without the
+   tags, GitHub refuses to publish a release.
+6. **Store the secret** in the same place, under *Environment secrets → Add environment secret*: the name is
+   `UNDORA_SIGNING_KEY`, the value is everything in `undora-secret-key.asc`. There, only what may publish can read it. With
+   `gh` it is:
+
+   ```sh
+   gh secret set UNDORA_SIGNING_KEY --env github-pages < ~/undora-key/undora-secret-key.asc
+   ```
+
+7. **Put the secret part away:** copy `undora-secret-key.asc` to a place that is offline, for example a USB stick in a
+   drawer, and look at the copy once. Then delete the folder with `rm -r ~/undora-key`. Never commit it.
 
 ## Each release
 
@@ -43,6 +68,11 @@ the tags `v*`.
 4. GitHub runs all checks again, builds the images for amd64 and arm64 and leaves a **draft** with the images, the
    packages and `SHA256SUMS`. Only the image for amd64 was started and checked; try the other one on a computer with ARM64.
 5. Try the image. Then publish the draft. Only now do installed systems get the update.
+6. Wait for "Publish updates" under *Actions*. It puts both packages of the last three releases, for both architectures, into
+   the repository, signs it, and then asks `apt` on both architectures for the new version. If it fails, repair the cause and
+   start it again with *Run workflow*.
+7. Once, after the first release: take the note away that [installing only the desktop](installing.md#install-only-the-desktop-on-debian-13)
+   does not work yet.
 
 A pre-release can be downloaded, but it does not go into the `apt` repository.
 
