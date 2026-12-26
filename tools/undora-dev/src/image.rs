@@ -165,7 +165,7 @@ cd "$cache/source"
 # The files of the image would fill the memory of WSL as a cache, up to more than Windows can
 # give: then WSL stops as a whole. The limit counts this cache too.
 limit=
-[ ! -d /run/systemd/system ] || limit="systemd-run --quiet --scope --property=MemoryMax=6G"
+[ ! -d /run/systemd/system ] || limit="systemd-run --quiet --scope --property=MemoryMax=5G"
 $limit mkosi --force --output-directory="$cache/{output}" {options} \
     --package-cache-directory="$cache/packages" --workspace-directory="$cache/work" build
 {after}
@@ -179,7 +179,7 @@ $limit mkosi --force --output-directory="$cache/{output}" {options} \
             ""
         },
         after = if release {
-            "xz --threads=0 -2 --force --keep \"$cache/release/undora.raw\"\n\
+            "$limit xz --threads=0 -2 --force --keep \"$cache/release/undora.raw\"\n\
              cd \"$cache/release\" && sha256sum undora.raw.xz | tee undora.raw.xz.sha256"
         } else {
             ""
