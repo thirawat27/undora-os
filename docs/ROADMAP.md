@@ -279,7 +279,7 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 | Little memory | No help | Compressed memory, half of the real one | `systemd-zram-generator`, and `systemd-oomd` closes only the app that fills the memory |
 | Disk | Defaults of Btrfs | `zstd:1` compression, `noatime`, weekly `fstrim` | - |
 | Idle desktop | Not measured | `undora-desktop` and `labwc` did not wake the processor in 20 seconds | - |
-| Image | 11 GB, 2.9 GB used | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
+| Image | 11 GB (13 GB since two kernels are in it), 2.9 GB used | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
 
 The `speed` check fails when the desktop holds more than 100 MB, or 130 MB after its views were opened and closed, or
 the whole system more than 700 MB.
