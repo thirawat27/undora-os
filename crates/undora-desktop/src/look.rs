@@ -35,19 +35,14 @@ fn write_accent(style: &Style, dark: bool) -> std::io::Result<String> {
     let is_usual = style.accent == Style::default().accent;
     let hex = |color: Color| write_color(to_hex(color));
     let accent = style.accent(dark);
-    // White text lies on this one, also where the light is dark.
-    let ground = style.accent(false);
 
     let file = home.join(".config/gtk-4.0/gtk.css");
     let there = std::fs::read_to_string(&file).unwrap_or_default();
-    let new = format!(
-        ":root {{ --accent-bg-color: {}; --accent-fg-color: {}; --accent-color: {}; }}",
-        hex(ground),
-        hex(ground.contrasting()),
-        hex(accent)
-    );
-    std::fs::create_dir_all(home.join(".config/gtk-4.0"))?;
-    std::fs::write(&file, with_ours(&there, if is_usual { "" } else { &new }))?;
+    let new = with_ours(&there, &lines_of_gtk4(style, dark, crate::system::is_whole()));
+    if new != there {
+        std::fs::create_dir_all(home.join(".config/gtk-4.0"))?;
+        std::fs::write(&file, new)?;
+    }
 
     let themes = home.join(".local/share/themes");
     let code = &write_color(style.accent)[1..];
@@ -72,10 +67,31 @@ fn write_accent(style: &Style, dark: bool) -> std::io::Result<String> {
     Ok(theme)
 }
 
+/// The accent for the programs of GTK 4. Every desktop reads their file, so on another Debian, where
+/// there can be more than ours, they keep the usual one.
+fn lines_of_gtk4(style: &Style, dark: bool, whole: bool) -> String {
+    if !whole || style.accent == Style::default().accent {
+        return String::new();
+    }
+    let hex = |color: Color| write_color(to_hex(color));
+    // White text lies on this one, also where the light is dark.
+    let ground = style.accent(false);
+    format!(
+        ":root {{ --accent-bg-color: {}; --accent-fg-color: {}; --accent-color: {}; }}",
+        hex(ground),
+        hex(ground.contrasting()),
+        hex(style.accent(dark))
+    )
+}
+
 /// The names of the icons on the desktop fit our wallpaper by themselves. On anything else they are
 /// written in white or in dark, whatever can be read there. The program that draws them has to
 /// start again for it, and does so by itself.
 pub fn tell_icons(ink: Option<bool>) {
+    // On another Debian these icons belong to Xfce.
+    if !crate::system::is_whole() {
+        return;
+    }
     let Some(home) = std::env::var_os("HOME") else { return };
     let folder = std::path::Path::new(&home).join(".config/gtk-3.0");
     let file = folder.join("gtk.css");
@@ -233,6 +249,14 @@ mod tests {
         assert_eq!(with_ours(&first, "b"), first.replace("\na\n", "\nb\n"));
         assert_eq!(with_ours(&first, "").trim_end(), own);
         assert_eq!(with_ours("", ""), "");
+    }
+
+    #[test]
+    fn other_desktops_keep_their_accent() {
+        let style = Style { accent: 0x0f8a8a, ..Style::default() };
+        assert!(lines_of_gtk4(&style, true, true).contains("--accent-bg-color"));
+        assert_eq!(lines_of_gtk4(&style, true, false), "");
+        assert_eq!(lines_of_gtk4(&Style::default(), false, true), "");
     }
 
     #[test]

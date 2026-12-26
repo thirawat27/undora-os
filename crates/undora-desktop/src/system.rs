@@ -3,13 +3,22 @@
 
 use crate::shell::{keep, kept, run};
 use crate::style::{PLACES, Style, TILINGS, pointer_theme};
+use crate::words::LANGUAGES;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::LazyLock;
 
 /// What a program answers, in the words that it has for other programs.
 pub fn ask(words: &[&str]) -> Option<String> {
     let output = Command::new(words[0]).args(&words[1..]).env("LC_ALL", "C").output().ok()?;
     output.status.success().then(|| String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// Whether the rest of Undora OS is there, and not only its desktop on another Debian. The package
+/// `undora` brings this file.
+pub fn is_whole() -> bool {
+    static WHOLE: LazyLock<bool> = LazyLock::new(|| Path::new("/usr/share/undora/system").exists());
+    *WHOLE
 }
 
 fn is_done(command: &mut Command) -> bool {
@@ -468,8 +477,9 @@ impl Hands {
         )
     }
 
-    /// The names for the compositor, which knows two lists instead of one.
-    fn environment(&self, style: &Style) -> String {
+    /// The names for the compositor, which knows two lists instead of one. `own` are the options of the
+    /// keyboard that the person has chosen for the whole computer.
+    fn environment(&self, style: &Style, own: &str) -> String {
         let split = |name: &String| {
             let (name, variant) = name.split_once('(').unwrap_or((name, ""));
             (name.to_string(), variant.trim_end_matches(')').to_string())
@@ -477,8 +487,14 @@ impl Hands {
         let (names, variants): (Vec<_>, Vec<_>) = self.layouts.iter().map(split).unzip();
         let theme = pointer_theme(style.pointer);
         let mut lines = vec![format!("XCURSOR_SIZE={}", self.pointer), format!("XCURSOR_THEME={theme}")];
-        let options = [CHANGES[self.change].0, CAPS[self.caps].0];
-        let options: Vec<_> = options.into_iter().filter(|name| !name.is_empty()).collect();
+        // What was chosen in the settings takes the place of what does the same.
+        let is_replaced = |name: &str| {
+            let is_caps = name.starts_with("caps:") || name.starts_with("ctrl:") && name.contains("caps");
+            (self.change > 0 && name.starts_with("grp:")) || (self.caps > 0 && is_caps)
+        };
+        let chosen = [CHANGES[self.change].0, CAPS[self.caps].0];
+        let own = own.split(',').filter(|name| !chosen.contains(name) && !is_replaced(name));
+        let options: Vec<_> = chosen.into_iter().chain(own).filter(|name| !name.is_empty()).collect();
         lines.push(format!("XKB_DEFAULT_OPTIONS={}", options.join(",")));
         if !names.is_empty() {
             lines.push(format!("XKB_DEFAULT_LAYOUT={}", names.join(",")));
@@ -501,7 +517,8 @@ impl Hands {
             }
             let file = folder.join("environment");
             let there = std::fs::read_to_string(&file).unwrap_or_default();
-            std::fs::write(&file, with_block(&there, &self.environment(&style)))
+            let options = own_options(&std::fs::read_to_string(KEYBOARD).unwrap_or_default());
+            std::fs::write(&file, with_block(&there, &self.environment(&style, &options)))
         });
         if let Err(error) = written {
             eprintln!("the settings of the mouse and the keyboard were not kept: {error}");
@@ -517,6 +534,18 @@ impl Hands {
         ]);
         run(&["labwc", "--reconfigure"]);
     }
+}
+
+/// Where Debian keeps the keyboard. `undora-session` begins with it, but the file of the compositor
+/// comes later and replaces that.
+const KEYBOARD: &str = "/etc/default/keyboard";
+
+/// The options in that file, without what could be more than a name for the compositor.
+fn own_options(text: &str) -> String {
+    let line = text.lines().rev().find_map(|line| line.trim().strip_prefix("XKBOPTIONS="));
+    let is_safe = |name: &&str| name.chars().all(|c| c.is_ascii_alphanumeric() || "_-:.+()".contains(c));
+    let names = line.unwrap_or_default().trim_matches(['"', '\'']).split(',').map(str::trim);
+    names.filter(is_safe).collect::<Vec<_>>().join(",")
 }
 
 /// A text with our lines in it, in the place of those of the last time.
@@ -615,6 +644,21 @@ fn read_offset(file: &[u8], now: i64) -> Option<i64> {
 /// Whether the clock follows the network.
 pub fn is_clock_right() -> bool {
     ask(&["timedatectl", "show", "--property=NTP", "--value"]).is_some_and(|text| text.trim() == "yes")
+}
+
+// ---- Languages
+
+/// The places in `LANGUAGES` of those that the system has built. The list of the languages needs it
+/// where there is only the desktop: Undora OS has them all.
+#[cfg_attr(not(test), expect(dead_code, reason = "the page of the languages does not ask yet"))]
+pub fn languages() -> Vec<usize> {
+    read_languages(&ask(&["locale", "-a"]).unwrap_or_default())
+}
+
+/// `locale` writes `th_TH.utf8` for `th_TH.UTF-8`.
+fn read_languages(text: &str) -> Vec<usize> {
+    let is_built = |name: &str| text.lines().any(|line| line.trim() == name.replace(".UTF-8", ".utf8"));
+    (0..LANGUAGES.len()).filter(|index| is_built(LANGUAGES[*index].0)).collect()
 }
 
 // ---- Programs
@@ -907,7 +951,7 @@ mod tests {
         assert_eq!(Hands::from_text("nonsense\nrate=x\n"), Hands::default());
         // What is kept becomes a command of the compositor.
         assert!(Hands::from_text("layouts=us$(x),`y`,\n").layouts.is_empty());
-        let text = hands.environment(&Style::default());
+        let text = hands.environment(&Style::default(), "");
         assert!(text.contains("XKB_DEFAULT_LAYOUT=us,de,th\nXKB_DEFAULT_VARIANT=,nodeadkeys,"));
         assert_eq!(
             hands.window_settings(&Style::default()).matches("<leftHanded>yes</leftHanded>").count(),
@@ -935,6 +979,24 @@ mod tests {
     }
 
     #[test]
+    fn options_of_the_keyboard_stay() {
+        let options = |hands: Hands, file: &str| {
+            let text = hands.environment(&Style::default(), &own_options(file));
+            text.lines().find_map(|line| line.strip_prefix("XKB_DEFAULT_OPTIONS=")).unwrap().to_string()
+        };
+        let file = "XKBLAYOUT=\"us\"\nXKBOPTIONS=\"ctrl:nocaps,compose:ralt,grp:win_space_toggle\"\n";
+        assert_eq!(options(Hands::default(), file), "grp:win_space_toggle,ctrl:nocaps,compose:ralt");
+        // Two ways to change, or two meanings of one key, are not what somebody has chosen.
+        let chosen = Hands { change: 1, caps: 2, ..Hands::default() };
+        assert_eq!(options(chosen, file), "grp:alt_shift_toggle,caps:escape,compose:ralt");
+        for nothing in
+            ["", "XKBOPTIONS=\n", "XKBOPTIONS=\"\"\n", "#XKBOPTIONS=a:b\n", "XKBOPTIONS=$(x),`y`\n"]
+        {
+            assert_eq!(options(Hands::default(), nothing), "grp:win_space_toggle", "{nothing}");
+        }
+    }
+
+    #[test]
     fn lines_of_the_person_stay() {
         let own = "GTK_THEME=x\n";
         let first = with_block(own, "A=1");
@@ -948,6 +1010,13 @@ mod tests {
             ara             Arabic\n  custom          A user-defined custom Layout\n\n! variant\n  chr us: Cherokee\n";
         let names = [("ara", "Arabic"), ("us", "English (US)")];
         assert_eq!(read_layouts(text), names.map(|(a, b)| (a.to_string(), b.to_string())));
+    }
+
+    #[test]
+    fn only_languages_of_the_system_are_known() {
+        assert_eq!(read_languages("C\nC.utf8\nde_AT.utf8\nen_US.utf8\nPOSIX\nth_TH.utf8\n"), [0, 1]);
+        assert!(read_languages("").is_empty());
+        assert!(languages().iter().all(|index| *index < LANGUAGES.len()));
     }
 
     #[test]

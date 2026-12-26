@@ -35,6 +35,7 @@ pub enum Word {
     BroughtBack,
     Close,
     Failed,
+    NeedsSystem,
     Install,
     NotNow,
     Installing,
@@ -266,6 +267,7 @@ impl Word {
             Self::BroughtBack => ["It is back as “{}”", "นำกลับมาแล้วในชื่อ “{}”", "تمت الاستعادة باسم «{}»", "Zurückgeholt als „{}“", "Recuperado como «{}»", "Récupéré sous le nom « {} »", "Dikembalikan sebagai “{}”", "Recuperato come “{}”", "「{}」として戻しました", "“{}”(으)로 되돌렸습니다", "Recuperado como “{}”", "Возвращено как «{}»", "Đã lấy lại với tên “{}”", "已恢复为“{}”"],
             Self::Close => ["Close", "ปิด", "إغلاق", "Schließen", "Cerrar", "Fermer", "Tutup", "Chiudi", "閉じる", "닫기", "Fechar", "Закрыть", "Đóng", "关闭"],
             Self::Failed => ["It did not work: {}", "ทำไม่สำเร็จ: {}", "لم ينجح الأمر: {}", "Es hat nicht geklappt: {}", "No ha funcionado: {}", "Cela n’a pas marché : {}", "Tidak berhasil: {}", "Non ha funzionato: {}", "できませんでした: {}", "실패했습니다: {}", "Não funcionou: {}", "Не получилось: {}", "Không thành công: {}", "未成功：{}"],
+            Self::NeedsSystem => ["This needs the whole Undora OS, the package “undora”. Only its desktop is installed here.", "ส่วนนี้ต้องใช้ Undora OS ทั้งระบบ คือแพ็กเกจ “undora” เครื่องนี้ติดตั้งไว้เฉพาะเดสก์ท็อป", "يحتاج هذا إلى نظام Undora OS كاملا، أي الحزمة «undora». المثبّت هنا سطح مكتبه فقط.", "Das braucht das ganze Undora OS, das Paket „undora“. Hier ist nur sein Desktop installiert.", "Esto necesita todo Undora OS, el paquete «undora». Aquí solo está instalado su escritorio.", "Il faut pour cela tout Undora OS, le paquet « undora ». Seul son bureau est installé ici.", "Ini memerlukan seluruh Undora OS, yaitu paket “undora”. Di sini hanya desktopnya yang terpasang.", "Questo richiede tutto Undora OS, il pacchetto “undora”. Qui è installato solo il suo desktop.", "これには Undora OS 全体（パッケージ「undora」）が必要です。ここにはデスクトップだけがインストールされています。", "이 기능에는 Undora OS 전체, 즉 “undora” 패키지가 필요합니다. 여기에는 데스크톱만 설치되어 있습니다.", "Isto precisa do Undora OS completo, o pacote “undora”. Aqui só está instalada a área de trabalho.", "Для этого нужна вся Undora OS, пакет «undora». Здесь установлен только её рабочий стол.", "Việc này cần toàn bộ Undora OS, tức gói “undora”. Máy này chỉ cài màn hình làm việc của nó.", "此功能需要完整的 Undora OS，即软件包“undora”。这里只安装了它的桌面。"],
             Self::Install => ["Install", "ติดตั้ง", "تثبيت", "Installieren", "Instalar", "Installer", "Pasang", "Installa", "インストール", "설치", "Instalar", "Установить", "Cài đặt", "安装"],
             Self::NotNow => ["Not now", "ไว้ก่อน", "ليس الآن", "Nicht jetzt", "Ahora no", "Pas maintenant", "Nanti saja", "Non ora", "今はしない", "나중에", "Agora não", "Не сейчас", "Để sau", "以后再说"],
             Self::Installing => ["Installing {} …", "กำลังติดตั้ง {} …", "جار تثبيت {} …", "{} wird installiert …", "Instalando {} …", "Installation de {} …", "Memasang {} …", "Installazione di {} …", "{} をインストール中…", "{} 설치 중…", "Instalando {} …", "Устанавливается {} …", "Đang cài đặt {} …", "正在安装 {}…"],
@@ -606,6 +608,7 @@ mod tests {
         for word in [
             Versions,
             ChooseVersion,
+            NeedsSystem,
             Security,
             QuantumSafe,
             NotQuantumSafe,

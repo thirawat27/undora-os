@@ -343,15 +343,17 @@ stays that of Debian. The packages are split, but no desktop has been started on
 - The settings in `/etc/xdg/undora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
   where `XDG_CURRENT_DESKTOP` is `Undora`.
 - `/usr/share/undora/system` is there only on Undora OS. The session asks for it before it takes Thai as the language.
+  Without it the settings hide what needs the whole system, such as AI control and the firewall, and the `undora` command
+  says that these things need the package `undora`.
 - `tools/check-desktop-package.sh` installs the desktop on a plain Debian in a folder, removes it, and compares.
 
 What is still missing:
 
-- **The settings** show pages that need the whole system, such as restore points, AI control and the firewall. Without
-  the file above they must be hidden, and the `undora` command must say why it cannot do these things.
+- **The list of the languages** must offer only those that `locale -a` has: `system::languages` in the desktop knows them.
 - **The icons on the desktop** are only there on Undora OS. `xfdesktop` paints the wallpaper of Xfce over ours, unless its
   file is replaced, and that belongs to the people who use Xfce.
-- **The look of other desktops:** ours writes the theme into the settings of the person, which GNOME reads too.
+- **The look of other desktops:** ours writes the theme into the settings of the person, which GNOME reads too. A profile
+  of dconf for our session alone would keep them apart. The files of GTK in `~/.config` are written only on Undora OS.
 - **A test** with the login screens of GNOME and KDE.
 
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a

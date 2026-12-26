@@ -12,9 +12,6 @@ share=$root/usr/share
 # for programs without its variables, such as those of root.
 sed 's/:Undora\]$/]/' "$share/glib-2.0/schemas/90_undora.gschema.override" \
     > "$share/glib-2.0/schemas/91_undora-system.gschema.override"
-# undora-desktop looks for the lock in the old place, and one of its tests reads it there.
-mv "$root/etc/xdg/gtklock" "$root/etc/xdg/undora/gtklock"
-ln -s undora/gtklock "$root/etc/xdg/gtklock"
 ln -s undora/mimeapps.list "$root/etc/xdg/mimeapps.list"
 mkdir "$root/etc/xdg/gtk-3.0"
 ln -s ../undora/gtk-3.0/settings.ini "$root/etc/xdg/gtk-3.0/settings.ini"

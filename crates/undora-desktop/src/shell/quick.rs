@@ -67,20 +67,20 @@ impl Shell {
         let record = if self.recording { Word::StopRecording } else { Word::Record };
         // A computer without a radio has nothing to turn off before a flight.
         let third = match self.flying {
-            Some(on) => (icons::AIRPLANE, Word::AirplaneMode, on, Button::Airplane),
-            None => (icons::HEART_PULSE, Word::Health, false, Button::Health),
+            Some(on) => Some((icons::AIRPLANE, Word::AirplaneMode, on, Button::Airplane)),
+            None => self.whole.then_some((icons::HEART_PULSE, Word::Health, false, Button::Health)),
         };
         let buttons = [
-            (icons::MOON, Word::DarkMode, self.dark, Button::Dark),
-            (icons::SUNSET, Word::NightLight, self.warm, Button::Night),
+            Some((icons::MOON, Word::DarkMode, self.dark, Button::Dark)),
+            Some((icons::SUNSET, Word::NightLight, self.warm, Button::Night)),
             third,
-            (icons::CAMERA, Word::Screenshot, false, Button::Picture),
-            (icons::RECORD, record, self.recording, Button::Record),
-            (icons::SCAN, Word::CopyText, false, Button::CopyText),
+            Some((icons::CAMERA, Word::Screenshot, false, Button::Picture)),
+            Some((icons::RECORD, record, self.recording, Button::Record)),
+            Some((icons::SCAN, Word::CopyText, false, Button::CopyText)),
         ];
         let top = area.min.y + 122.0;
         let width = (area.width() - 16.0) / 3.0;
-        for (index, (icon, name, on, button)) in buttons.into_iter().enumerate() {
+        for (index, (icon, name, on, button)) in buttons.into_iter().flatten().enumerate() {
             let corner = vec2((width + 8.0) * (index % 3) as f32, 66.0 * (index / 3) as f32);
             let place = self.turn(area, rect(area.min.x + corner.x, top + corner.y, width, 58.0));
             let (r, color) = tile(ui, ("button", index), place, on);

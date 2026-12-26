@@ -103,7 +103,7 @@ impl Shell {
             others.extend(self.pages_for(&wanted).into_iter().map(Other::Page));
             others.extend(self.files.find(&wanted, 8).into_iter().map(Other::File));
             // The last hope: Debian may have it.
-            if found.is_empty() && others.is_empty() {
+            if self.whole && found.is_empty() && others.is_empty() {
                 others.push(Other::Try(wanted.clone()));
             }
         }
