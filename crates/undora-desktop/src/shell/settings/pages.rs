@@ -1,6 +1,7 @@
 //! What stands on each page.
 
 use super::*;
+use crate::setting::Place;
 
 /// Puts rows that stand together on a page, with what there is to say about them.
 type Add<'a> = &'a mut dyn FnMut(Vec<Row>, Option<Word>);
@@ -63,27 +64,12 @@ impl Shell {
             Row::Fact(..) | Row::Keys(_) => return self.settings.page == Page::Windows,
             _ => return false,
         };
-        match self.settings.page {
-            _ if matches!(act, Act::FormPart(_)) => true,
-            Page::Look => {
-                matches!(act, Act::Corners | Act::Solid | Act::Frosted | Act::Animations | Act::Reset)
-            }
-            Page::Desk => matches!(act, Act::Dim | Act::Change | Act::Outline),
-            Page::Bar => {
-                matches!(act, Act::Solid | Act::BarNames | Act::BarPercent | Act::Seconds | Act::BarForm)
-            }
-            Page::Windows => {
-                !matches!(act, Act::Tiling | Act::Snap | Act::Spaces | Act::EachScreen | Act::Buttons)
-            }
-            Page::Display => matches!(act, Act::Turn | Act::VariableRate | Act::Warmth),
-            Page::Mouse => {
-                matches!(act, Act::Faster | Act::Double | Act::Middle | Act::Wheel | Act::Typing)
-            }
-            Page::Keyboard => matches!(act, Act::Caps | Act::Numbers | Act::Rate | Act::Delay),
-            Page::Time => {
-                matches!(act, Act::Seconds | Act::WeekStart | Act::WeekNumbers | Act::YearCount)
-            }
-            _ => false,
+        let page = self.settings.page;
+        match act {
+            Act::FormPart(_) => true,
+            Act::Reset => page == Page::Look,
+            Act::Turn => page == Page::Display,
+            _ => about_of(act).is_some_and(|about| about.places.contains(&Place::More(page))),
         }
     }
 
@@ -139,26 +125,13 @@ impl Shell {
 
     fn look_page(&self, card: Add) {
         card(vec![Row::Looks], None);
-        card(
-            vec![
-                Row::Colors(Word::Accent, ACCENTS, self.style.accent, Act::Accent),
-                Row::Switch(Word::AccentOfPicture, self.style.accent_of_picture, Act::AccentOfPicture),
-                Row::List(self.name(Word::Font), self.style.font.clone(), Act::Font),
-            ],
-            None,
-        );
-        let corners = format!("{} px", self.style.corners);
-        card(
-            vec![
-                self.slider(Word::Corners, self.style.corners, corners, Act::Corners),
-                self.slider(Word::Solid, self.style.solid, percent(self.style.solid), Act::Solid),
-                Row::Switch(Word::Frosted, self.style.frosted, Act::Frosted),
-            ],
-            Some(Word::FrostedNote),
-        );
-        card(vec![Row::Switch(Word::Animations, !self.still, Act::Animations)], None);
-        let evening = Row::Switch(Word::DarkEvening, self.style.dark_evening, Act::DarkEvening);
-        card(vec![evening], Some(Word::EveningNote));
+        let mut rows = vec![Row::Colors(Word::Accent, ACCENTS, self.style.accent, Act::Accent)];
+        rows.extend(self.row(Act::AccentOfPicture));
+        rows.push(Row::List(self.name(Word::Font), self.style.font.clone(), Act::Font));
+        card(rows, None);
+        card(self.rows([Act::Corners, Act::Solid, Act::Frosted]), Some(Word::FrostedNote));
+        card(self.rows([Act::Animations]), None);
+        card(self.rows([Act::DarkEvening]), Some(Word::EveningNote));
         let reset = Row::Ask(Word::Reset, String::new(), Act::Reset);
         card(vec![reset], Some(Word::ResetNote));
     }
@@ -173,14 +146,13 @@ impl Shell {
         let pictures = self.words(&[Word::Ours, Word::OwnPicture, Word::PlainColor], now);
         let mut rows = vec![Row::Pick(Word::Wallpaper, pictures, Act::Picture), Row::Papers];
         if now == 1 {
-            let ways = self.words(&[Word::Fills, Word::Whole], usize::from(style.whole));
-            rows.push(Row::Pick(Word::PictureFit, ways, Act::Fit));
+            rows.extend(self.row(Act::Fit));
         }
         if now == 2 || (now == 1 && style.whole) {
             let ground = style.ground.unwrap_or(GROUNDS[0]);
             rows.push(Row::Colors(Word::GroundColor, GROUNDS, ground, Act::Ground));
         }
-        rows.push(self.slider(Word::Darker, style.dim, percent(style.dim), Act::Dim));
+        rows.extend(self.row(Act::Dim));
         card(rows, None);
         if style.picture.is_some() {
             let times = CHANGES_OF_PICTURE.map(|(time, name)| {
@@ -192,35 +164,19 @@ impl Shell {
         }
         let icons = self.words(&[Word::Hidden, Word::Small, Word::Medium, Word::Large], own.icons);
         card(vec![Row::Pick(Word::DeskIcons, icons, Act::Icons)], None);
-        let mut rows = vec![Row::Switch(Word::DeskClock, style.clock, Act::DeskClock)];
+        let mut rows = self.rows([Act::DeskClock]);
         if style.clock {
-            rows.push(Row::Switch(Word::Outline, style.outline, Act::Outline));
+            rows.extend(self.row(Act::Outline));
         }
         card(rows, None);
     }
 
     fn bar_page(&self, card: Add) {
-        let style = &self.style;
-        let edges = self.words(&[Word::Below, Word::Above], usize::from(style.bar_above));
-        let places = self.words(&[Word::AtStart, Word::InMiddle], usize::from(style.bar_middle));
-        card(
-            vec![
-                Row::Pick(Word::BarPlace, edges, Act::BarPlace),
-                Row::Pick(Word::BarApps, places, Act::BarApps),
-                self.slider(Word::Solid, style.solid, percent(style.solid), Act::Solid),
-            ],
-            None,
-        );
-        let hides = Row::Switch(Word::BarHides, style.bar_hides, Act::BarHides);
-        card(vec![hides], Some(Word::BarHidesNote));
-        let mut rows = vec![
-            Row::Switch(Word::BarNames, style.bar_names, Act::BarNames),
-            Row::Switch(Word::BarPercent, style.bar_percent, Act::BarPercent),
-            Row::Switch(Word::Seconds, style.seconds, Act::Seconds),
-            Row::Switch(Word::BarDate, style.bar_date, Act::BarDate),
-        ];
-        if style.bar_date {
-            let form = Now::read().date(&style.bar_form, &self.language);
+        card(self.rows([Act::BarPlace, Act::BarApps, Act::Solid]), None);
+        card(self.rows([Act::BarHides]), Some(Word::BarHidesNote));
+        let mut rows = self.rows([Act::BarNames, Act::BarPercent, Act::Seconds, Act::BarDate]);
+        if self.style.bar_date {
+            let form = Now::read().date(&self.style.bar_form, &self.language);
             rows.push(Row::List(self.name(Word::BarForm), form, Act::BarForm));
         }
         card(rows, None);
@@ -239,85 +195,26 @@ impl Shell {
     }
 
     fn notifications_page(&self, card: Add) {
-        let own = &self.settings;
-        card(vec![Row::Switch(Word::DoNotDisturb, self.quiet, Act::Quiet)], Some(Word::QuietNote));
-        let seconds = format!("{} s", own.message_time);
-        card(
-            vec![
-                self.slider(Word::MessageTime, own.message_time, seconds, Act::MessageTime),
-                Row::Pick(
-                    Word::MessageCorner,
-                    ["\u{2196}", "\u{2197}", "\u{2199}", "\u{2198}"]
-                        .into_iter()
-                        .enumerate()
-                        .map(|(index, sign)| (sign.to_string(), index == own.message_corner))
-                        .collect(),
-                    Act::MessageCorner,
-                ),
-            ],
-            None,
-        );
+        card(self.rows([Act::Quiet]), Some(Word::QuietNote));
+        card(self.rows([Act::MessageTime, Act::MessageCorner]), None);
     }
 
     fn windows_page(&self, card: Add) {
-        let style = &self.style;
-        let ways = [Word::Free, Word::Halves, Word::MainAndSide, Word::InRow, Word::OneAtATime];
-        let ways = self.words(&ways, style.tiling);
-        card(
-            vec![
-                Row::Pick(Word::Arranged, ways, Act::Tiling),
-                self.slider(Word::Gap, style.gap, format!("{} px", style.gap), Act::Gap),
-            ],
-            Some(Word::ArrangedNote),
-        );
-        let places =
-            self.words(&[Word::Stepped, Word::InMiddle, Word::FreePlace, Word::AtPointer], style.place);
-        let sides = self.words(&[Word::AtLeft, Word::AtRight], usize::from(!style.buttons_left));
-        card(
-            vec![
-                Row::Pick(Word::NewPlace, places, Act::NewPlace),
-                Row::Pick(Word::Buttons, sides, Act::Buttons),
-                Row::Switch(Word::SnapEdge, style.snap, Act::Snap),
-                Row::Switch(Word::FollowMouse, style.follow, Act::Follow),
-            ],
-            None,
-        );
-        let frame = format!("{} px", style.frame);
-        card(
-            vec![
-                self.slider(Word::Others, style.others, percent(style.others), Act::Others),
-                self.slider(Word::Frame, style.frame, frame, Act::Frame),
-                Row::Switch(Word::Shadows, style.shadows, Act::Shadows),
-            ],
-            None,
-        );
-        card(
-            vec![
-                self.slider(Word::Workspaces, style.spaces, style.spaces.to_string(), Act::Spaces),
-                Row::Switch(Word::Swipe, style.swipe, Act::Swipe),
-            ],
-            Some(Word::StashNote),
-        );
-        card(vec![Row::Switch(Word::EachScreen, style.screens, Act::EachScreen)], Some(Word::EachScreenNote));
-        card(vec![Row::Switch(Word::HotCorner, style.hot_corner, Act::HotCorner)], Some(Word::HotCornerNote));
-        card(vec![Row::Switch(Word::Games, style.games, Act::Games)], Some(Word::GamesNote));
+        card(self.rows([Act::Tiling, Act::Gap]), Some(Word::ArrangedNote));
+        card(self.rows([Act::NewPlace, Act::Buttons, Act::Snap, Act::Follow]), None);
+        card(self.rows([Act::Others, Act::Frame, Act::Shadows]), None);
+        card(self.rows([Act::Spaces, Act::Swipe]), Some(Word::StashNote));
+        card(self.rows([Act::EachScreen]), Some(Word::EachScreenNote));
+        card(self.rows([Act::HotCorner]), Some(Word::HotCornerNote));
+        card(self.rows([Act::Games]), Some(Word::GamesNote));
         card(sheet::STAGE.iter().map(Row::Keys).collect(), Some(Word::StageNote));
     }
 
     fn accessibility_page(&self, card: Add) {
-        let own = &self.settings;
-        let text = percent(own.text_size);
-        card(vec![self.slider(Word::TextSize, own.text_size, text, Act::TextSize)], Some(Word::TextNote));
-        let size = format!("{} px", own.hands.pointer);
-        card(
-            vec![
-                self.slider(Word::PointerSize, own.hands.pointer, size, Act::PointerSize),
-                Row::Keys(&sheet::MAGNIFIER),
-                Row::Switch(Word::Contrast, own.contrast, Act::Contrast),
-                Row::Switch(Word::Animations, !self.still, Act::Animations),
-            ],
-            None,
-        );
+        card(self.rows([Act::TextSize]), Some(Word::TextNote));
+        let mut rows = self.rows([Act::PointerSize, Act::Contrast, Act::Animations]);
+        rows.insert(1, Row::Keys(&sheet::MAGNIFIER));
+        card(rows, None);
         if self.can_type {
             card(vec![Row::Switch(Word::ScreenKeys, self.board.is_some(), Act::Board)], None);
         }
@@ -358,7 +255,7 @@ impl Shell {
         if own.screens.iter().filter(|screen| screen.on).count() > 1 {
             rows.push(Row::Switch(Word::Mirror, own.mirrors, Act::Mirror));
         }
-        rows.push(Row::Switch(Word::VariableRate, self.style.variable_rate, Act::VariableRate));
+        rows.extend(self.row(Act::VariableRate));
         if let Some(brightness) = self.brightness {
             rows.push(Row::Slide(
                 Word::Brightness,
@@ -369,20 +266,11 @@ impl Shell {
         }
         card(rows, None);
         let warmth = self.style.warmth;
-        card(
-            vec![
-                Row::Switch(Word::NightLight, self.warm, Act::Night),
-                // To the right it becomes warmer, which are fewer kelvin.
-                Row::Slide(
-                    Word::Warmth,
-                    (5500 - warmth.min(5500)) as f32 / 3000.0,
-                    format!("{warmth} K"),
-                    Act::Warmth,
-                ),
-                Row::Switch(Word::WarmEvening, self.style.warm_evening, Act::WarmEvening),
-            ],
-            Some(Word::EveningNote),
-        );
+        let mut rows = self.rows([Act::Night, Act::WarmEvening]);
+        // To the right it becomes warmer, which are fewer kelvin.
+        let place = (5500 - warmth.min(5500)) as f32 / 3000.0;
+        rows.insert(1, Row::Slide(Word::Warmth, place, format!("{warmth} K"), Act::Warmth));
+        card(rows, Some(Word::EveningNote));
     }
 
     fn sound_page(&self, card: Add) {
@@ -418,49 +306,20 @@ impl Shell {
             );
         }
         card(rows, None);
-        card(vec![Row::Switch(Word::SystemSounds, own.sounds, Act::Sounds), Row::Door(2)], None);
+        card(self.row(Act::Sounds).into_iter().chain([Row::Door(2)]).collect(), None);
     }
 
     fn mouse_page(&self, card: Add) {
-        let own = &self.settings;
-        let hands = &own.hands;
-        let size = format!("{} px", hands.pointer);
-        card(
-            vec![
-                Row::Colors(Word::PointerColor, POINTERS, self.style.pointer, Act::PointerColor),
-                self.slider(Word::PointerSize, hands.pointer, size, Act::PointerSize),
-            ],
-            None,
-        );
-        card(
-            vec![
-                Row::Slide(
-                    Word::PointerSpeed,
-                    (hands.speed + 1.0) / 2.0,
-                    format!("{:+.0}", hands.speed * 100.0),
-                    Act::Speed,
-                ),
-                Row::Switch(Word::Faster, hands.faster, Act::Faster),
-                self.slider(Word::DoubleClick, hands.double, format!("{} ms", hands.double), Act::Double),
-                Row::Switch(Word::LeftHanded, hands.left, Act::Left),
-                Row::Switch(Word::MiddleClick, hands.middle, Act::Middle),
-            ],
-            None,
-        );
-        card(
-            vec![
-                self.slider(Word::WheelSpeed, hands.wheel, percent(hands.wheel), Act::Wheel),
-                Row::Switch(Word::Natural, hands.natural, Act::Natural),
-            ],
-            Some(Word::NaturalNote),
-        );
-        card(
-            vec![
-                Row::Switch(Word::Tap, hands.tap, Act::Tap),
-                Row::Switch(Word::WhileTyping, hands.typing, Act::Typing),
-            ],
-            None,
-        );
+        let speed = self.settings.hands.speed;
+        let mut rows = vec![Row::Colors(Word::PointerColor, POINTERS, self.style.pointer, Act::PointerColor)];
+        rows.extend(self.row(Act::PointerSize));
+        card(rows, None);
+        let text = format!("{:+.0}", speed * 100.0);
+        let mut rows = vec![Row::Slide(Word::PointerSpeed, (speed + 1.0) / 2.0, text, Act::Speed)];
+        rows.extend(self.rows([Act::Faster, Act::Double, Act::Left, Act::Middle]));
+        card(rows, None);
+        card(self.rows([Act::Wheel, Act::Natural]), Some(Word::NaturalNote));
+        card(self.rows([Act::Tap, Act::Typing]), None);
     }
 
     fn keyboard_page(&self, card: Add) {
@@ -472,25 +331,8 @@ impl Shell {
         let note = (hands.change == 0).then_some(Word::LayoutNote);
         card(vec![Row::List(layouts, names, Act::Layout)], note);
         card(vec![Row::Below(Page::Keys)], None);
-        let named = |all: &[(&str, &str)], now: usize| -> Vec<(String, bool)> {
-            let names = all.iter().enumerate();
-            names.map(|(index, (_, name))| (name.to_string(), index == now)).collect()
-        };
-        card(
-            vec![
-                Row::Pick(Word::ChangeKeys, named(&CHANGES, hands.change), Act::ChangeKeys),
-                Row::Pick(Word::CapsLock, named(&CAPS, hands.caps), Act::Caps),
-                Row::Switch(Word::NumLock, hands.numbers, Act::Numbers),
-            ],
-            None,
-        );
-        card(
-            vec![
-                self.slider(Word::RepeatRate, hands.rate, format!("{} / s", hands.rate), Act::Rate),
-                self.slider(Word::RepeatDelay, hands.delay, format!("{} ms", hands.delay), Act::Delay),
-            ],
-            None,
-        );
+        card(self.rows([Act::ChangeKeys, Act::Caps, Act::Numbers]), None);
+        card(self.rows([Act::Rate, Act::Delay]), None);
     }
 
     fn connections_page(&self, card: Add) {
@@ -549,14 +391,10 @@ impl Shell {
         });
         card(rows.collect(), None);
         let count = own.startup.len().to_string();
-        card(
-            vec![
-                Row::List(self.name(Word::AtLogin), count, Act::Startup),
-                Row::Switch(Word::Reopen, self.style.reopen, Act::Reopen),
-                Row::Door(5),
-            ],
-            None,
-        );
+        let mut rows = vec![Row::List(self.name(Word::AtLogin), count, Act::Startup)];
+        rows.extend(self.row(Act::Reopen));
+        rows.push(Row::Door(5));
+        card(rows, None);
     }
 
     fn storage_page(&self, card: Add) {
@@ -565,13 +403,13 @@ impl Shell {
             let text = format!("{} / {}", gigabytes(all.saturating_sub(used)), gigabytes(all));
             card(vec![Row::Level(Word::Disk, part((used, all)), text)], None);
         }
-        card(vec![Row::Door(12), Row::Switch(Word::OldTrash, own.old_trash, Act::OldTrash)], None);
+        card([Row::Door(12)].into_iter().chain(self.row(Act::OldTrash)).collect(), None);
         card(vec![Row::Below(Page::Resources), Row::Door(7)], None);
     }
 
     fn resources_page(&self, card: Add) {
         let own = &self.settings;
-        card(vec![Row::Switch(Word::Smart, self.smart, Act::Smart)], Some(Word::SmartNote));
+        card(self.rows([Act::Smart]), Some(Word::SmartNote));
         if let Some((used, all)) = own.memory {
             let text = format!("{} / {}", gigabytes(used), gigabytes(all));
             card(vec![Row::Level(Word::Memory, part((used, all)), text)], None);
@@ -596,20 +434,15 @@ impl Shell {
             ],
             None,
         );
-        card(
-            vec![
-                Row::List(self.name(Word::DateForm), written(&style.date), Act::DateForm),
-                Row::List(self.name(Word::BarForm), written(&style.bar_form), Act::BarForm),
-                Row::Switch(Word::HalfDays, style.half_days, Act::HalfDays),
-                Row::Switch(Word::Seconds, style.seconds, Act::Seconds),
-            ],
-            None,
-        );
-        let day = |day: usize| (self.language.long_day(day).to_string(), day == self.language.first_day);
         let mut rows = vec![
-            Row::Pick(Word::WeekStart, WEEK_STARTS.map(day).to_vec(), Act::WeekStart),
-            Row::Switch(Word::WeekNumbers, style.weeks, Act::WeekNumbers),
+            Row::List(self.name(Word::DateForm), written(&style.date), Act::DateForm),
+            Row::List(self.name(Word::BarForm), written(&style.bar_form), Act::BarForm),
         ];
+        rows.extend(self.rows([Act::HalfDays, Act::Seconds]));
+        card(rows, None);
+        let day = |day: usize| (self.language.long_day(day).to_string(), day == self.language.first_day);
+        let mut rows = vec![Row::Pick(Word::WeekStart, WEEK_STARTS.map(day).to_vec(), Act::WeekStart)];
+        rows.extend(self.row(Act::WeekNumbers));
         if self.language.has_two_years() {
             let year = |since_christ: bool| {
                 let mut language = self.language.clone();
@@ -634,13 +467,9 @@ impl Shell {
     fn privacy_page(&self, card: Add) {
         let own = &self.settings;
         card(vec![Row::Switch(Word::Firewall, own.firewall, Act::Firewall)], Some(Word::FirewallNote));
-        card(
-            vec![
-                Row::Switch(Word::RecentFiles, own.recent, Act::Recent),
-                Row::Switch(Word::ClipboardKept, own.clipboard, Act::Clipboard),
-            ],
-            Some(Word::ClipboardNote),
-        );
+        let mut rows = vec![Row::Switch(Word::RecentFiles, own.recent, Act::Recent)];
+        rows.extend(self.row(Act::Clipboard));
+        card(rows, Some(Word::ClipboardNote));
         card(vec![Row::Door(9)], None);
     }
 
@@ -705,7 +534,7 @@ impl Shell {
         words.iter().enumerate().map(|(index, word)| (self.name(*word), index == now)).collect()
     }
 
-    fn slider(&self, word: Word, value: u32, text: String, act: Act) -> Row {
+    pub(super) fn slider(&self, word: Word, value: u32, text: String, act: Act) -> Row {
         let (least, most) = self.span(act);
         Row::Slide(word, (value as f32 - least) / (most - least), text, act)
     }
@@ -856,6 +685,32 @@ mod tests {
             assert_eq!(found("firewall"), [Page::Privacy], "{index}");
             assert_eq!(found(shell.say(Word::TimeZone)), [Page::Time], "{index}");
             assert!(found("no such thing").is_empty());
+        }
+    }
+
+    /// Whoever adds a setting to a table and forgets its row hears of it here.
+    #[test]
+    fn every_setting_has_a_row_where_its_table_says() {
+        let mut shell = Shell { language: Language::new(1), whole: true, ..Default::default() };
+        assert!(shell.language.has_two_years(), "the count of the years needs a language with two");
+        let act_of = |row: &Row| match row {
+            Row::Switch(_, _, act) | Row::Pick(_, _, act) | Row::Slide(_, _, _, act) => Some(*act),
+            Row::List(_, _, act) | Row::Colors(_, _, _, act) => Some(*act),
+            _ => None,
+        };
+        shell.style.whole = true;
+        for (page, ..) in SECTIONS.iter().flat_map(|(_, pages)| pages.iter()) {
+            shell.settings.page = *page;
+            // Some rows are only there for a picture of one's own, others for a color.
+            let mut acts = Vec::new();
+            for (picture, ground) in [(Some("/a.png".into()), None), (None, Some(0))] {
+                (shell.style.picture, shell.style.ground) = (picture, ground);
+                acts.extend(shell.all_cards().iter().flat_map(|card| &card.rows).filter_map(act_of));
+            }
+            for about in abouts() {
+                let is_wanted = about.places.iter().any(|place| place.page() == *page);
+                assert_eq!(acts.contains(&about.act), is_wanted, "{} on {page:?}", about.name);
+            }
         }
     }
 

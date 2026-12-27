@@ -14,7 +14,7 @@ mod sound;
 mod time;
 mod trash;
 
-pub use hands::{CAPS, CHANGES, Hands, known_layouts};
+pub use hands::{Hands, INPUT, known_layouts};
 #[cfg(test)]
 pub use screens::Mode;
 pub use screens::{Screen, keep_screens, restore_screens, screens, set_screens};

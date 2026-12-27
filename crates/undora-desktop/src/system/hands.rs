@@ -1,74 +1,96 @@
 //! How the mouse, the touchpad and the keyboard behave, in the files of labwc.
 
 use super::*;
+use crate::setting::Place::{First, More};
+use crate::setting::{self, About, Kind, Label, Limits, Setting, Then, settings};
+use crate::shell::{Act, Page};
+use crate::words::Word;
 
-/// How the mouse, the touchpad and the keyboard behave.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Hands {
+/// What Caps Lock can be, in the words of the keyboard rules and for people.
+pub const CAPS: [(&str, Label); 4] = [
+    ("", Label::Sign("Caps Lock")),
+    ("ctrl:nocaps", Label::Sign("Ctrl")),
+    ("caps:escape", Label::Sign("Esc")),
+    ("caps:none", Label::Sign("\u{2014}")),
+];
+/// The keys that change between the keyboards.
+pub const CHANGES: [(&str, Label); 4] = [
+    ("grp:win_space_toggle", Label::Sign("Super+Space")),
+    ("grp:alt_shift_toggle", Label::Sign("Alt+Shift")),
+    ("grp:ctrl_shift_toggle", Label::Sign("Ctrl+Shift")),
+    ("grp:caps_toggle", Label::Sign("Caps Lock")),
+];
+
+settings! {
+    /// How the mouse, the touchpad and the keyboard behave.
+    #[derive(Clone, Debug, PartialEq)]
+    Hands, INPUT;
+
     /// From -1 to 1.
-    pub speed: f32,
-    pub natural: bool,
-    pub left: bool,
-    pub tap: bool,
+    speed: f32 = 0.0 => "speed",
+        own(
+            |all, value| all.speed = value.parse().unwrap_or(0.0_f32).clamp(-1.0, 1.0),
+            |all| format!("{:.2}", all.speed)
+        ),
+        Word::PointerSpeed, Act::Speed, [First(Page::Mouse)], Then::Hands;
+    natural: bool = false => "natural", switch,
+        Word::Natural, Act::Natural, [First(Page::Mouse)], Then::Hands;
+    left: bool = false => "left", switch,
+        Word::LeftHanded, Act::Left, [First(Page::Mouse)], Then::Hands;
+    tap: bool = true => "tap", switch,
+        Word::Tap, Act::Tap, [First(Page::Mouse)], Then::Hands;
     /// How often a held key comes in a second, and after how many thousandths of one.
-    pub rate: u32,
-    pub delay: u32,
+    rate: u32 = 25 => "rate", number(1..=100, 10..=60, " / s"),
+        Word::RepeatRate, Act::Rate, [More(Page::Keyboard)], Then::Hands;
+    delay: u32 = 600 => "delay", number(100..=2000, 150..=1000, " ms"),
+        Word::RepeatDelay, Act::Delay, [More(Page::Keyboard)], Then::Hands;
     /// The size of the pointer.
-    pub pointer: u32,
+    pointer: u32 = 30 => "pointer", number(16..=96, " px"),
+        Word::PointerSize, Act::PointerSize, [First(Page::Mouse), First(Page::Accessibility)], Then::Hands;
     /// How far the wheel turns the page, in percent.
-    pub wheel: u32,
+    wheel: u32 = 100 => "wheel", number(25..=300, "%"),
+        Word::WheelSpeed, Act::Wheel, [More(Page::Mouse)], Then::Hands;
     /// Whether the pointer goes further when the mouse is moved quickly.
-    pub faster: bool,
+    faster: bool = true => "faster", switch,
+        Word::Faster, Act::Faster, [More(Page::Mouse)], Then::Hands;
     /// Whether the touchpad rests while somebody types.
-    pub typing: bool,
+    typing: bool = true => "typing", switch,
+        Word::WhileTyping, Act::Typing, [More(Page::Mouse)], Then::Hands;
     /// Whether both buttons at once are the one in the middle.
-    pub middle: bool,
+    middle: bool = false => "middle", switch,
+        Word::MiddleClick, Act::Middle, [More(Page::Mouse)], Then::Hands;
     /// The longest time between the two parts of a double click, in thousandths of a second.
-    pub double: u32,
-    pub numbers: bool,
+    double: u32 = 500 => "double", number(200..=1000, " ms"),
+        Word::DoubleClick, Act::Double, [More(Page::Mouse)], Then::Hands;
+    numbers: bool = false => "numbers", switch,
+        Word::NumLock, Act::Numbers, [More(Page::Keyboard)], Then::Hands;
     /// Places in `CAPS` and `CHANGES`.
-    pub caps: usize,
-    pub change: usize,
+    caps: usize = 0 => "caps", choice(CAPS),
+        Word::CapsLock, Act::Caps, [More(Page::Keyboard)], Then::Hands;
+    change: usize = 0 => "change", choice(CHANGES),
+        Word::ChangeKeys, Act::ChangeKeys, [First(Page::Keyboard)], Then::Hands;
     /// The programs that Super+F1 and the keys after it start, by their identifiers.
-    pub keys: [String; 6],
+    keys: [String; 6] = Default::default() => "keys",
+        own(read_keys, |all| all.keys.join(",")),
+        Word::KeysPage, Act::Key(0), [First(Page::Keys)], Then::Hands;
     /// The keyboards with their variants, such as `us` and `de(nodeadkeys)`.
-    pub layouts: Vec<String>,
+    layouts: Vec<String> = Vec::new() => "layouts",
+        own(read_own_layouts, |all| all.layouts.join(",")),
+        Word::Layouts, Act::Layout, [First(Page::Keyboard)], Then::Hands;
 }
 
-impl Default for Hands {
-    fn default() -> Self {
-        Self {
-            speed: 0.0,
-            natural: false,
-            left: false,
-            tap: true,
-            rate: 25,
-            delay: 600,
-            pointer: 30,
-            wheel: 100,
-            faster: true,
-            typing: true,
-            middle: false,
-            double: 500,
-            numbers: false,
-            caps: 0,
-            change: 0,
-            keys: Default::default(),
-            layouts: Vec::new(),
-        }
+fn read_keys(hands: &mut Hands, value: &str) {
+    for (key, name) in hands.keys.iter_mut().zip(value.split(',')) {
+        *key = if is_program(name) { name.to_string() } else { String::new() };
     }
 }
 
-/// What Caps Lock can be, in the words of the keyboard rules and for people.
-pub const CAPS: [(&str, &str); 4] =
-    [("", "Caps Lock"), ("ctrl:nocaps", "Ctrl"), ("caps:escape", "Esc"), ("caps:none", "\u{2014}")];
-/// The keys that change between the keyboards.
-pub const CHANGES: [(&str, &str); 4] = [
-    ("grp:win_space_toggle", "Super+Space"),
-    ("grp:alt_shift_toggle", "Alt+Shift"),
-    ("grp:ctrl_shift_toggle", "Ctrl+Shift"),
-    ("grp:caps_toggle", "Caps Lock"),
-];
+fn read_own_layouts(hands: &mut Hands, value: &str) {
+    let is_safe = |name: &&str| {
+        !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || "_-()".contains(c))
+    };
+    hands.layouts = value.split(',').filter(is_safe).map(str::to_string).collect();
+}
 
 /// Whether the name of a program can stand in the files of others.
 fn is_program(name: &str) -> bool {
@@ -89,74 +111,16 @@ impl Hands {
     }
 
     fn from_text(text: &str) -> Self {
-        let mut hands = Self::default();
-        for (key, value) in text.lines().filter_map(|line| line.split_once('=')) {
-            let yes = value == "yes";
-            match key {
-                "speed" => hands.speed = value.parse().unwrap_or(0.0_f32).clamp(-1.0, 1.0),
-                "natural" => hands.natural = yes,
-                "left" => hands.left = yes,
-                "tap" => hands.tap = yes,
-                "rate" => hands.rate = value.parse().unwrap_or(25).clamp(1, 100),
-                "delay" => hands.delay = value.parse().unwrap_or(600).clamp(100, 2000),
-                "pointer" => hands.pointer = value.parse().unwrap_or(30).clamp(16, 96),
-                "wheel" => hands.wheel = value.parse().unwrap_or(100).clamp(25, 300),
-                "faster" => hands.faster = value != "no",
-                "typing" => hands.typing = value != "no",
-                "middle" => hands.middle = yes,
-                "double" => hands.double = value.parse().unwrap_or(500).clamp(200, 1000),
-                "numbers" => hands.numbers = yes,
-                "caps" => hands.caps = CAPS.iter().position(|(name, _)| *name == value).unwrap_or(0),
-                "change" => {
-                    hands.change = CHANGES.iter().position(|(name, _)| *name == value).unwrap_or(0);
-                }
-                "keys" => {
-                    for (key, name) in hands.keys.iter_mut().zip(value.split(',')) {
-                        *key = if is_program(name) { name.to_string() } else { String::new() };
-                    }
-                }
-                "layouts" => {
-                    let is_safe = |name: &&str| {
-                        !name.is_empty()
-                            && name.chars().all(|c| c.is_ascii_alphanumeric() || "_-()".contains(c))
-                    };
-                    hands.layouts = value.split(',').filter(is_safe).map(str::to_string).collect();
-                }
-                _ => {}
-            }
-        }
-        hands
+        setting::from_text(INPUT, text)
     }
 
     /// With another value for one of them, if that is possible.
     pub fn with(&self, name: &str, value: &str) -> Option<Self> {
-        let read = |text: &str| Self::from_text(text).text();
-        crate::shell::changes::replaced(&self.text(), name, value, read).map(|text| Self::from_text(&text))
+        setting::with(INPUT, self, name, value)
     }
 
     pub fn text(&self) -> String {
-        let yes = |on: bool| if on { "yes" } else { "no" };
-        format!(
-            "speed={:.2}\nnatural={}\nleft={}\ntap={}\nrate={}\ndelay={}\npointer={}\nwheel={}\n\
-             faster={}\ntyping={}\nmiddle={}\ndouble={}\nnumbers={}\ncaps={}\nchange={}\nkeys={}\nlayouts={}\n",
-            self.speed,
-            yes(self.natural),
-            yes(self.left),
-            yes(self.tap),
-            self.rate,
-            self.delay,
-            self.pointer,
-            self.wheel,
-            yes(self.faster),
-            yes(self.typing),
-            yes(self.middle),
-            self.double,
-            yes(self.numbers),
-            CAPS[self.caps].0,
-            CHANGES[self.change].0,
-            self.keys.join(","),
-            self.layouts.join(",")
-        )
+        setting::text(INPUT, self)
     }
 
     /// The part of the settings of labwc that belongs to the hands. It is read together with that
@@ -211,10 +175,10 @@ impl Hands {
             yes(style.variable_rate),
             if style.games { "fullscreen" } else { "no" },
             style.spaces,
-            PLACES[style.place],
+            PLACES[style.place].0,
             yes(style.follow),
             self.double,
-            TILINGS[style.tiling],
+            TILINGS[style.tiling].0,
             yes(!crate::shell::is_still()),
             style.others,
             yes(style.screens),
@@ -406,6 +370,24 @@ mod tests {
         let odd = Hands { keys: ["a\"/><b", "", "", "", "", ""].map(str::to_string), ..Hands::default() };
         assert!(!odd.window_settings(&style).contains("W-F1"));
         assert_eq!(Hands::from_text(&odd.text()).keys[0], "");
+    }
+
+    /// People have these files already. The first one was written by version 0.1.0.
+    #[test]
+    fn a_file_of_the_first_version_is_read_as_before() {
+        let file = "speed=-0.50\nnatural=yes\nleft=yes\ntap=no\nrate=40\ndelay=300\npointer=48\nwheel=250\n\
+             faster=no\ntyping=no\nmiddle=yes\ndouble=300\nnumbers=yes\ncaps=caps:escape\n\
+             change=grp:alt_shift_toggle\nkeys=foot.desktop,,a-b_c.d,,,\nlayouts=us,de(nodeadkeys),th\n";
+        let hands = Hands::from_text(file);
+        // Every line says something else than usual, so that none can be lost without being seen.
+        let usual = Hands::default().text();
+        assert!(file.lines().all(|line| !usual.lines().any(|known| known == line)));
+        assert_eq!(hands.text(), file);
+        assert_eq!((hands.speed, hands.caps, hands.change), (-0.5, 2, 1));
+
+        let few = Hands::from_text("speed=7\nrate=0\ndelay=5000\npointer=1\nof-later=yes\nwheel=x\ncaps=x\n");
+        let wanted = Hands { speed: 1.0, rate: 1, delay: 2000, pointer: 16, ..Hands::default() };
+        assert_eq!(few, wanted);
     }
 
     #[test]

@@ -60,7 +60,7 @@ pub use paper::{Painted, Paper, is_bright, is_bright_below_icons};
 use parts::*;
 pub use parts::{picture, spot, width_of, write};
 pub use peek::Peek;
-pub use settings::is_still;
+pub use settings::{Act, Page, is_still};
 pub use stage::send_messages_to;
 use start::{PINNED, Shelf};
 

@@ -1,6 +1,7 @@
 //! Which pages there are, and what is on each of them, for the side and the search.
 
 use super::*;
+use crate::setting::About;
 
 /// The settings that have a program of their own, each with its picture.
 pub(super) const PAGES: [(&str, Word, &[&str]); 17] = [
@@ -94,128 +95,15 @@ const OF_THE_SYSTEM: [Word; 14] = [
     Word::Health,
 ];
 
-/// What a page changes itself, for the search.
-const INSIDE: [(Page, &[Word]); 22] = [
-    (
-        Page::Windows,
-        &[
-            Word::Arranged,
-            Word::Gap,
-            Word::Others,
-            Word::Frame,
-            Word::Workspaces,
-            Word::Swipe,
-            Word::EachScreen,
-            Word::Stage,
-            Word::Buttons,
-            Word::Shadows,
-            Word::SnapEdge,
-            Word::FollowMouse,
-            Word::NewPlace,
-            Word::HotCorner,
-            Word::Games,
-        ],
-    ),
-    (
-        Page::Desk,
-        &[
-            Word::Wallpaper,
-            Word::GroundColor,
-            Word::PictureFit,
-            Word::Darker,
-            Word::ChangeAfter,
-            Word::DeskIcons,
-            Word::DeskClock,
-            Word::Outline,
-        ],
-    ),
-    (
-        Page::Bar,
-        &[
-            Word::BarPlace,
-            Word::BarApps,
-            Word::BarHides,
-            Word::BarNames,
-            Word::BarDate,
-            Word::BarForm,
-            Word::Seconds,
-            Word::BarPercent,
-            Word::Solid,
-        ],
-    ),
-    (Page::Keys, &[Word::KeysPage]),
+/// What a page has beside the settings of the tables, for the search.
+const BESIDE: [(Page, &[Word]); 17] = [
+    (Page::Windows, &[Word::Stage]),
+    (Page::Desk, &[Word::DeskIcons]),
     (Page::About, &[Word::ComputerName]),
-    (
-        Page::Look,
-        &[
-            Word::Font,
-            Word::Corners,
-            Word::Solid,
-            Word::Frosted,
-            Word::AccentOfPicture,
-            Word::LightMode,
-            Word::DarkMode,
-            Word::Accent,
-            Word::DarkEvening,
-            Word::Animations,
-            Word::Reset,
-        ],
-    ),
-    (Page::Notifications, &[Word::DoNotDisturb, Word::MessageTime, Word::MessageCorner]),
-    (
-        Page::Accessibility,
-        &[
-            Word::TextSize,
-            Word::PointerSize,
-            Word::Magnifier,
-            Word::Contrast,
-            Word::Scale,
-            Word::Animations,
-            Word::ScreenKeys,
-        ],
-    ),
-    (
-        Page::Display,
-        &[
-            Word::Scale,
-            Word::Resolution,
-            Word::Turned,
-            Word::Brightness,
-            Word::Mirror,
-            Word::NightLight,
-            Word::Warmth,
-            Word::WarmEvening,
-            Word::VariableRate,
-        ],
-    ),
-    (Page::Sound, &[Word::SystemSounds, Word::PlayOn, Word::Microphone, Word::ListenWith, Word::Mixer]),
-    (
-        Page::Mouse,
-        &[
-            Word::PointerColor,
-            Word::PointerSpeed,
-            Word::Natural,
-            Word::LeftHanded,
-            Word::Tap,
-            Word::PointerSize,
-            Word::WheelSpeed,
-            Word::Faster,
-            Word::DoubleClick,
-            Word::WhileTyping,
-            Word::MiddleClick,
-        ],
-    ),
-    (
-        Page::Keyboard,
-        &[
-            Word::Layouts,
-            Word::ChangeKeys,
-            Word::CapsLock,
-            Word::NumLock,
-            Word::RepeatRate,
-            Word::RepeatDelay,
-        ],
-    ),
+    (Page::Look, &[Word::LightMode, Word::DarkMode, Word::Reset]),
+    (Page::Accessibility, &[Word::Magnifier, Word::Scale, Word::ScreenKeys]),
+    (Page::Display, &[Word::Scale, Word::Resolution, Word::Turned, Word::Brightness, Word::Mirror]),
+    (Page::Sound, &[Word::PlayOn, Word::Microphone, Word::ListenWith, Word::Mixer]),
     (Page::Connections, &[Word::Network, Word::Bluetooth, Word::Printers]),
     (Page::Phones, &[Word::ConnectDevices, Word::PairAndSend]),
     (
@@ -229,29 +117,13 @@ const INSIDE: [(Page, &[Word]); 22] = [
             Word::PowerButton,
         ],
     ),
-    (
-        Page::Apps,
-        &[Word::Browser, Word::Mail, Word::Pictures, Word::Video, Word::Music, Word::AtLogin, Word::Reopen],
-    ),
-    (Page::Storage, &[Word::Disk, Word::Trash, Word::OldTrash]),
-    (Page::Resources, &[Word::Smart, Word::Memory, Word::TaskManager]),
-    (
-        Page::Time,
-        &[
-            Word::AutoTime,
-            Word::TimeZone,
-            Word::HalfDays,
-            Word::DateForm,
-            Word::BarForm,
-            Word::Seconds,
-            Word::WeekStart,
-            Word::WeekNumbers,
-            Word::YearCount,
-        ],
-    ),
+    (Page::Apps, &[Word::Browser, Word::Mail, Word::Pictures, Word::Video, Word::Music, Word::AtLogin]),
+    (Page::Storage, &[Word::Disk, Word::Trash]),
+    (Page::Resources, &[Word::Memory, Word::TaskManager]),
+    (Page::Time, &[Word::AutoTime, Word::TimeZone]),
     (Page::Account, &[Word::ChangePassword, Word::Guest, Word::People, Word::MyPicture, Word::AutoLogin]),
     (Page::Ai, &[Word::AiConnect, Word::CopyConnection, Word::AiLevel, Word::StopAi]),
-    (Page::Privacy, &[Word::Firewall, Word::RecentFiles, Word::ClipboardKept, Word::Lock, Word::Security]),
+    (Page::Privacy, &[Word::Firewall, Word::RecentFiles, Word::Lock, Word::Security]),
 ];
 
 impl Shell {
@@ -319,10 +191,12 @@ impl Shell {
         wanted: &str,
         names: impl Fn(Word) -> [&'static str; N],
     ) -> bool {
-        let inside = INSIDE.iter().find(|(known, _)| known == page).map_or(&[][..], |(_, words)| words);
-        let mut words = std::iter::once(word).chain(inside).filter(|word| self.is_there(**word));
-        self.is_there(*word)
-            && words.any(|word| names(*word).iter().any(|name| name.to_lowercase().contains(wanted)))
+        let beside = BESIDE.iter().find(|(known, _)| known == page).map_or(&[][..], |(_, words)| words);
+        let is_here = |about: &&About| about.places.iter().any(|place| place.page() == *page);
+        let settings = abouts().filter(is_here).map(|about| &about.word);
+        let mut words = std::iter::once(word).chain(beside).chain(settings);
+        let fits = |word: Word| names(word).iter().any(|name| name.to_lowercase().contains(wanted));
+        self.is_there(*word) && words.any(|word| self.is_there(*word) && fits(*word))
     }
 
     /// Whether this computer has what a page or a row with this name is for.

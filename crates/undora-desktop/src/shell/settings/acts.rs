@@ -37,21 +37,10 @@ impl Shell {
 
     /// Does what a row is for, with the place of what was chosen.
     pub(in crate::shell) fn act(&mut self, act: Act, index: usize) {
-        if let Some(on) = self.style_switch(act) {
-            *on = !*on;
-            if matches!(act, Act::WarmEvening | Act::DarkEvening) {
-                self.evening = None;
-            }
-            self.follow_programs();
-            // The windows hear of it when the hand rests.
-            return if is_for_windows(act) { self.later(act) } else { self.style.keep() };
-        }
-        if let Some(on) = self.hand_switch(act) {
-            *on = !*on;
-            return self.later(act);
+        if self.choose(act, index) {
+            return;
         }
         match act {
-            Act::Night => self.set_warm(!self.warm),
             Act::AiConnect => {
                 let way = if self.settings.ai { "off" } else { "on" };
                 self.ask_right(&["pkexec", "undora", "as-admin", "ai", way]);
@@ -65,12 +54,6 @@ impl Shell {
             Act::AiLevel if index == 0 => run(&["undora", "ai", "stop"]),
             Act::AiLevel => {
                 self.ask_right(&["pkexec", "undora", "as-admin", "ai", "level", ai::LEVELS[index]])
-            }
-            Act::Animations => self.set_still(!self.still),
-            Act::AccentOfPicture => {
-                self.style.accent_of_picture = !self.style.accent_of_picture;
-                self.style.keep();
-                self.follow_picture();
             }
             Act::Accent | Act::PointerColor | Act::Ground => {
                 let (offered, now) = match act {
@@ -95,39 +78,13 @@ impl Shell {
                 self.style.ground = (index == 2).then(|| self.style.ground.unwrap_or(GROUNDS[0]));
                 self.set_picture("");
             }
-            Act::Fit => {
-                self.style.whole = index == 1;
-                self.show_paper();
-            }
             Act::Change => {
                 self.style.change = CHANGES_OF_PICTURE[index].0;
-                self.changed = None;
-                self.style.keep();
+                self.follow(Then::NextPicture);
             }
             Act::Icons => {
                 self.settings.icons = index;
                 system::set_icons(index);
-            }
-            Act::BarPlace => {
-                self.style.bar_above = index == 1;
-                self.style.keep();
-            }
-            Act::BarApps => {
-                self.style.bar_middle = index == 1;
-                self.style.keep();
-            }
-            Act::Buttons => {
-                self.style.buttons_left = index == 0;
-                self.later(act);
-            }
-            Act::NewPlace => {
-                self.style.place = index;
-                self.later(act);
-            }
-            Act::MessageCorner => {
-                self.settings.message_corner = index;
-                keep("message-corner", &format!("{}\n", CORNERS[index]));
-                run(&["undora-notify"]);
             }
             Act::HostName => {
                 // Its window would be behind this one.
@@ -153,31 +110,20 @@ impl Shell {
                 }
             }
             Act::Language => self.choose_language(index),
-            Act::Tiling => {
-                self.style.tiling = index;
-                self.later(act);
-            }
             Act::FormPart(part) => self.set_form_part(part, index),
             Act::WeekStart => {
                 self.style.week_start = WEEK_STARTS.get(index).copied();
-                self.style.keep();
-                self.follow_calendar();
+                self.follow(Then::Calendar);
             }
             Act::YearCount => {
                 self.style.since_christ = index == 1;
-                self.style.keep();
-                self.follow_calendar();
+                self.follow(Then::Calendar);
             }
             Act::Lid | Act::PowerButton => {
                 let (name, ways) = BUTTONS[usize::from(act == Act::PowerButton)];
                 if let Some((way, _)) = ways.get(index) {
                     self.ask_right(&["pkexec", "undora", "as-admin", "button", name, way]);
                 }
-            }
-            Act::OldTrash => {
-                self.settings.old_trash = !self.settings.old_trash;
-                keep("old-trash", if self.settings.old_trash { "delete\n" } else { "keep\n" });
-                system::delete_old_trash();
             }
             Act::AutoLogin => {
                 let name = std::env::var("USER").unwrap_or_default();
@@ -195,20 +141,6 @@ impl Shell {
                              --ok-label=\"$1\" --cancel-label=\"$3\" && exec undora-desktop usual";
                 let texts = [Word::Reset, Word::ResetNote, Word::Close].map(|word| self.say(word));
                 run(&["sh", "-c", words, "sh", texts[0], texts[1], texts[2]]);
-            }
-            Act::Quiet => {
-                self.set_quiet(!self.quiet);
-            }
-            Act::Sounds => {
-                self.settings.sounds = !self.settings.sounds;
-                let value = if self.settings.sounds { "true" } else { "false" };
-                run(&["gsettings", "set", SOUND, "event-sounds", value]);
-            }
-            Act::Contrast => {
-                self.settings.contrast = !self.settings.contrast;
-                self.contrast = self.settings.contrast;
-                let value = if self.contrast { "true" } else { "false" };
-                run(&["gsettings", "set", ACCESS, "high-contrast", value]);
             }
             Act::UseScreen => self.change_screen(|screen| screen.on = !screen.on),
             Act::Mode => self.change_screen(|screen| screen.mode = screen.modes.get(index).copied()),
@@ -238,8 +170,6 @@ impl Shell {
                     shell.listen();
                 });
             }
-            Act::Caps => self.change_hands(|hands| hands.caps = index),
-            Act::ChangeKeys => self.change_hands(|hands| hands.change = index),
             Act::Key(key) => {
                 let app = index.checked_sub(1).and_then(|index| self.apps.get(index));
                 let id = app.map(|app| app.id.clone()).unwrap_or_default();
@@ -271,11 +201,6 @@ impl Shell {
                 }
                 keep("startup", &(startup.join("\n") + "\n"));
             }
-            Act::Smart => {
-                self.smart = !self.smart;
-                keep("smart", if self.smart { "on\n" } else { "off\n" });
-                self.share();
-            }
             Act::Phones => self.connect_phones(self.settings.phones != Some(true)),
             Act::AutoTime => {
                 let on = !self.settings.auto_time;
@@ -299,85 +224,20 @@ impl Shell {
                 let value = if self.settings.recent { "true" } else { "false" };
                 run(&["gsettings", "set", PRIVACY, "remember-recent-files", value]);
             }
-            Act::Clipboard => {
-                self.settings.clipboard = !self.settings.clipboard;
-                keep("clipboard", if self.settings.clipboard { "on\n" } else { "off\n" });
-                if !self.settings.clipboard {
-                    run(&["cliphist", "wipe"]);
-                }
-            }
             Act::Board => self.toggle_board(),
             // These are slid.
             _ => {}
         }
     }
 
-    /// What a row switches on and off in the style.
-    fn style_switch(&mut self, act: Act) -> Option<&mut bool> {
-        let style = &mut self.style;
-        Some(match act {
-            Act::WarmEvening => &mut style.warm_evening,
-            Act::DarkEvening => &mut style.dark_evening,
-            Act::BarHides => &mut style.bar_hides,
-            Act::BarNames => &mut style.bar_names,
-            Act::BarDate => &mut style.bar_date,
-            Act::BarPercent => &mut style.bar_percent,
-            Act::DeskClock => &mut style.clock,
-            Act::Outline => &mut style.outline,
-            Act::HalfDays => &mut style.half_days,
-            Act::Seconds => &mut style.seconds,
-            Act::WeekNumbers => &mut style.weeks,
-            Act::Shadows => &mut style.shadows,
-            Act::Snap => &mut style.snap,
-            Act::Follow => &mut style.follow,
-            Act::EachScreen => &mut style.screens,
-            Act::Swipe => &mut style.swipe,
-            Act::VariableRate => &mut style.variable_rate,
-            Act::Frosted => &mut style.frosted,
-            Act::HotCorner => &mut style.hot_corner,
-            Act::Games => &mut style.games,
-            Act::Reopen => &mut style.reopen,
-            _ => return None,
-        })
-    }
-
-    /// The same for the mouse and the keyboard.
-    fn hand_switch(&mut self, act: Act) -> Option<&mut bool> {
-        let hands = &mut self.settings.hands;
-        Some(match act {
-            Act::Natural => &mut hands.natural,
-            Act::Left => &mut hands.left,
-            Act::Tap => &mut hands.tap,
-            Act::Faster => &mut hands.faster,
-            Act::Typing => &mut hands.typing,
-            Act::Middle => &mut hands.middle,
-            Act::Numbers => &mut hands.numbers,
-            _ => return None,
-        })
-    }
-
     /// The least and the most that a slider gives.
     pub(super) fn span(&self, act: Act) -> (f32, f32) {
         match act {
-            Act::TextSize => (*TEXT_SIZES.start() as f32, *TEXT_SIZES.end() as f32),
-            Act::PointerSize => (16.0, 96.0),
-            Act::MessageTime => (2.0, 60.0),
-            Act::Corners => (0.0, 24.0),
-            Act::Gap => (0.0, 40.0),
-            Act::Others => (30.0, 100.0),
-            Act::Frame => (0.0, 6.0),
-            Act::Spaces => (1.0, 9.0),
-            Act::Solid => (40.0, 100.0),
-            Act::Rate => (10.0, 60.0),
-            Act::Dim => (0.0, 80.0),
-            Act::Wheel => (25.0, 300.0),
-            Act::Double => (200.0, 1000.0),
-            Act::Delay => (150.0, 1000.0),
             Act::Scale => {
                 let screen = self.settings.screens.get(self.settings.screen);
                 (75.0, screen.map_or(100, most_scale) as f32)
             }
-            _ => (0.0, 1.0),
+            _ => slider_of(act).unwrap_or((0.0, 1.0)),
         }
     }
 
@@ -385,62 +245,36 @@ impl Shell {
         let (least, most) = self.span(act);
         let value = (least + place * (most - least)).round() as u32;
         let own = &mut self.settings;
-        let known = match act {
-            Act::Volume => return self.set_volume(place),
+        match act {
+            Act::Volume => self.set_volume(place),
             // A black screen would hide the way back.
-            Act::Brightness => return self.set_brightness(place.max(DARKEST)),
+            Act::Brightness => self.set_brightness(place.max(DARKEST)),
             Act::Hearing => {
                 own.hearing = Some(place);
-                return self.worker.tell("hearing", move || {
+                self.worker.tell("hearing", move || {
                     apps::call(&["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", &format!("{place:.2}")]);
                 });
             }
             Act::Speed => {
                 own.hands.speed = place * 2.0 - 1.0;
-                return self.later(act);
+                self.later(act);
             }
             Act::Scale => {
                 // In steps, in which most sizes stay whole.
                 let value = (value + 2) / 5 * 5;
-                if own.scale.replace(value) == Some(value) {
-                    return;
+                if own.scale.replace(value) != Some(value) {
+                    self.later(act);
                 }
-                return self.later(act);
             }
             Act::Idle(index) => {
                 let value = idle_minutes(place);
-                if std::mem::replace(&mut own.idle[index], value) == value {
-                    return;
-                }
-                return self.later(act);
-            }
-            Act::TextSize => &mut own.text_size,
-            Act::PointerSize => &mut own.hands.pointer,
-            Act::MessageTime => &mut own.message_time,
-            Act::Rate => &mut own.hands.rate,
-            Act::Delay => &mut own.hands.delay,
-            Act::Corners => &mut self.style.corners,
-            Act::Gap => &mut self.style.gap,
-            Act::Others => &mut self.style.others,
-            Act::Frame => &mut self.style.frame,
-            Act::Spaces => &mut self.style.spaces,
-            Act::Solid => &mut self.style.solid,
-            Act::Dim => &mut self.style.dim,
-            Act::Wheel => &mut own.hands.wheel,
-            Act::Double => &mut own.hands.double,
-            Act::Warmth => {
-                // In steps of a hundred.
-                let value = 5500 - (place * 30.0).round() as u32 * 100;
-                if std::mem::replace(&mut self.style.warmth, value) != value {
+                if std::mem::replace(&mut own.idle[index], value) != value {
                     self.later(act);
                 }
-                return;
             }
-            _ => return,
-        };
-        // The hand can hold still between two values.
-        if std::mem::replace(known, value) != value {
-            self.later(act);
+            // In steps of a hundred. To the right it becomes warmer, which are fewer kelvin.
+            Act::Warmth => self.slide_to(act, 5500 - (place * 30.0).round() as u32 * 100),
+            _ => self.slide_to(act, value),
         }
     }
 
@@ -482,21 +316,16 @@ impl Shell {
                         self.change_screen(|screen| screen.scale = scale);
                     }
                 }
-                Act::Accent => {
-                    self.style.keep();
-                    look::tell_accent(&self.style, self.dark);
-                    windows = true;
-                }
-                Act::Solid => self.style.keep(),
-                Act::Dim | Act::Ground => self.show_paper(),
-                Act::Warmth => {
-                    self.style.keep();
-                    if self.warm {
-                        self.set_warm(true);
+                Act::Animations => windows = true,
+                act => match about_of(act).map(|about| about.then) {
+                    Some(Then::Hands) => hands = true,
+                    Some(Then::Windows) => windows = true,
+                    Some(then) => {
+                        self.follow(then);
+                        windows |= then == Then::Accent;
                     }
-                }
-                act if is_for_windows(act) => windows = true,
-                _ => hands = true,
+                    None => {}
+                },
             }
         }
         if hands {
@@ -511,8 +340,7 @@ impl Shell {
 
     /// Keeps what was changed about the wallpaper, and draws it again.
     pub(super) fn show_paper(&mut self) {
-        self.style.keep();
-        self.turn_of_paper += 1;
+        self.follow(Then::Paper);
     }
 
     /// Something for which the system asks who one is. The question would be behind this window.
@@ -529,32 +357,6 @@ impl Shell {
         keep("phones", if on { "on\n" } else { "off\n" });
         run(if on { &["kdeconnectd"] } else { &["pkill", "-x", "kdeconnectd"] });
     }
-}
-
-/// Whether the compositor has to hear of a change.
-fn is_for_windows(act: Act) -> bool {
-    matches!(
-        act,
-        Act::Corners
-            | Act::Font
-            | Act::PointerColor
-            | Act::Tiling
-            | Act::Gap
-            | Act::Others
-            | Act::Frame
-            | Act::Spaces
-            | Act::Swipe
-            | Act::EachScreen
-            | Act::Buttons
-            | Act::NewPlace
-            | Act::Shadows
-            | Act::Snap
-            | Act::Follow
-            | Act::VariableRate
-            | Act::HotCorner
-            | Act::Games
-            | Act::Animations
-    )
 }
 
 /// Adds a keyboard or takes it away. One always stays, and the compositor knows at most four.
@@ -588,8 +390,10 @@ mod tests {
     #[test]
     fn programs_can_choose_what_the_slider_can() {
         let (least, most) = Shell::default().span(Act::TextSize);
+        let setting =
+            OTHERS.iter().map(|other| &other.setting).find(|it| it.about.act == Act::TextSize).unwrap();
         for size in [least, most] {
-            assert!(TEXT_SIZES.contains(&(size as u32)), "{size}");
+            assert!(setting.can_be(&size.to_string()), "{size}");
         }
     }
 

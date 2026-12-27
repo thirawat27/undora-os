@@ -45,10 +45,13 @@ Only real computers and time help there. HDR and color profiles are large works 
  Undora OS (restore points, trials, health), or a plain Debian without them
 ```
 
-1. **One list of settings.** Today a setting is written in five places: how it is kept, its row, its search words, what it does,
-   and the tool for an AI. One table describes each setting once: name, kind, limits, usual value, words, and what has to be
-   drawn again. The file, the pages, the search, the command `undora-desktop setting` and the tool for an AI come from it. A new
-   setting is then one entry, and none can be missing somewhere.
+1. **One list of settings (done).** A setting was written in up to nine places: how it is kept, read and written, its usual value,
+   its row, its limits, its search words, what it does, and the tool for an AI. Now a table describes each one once: name, kind,
+   limits, usual value, words, pages, and what follows from a change. There are three tables of one form (`src/setting.rs`): the
+   look in `style`, mouse and keyboard in `system/hands`, and what is kept elsewhere in `shell/settings/others`. The files, the
+   rows, the search, the command `undora-desktop setting` and the tool for an AI come from them. A new setting is one entry, its
+   name in `Act`, and its place in a card of its page; a test names the page where it is missing. What other programs keep and
+   the desktop only shows, such as screens, sound devices and the firewall, stays with its page.
 2. **Parts that fail alone.** The lock, the login and the question for the password do not share a process with the bar. The
    shell writes down what it needs to come back, and starts again without closing a program.
 3. **Extensions outside, not inside.** An extension is a program in the room of `undora contain`. It says in JSON what it wants to

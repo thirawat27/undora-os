@@ -55,18 +55,14 @@ impl Shell {
             Page::Notifications => {
                 own.message_time =
                     kept("message-time").and_then(|text| text.trim().parse().ok()).unwrap_or(6);
-                let corner = kept("message-corner").unwrap_or_default();
-                own.message_corner = CORNERS.iter().position(|name| *name == corner.trim()).unwrap_or(1);
+                own.message_corner = message_corner();
                 self.ask_quiet();
                 return asked(self, page, has_sounds, |shell, sounds| shell.settings.sounds = sounds);
             }
             Page::Accessibility => {
                 own.hands = Hands::read();
                 own.contrast = self.contrast;
-                let size = || system::setting(INTERFACE, "text-scaling-factor").parse::<f32>().unwrap_or(1.0);
-                return asked(self, page, size, |shell, factor| {
-                    shell.settings.text_size = (factor * 100.0).round() as u32;
-                });
+                return asked(self, page, text_size, |shell, size| shell.settings.text_size = size);
             }
             Page::Display => {
                 let ask = || (system::screens(), is_running("wl-mirror"));
@@ -143,8 +139,14 @@ impl Shell {
     }
 }
 
-fn has_sounds() -> bool {
+pub(super) fn has_sounds() -> bool {
     system::setting(SOUND, "event-sounds") != "false"
+}
+
+/// How large the letters of programs are, in percent.
+pub(super) fn text_size() -> u32 {
+    let factor = system::setting(INTERFACE, "text-scaling-factor").parse::<f32>().unwrap_or(1.0);
+    (factor * 100.0).round() as u32
 }
 
 pub(super) fn startup() -> Vec<String> {

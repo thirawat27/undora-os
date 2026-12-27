@@ -6,29 +6,33 @@ mod facts;
 mod index;
 mod lists;
 mod looks;
+mod others;
 mod pages;
 mod rows;
 mod screens;
 
 use acts::idle_place;
-use facts::startup;
+use facts::{has_sounds, startup, text_size};
 use index::{BELOW, PAGES, SECTIONS};
 pub(super) use lists::Choice;
 use looks::{BETWEEN, IN_A_ROW, PAPERS, paper_size};
+pub(super) use others::OTHERS;
+use others::{about_of, abouts, message_corner, slider_of};
 use pages::{BUTTONS, CHANGES_OF_PICTURE, PAPERS_FOLDER, WEEK_STARTS, gigabytes};
 use rows::GAP;
 use screens::{TRIAL, most_scale};
 
 use super::*;
 use crate::resources;
+use crate::setting::Then;
 use crate::style::{ACCENTS, GROUNDS, POINTERS, Style, TILINGS, fonts, read_color, to_hex, write_color};
-use crate::system::{self, CAPS, CHANGES, Device, Hands, Screen};
+use crate::system::{self, Device, Hands, Screen};
 use crate::words::IN_ENGLISH;
 use std::time::Instant;
 
 /// The pages, with the picture of each and the group in which it is.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub(super) enum Page {
+pub enum Page {
     #[default]
     Look,
     Desk,
@@ -58,7 +62,7 @@ pub(super) enum Page {
 
 /// What a row changes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Act {
+pub enum Act {
     Night,
     AiConnect,
     CopyConnection,
@@ -417,21 +421,13 @@ impl Shell {
         const OPENERS: [Word; 7] =
             [Word::Browser, Word::Mail, Word::Pictures, Word::Video, Word::Music, Word::TextFiles, Word::Pdf];
         self.name(match act {
-            Act::Accent => Word::Accent,
-            Act::PointerColor => Word::PointerColor,
-            Act::Ground => Word::GroundColor,
-            Act::Key(_) => Word::KeysPage,
-            Act::Font => Word::Font,
             Act::Mode => Word::Resolution,
             Act::Output => Word::PlayOn,
             Act::Input => Word::ListenWith,
-            Act::Layout => Word::Layouts,
             Act::Zone => Word::TimeZone,
             Act::Startup => Word::AtLogin,
-            Act::DateForm => Word::DateForm,
-            Act::BarForm => Word::BarForm,
             Act::Opener(kind) => OPENERS[kind],
-            _ => Word::Settings,
+            _ => about_of(act).map_or(Word::Settings, |about| about.word),
         })
     }
 
@@ -496,26 +492,20 @@ impl Shell {
 
     /// The next way in which the windows arrange themselves.
     pub fn next_tiling(&mut self) {
-        self.arrange(TILINGS[(self.style.tiling + 1) % TILINGS.len()]);
+        self.arrange(TILINGS[(self.style.tiling + 1) % TILINGS.len()].0);
     }
 
     pub fn arrange(&mut self, way: &str) {
-        self.style.tiling = TILINGS.iter().position(|known| *known == way).unwrap_or(0);
+        self.style.tiling = TILINGS.iter().position(|(known, _)| *known == way).unwrap_or(0);
         self.style.keep();
         self.style.tell_windows(self.dark);
     }
 }
 
-/// How large the letters of programs can be, in percent.
-pub(super) const TEXT_SIZES: std::ops::RangeInclusive<u32> = 75..=250;
-
-/// Where messages can appear, in the words of mako.
-pub(super) const CORNERS: [&str; 4] = ["top-left", "top-right", "bottom-left", "bottom-right"];
-
-pub(super) const INTERFACE: &str = "org.gnome.desktop.interface";
-pub(super) const ACCESS: &str = "org.gnome.desktop.a11y.interface";
+const INTERFACE: &str = "org.gnome.desktop.interface";
+const ACCESS: &str = "org.gnome.desktop.a11y.interface";
 const PRIVACY: &str = "org.gnome.desktop.privacy";
-pub(super) const SOUND: &str = "org.gnome.desktop.sound";
+const SOUND: &str = "org.gnome.desktop.sound";
 
 /// Whether the person has turned off everything that moves.
 pub fn is_still() -> bool {

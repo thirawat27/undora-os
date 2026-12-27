@@ -14,6 +14,7 @@ mod login;
 mod look;
 mod pictures;
 mod resources;
+mod setting;
 mod shell;
 mod style;
 mod system;
