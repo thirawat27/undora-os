@@ -702,3 +702,63 @@ msgstr "نقطهٔ بازیابی پیش از این دیگر وجود ندار�
 
 msgid "The time zone is now {}."
 msgstr "منطقهٔ زمانی اکنون {} است."
+
+msgid "What"
+msgstr "چه چیزی"
+
+msgid "Now"
+msgstr "اکنون"
+
+msgid "After"
+msgstr "پس از آن"
+
+msgid "Usual"
+msgstr "پیش‌فرض"
+
+msgid "Your own"
+msgstr "تنظیمات شما"
+
+msgid "From the folder"
+msgstr "از پوشه"
+
+msgid "A copy of what is replaced is kept."
+msgstr "از آنچه جایگزین می‌شود یک کپی نگه داشته می‌شود."
+
+msgid "Dark mode"
+msgstr "حالت تیره"
+
+msgid "Time zone"
+msgstr "منطقهٔ زمانی"
+
+msgid "Desktop"
+msgstr "میزکار"
+
+msgid "Bar"
+msgstr "نوار وظیفه"
+
+msgid "Mouse and touchpad"
+msgstr "ماوس و تاچ‌پد"
+
+msgid "Keyboard"
+msgstr "صفحه‌کلید"
+
+msgid "Shortcuts"
+msgstr "میان‌برها"
+
+msgid "Animations"
+msgstr "پویانمایی‌ها"
+
+msgid "Notifications"
+msgstr "اعلان‌ها"
+
+msgid "Language"
+msgstr "زبان"
+
+msgid "Terminal"
+msgstr "پایانه"
+
+msgid "Apps"
+msgstr "برنامه‌ها"
+
+msgid "Files"
+msgstr "فایل‌ها"

@@ -702,3 +702,63 @@ msgstr "在這之前的還原點已不存在。"
 
 msgid "The time zone is now {}."
 msgstr "時區現在是 {}。"
+
+msgid "What"
+msgstr "內容"
+
+msgid "Now"
+msgstr "現在"
+
+msgid "After"
+msgstr "之後"
+
+msgid "Usual"
+msgstr "預設"
+
+msgid "Your own"
+msgstr "您的設定"
+
+msgid "From the folder"
+msgstr "來自資料夾"
+
+msgid "A copy of what is replaced is kept."
+msgstr "被取代的內容會保留副本。"
+
+msgid "Dark mode"
+msgstr "深色模式"
+
+msgid "Time zone"
+msgstr "時區"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "Bar"
+msgstr "工作列"
+
+msgid "Mouse and touchpad"
+msgstr "滑鼠與觸控板"
+
+msgid "Keyboard"
+msgstr "鍵盤"
+
+msgid "Shortcuts"
+msgstr "快速鍵"
+
+msgid "Animations"
+msgstr "動畫"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Language"
+msgstr "語言"
+
+msgid "Terminal"
+msgstr "終端機"
+
+msgid "Apps"
+msgstr "應用程式"
+
+msgid "Files"
+msgstr "檔案"

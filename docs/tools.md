@@ -122,6 +122,12 @@ tick into a folder "From Windows" inside your own ones, writes the bookmarks of 
 Firefox can import, and offers programs like those you had. Saved passwords are not copied, and neither are the bookmarks
 of Firefox. A disk with BitLocker has to be decrypted in Windows first. Files that are only in OneDrive cannot be copied.
 
+**Move to another computer** writes a folder with `undora.toml`: the programs that you installed with `apt`, the time zone,
+whether the desktop is dark, its look, the bar, the mouse and the keyboard, and the settings of the terminal and Git. The
+other computer shows what will change before it does so, and the desktop follows at once. Not in it are documents, a
+wallpaper of your own, programs from Flathub, and passwords. Undora 0.1.0 cannot read a folder from a dark desktop; update
+that computer first.
+
 **Guest login** lets anyone in without a password. A guest has no administrator rights and cannot open the home folders
 of others. At the logout, the programs of the guest end and everything saved on the computer is deleted; the next guest
 starts with an empty folder even if the power went out. Files that a guest saves on a USB disk stay there, and so does a

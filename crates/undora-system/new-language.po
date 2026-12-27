@@ -703,3 +703,63 @@ msgstr ""
 
 msgid "The time zone is now {}."
 msgstr ""
+
+msgid "What"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "After"
+msgstr ""
+
+msgid "Usual"
+msgstr ""
+
+msgid "Your own"
+msgstr ""
+
+msgid "From the folder"
+msgstr ""
+
+msgid "A copy of what is replaced is kept."
+msgstr ""
+
+msgid "Dark mode"
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Bar"
+msgstr ""
+
+msgid "Mouse and touchpad"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr ""
+
+msgid "Animations"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Terminal"
+msgstr ""
+
+msgid "Apps"
+msgstr ""
+
+msgid "Files"
+msgstr ""

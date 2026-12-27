@@ -702,3 +702,63 @@ msgstr "ចំណុចស្ដារ​ពី​មុន​ពេល​នេ
 
 msgid "The time zone is now {}."
 msgstr "តំបន់ម៉ោង​ឥឡូវ​គឺ {}។"
+
+msgid "What"
+msgstr "អ្វី"
+
+msgid "Now"
+msgstr "ឥឡូវនេះ"
+
+msgid "After"
+msgstr "ក្រោយមក"
+
+msgid "Usual"
+msgstr "លំនាំដើម"
+
+msgid "Your own"
+msgstr "ការកំណត់របស់អ្នក"
+
+msgid "From the folder"
+msgstr "ពីថត"
+
+msgid "A copy of what is replaced is kept."
+msgstr "ច្បាប់ចម្លងនៃអ្វីដែលត្រូវបានជំនួសនឹងត្រូវរក្សាទុក។"
+
+msgid "Dark mode"
+msgstr "របៀបងងឹត"
+
+msgid "Time zone"
+msgstr "តំបន់ម៉ោង"
+
+msgid "Desktop"
+msgstr "ផ្ទៃតុ"
+
+msgid "Bar"
+msgstr "របារភារកិច្ច"
+
+msgid "Mouse and touchpad"
+msgstr "កណ្ដុរ និងបន្ទះប៉ះ"
+
+msgid "Keyboard"
+msgstr "ក្ដារចុច"
+
+msgid "Shortcuts"
+msgstr "ផ្លូវកាត់"
+
+msgid "Animations"
+msgstr "ចលនា"
+
+msgid "Notifications"
+msgstr "ការជូនដំណឹង"
+
+msgid "Language"
+msgstr "ភាសា"
+
+msgid "Terminal"
+msgstr "ស្ថានីយ"
+
+msgid "Apps"
+msgstr "កម្មវិធី"
+
+msgid "Files"
+msgstr "ឯកសារ"

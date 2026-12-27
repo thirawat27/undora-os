@@ -7,7 +7,7 @@ use serde_json::Value;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use undora_shared::page::{Mark, Row};
+use undora_shared::page::{Mark, Page, Row};
 
 const FLATHUB: &str = "https://dl.flathub.org/repo/flathub.flatpakrepo";
 
@@ -88,12 +88,23 @@ fn inside(folder: &str) -> PathBuf {
 
 fn take_over(folder: &Path) -> Result<(), String> {
     let title = Word::MoveComputer.say();
-    let Some(changes) = state::changes_as_text(folder)? else {
+    let (rows, is_replaced) = state::changes_as_rows(folder)?;
+    if rows.is_empty() {
         dialog::tell(title, Word::Same.say());
         return Ok(());
+    }
+    let mut text = Word::WillChange.say().to_string();
+    if is_replaced {
+        text = format!("{text}\n{}", Word::CopyKept.say());
+    }
+    let page = Page {
+        columns: [Word::What, Word::Now, Word::Afterwards].map(|word| word.say().to_string()),
+        rows,
+        yes: Word::KeepIt.say().to_string(),
+        no: Word::NotNow.say().to_string(),
+        ..dialog::page(title, &text)
     };
-    let text = format!("{}\n\n{changes}", Word::WillChange.say());
-    if dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
+    if dialog::compare(page) {
         state::apply(folder, true)?;
         dialog::tell(title, Word::Same.say());
     }
@@ -128,7 +139,7 @@ pub fn first_session() -> Result<String, String> {
 
 /// The settings that people change most often, as far as they are there.
 fn usual_dotfiles() -> Vec<String> {
-    const FILES: [&str; 9] = [
+    const FILES: [&str; 15] = [
         ".bashrc",
         ".profile",
         ".gitconfig",
@@ -136,6 +147,12 @@ fn usual_dotfiles() -> Vec<String> {
         ".config/labwc/rc.xml",
         ".config/labwc/environment",
         ".config/undora/language",
+        ".config/undora/style",
+        ".config/undora/bar",
+        ".config/undora/hands",
+        ".config/undora/animations",
+        ".config/undora/message-corner",
+        ".config/undora/message-time",
         ".config/mimeapps.list",
         ".config/gtk-3.0/bookmarks",
     ];

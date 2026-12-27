@@ -50,6 +50,9 @@ earlier versions of files, backups, accounts, the firewall and the like belong t
 | `undora state diff <folder>` | Shows what this computer lacks |
 | `undora state apply <folder> [--yes]` | Makes this computer the same |
 
+"Move to another computer" in Undora tools adds the look of the desktop, the bar, the mouse and the keyboard by itself. The
+command writes down only the dotfiles that you name, such as `~/.config/undora/style` for the look.
+
 ## The computer and its people
 
 | Command | What it does |

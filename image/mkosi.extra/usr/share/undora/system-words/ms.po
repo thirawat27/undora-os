@@ -702,3 +702,63 @@ msgstr "Titik pemulihan sebelum ini tidak wujud lagi."
 
 msgid "The time zone is now {}."
 msgstr "Zon waktu sekarang ialah {}."
+
+msgid "What"
+msgstr "Apa"
+
+msgid "Now"
+msgstr "Sekarang"
+
+msgid "After"
+msgstr "Selepas itu"
+
+msgid "Usual"
+msgstr "Lalai"
+
+msgid "Your own"
+msgstr "Tetapan anda"
+
+msgid "From the folder"
+msgstr "Dari folder"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Salinan bagi yang diganti akan disimpan."
+
+msgid "Dark mode"
+msgstr "Mod gelap"
+
+msgid "Time zone"
+msgstr "Zon waktu"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "Bar"
+msgstr "Bar"
+
+msgid "Mouse and touchpad"
+msgstr "Tetikus dan pad sentuh"
+
+msgid "Keyboard"
+msgstr "Papan kekunci"
+
+msgid "Shortcuts"
+msgstr "Pintasan"
+
+msgid "Animations"
+msgstr "Animasi"
+
+msgid "Notifications"
+msgstr "Pemberitahuan"
+
+msgid "Language"
+msgstr "Bahasa"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Apps"
+msgstr "Aplikasi"
+
+msgid "Files"
+msgstr "Fail"

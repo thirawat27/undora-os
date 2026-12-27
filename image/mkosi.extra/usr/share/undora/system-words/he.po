@@ -702,3 +702,63 @@ msgstr "נקודת השחזור שלפני זה כבר לא קיימת."
 
 msgid "The time zone is now {}."
 msgstr "אזור הזמן הוא עכשיו {}."
+
+msgid "What"
+msgstr "מה"
+
+msgid "Now"
+msgstr "עכשיו"
+
+msgid "After"
+msgstr "אחרי"
+
+msgid "Usual"
+msgstr "ברירת מחדל"
+
+msgid "Your own"
+msgstr "ההגדרות שלך"
+
+msgid "From the folder"
+msgstr "מהתיקייה"
+
+msgid "A copy of what is replaced is kept."
+msgstr "נשמר עותק של מה שמוחלף."
+
+msgid "Dark mode"
+msgstr "מצב כהה"
+
+msgid "Time zone"
+msgstr "אזור זמן"
+
+msgid "Desktop"
+msgstr "שולחן עבודה"
+
+msgid "Bar"
+msgstr "שורת המשימות"
+
+msgid "Mouse and touchpad"
+msgstr "עכבר ומשטח מגע"
+
+msgid "Keyboard"
+msgstr "מקלדת"
+
+msgid "Shortcuts"
+msgstr "קיצורי מקשים"
+
+msgid "Animations"
+msgstr "אנימציות"
+
+msgid "Notifications"
+msgstr "התראות"
+
+msgid "Language"
+msgstr "שפה"
+
+msgid "Terminal"
+msgstr "מסוף"
+
+msgid "Apps"
+msgstr "אפליקציות"
+
+msgid "Files"
+msgstr "קבצים"

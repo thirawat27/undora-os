@@ -702,3 +702,63 @@ msgstr "Punkt przywracania sprzed tej zmiany już nie istnieje."
 
 msgid "The time zone is now {}."
 msgstr "Strefa czasowa to teraz {}."
+
+msgid "What"
+msgstr "Co"
+
+msgid "Now"
+msgstr "Teraz"
+
+msgid "After"
+msgstr "Potem"
+
+msgid "Usual"
+msgstr "Domyślne"
+
+msgid "Your own"
+msgstr "Własne ustawienia"
+
+msgid "From the folder"
+msgstr "Z folderu"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Kopia tego, co zostanie zastąpione, zostaje zachowana."
+
+msgid "Dark mode"
+msgstr "Tryb ciemny"
+
+msgid "Time zone"
+msgstr "Strefa czasowa"
+
+msgid "Desktop"
+msgstr "Pulpit"
+
+msgid "Bar"
+msgstr "Pasek zadań"
+
+msgid "Mouse and touchpad"
+msgstr "Mysz i touchpad"
+
+msgid "Keyboard"
+msgstr "Klawiatura"
+
+msgid "Shortcuts"
+msgstr "Skróty"
+
+msgid "Animations"
+msgstr "Animacje"
+
+msgid "Notifications"
+msgstr "Powiadomienia"
+
+msgid "Language"
+msgstr "Język"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Apps"
+msgstr "Aplikacje"
+
+msgid "Files"
+msgstr "Pliki"

@@ -702,3 +702,63 @@ msgstr "ဤအရာ မတိုင်မီက ပြန်လည်ရယူ�
 
 msgid "The time zone is now {}."
 msgstr "အချိန်ဇုန်မှာ ယခု {} ဖြစ်သည်။"
+
+msgid "What"
+msgstr "ဘာကို"
+
+msgid "Now"
+msgstr "ယခု"
+
+msgid "After"
+msgstr "ပြီးနောက်"
+
+msgid "Usual"
+msgstr "မူလ"
+
+msgid "Your own"
+msgstr "သင့်ဆက်တင်"
+
+msgid "From the folder"
+msgstr "ဖိုင်တွဲမှ"
+
+msgid "A copy of what is replaced is kept."
+msgstr "အစားထိုးခံရသည့်အရာ၏ မိတ္တူကို သိမ်းထားသည်။"
+
+msgid "Dark mode"
+msgstr "အမှောင်မုဒ်"
+
+msgid "Time zone"
+msgstr "အချိန်ဇုန်"
+
+msgid "Desktop"
+msgstr "ဒက်စ်တော့"
+
+msgid "Bar"
+msgstr "လုပ်ငန်းဘား"
+
+msgid "Mouse and touchpad"
+msgstr "မောက်စ်နှင့် တာ့ချ်ပက်"
+
+msgid "Keyboard"
+msgstr "ကီးဘုတ်"
+
+msgid "Shortcuts"
+msgstr "ဖြတ်လမ်းကီးများ"
+
+msgid "Animations"
+msgstr "လှုပ်ရှားသက်ဝင်မှု"
+
+msgid "Notifications"
+msgstr "အကြောင်းကြားချက်များ"
+
+msgid "Language"
+msgstr "ဘာသာစကား"
+
+msgid "Terminal"
+msgstr "တာမီနယ်"
+
+msgid "Apps"
+msgstr "အက်ပ်များ"
+
+msgid "Files"
+msgstr "ဖိုင်များ"

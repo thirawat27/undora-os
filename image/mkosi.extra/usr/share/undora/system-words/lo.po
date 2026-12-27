@@ -702,3 +702,63 @@ msgstr "ບໍ່ມີຈຸດກູ້ຄືນຈາກກ່ອນໜ້າ
 
 msgid "The time zone is now {}."
 msgstr "ຕອນນີ້ເຂດເວລາແມ່ນ {}"
+
+msgid "What"
+msgstr "ເລື່ອງ"
+
+msgid "Now"
+msgstr "ຕອນນີ້"
+
+msgid "After"
+msgstr "ຫຼັງຈາກນັ້ນ"
+
+msgid "Usual"
+msgstr "ຄ່າເລີ່ມຕົ້ນ"
+
+msgid "Your own"
+msgstr "ທີ່ທ່ານຕັ້ງໄວ້"
+
+msgid "From the folder"
+msgstr "ຈາກໂຟນເດີ"
+
+msgid "A copy of what is replaced is kept."
+msgstr "ລະບົບຈະເກັບສຳເນົາຂອງສິ່ງທີ່ຖືກແທນທີ່ໄວ້"
+
+msgid "Dark mode"
+msgstr "ໂໝດມືດ"
+
+msgid "Time zone"
+msgstr "ເຂດເວລາ"
+
+msgid "Desktop"
+msgstr "ເດັສທັອບ"
+
+msgid "Bar"
+msgstr "ແຖບໜ້າວຽກ"
+
+msgid "Mouse and touchpad"
+msgstr "ເມົ້າ ແລະ ທັດແພດ"
+
+msgid "Keyboard"
+msgstr "ແປ້ນພິມ"
+
+msgid "Shortcuts"
+msgstr "ປຸ່ມລັດ"
+
+msgid "Animations"
+msgstr "ພາບເຄື່ອນໄຫວ"
+
+msgid "Notifications"
+msgstr "ການແຈ້ງເຕືອນ"
+
+msgid "Language"
+msgstr "ພາສາ"
+
+msgid "Terminal"
+msgstr "ເທີມິນອລ"
+
+msgid "Apps"
+msgstr "ແອັບ"
+
+msgid "Files"
+msgstr "ໄຟລ໌"

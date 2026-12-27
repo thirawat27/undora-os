@@ -702,3 +702,63 @@ msgstr "Bundan önceki geri yükleme noktası artık yok."
 
 msgid "The time zone is now {}."
 msgstr "Saat dilimi artık {}."
+
+msgid "What"
+msgstr "Ne"
+
+msgid "Now"
+msgstr "Şimdi"
+
+msgid "After"
+msgstr "Sonra"
+
+msgid "Usual"
+msgstr "Varsayılan"
+
+msgid "Your own"
+msgstr "Sizin ayarınız"
+
+msgid "From the folder"
+msgstr "Klasörden"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Değiştirilenlerin bir kopyası saklanır."
+
+msgid "Dark mode"
+msgstr "Koyu mod"
+
+msgid "Time zone"
+msgstr "Saat dilimi"
+
+msgid "Desktop"
+msgstr "Masaüstü"
+
+msgid "Bar"
+msgstr "Çubuk"
+
+msgid "Mouse and touchpad"
+msgstr "Fare ve dokunmatik yüzey"
+
+msgid "Keyboard"
+msgstr "Klavye"
+
+msgid "Shortcuts"
+msgstr "Kısayollar"
+
+msgid "Animations"
+msgstr "Animasyonlar"
+
+msgid "Notifications"
+msgstr "Bildirimler"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Terminal"
+msgstr "Uçbirim"
+
+msgid "Apps"
+msgstr "Uygulamalar"
+
+msgid "Files"
+msgstr "Dosyalar"

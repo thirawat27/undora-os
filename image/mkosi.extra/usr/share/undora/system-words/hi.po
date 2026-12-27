@@ -702,3 +702,63 @@ msgstr "इससे पहले का रीस्टोर पॉइंट �
 
 msgid "The time zone is now {}."
 msgstr "समय क्षेत्र अब {} है।"
+
+msgid "What"
+msgstr "क्या"
+
+msgid "Now"
+msgstr "अभी"
+
+msgid "After"
+msgstr "बाद में"
+
+msgid "Usual"
+msgstr "डिफ़ॉल्ट"
+
+msgid "Your own"
+msgstr "आपकी सेटिंग"
+
+msgid "From the folder"
+msgstr "फ़ोल्डर से"
+
+msgid "A copy of what is replaced is kept."
+msgstr "जो बदला जाता है उसकी एक प्रति रखी जाती है।"
+
+msgid "Dark mode"
+msgstr "डार्क मोड"
+
+msgid "Time zone"
+msgstr "समय क्षेत्र"
+
+msgid "Desktop"
+msgstr "डेस्कटॉप"
+
+msgid "Bar"
+msgstr "बार"
+
+msgid "Mouse and touchpad"
+msgstr "माउस और टचपैड"
+
+msgid "Keyboard"
+msgstr "कीबोर्ड"
+
+msgid "Shortcuts"
+msgstr "शॉर्टकट"
+
+msgid "Animations"
+msgstr "एनिमेशन"
+
+msgid "Notifications"
+msgstr "सूचनाएँ"
+
+msgid "Language"
+msgstr "भाषा"
+
+msgid "Terminal"
+msgstr "टर्मिनल"
+
+msgid "Apps"
+msgstr "ऐप"
+
+msgid "Files"
+msgstr "फ़ाइलें"
