@@ -477,7 +477,7 @@ fn fallback(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 fn tools(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
     machine.run("systemctl is-system-running --wait")?;
-    machine.run("until pgrep -x undora-desktop; do sleep 0.2; done; sleep 2")?;
+    machine.run("until pgrep -x plumora; do sleep 0.2; done; sleep 2")?;
     let user = |command: &str| {
         format!(
             "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 \
@@ -764,7 +764,7 @@ fn people(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         "busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager";
     machine.reboot()?;
     let comes = |name: &str| {
-        format!("timeout 60 sh -c 'until pgrep -u {name} -x undora-desktop; do sleep 0.5; done' > /dev/null")
+        format!("timeout 60 sh -c 'until pgrep -u {name} -x plumora; do sleep 0.5; done' > /dev/null")
     };
     machine.run(&comes("mali"))?;
     let said = machine.run(&format!("{lid} HandleLidSwitch HandlePowerKey"))?;
@@ -774,7 +774,7 @@ fn people(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("loginctl terminate-user mali; sleep 3; undora people remove mali; test -d /home/mali")?;
     machine.reboot()?;
     machine.run(&comes("_greetd"))?;
-    expect(machine.run("pgrep -u user -x undora-desktop").is_err(), || {
+    expect(machine.run("pgrep -u user -x plumora").is_err(), || {
         "somebody came in without a password".to_string()
     })?;
     // The next one gets neither these files nor the number to which they belong.
@@ -835,12 +835,12 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 
     // Its programs, its dates and its keyboard are there.
     machine.run(
-        "su user -c 'mkdir -p ~/.config/undora; echo he_IL.UTF-8 > ~/.config/undora/language'; \
-         pkill -u user -x undora-desktop; systemctl restart undora-session",
+        "su user -c 'mkdir -p ~/.config/plumora; echo he_IL.UTF-8 > ~/.config/plumora/language'; \
+         pkill -u user -x plumora; systemctl restart undora-session",
     )?;
     let session = machine.run(
-        "timeout 60 sh -c 'until pgrep -u user -x undora-desktop; do sleep 0.5; done' > /dev/null; sleep 2; \
-         tr '\\0' '\\n' < /proc/$(pgrep -u user -x undora-desktop | head -1)/environ | grep -E '^(LANG|XKB_DEFAULT_LAYOUT)='",
+        "timeout 60 sh -c 'until pgrep -u user -x plumora; do sleep 0.5; done' > /dev/null; sleep 2; \
+         tr '\\0' '\\n' < /proc/$(pgrep -u user -x plumora | head -1)/environ | grep -E '^(LANG|XKB_DEFAULT_LAYOUT)='",
     )?;
     expect(session.contains("LANG=he_IL.UTF-8") && session.contains("LAYOUT=us,il"), || session.clone())?;
     vm.take().unwrap().power_off()
@@ -855,7 +855,7 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run(&soon("test -e /home/user/.config/undora/desktop-icons"))?;
     let desktop = machine.run("su - user -c 'xdg-user-dir DESKTOP'")?;
     // Our own icons write down where each of them stands.
-    let stands = |program: &str| format!("grep -q ' {program}.desktop$' /home/user/.config/undora/icons");
+    let stands = |program: &str| format!("grep -q ' {program}.desktop$' /home/user/.config/plumora/icons");
     for program in ["firefox-esr", "org.gnome.Software", "org.xfce.mousepad", "undora-tools", "calamares"] {
         machine.run(&format!("test -x '{desktop}/{program}.desktop'"))?;
         machine.run(&soon(&stands(program)))?;
@@ -863,7 +863,7 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("! pgrep -x xfdesktop")?;
     machine.run(&format!("rm '{desktop}/firefox-esr.desktop'"))?;
     machine.run(&soon(&format!("! {}", stands("firefox-esr"))))?;
-    machine.run(&format!("systemctl restart undora-session; {}", soon("pgrep -x undora-desktop")))?;
+    machine.run(&format!("systemctl restart undora-session; {}", soon("pgrep -x plumora")))?;
     machine.run(&format!(
         "sleep 3; test ! -e '{desktop}/firefox-esr.desktop' && test -e '{desktop}/undora-tools.desktop' \
          && ! {} && {}",
@@ -875,16 +875,15 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let person = "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0";
     let wait = "timeout 60 sh -c 'until pgrep -x xfdesktop; do sleep 0.2; done' && sleep 3";
     for _ in 0..2 {
-        machine.run(&format!("{person} undora-desktop setting old-icons yes; {wait}"))?;
+        machine.run(&format!("{person} plumora setting old-icons yes; {wait}"))?;
         machine.run("test $(pgrep -xc xfdesktop) = 1")?;
-        machine
-            .run(&format!("{person} undora-desktop setting old-icons no; sleep 5; ! pgrep -x xfdesktop"))?;
+        machine.run(&format!("{person} plumora setting old-icons no; sleep 5; ! pgrep -x xfdesktop"))?;
     }
-    machine.run(&format!("{person} undora-desktop setting old-icons yes; {wait}"))?;
+    machine.run(&format!("{person} plumora setting old-icons yes; {wait}"))?;
     machine.run("grep -q icons-screen.so /proc/$(pgrep -x xfdesktop)/maps")?;
     // What it starts must not load the library: `sh` has the functions here, so that it can start.
     let left = machine.run(
-        "LD_PRELOAD='/usr/lib/undora/icons-screen.so libxfce4windowing-0.so.0 libgtk-3.so.0' sh -c 'env; echo end' \
+        "LD_PRELOAD='/usr/lib/plumora/icons-screen.so libxfce4windowing-0.so.0 libgtk-3.so.0' sh -c 'env; echo end' \
          | grep -E '^LD_PRELOAD|^end'",
     )?;
     expect(left == "end", || format!("programs on the desktop get {left}"))?;
@@ -893,20 +892,20 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let settings = machine.run(
         "runuser -u user -- env XDG_RUNTIME_DIR=/run/user/$(id -u user) systemctl --user show-environment",
     )?;
-    expect(settings.contains("/etc/xdg/undora") && !settings.contains("DCONF_PROFILE="), || {
+    expect(settings.contains("/etc/xdg/plumora") && !settings.contains("DCONF_PROFILE="), || {
         format!("the second session gives its services: {settings}")
     })?;
     // labwc reads its settings again whenever they change, and the icons stay the same program.
     machine.run(&format!(
         "before=$(pgrep -x xfdesktop); for way in main none main none; do \
-         {person} undora-desktop arrange $way; sleep 1; done; test \"$(pgrep -x xfdesktop)\" = \"$before\""
+         {person} plumora arrange $way; sleep 1; done; test \"$(pgrep -x xfdesktop)\" = \"$before\""
     ))?;
     // It starts again after a crash, and does not outlive its session.
     machine.run(&format!("pkill -SEGV -x xfdesktop; sleep 0.5; {wait}"))?;
     // Nobody logs in here: after logging out, the desktop comes back by itself.
     machine.run(&format!(
-        "before=$(pgrep -ox undora-desktop); LABWC_PID=$(pgrep -u user -x labwc) runuser -u user -- labwc --exit; \
-         timeout 30 sh -c \"while pgrep -x undora-desktop | grep -qx $before; do sleep 0.2; done\" && {wait} && pgrep -x undora-desktop"
+        "before=$(pgrep -ox plumora); LABWC_PID=$(pgrep -u user -x labwc) runuser -u user -- labwc --exit; \
+         timeout 30 sh -c \"while pgrep -x plumora | grep -qx $before; do sleep 0.2; done\" && {wait} && pgrep -x plumora"
     ))?;
     machine.run("systemctl stop undora-session; sleep 3; ! pgrep -x xfdesktop")?;
     vm.take().unwrap().power_off()
@@ -916,24 +915,24 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 /// something else opens.
 fn desktop(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
-    machine.run("until pgrep -x undora-desktop; do sleep 0.2; done; sleep 5")?;
+    machine.run("until pgrep -x plumora; do sleep 0.2; done; sleep 5")?;
     let person = "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) \
                   WAYLAND_DISPLAY=wayland-0";
-    let before = machine.run("pgrep -x undora-desktop")?;
+    let before = machine.run("pgrep -x plumora")?;
     let answers = format!(
         "for view in menu panel overview settings shortcuts emoji languages menu; do \
-         {person} sh -c 'cp /usr/share/undora/logo/undora-64.png $XDG_RUNTIME_DIR/card.png; \
-         undora-desktop card $XDG_RUNTIME_DIR/card.png Card; sleep 1; \
-         test -e $XDG_RUNTIME_DIR/card.png && undora-desktop '$view'; sleep 1; \
+         {person} sh -c 'cp /usr/share/plumora/logo/undora-64.png $XDG_RUNTIME_DIR/card.png; \
+         plumora card $XDG_RUNTIME_DIR/card.png Card; sleep 1; \
+         test -e $XDG_RUNTIME_DIR/card.png && plumora '$view'; sleep 1; \
          ! test -e $XDG_RUNTIME_DIR/card.png' || {{ echo $view does not open; exit 1; }}; done"
     );
     machine.run(&format!("({answers})"))?;
-    machine.run(&format!("{person} sh -c 'undora-desktop keyboard; sleep 1; undora-desktop keyboard'"))?;
+    machine.run(&format!("{person} sh -c 'plumora keyboard; sleep 1; plumora keyboard'"))?;
     machine.run(&format!("{person} sh -c 'foot --maximized >/dev/null 2>&1 </dev/null &'; sleep 3"))?;
     machine.run(&format!("({answers})"))?;
     machine.run(&format!("{person} sh -c 'wlr-randr --output $(wlr-randr | sed \"s/ .*//;q\") --scale 1.25'; sleep 3; ({answers})"))?;
     // The portal, with which programs open files, refuses those that may do more than itself.
-    machine.run("grep -q '^CapPrm:\t0*$' /proc/$(pgrep -x undora-desktop)/status || { echo The session has capabilities; exit 1; }")?;
+    machine.run("grep -q '^CapPrm:\t0*$' /proc/$(pgrep -x plumora)/status || { echo The session has capabilities; exit 1; }")?;
     // The sound goes before other work, so that it has no gaps when the computer is busy.
     machine
         .run("ps -eLo cls,comm | grep -q 'RR *data-loop' || { echo The sound has no priority; exit 1; }")?;
@@ -941,7 +940,7 @@ fn desktop(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let columns = "tail -n 1 /home/user/size | cut -d ' ' -f 2";
     machine.run(&format!(
         "pkill -x foot; {person} sh -c 'wlr-randr --output $(wlr-randr | sed \"s/ .*//;q\") --scale 1; \
-         undora-desktop tiling; cd; foot sh -c \"while sleep 0.2; do stty size > /home/user/size; done\" >/dev/null 2>&1 </dev/null &'; sleep 4"
+         plumora tiling; cd; foot sh -c \"while sleep 0.2; do stty size > /home/user/size; done\" >/dev/null 2>&1 </dev/null &'; sleep 4"
     ))?;
     let alone = machine.run(columns)?;
     machine.run(&format!("{person} sh -c 'cd; foot >/dev/null 2>&1 </dev/null &'; sleep 4"))?;
@@ -950,7 +949,7 @@ fn desktop(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(number(&shared) > 0 && number(&shared) * 3 < number(&alone) * 2, || {
         format!("the windows do not arrange themselves: {alone} and then {shared} columns")
     })?;
-    let after = machine.run("pgrep -x undora-desktop")?;
+    let after = machine.run("pgrep -x plumora")?;
     expect(before == after, || "the desktop has ended and started again".to_string())?;
     vm.take().unwrap().power_off()
 }
@@ -1020,15 +1019,15 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     )?;
 
     machine.run(
-        "cd /usr/share && for name in $(ls undora/icons); do test -s undora/pictures/${name%.svg}.png && \
-         test -e icons/Undora/scalable/apps/undora-$name || exit 1; done && \
-         test -z \"$(find -L icons/Undora icons/Undora-Pointer -type l)\" && \
-         test -s icons/Undora-Pointer/cursors/left_ptr && \
-         test -e undora/message-icons/48/notices/undora-update.svg && \
-         test -e undora/message-icons/other/48/apps/undora-ai.svg && \
-         test -z \"$(find -L undora/message-icons -type l)\" && \
-         for name in plume geode tide ember pebbles mist; do test -s backgrounds/undora/more/$name.png && \
-         test -s undora/papers/$name.png || exit 1; done",
+        "cd /usr/share && for name in $(ls plumora/icons); do test -s plumora/pictures/${name%.svg}.png && \
+         test -e icons/Plumora/scalable/apps/undora-$name || exit 1; done && \
+         test -z \"$(find -L icons/Plumora icons/Plumora-Pointer -type l)\" && \
+         test -s icons/Plumora-Pointer/cursors/left_ptr && \
+         test -e plumora/message-icons/48/notices/undora-update.svg && \
+         test -e plumora/message-icons/other/48/apps/undora-ai.svg && \
+         test -z \"$(find -L plumora/message-icons -type l)\" && \
+         for name in plume geode tide ember pebbles mist; do test -s backgrounds/plumora/more/$name.png && \
+         test -s plumora/papers/$name.png || exit 1; done",
     )?;
     vm.take().unwrap().power_off()?;
 
@@ -1045,7 +1044,7 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 /// diary knows about it.
 fn trial(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
-    machine.run("until pgrep -x undora-desktop; do sleep 0.2; done")?;
+    machine.run("until pgrep -x plumora; do sleep 0.2; done")?;
     // In the folder of the games, where a program is found only as after a login.
     let program = "#!/bin/sh\\nset -e\\ntest ! -e $HOME/own.txt\\ntouch $HOME/left\\nfoot true\\n\
                    id -un > $XDG_RUNTIME_DIR/try-me\\n";
@@ -1127,16 +1126,16 @@ mkdir -m 700 "$work/key"
 export GNUPGHOME="$work/key"
 gpg --batch --quiet --passphrase '' --quick-generate-key 'Undora test' ed25519 sign never
 gpg --batch --armor --export > {folder}/key.asc
-for package in undora undora-desktop; do
+for package in undora plumora; do
     dpkg-deb --raw-extract {cache}/"$package"_*_{debian}.deb "$work/$package"
-    sed -i -e 's/^Version: .*/Version: 99.0/' -e 's/undora-desktop ([^)]*)/undora-desktop (= 99.0)/' \
+    sed -i -e 's/^Version: .*/Version: 99.0/' -e 's/plumora ([^)]*)/plumora (= 99.0)/' \
         -e 's/undora (<< [^)]*)/undora (<< 99.0)/' \
         "$work/$package/DEBIAN/control"
 done
 sed -i 's/VERSION_ID=".*"/VERSION_ID="99.0"/' "$work/undora/DEBIAN/postinst"
-echo '# new' >> "$work/undora-desktop/etc/xdg/undora/foot/foot.ini"
-echo '# new' >> "$work/undora-desktop/etc/xdg/undora/labwc/autostart"
-for package in undora undora-desktop; do
+echo '# new' >> "$work/plumora/etc/xdg/plumora/foot/foot.ini"
+echo '# new' >> "$work/plumora/etc/xdg/plumora/labwc/autostart"
+for package in undora plumora; do
     dpkg-deb --root-owner-group -Zxz --build "$work/$package" "$work/${{package}}_99.0_{debian}.deb" >/dev/null
 done
 sh {tool} {folder}/good "$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {{ print $10; exit }}')" "$work"/*_99.0_{debian}.deb
@@ -1163,7 +1162,7 @@ fn source_of(place: &str) -> String {
 /// Installs the newer version. What a person has changed must survive.
 fn update_keeps_changes(machine: &mut Vm) -> Result<(), String> {
     machine.run(
-        "systemctl disable --now undora-files.timer && echo '# mine' >> /etc/xdg/undora/foot/foot.ini",
+        "systemctl disable --now undora-files.timer && echo '# mine' >> /etc/xdg/plumora/foot/foot.ini",
     )?;
     // `sed -i` replaces the link by a file of its own.
     machine.run("sed -i '$a# mine' /etc/greetd/config.toml && test ! -L /etc/greetd/config.toml")?;
@@ -1174,19 +1173,18 @@ fn update_keeps_changes(machine: &mut Vm) -> Result<(), String> {
          -o Dpkg::Options::=--force-confold -y upgrade",
         DOWNLOAD,
     )?;
-    let version =
-        "dpkg-query -W -f '${Version}' undora undora-desktop; . /etc/os-release; echo \" $VERSION_ID\"";
+    let version = "dpkg-query -W -f '${Version}' undora plumora; . /etc/os-release; echo \" $VERSION_ID\"";
     let now = machine.run(version)?;
     expect(now == "99.099.0 99.0", || format!("after the update it is {now}"))?;
-    machine.run("cd /etc/xdg/undora/foot && grep -q '# mine' foot.ini && ! grep -q '# new' foot.ini")?;
+    machine.run("cd /etc/xdg/plumora/foot && grep -q '# mine' foot.ini && ! grep -q '# new' foot.ini")?;
     machine.run("grep -q '# mine' /etc/greetd/config.toml")?;
-    machine.run("grep -q '# new' /etc/xdg/undora/labwc/autostart && test -z \"$(dpkg --audit)\"")?;
+    machine.run("grep -q '# new' /etc/xdg/plumora/labwc/autostart && test -z \"$(dpkg --audit)\"")?;
     expect(machine.run("systemctl is-enabled undora-files.timer").is_err(), || {
         "the update turned on what the person had turned off".to_string()
     })?;
     // Debian's files wait beside those of Undora, and nobody removes the desktop by accident.
     machine.run("test -s /etc/greetd/config.toml.debian && grep -q '^ID=debian' /etc/os-release.debian")?;
-    for package in ["undora", "undora-desktop"] {
+    for package in ["undora", "plumora"] {
         expect(machine.run(&format!("apt-get remove -y {package}")).is_err(), || {
             format!("apt removed {package}")
         })?;
@@ -1203,7 +1201,7 @@ fn go_back_to(machine: &mut Vm, old: &str) -> Result<(), String> {
         .and_then(|line| line.split_whitespace().next())
         .ok_or_else(|| format!("the update made no restore point:\n{points}"))?
         .to_string();
-    let desktop = "systemctl is-system-running --wait; until pgrep -x undora-desktop; do sleep 0.2; done";
+    let desktop = "systemctl is-system-running --wait; until pgrep -x plumora; do sleep 0.2; done";
     machine.reboot()?;
     machine.run(desktop)?;
     machine.run(&format!("undora restore-point restore {point}"))?;
@@ -1242,27 +1240,25 @@ fn non_free(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 /// What a person feels: how long the start takes, and what is left for their programs.
 fn speed(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
-    machine.run(
-        "systemctl is-system-running --wait; until pgrep -x undora-desktop; do sleep 0.2; done; sleep 8",
-    )?;
+    machine.run("systemctl is-system-running --wait; until pgrep -x plumora; do sleep 0.2; done; sleep 8")?;
     let time = machine.run("systemd-analyze | head -1")?;
     let kilobytes = |machine: &mut Vm, command: &str| -> Result<u64, String> {
         let text = machine.run(command)?;
         text.parse::<u64>().map_err(|_| format!("{command} said: {text}"))
     };
     // What only this program has and Linux cannot take back; pages of files on the disk it can.
-    let own = "awk '/^Private_Dirty:/ {print $2}' /proc/$(pgrep -x undora-desktop)/smaps_rollup";
+    let own = "awk '/^Private_Dirty:/ {print $2}' /proc/$(pgrep -x plumora)/smaps_rollup";
     let desktop = kilobytes(machine, own)?;
     let used = kilobytes(machine, "awk '/^MemTotal/ {t=$2} /^MemAvailable/ {print t-$2}' /proc/meminfo")?;
-    let before = machine.run("pgrep -x undora-desktop")?;
+    let before = machine.run("pgrep -x plumora")?;
     // Views that are closed give back what they took.
     machine.run(
         "for view in menu panel overview settings; do for _ in 1 2; do runuser -u user -- env HOME=/home/user \
-         XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0 undora-desktop $view; sleep 1; done; done; sleep 5",
+         XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0 plumora $view; sleep 1; done; done; sleep 5",
     )?;
     let later = kilobytes(machine, own)?;
     // One that has started again would look as small as before.
-    let after = machine.run("pgrep -x undora-desktop")?;
+    let after = machine.run("pgrep -x plumora")?;
     expect(before == after, || "the desktop has ended and started again".to_string())?;
     println!(
         "        {time}\n        desktop {} MB, after its views {} MB, everything {} MB",
@@ -1288,12 +1284,11 @@ fn offline(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let zone = machine.run("date +%z")?;
     expect(zone == "+0700", || format!("the clock is at {zone} instead of Thai time"))?;
     // Pictures of programs that were cut off by a power failure are drawn again.
-    let empty = "find /home/user/.cache/undora/icons -size 0 | wc -l";
-    machine.run("until ls /home/user/.cache/undora/icons/*.png; do sleep 0.2; done; sleep 5; systemctl stop undora-session")?;
-    machine.run("truncate -s 0 /home/user/.cache/undora/icons/*.png")?;
+    let empty = "find /home/user/.cache/plumora/icons -size 0 | wc -l";
+    machine.run("until ls /home/user/.cache/plumora/icons/*.png; do sleep 0.2; done; sleep 5; systemctl stop undora-session")?;
+    machine.run("truncate -s 0 /home/user/.cache/plumora/icons/*.png")?;
     let before = machine.run(empty)?;
-    machine
-        .run("systemctl start undora-session; until pgrep -x undora-desktop; do sleep 0.2; done; sleep 8")?;
+    machine.run("systemctl start undora-session; until pgrep -x plumora; do sleep 0.2; done; sleep 8")?;
     let after = machine.run(empty)?;
     expect(before != "0" && after == "0", || format!("{after} of {before} empty pictures are left"))?;
     vm.take().unwrap().power_off()
@@ -1321,12 +1316,12 @@ fn accidents(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("test -z \"$(dpkg --audit)\" && test -x /usr/bin/gimp")?;
 
     // A full disk: the settings stay whole, and there is a way out.
-    let settings = "find /home/user/.config/undora /etc/passwd /etc/undora -type f -exec md5sum {} + | sort";
+    let settings = "find /home/user/.config/plumora /etc/passwd /etc/undora -type f -exec md5sum {} + | sort";
     let before = machine.run(settings)?;
     let _ = machine.run_for("cat /dev/zero > /home/user/large; sync", DOWNLOAD);
     let _ = machine.run("undora restore-point create on a full disk");
     let _ = machine.run("systemctl restart undora-session; sleep 8");
-    machine.run("pgrep -x undora-desktop")?;
+    machine.run("pgrep -x plumora")?;
     let after = machine.run(settings)?;
     expect(before == after, || format!("a full disk has changed the settings: {before} and {after}"))?;
     machine.run("rm /home/user/large; sync; undora restore-point create after a full disk")?;
@@ -1349,13 +1344,13 @@ fn accidents(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("rm /efi/filling; cp /root/initrd /boot/initrd.img-$(uname -r); sync")?;
 
     // A program that takes all memory ends, and the desktop does not.
-    let desktop = machine.run("pgrep -x undora-desktop")?;
+    let desktop = machine.run("pgrep -x plumora")?;
     let hungry = "runuser -u user -- env XDG_RUNTIME_DIR=/run/user/$(id -u user) systemd-run --user --quiet --wait \
                   tail /dev/zero";
     expect(machine.run_for(hungry, Duration::from_secs(180)).is_err(), || {
         "it found enough memory".to_string()
     })?;
-    let left = machine.run("pgrep -x undora-desktop")?;
+    let left = machine.run("pgrep -x plumora")?;
     expect(desktop == left, || "the desktop had to go for a hungry program".to_string())?;
     machine.run("systemctl is-system-running --wait")?;
     vm.take().unwrap().power_off()

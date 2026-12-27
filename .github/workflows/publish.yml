@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName' |
-            while read -r tag; do gh release download "$tag" --pattern 'undora*.deb' --dir packages --skip-existing; done
+            while read -r tag; do gh release download "$tag" --pattern 'undora*.deb' --pattern 'plumora*.deb' --dir packages --skip-existing; done
           mkdir -p packages
           ls -l packages
           # The source code here can be newer than the last release.
@@ -47,12 +47,12 @@ jobs:
           # version of its own.
           for architecture in amd64 arm64; do
             gh release view "$newest" --json assets --jq '.assets[].name' > names
-            for package in "undora_${newest#v}" 'undora-desktop_[^_]*'; do
+            for package in "undora_${newest#v}" 'plumora_[^_]*'; do
               grep -qx "${package}_$architecture.deb" names ||
                 { echo "::error::the release $newest has no ${package}_$architecture.deb"; exit 1; }
             done
           done
-          desktop=$(sed -n 's/^undora-desktop_\([^_]*\)_amd64\.deb$/\1/p' names)
+          desktop=$(sed -n 's/^plumora_\([^_]*\)_amd64\.deb$/\1/p' names)
           echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
       - name: Make and sign the repository
         env:
@@ -107,14 +107,14 @@ jobs:
             curl --fail --silent --show-error --remote-name "$site/undora-setup.deb" && dpkg --install undora-setup.deb &&
               apt-get update --error-on=any && apt-cache policy undora-archive-keyring | grep -F "$site" || return 1
             # Without a version there is no release yet: then it is enough that apt accepts the repository.
-            [ -z "$version" ] || { offers undora "$version" && offers undora-desktop "$desktop"; }
+            [ -z "$version" ] || { offers undora "$version" && offers plumora "$desktop"; }
           }
           # What was there before stays in the caches of GitHub for ten minutes.
           for try in $(seq 15); do
             ready && exit 0
             sleep 60
           done
-          echo "::error::apt does not see undora $version and undora-desktop $desktop"
+          echo "::error::apt does not see undora $version and plumora $desktop"
           exit 1
 
   # Its check installs from the repository, so it comes after it.

@@ -75,7 +75,7 @@ impl Deed {
         let on = || arguments["on"].as_bool().ok_or("on is true or false");
         let window = |word, way: &str| {
             let number = number("window", 0, u64::from(u32::MAX))?.to_string();
-            let how = run(&["undora-desktop", "window", way, &number]);
+            let how = run(&["plumora", "window", way, &number]);
             Ok::<_, String>(Deed { named: Named::Window, ..Deed::new(word, number, how) })
         };
         // The names of the switches are those of the programs themselves.
@@ -85,10 +85,10 @@ impl Deed {
         };
         let path = |name: &str| arguments[name].as_str().ok_or_else(|| format!("{name} is missing"));
         Ok(match name {
-            "list_apps" => Deed::new(Word::DoLook, "", run(&["undora-desktop", "apps"])),
+            "list_apps" => Deed::new(Word::DoLook, "", run(&["plumora", "apps"])),
             "list_screens" => Deed::new(Word::DoLook, "", run(&["wlr-randr"])),
             "list_sound_devices" => Deed::new(Word::DoLook, "", run(&["wpctl", "status"])),
-            "list_settings" => Deed::new(Word::DoLook, "", run(&["undora-desktop", "setting"])),
+            "list_settings" => Deed::new(Word::DoLook, "", run(&["plumora", "setting"])),
             "notify" => {
                 let text = plain(arguments["text"].as_str().unwrap_or_default(), LONGEST);
                 if text.is_empty() {
@@ -100,21 +100,21 @@ impl Deed {
             }
             "open_app" => {
                 let id = text("id")?;
-                let how = run(&["undora-desktop", "start", &id]);
+                let how = run(&["plumora", "start", &id]);
                 Deed { named: Named::App, ..Deed::new(Word::DoOpen, id, how) }
             }
             "list_app_actions" => {
                 let id = text("id")?;
-                Deed::new(Word::DoLook, "", run(&["undora-desktop", "actions", &id]))
+                Deed::new(Word::DoLook, "", run(&["plumora", "actions", &id]))
             }
             "app_action" => {
                 let (id, action) = (text("id")?, text("action")?);
-                let how = run(&["undora-desktop", "start", &id, &action]);
+                let how = run(&["plumora", "start", &id, &action]);
                 Deed { named: Named::Action(action), ..Deed::new(Word::DoOpen, id, how) }
             }
             "open_with" => {
                 let (id, file) = (text("id")?, there(path("path")?)?);
-                let how = run(&["undora-desktop", "open", &id, &file.to_string_lossy()]);
+                let how = run(&["plumora", "open", &id, &file.to_string_lossy()]);
                 Deed { named: Named::Action(shown(&file)), ..Deed::new(Word::DoOpen, id, how) }
             }
             "media" => {
@@ -140,17 +140,17 @@ impl Deed {
                 let about = plain(arguments["name"].as_str().unwrap_or("network"), 80);
                 Deed::new(Word::DoLook, about, How::Job(Job::Wait(what, seconds)))
             }
-            "list_windows" => Deed::new(Word::DoSeeWindows, "", run(&["undora-desktop", "windows"])),
+            "list_windows" => Deed::new(Word::DoSeeWindows, "", run(&["plumora", "windows"])),
             "show_window" => window(Word::DoShow, "show")?,
             "hide_window" => window(Word::DoHide, "hide")?,
             "close_window" => window(Word::DoClose, "close")?,
             "arrange_windows" => {
-                let how = run(&["undora-desktop", "arrange", one_of("way", &WAYS)?]);
+                let how = run(&["plumora", "arrange", one_of("way", &WAYS)?]);
                 Deed::new(Word::DoArrange, "", how)
             }
             "go_to_workspace" => {
                 let number = number("number", 1, 9)?.to_string();
-                let how = run(&["undora-desktop", "workspace", &number]);
+                let how = run(&["plumora", "workspace", &number]);
                 Deed::new(Word::DoSetting, format!("workspace: {number}"), how)
             }
             "end_program" => {
@@ -160,7 +160,7 @@ impl Deed {
             }
             "set_volume" => {
                 let percent = number("percent", 0, 100)?;
-                let how = run(&["undora-desktop", "volume", &percent.to_string()]);
+                let how = run(&["plumora", "volume", &percent.to_string()]);
                 Deed::new(Word::DoVolume, format!("{percent}%"), how)
             }
             "set_silent" => {
@@ -176,12 +176,12 @@ impl Deed {
             "set_brightness" => {
                 // A screen that shows nothing would also hide how to undo it.
                 let percent = number("percent", 0, 100)?.max(5);
-                let how = run(&["undora-desktop", "brightness", &percent.to_string()]);
+                let how = run(&["plumora", "brightness", &percent.to_string()]);
                 Deed::new(Word::DoBrightness, format!("{percent}%"), how)
             }
             "set_dark_look" => {
                 let (word, way) = if on()? { (Word::DoDark, "on") } else { (Word::DoLight, "off") };
-                Deed::new(word, "", run(&["undora-desktop", "dark", way]))
+                Deed::new(word, "", run(&["plumora", "dark", way]))
             }
             "set_wallpaper" => {
                 let file = there(path("path")?)?;
@@ -190,13 +190,13 @@ impl Deed {
                 if !file.is_file() || !["png", "jpg", "jpeg", "webp", "gif"].contains(&ends.as_str()) {
                     return Err(format!("{} is not a picture", file.display()));
                 }
-                let how = run(&["undora-desktop", "wallpaper", &file.to_string_lossy()]);
+                let how = run(&["plumora", "wallpaper", &file.to_string_lossy()]);
                 Deed::new(Word::DoSetting, format!("wallpaper: {}", shown(&file)), how)
             }
             "change_setting" => {
                 let name = text("name")?;
                 let value = plain(arguments["value"].as_str().ok_or("value is missing")?, 200);
-                let how = run(&["undora-desktop", "setting", &name, &value]);
+                let how = run(&["plumora", "setting", &name, &value]);
                 Deed::new(Word::DoSetting, format!("{name} = {value}"), how)
             }
             "list_wifi" => {
@@ -233,7 +233,7 @@ impl Deed {
             }
             "find_files" => {
                 let words = text("words")?;
-                let how = run(&["undora-desktop", "find", &words]);
+                let how = run(&["plumora", "find", &words]);
                 Deed::new(Word::DoFind, words, how)
             }
             "open_folder" | "open_file" => {
@@ -296,7 +296,7 @@ impl Deed {
             }
             "start_timer" => {
                 let seconds = number("seconds", 1, 86_400)?;
-                let how = run(&["undora-desktop", "timer", &seconds.to_string()]);
+                let how = run(&["plumora", "timer", &seconds.to_string()]);
                 Deed::new(Word::DoTimer, length(seconds), how)
             }
             "copy_text" => {
@@ -339,7 +339,7 @@ impl Deed {
                     if service.is_empty() { "journal".to_string() } else { format!("journal: {service}") };
                 Deed::new(Word::DoLook, about, run(&words))
             }
-            "lock_screen" => Deed::new(Word::DoLock, "", How::Start(vec!["undora-lock".to_string()])),
+            "lock_screen" => Deed::new(Word::DoLock, "", How::Start(vec!["plumora-lock".to_string()])),
             "power" => {
                 let (word, way) = match one_of("action", &["sleep", "restart", "off"])? {
                     "sleep" => (Word::DoSleep, "suspend"),
@@ -423,14 +423,14 @@ mod tests {
             How::Copy(text) => text,
             How::Job(job) => format!("{job:?}"),
         };
-        assert_eq!(words(read("set_volume", json!({"percent": 40}))), "undora-desktop volume 40");
-        assert_eq!(words(read("set_brightness", json!({"percent": 0}))), "undora-desktop brightness 5");
-        assert_eq!(words(read("arrange_windows", json!({"way": "halves"}))), "undora-desktop arrange halves");
+        assert_eq!(words(read("set_volume", json!({"percent": 40}))), "plumora volume 40");
+        assert_eq!(words(read("set_brightness", json!({"percent": 0}))), "plumora brightness 5");
+        assert_eq!(words(read("arrange_windows", json!({"way": "halves"}))), "plumora arrange halves");
         for way in ["row", "one"] {
             let deed = read("arrange_windows", json!({ "way": way }));
-            assert_eq!(words(deed), format!("undora-desktop arrange {way}"));
+            assert_eq!(words(deed), format!("plumora arrange {way}"));
         }
-        assert_eq!(words(read("find_files", json!({"words": "a\u{202e}b\n"}))), "undora-desktop find a b");
+        assert_eq!(words(read("find_files", json!({"words": "a\u{202e}b\n"}))), "plumora find a b");
         assert_eq!(words(read("set_wifi", json!({"on": false}))), "nmcli radio wifi off");
         assert_eq!(words(read("power", json!({"action": "off"}))), "systemctl poweroff");
         let device = json!({"address": "00:1A:7D:DA:71:13", "on": true});

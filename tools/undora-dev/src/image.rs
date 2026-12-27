@@ -78,9 +78,9 @@ fn package_script(paths: &Paths, programs: &str) -> Result<String, String> {
         r#"set -eu
 cache={cache}
 mkdir -p "$cache/work" "$cache/packages"
-rm -rf "$cache/source" "$cache/undora" "$cache/desktop" "$cache"/undora_*.deb "$cache"/undora-desktop_*.deb
-cp {plumora}/undora-desktop_*_{debian}.deb "$cache/"
-desktop=$(echo "$cache"/undora-desktop_*_{debian}.deb)
+rm -rf "$cache/source" "$cache/undora" "$cache/desktop" "$cache"/undora_*.deb "$cache"/plumora_*.deb
+cp {plumora}/plumora_*_{debian}.deb "$cache/"
+desktop=$(echo "$cache"/plumora_*_{debian}.deb)
 dpkg-deb --extract "$desktop" "$cache/desktop"
 cp -r {source} "$cache/source"
 find "$cache/source" -type d -exec chmod 755 {{}} +
@@ -116,7 +116,7 @@ grep '^/etc/' "$parts/undora/diverted" | while read -r file; do
 done
 # dpkg refuses to install a file that belongs to the desktop already.
 for folder in "$cache/desktop" "$root"; do (cd "$folder" && find . ! -type d); done | sort | uniq -d > "$cache/twice"
-[ ! -s "$cache/twice" ] || {{ echo "in undora and in undora-desktop:" >&2; cat "$cache/twice" >&2; exit 1; }}
+[ ! -s "$cache/twice" ] || {{ echo "in undora and in plumora:" >&2; cat "$cache/twice" >&2; exit 1; }}
 rm "$cache/twice"
 size=$(du -sk "$root" | cut -f1)
 mkdir "$root/DEBIAN"
@@ -189,7 +189,7 @@ pub fn build(release: bool, arch: &'static Arch) -> Result<(), String> {
         r#"{package}
 mkdir -p "$cache/{output}"
 mkdir "$extra/undora-packages"
-cp "$cache"/undora_*_{debian}.deb "$cache"/undora-desktop_*_{debian}.deb "$extra/undora-packages/"
+cp "$cache"/undora_*_{debian}.deb "$cache"/plumora_*_{debian}.deb "$extra/undora-packages/"
 cd "$cache/source"
 # The files of the image would fill the memory of WSL as a cache, up to more than Windows can
 # give: then WSL stops as a whole. The limit counts this cache too.

@@ -184,7 +184,7 @@ pub fn choose(name: &str) -> Result<String, String> {
             }
         }
     }
-    let file = home()?.join(".config/undora/language");
+    let file = home()?.join(".config/plumora/language");
     std::fs::create_dir_all(file.parent().unwrap_or(&file))
         .and_then(|()| files::write_whole(&file, format!("{name}\n").as_bytes()))
         .map_err(|error| format!("{}: {error}", file.display()))?;

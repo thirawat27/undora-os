@@ -174,7 +174,7 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     }
     if changes.iter().any(is_of_desktop) {
         // Without a session there is no desktop, and the next one reads the files when it starts.
-        let _ = output("undora-desktop", &["read-again"]);
+        let _ = output("plumora", &["read-again"]);
     }
     if !packages.is_empty() {
         install(packages, Word::MoveComputer.say(), &packages.join(", "))?;
@@ -355,7 +355,9 @@ fn is_dark() -> bool {
 fn is_of_desktop(change: &Change) -> bool {
     match change {
         Change::Dark(_) => true,
-        Change::Create(dotfile) | Change::Replace(dotfile) => dotfile.target.starts_with("~/.config/undora/"),
+        Change::Create(dotfile) | Change::Replace(dotfile) => {
+            dotfile.target.starts_with("~/.config/plumora/")
+        }
         Change::Install(_) | Change::Timezone(_) => false,
     }
 }
@@ -367,12 +369,12 @@ fn is_replaced(change: &Change) -> bool {
 /// The picture, and what a person calls the settings in a file. For another one the place says the most.
 fn name_of(target: &str) -> Option<(&'static str, Word)> {
     Some(match target.strip_prefix("~/.config/")? {
-        "undora/style" => ("palette", Word::Desktop),
-        "undora/bar" => ("bar", Word::Bar),
-        "undora/hands" => ("mouse", Word::Mouse),
-        "undora/animations" => ("windows-arranged", Word::Animations),
-        "undora/message-corner" | "undora/message-time" => ("message", Word::Notifications),
-        "undora/language" => ("language", Word::Language),
+        "plumora/style" => ("palette", Word::Desktop),
+        "plumora/bar" => ("bar", Word::Bar),
+        "plumora/hands" => ("mouse", Word::Mouse),
+        "plumora/animations" => ("windows-arranged", Word::Animations),
+        "plumora/message-corner" | "plumora/message-time" => ("message", Word::Notifications),
+        "plumora/language" => ("language", Word::Language),
         "labwc/environment" => ("keyboard", Word::Keyboard),
         "labwc/rc.xml" => ("shortcuts", Word::Shortcuts),
         "foot/foot.ini" => ("terminal", Word::Terminal),
@@ -550,10 +552,10 @@ mod tests {
             Change::Install(vec!["git".into(), "vlc".into()]),
             Change::Timezone("Asia/Bangkok".into()),
             Change::Dark(true),
-            Change::Create(dotfile("~/.config/undora/style")),
-            Change::Replace(dotfile("~/.config/undora/bar")),
-            Change::Create(dotfile("~/.config/undora/message-corner")),
-            Change::Replace(dotfile("~/.config/undora/message-time")),
+            Change::Create(dotfile("~/.config/plumora/style")),
+            Change::Replace(dotfile("~/.config/plumora/bar")),
+            Change::Create(dotfile("~/.config/plumora/message-corner")),
+            Change::Replace(dotfile("~/.config/plumora/message-time")),
             Change::Replace(dotfile("~/.bashrc")),
             Change::Replace(dotfile("~/.config/some-program/profiles/default.conf")),
         ];
@@ -577,7 +579,7 @@ mod tests {
     #[test]
     fn the_desktop_hears_only_of_what_is_its_own() {
         let dotfile = |target: &str| Dotfile { source: "dotfiles/a".into(), target: target.into() };
-        for own in [Change::Dark(false), Change::Replace(dotfile("~/.config/undora/style"))] {
+        for own in [Change::Dark(false), Change::Replace(dotfile("~/.config/plumora/style"))] {
             assert!(is_of_desktop(&own), "{own:?}");
         }
         for other in [Change::Timezone("UTC".into()), Change::Create(dotfile("~/.bashrc"))] {

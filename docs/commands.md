@@ -51,7 +51,7 @@ earlier versions of files, backups, accounts, the firewall and the like belong t
 | `undora state apply <folder> [--yes]` | Makes this computer the same |
 
 "Move to another computer" in Undora tools adds the look of the desktop, the bar, the mouse and the keyboard by itself. The
-command writes down only the dotfiles that you name, such as `~/.config/undora/style` for the look.
+command writes down only the dotfiles that you name, such as `~/.config/plumora/style` for the look.
 
 ## The computer and its people
 
@@ -102,13 +102,13 @@ These speak to the desktop that is running, so that you can put them on keys of 
 
 | Command | What it opens or changes |
 |---|---|
-| `undora-desktop menu`, `panel`, `overview`, `settings`, `languages` | That part of the desktop |
-| `undora-desktop emoji`, `shortcuts`, `keyboard` | The emoji, the list of keys, the keyboard on the screen |
-| `undora-desktop tiling` | The next way to arrange windows |
-| `undora-desktop rebirth` | Brings back the program closed last |
-| `undora-desktop wallpaper <picture>` | The wallpaper |
-| `undora-desktop louder`, `quieter`, `mute`, `brighter`, `darker` | Sound and brightness |
-| `undora-desktop play`, `pause`, `next`, `previous` | What a program plays; `play` also pauses |
-| `undora-desktop page` | A window that a script asks for ([how](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md#questions-from-a-script)) |
-| `undora-desktop read-again` | Takes over what another program has written into the settings of the desktop |
-| `undora-lock` | Locks the screen, with your picture, wallpaper and accent colour |
+| `plumora menu`, `panel`, `overview`, `settings`, `languages` | That part of the desktop |
+| `plumora emoji`, `shortcuts`, `keyboard` | The emoji, the list of keys, the keyboard on the screen |
+| `plumora tiling` | The next way to arrange windows |
+| `plumora rebirth` | Brings back the program closed last |
+| `plumora wallpaper <picture>` | The wallpaper |
+| `plumora louder`, `quieter`, `mute`, `brighter`, `darker` | Sound and brightness |
+| `plumora play`, `pause`, `next`, `previous` | What a program plays; `play` also pauses |
+| `plumora page` | A window that a script asks for ([how](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md#questions-from-a-script)) |
+| `plumora read-again` | Takes over what another program has written into the settings of the desktop |
+| `plumora-lock` | Locks the screen, with your picture, wallpaper and accent colour |

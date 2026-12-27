@@ -212,7 +212,7 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         // As after a login. Games are in a folder of their own.
         "--setenv=PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games".to_string(),
         // Such as the colors and the letters of the terminal.
-        "--setenv=XDG_CONFIG_DIRS=/etc/xdg/undora:/etc/xdg".to_string(),
+        "--setenv=XDG_CONFIG_DIRS=/etc/xdg/plumora:/etc/xdg".to_string(),
         "--".to_string(),
         "sh".to_string(),
         "-c".to_string(),

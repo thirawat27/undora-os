@@ -11,10 +11,10 @@ navigation: widget
 strings:
   productName: "Undora OS"
   shortProductName: "Undora"
-  version: "0.1"
-  shortVersion: "0.1"
-  versionedName: "Undora OS 0.1"
-  shortVersionedName: "Undora 0.1"
+  version: "@VERSION@"
+  shortVersion: "@VERSION@"
+  versionedName: "Undora OS @VERSION@"
+  shortVersionedName: "Undora @VERSION@"
   bootloaderEntryName: "Undora"
 images:
   productLogo: "logo.png"

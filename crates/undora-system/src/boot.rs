@@ -138,7 +138,7 @@ fn usable() -> Option<String> {
     if output("systemctl", &["get-default"]).is_ok_and(|target| target != "graphical.target") {
         return output("systemctl", &["is-active", "multi-user.target"]).ok();
     }
-    output("pgrep", &["-x", "undora-desktop"]).ok()
+    output("pgrep", &["-x", "plumora"]).ok()
 }
 
 /// At the start: notes that the computer has gone back by itself, for the desktop to say so.

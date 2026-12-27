@@ -182,7 +182,7 @@ pub fn set_auto_login(name: Option<&str>) -> Result<String, String> {
                 .map_err(|error| format!("/etc/greetd/config.toml: {error}"))?;
             replace(
                 GREETER,
-                &format!("{usual}\n[initial_session]\ncommand = \"undora-session\"\nuser = \"{name}\"\n"),
+                &format!("{usual}\n[initial_session]\ncommand = \"plumora-session\"\nuser = \"{name}\"\n"),
             )?;
             replace(
                 GREETER_SERVICE,
@@ -368,7 +368,7 @@ mod tests {
 
     #[test]
     fn who_comes_in_is_read_from_the_file() {
-        let text = "[default_session]\nuser = \"_greetd\"\n\n[initial_session]\ncommand = \"undora-session\"\nuser = \"mali\"\n";
+        let text = "[default_session]\nuser = \"_greetd\"\n\n[initial_session]\ncommand = \"plumora-session\"\nuser = \"mali\"\n";
         assert_eq!(read_auto_login(text).as_deref(), Some("mali"));
         assert_eq!(read_auto_login("[default_session]\nuser = \"_greetd\"\n"), None);
     }

@@ -3,5 +3,5 @@ Description=Shows on the bar that an AI may act
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/undora-desktop ai changed
+ExecStart=/usr/bin/plumora ai changed
 Slice=session.slice

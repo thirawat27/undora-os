@@ -277,7 +277,7 @@ fn repair(fix: &Fix) -> Result<(), String> {
         Fix::Log(log) => start_alone("foot", &log.iter().map(String::as_str).collect::<Vec<_>>()),
         Fix::Files => start_alone("thunar", &[&home()?.to_string_lossy()]),
         Fix::Keep(number) => as_admin(&["restore-point", "restore", &number.to_string()]),
-        Fix::Networks => start_alone("undora-desktop", &["panel"]),
+        Fix::Networks => start_alone("plumora", &["panel"]),
         // The system asks for the password.
         Fix::SetClock => output("timedatectl", &["set-ntp", "true"]).map(|_| ()),
         Fix::Copies => as_admin(&["files", "on"]),

@@ -4,11 +4,11 @@ The release on GitHub takes its text from the section with the same version.
 
 ## 0.2.0
 
-The first update. It comes through `apt`, which keeps a restore point before it. Like 0.1.0 it has run only in virtual
-machines so far, never on a real computer.
+Like 0.1.0 it has run only in virtual machines so far, never on a real computer. **0.1.0 does not become 0.2.0 through
+`apt`:** the desktop has another name, so install 0.2.0 anew.
 
-- Plumora, the desktop, has a repository and versions of its own, and other distributions can have it too. What is new in it
-  stands in [its changelog](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md)
+- Plumora, the desktop, has a repository, a name and versions of its own, and other distributions can have it too. Its
+  package, its program and its folders are called `plumora`, and `undora` is the rest of the system. What is new in it stands in [its changelog](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md)
 - 62 languages instead of 26, in the desktop and in all tools. 48 of them were translated by a machine and not yet read by
   native speakers
 - The tools have windows in the look of the desktop. **Computer health** and **Security** begin with what needs your

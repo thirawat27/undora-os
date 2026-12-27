@@ -116,7 +116,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   names and texts are still shown. `touch ~/.config/undora-thai-terminal` brings Thai back there.
 - A click with the other button on a program of the bar opens another window, closes the window, or keeps the program there.
 - The overview shows all windows and the workspaces. Each window is shown as it looks now. The labwc
-  of Debian 13 cannot do that, so the package `undora-desktop` brings labwc 0.20.3 with the libraries it needs, built from the sources
+  of Debian 13 cannot do that, so the package `plumora` brings labwc 0.20.3 with the libraries it needs, built from the sources
   of Debian forky (`labwc` in Plumora). **Their security updates are therefore a duty of this project:** a new version goes into
   `labwc/sources` there. If this labwc does not start, the session uses the one of Debian and the overview shows icons.
   labwc does not tell which workspace a window is on.
@@ -155,7 +155,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - Messages have a set of their own in `assets/notices` of Plumora: a bubble with one sharp corner, each kind with its color. Red is only for
   errors. The usual names, such as `dialog-warning`, lead to it, so that other programs get it too.
 - No code is copied from a local source of Alovira. What is missing is proposed to Alovira.
-- Alovira cannot place a window at the edge of the screen on Wayland. `undora-desktop` opens the layer-shell surface and
+- Alovira cannot place a window at the edge of the screen on Wayland. `plumora` opens the layer-shell surface and
   lets Alovira draw through `Embedded`, a part marked `unstable` that has to be checked with every new version.
 - Panels float and are solid for the most part, as "Float + Solid Minimal" asks for: 28 % of the wallpaper shines
   through, and none if "Frosted glass" is off.
@@ -255,7 +255,7 @@ supports it can work with the system through fixed tools instead of guessing fro
 ## Mouse pointers
 
 Rust code in `crates/undora-cursors` of Plumora draws them. They are orange, across the color circle from the violet of the desktop,
-with a dark line and a white one around it, so that they are seen on every ground. The theme is `Undora-Pointer`.
+with a dark line and a white one around it, so that they are seen on every ground. The theme is `Plumora-Pointer`.
 
 ## Sounds
 
@@ -275,7 +275,7 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 
 | What | Before | After | What was done |
 |---|---|---|---|
-| Memory held by `undora-desktop` | 154 MB | 72–77 MB | The wallpaper goes straight to the compositor, and the C library gives back temporary memory |
+| Memory held by `plumora` | 154 MB | 72–77 MB | The wallpaper goes straight to the compositor, and the C library gives back temporary memory |
 | The same since it draws the icons on the desktop itself, on 2026-12-27 | 76 MB | 105 MB | Accepted: `xfdesktop` does not run any more, and the whole system went from 555 to 516 MB |
 | Memory of the whole system without apps | 610 MB | 438–448 MB | The line above, and services nobody uses yet are not started. With the kernel 7.3 and everything that came later, `speed` measured 571 MB on 2026-12-27 |
 | The same with Firefox (5 tabs), a PDF, files and a text open | Not measured | 1,048 MB | - |
@@ -283,14 +283,14 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 | Start of an installed system | Not measured | 4.9–5.7 s | - |
 | Little memory | No help | Compressed memory, half of the real one | `systemd-zram-generator`, and `systemd-oomd` closes only the app that fills the memory |
 | Disk | Defaults of Btrfs | `zstd:1` compression, `noatime`, weekly `fstrim` | - |
-| Idle desktop | Not measured | `undora-desktop` and `labwc` did not wake the processor in 20 seconds | - |
+| Idle desktop | Not measured | `plumora` and `labwc` did not wake the processor in 20 seconds | - |
 | Image | 11 GB 2.9 GB used; 13 GB and 4.2 GB with two kernels and the newer firmware | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
 
 The `speed` check fails when the desktop holds more than 120 MB, or 150 MB after its views were opened and closed, or
 the whole system more than 700 MB.
 
 What was tried after the settings, the overview and the screens were added, one at a time, measured twice or more. The
-memory is what only `undora-desktop` holds: after its start, and after the start menu, the panel, the overview and the
+memory is what only `plumora` holds: after its start, and after the start menu, the panel, the overview and the
 settings were opened and closed.
 
 | Idea | Before | After | Verdict |
@@ -344,11 +344,11 @@ plain Debian with GNOME and on one with only a terminal.
 
 | Package | What belongs to it |
 |---|---|
-| `undora-desktop` | The desktop, our labwc, the session for the login screen, the `undora` command with the tools of the desktop, the look, and the settings of programs in `/etc/xdg/undora` |
+| `plumora` | The desktop, our labwc, the session for the login screen, the `undora` command with the tools of the desktop, the look, and the settings of programs in `/etc/xdg/plumora` |
 | `undora` | The other commands of `undora`, in `undora-system`, restore points on Btrfs with the hook of `apt`, the start of the computer and its way back, `undorad`, the login screen (greetd), the console (kmscon), `/etc/os-release`, the firewall and the settings of the memory |
 
 - Each has a repository of its own. The build fails if a file is in both.
-- The settings in `/etc/xdg/undora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
+- The settings in `/etc/xdg/plumora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
   where `XDG_CURRENT_DESKTOP` is `Undora`.
 - `/usr/share/undora/system` is there only on Undora OS. The session asks for it before it takes Thai as the language.
   Without it the settings hide what needs the whole system, such as AI control and the firewall, and the `undora` command
@@ -368,33 +368,27 @@ Since 2026-12-27 Plumora, the desktop, is [thirawat27/plumora](https://github.co
 owner had decided that it would be the first work of 0.2. Nothing changes for those who have it: the names of the packages and
 the address of the `apt` repository stay.
 
-- **`Cargo.toml` names one commit of Plumora.** `cargo undora build` gets it, builds the package `undora-desktop` from it, and puts
+- **`Cargo.toml` names one commit of Plumora.** `cargo undora build` gets it, builds the package `plumora` from it, and puts
   it into the image. `undora-system` uses the crate `undora-shared` from the same commit, so the two always fit.
 - **The checks of the whole system stay here.** A new commit of Plumora is tried here before Plumora is released.
 - [What Plumora asks of the system](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md) is the contract between the two, and
   [how it was divided](superpowers/specs/2026-12-27-plumora-own-repository-design.md) has the reasons and the way back.
 - What comes next for the desktop, also on other distributions, is in [its own plan](https://github.com/thirawat27/plumora/blob/main/docs/ROADMAP.md).
 
-## Version 0.3
+## What Cinnamon has and Plumora lacked
 
-Decided by the owner on 2026-12-27: the work on it begins when 0.2 is released, and 0.2 gets only repairs until then. It brings
-what Cinnamon has and Plumora lacks, found by reading the source of both. Cinnamon is GPL-2.0 and Plumora GPL-3.0-only, so the ideas
-are taken and the code is written anew.
+Decided by the owner on 2026-12-28: all of it comes in 0.2, and not in a version after it. It was found by reading the source of both.
+Cinnamon is GPL-2.0 and Plumora GPL-3.0-only, so the ideas are taken and the code is written anew.
 
-| Order | Whole systems that are missing |
-|---|---|
-| 1 | Signs of programs in the background (system tray) · Wi-Fi, its password and VPN in the panel · "Stay awake", also for programs that ask for it |
-| 2 | Accessibility: a screen reader for the views of Plumora, sticky and slow keys, the pointer moved by keys · every key can be changed in the settings · messages set for each program |
-| 3 | Gestures of one's own · a lock screen with a message for others, music and what was missed |
-| 4 | Extensions · things to put on the desktop, such as pictures and notes. They come last, because they depend on an interface that must not change afterwards |
+- **Whole systems:** signs of programs in the background · Wi-Fi, its password and VPN in the panel · "Stay awake", also for programs that
+  ask for it · a screen reader for the views of Plumora, sticky and slow keys, the pointer moved by keys · every key can be changed ·
+  messages set for each program · gestures of one's own · a lock screen with a message for others, music and what was missed ·
+  extensions, and things to put on the desktop, such as pictures and notes
+- **More choice in what was there:** windows, workspaces, corners of the screen, bar, start menu, power, sound, fonts, themes, wallpaper,
+  programs at the login, removable media, mouse and touchpad, and complete icons on the desktop
+- **Not taken:** what only works with X11, and starting the desktop again when it has lost memory, which hides the fault
 
-**More choice in what is there:** windows, workspaces, corners of the screen, bar, start menu, power, sound, fonts, themes, wallpaper,
-programs at the login, removable media, mouse and touchpad. **The icons on the desktop** get what is
-[still missing](https://github.com/thirawat27/plumora/blob/main/docs/ROADMAP.md).
-
-**Not taken:** what only works with X11, and starting the desktop again when it has lost memory, which hides the fault.
-
-The lock screen comes only after a security review. Each part is designed before it is written.
+[The changelog of Plumora](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md) says what is there by now.
 
 ## The kernels
 

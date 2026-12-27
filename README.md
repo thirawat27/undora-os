@@ -192,7 +192,7 @@ start the computer from it. You can try the system first, and install it on the 
 [Install Undora OS](docs/installing.md) has the steps. They have only been tested in virtual machines.
 
 **Only Plumora, the desktop, on a Debian 13 that you have already:** download one small file, open it to
-install it, and then install the package `undora-desktop`. Your files and your other desktops stay as they are.
+install it, and then install the package `plumora`. Your files and your other desktops stay as they are.
 [The steps](docs/installing.md#install-only-the-desktop-on-debian-13)
 
 **In a container,** for scripts and tests, on amd64 and arm64:
@@ -249,7 +249,7 @@ If WSL has more than one system, set `UNDORA_WSL_DISTRO` to the one to use, such
 | Command | What it does |
 |---|---|
 | `cargo undora build` | Builds the image. The first time it downloads more than 1 GB of packages |
-| `cargo undora package` | Builds only the packages `undora-desktop` and `undora`, with which installed systems are updated |
+| `cargo undora package` | Builds only the packages `plumora` and `undora`, with which installed systems are updated |
 | `cargo undora release` | Builds the image for a USB stick, in which nobody can log in as `root` without a password |
 | `sudo sh tools/make-iso.sh <undora.raw> <new file.iso>` | Makes an ISO out of the image of `release`, in Debian ([how](docs/releasing.md#an-iso)) |
 | `cargo undora run` | Starts the image in the terminal. Changes are gone when it ends |

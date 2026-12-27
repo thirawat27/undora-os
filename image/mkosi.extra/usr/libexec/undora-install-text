@@ -102,7 +102,7 @@ while :; do
     ask "Keyboard, such as us or de; Enter takes the usual one of the language" ""
     layout=$answer variant=
     if [ -z "$layout" ]; then
-        layout=$(sh "$source/usr/libexec/undora-keyboard" "$language")
+        layout=$(sh "$source/usr/libexec/plumora-keyboard" "$language")
         variant=${layout#* } layout=${layout%% *}
         break
     fi
@@ -114,7 +114,7 @@ while :; do
     say "There is no such keyboard. All of them: localectl list-x11-keymap-layouts"
 done
 # English comes first beside letters that are not Latin: passwords are typed with it.
-[ "$(sh "$source/usr/libexec/undora-keyboard" --latin "$layout")" = yes ] || layout=us,$layout variant=,
+[ "$(sh "$source/usr/libexec/plumora-keyboard" --latin "$layout")" = yes ] || layout=us,$layout variant=,
 say
 say "Disks:"
 for name in $found; do

@@ -21,9 +21,9 @@ for try in $(seq 15); do
     sleep 60
 done
 [ "$(candidate undora)" = "$version" ] || fail "apt does not offer Undora $version"
-apt-cache policy undora-desktop | grep -F "https://thirawat27.github.io/undora-os" > /dev/null || fail "apt does not know the packages of Undora"
-apt-get install -s undora-desktop > /dev/null || fail "the desktop could not be installed"
-echo "ok: apt offers Undora $version, the desktop $(candidate undora-desktop), and all that it needs"
+apt-cache policy plumora | grep -F "https://thirawat27.github.io/undora-os" > /dev/null || fail "apt does not know the packages of Undora"
+apt-get install -s plumora > /dev/null || fail "the desktop could not be installed"
+echo "ok: apt offers Undora $version, the desktop $(candidate plumora), and all that it needs"
 
 apt-get install -qq -y --no-install-recommends hello > /dev/null 2>&1 || fail "a program of Debian could not be installed"
 [ "$(hello --greeting='สวัสดี')" = "สวัสดี" ] || fail "a program of Debian does not run, or loses text"

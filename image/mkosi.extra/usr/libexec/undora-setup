@@ -66,7 +66,7 @@ END
     dpkg --purge calamares
     rm -rf /etc/calamares /usr/bin/undora-install /usr/libexec/undora-installer \
         /usr/libexec/undora-install-text \
-        /usr/share/undora/applications/calamares.desktop
+        /usr/share/plumora/applications/calamares.desktop
 }
 
 case ${1:-} in

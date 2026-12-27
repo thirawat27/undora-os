@@ -9,7 +9,7 @@ desktop=$(xdg-user-dir DESKTOP)
 [ "$desktop" != "$HOME" ] && [ -d "$desktop" ] || exit 0
 # The installer is there only as long as Undora OS is not installed.
 for program in calamares firefox-esr org.gnome.Software org.xfce.mousepad undora-tools; do
-    for folder in /usr/share/undora/applications /usr/share/applications; do
+    for folder in /usr/share/plumora/applications /usr/share/applications; do
         file="$folder/$program.desktop"
         [ -r "$file" ] || continue
         [ -e "$desktop/$program.desktop" ] || {

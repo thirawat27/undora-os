@@ -166,7 +166,7 @@ dependencies = [
 [[package]]
 name = "undora-shared"
 version = "0.2.0-dev"
-source = "git+https://github.com/thirawat27/plumora?rev=a34d700afafd2a6a6a18d62bcf20b6eceefad92c#a34d700afafd2a6a6a18d62bcf20b6eceefad92c"
+source = "git+https://github.com/thirawat27/plumora?rev=1cbd608a8d50630412b38396638b3db2a37612b2#1cbd608a8d50630412b38396638b3db2a37612b2"
 dependencies = [
  "undora-words",
 ]
@@ -184,7 +184,7 @@ dependencies = [
 [[package]]
 name = "undora-words"
 version = "0.2.0-dev"
-source = "git+https://github.com/thirawat27/plumora?rev=a34d700afafd2a6a6a18d62bcf20b6eceefad92c#a34d700afafd2a6a6a18d62bcf20b6eceefad92c"
+source = "git+https://github.com/thirawat27/plumora?rev=1cbd608a8d50630412b38396638b3db2a37612b2#1cbd608a8d50630412b38396638b3db2a37612b2"
 
 [[package]]
 name = "unicode-ident"

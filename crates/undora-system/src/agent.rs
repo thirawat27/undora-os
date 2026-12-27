@@ -134,7 +134,7 @@ fn is_of_another(text: &str, now: u64) -> bool {
 
 /// The bar looks again. Nobody waits for it, and without a desktop nothing is lost.
 fn tell_bar() {
-    _ = start_alone("undora-desktop", &["ai", "changed"]);
+    _ = start_alone("plumora", &["ai", "changed"]);
 }
 
 /// The task of this connection, unless its time is over or somebody has stopped it.
@@ -439,7 +439,7 @@ fn wait(what: &Wait, longest: Duration) -> Result<String, String> {
     loop {
         let found = match what {
             Wait::Window(name) => {
-                let all = output_for_person("undora-desktop", &["windows"])?.to_lowercase();
+                let all = output_for_person("plumora", &["windows"])?.to_lowercase();
                 all.lines().find(|line| line.contains(&name.to_lowercase())).map(str::to_string)
             }
             Wait::File(file) => file.exists().then(|| "it is there".to_string()),

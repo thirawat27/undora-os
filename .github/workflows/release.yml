@@ -75,7 +75,7 @@ jobs:
           mv ~/.cache/${{ matrix.folder }}/release/undora.raw.xz \
             "out/undora-$VERSION-${{ matrix.architecture }}.raw.xz"
           cp ~/.cache/${{ matrix.folder }}/undora_*_${{ matrix.architecture }}.deb \
-            ~/.cache/${{ matrix.folder }}/undora-desktop_*_${{ matrix.architecture }}.deb out/
+            ~/.cache/${{ matrix.folder }}/plumora_*_${{ matrix.architecture }}.deb out/
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.architecture }}

@@ -12,7 +12,7 @@ systemctl set-default graphical.target
 chmod 440 /etc/sudoers.d/undora-trial
 visudo --check --quiet
 
-# The languages of the desktop, as in crates/undora-desktop/src/words.rs of Plumora.
+# The languages of the desktop, as in crates/plumora/src/words.rs of Plumora.
 # The installer builds any other of Debian, if it finds its line here behind a comment sign.
 sed -n 's/^\([^ ]*\) UTF-8$/# \1 UTF-8/p' /usr/share/i18n/SUPPORTED > /etc/locale.gen
 for language in en_US th_TH ar_EG de_DE es_ES fr_FR id_ID it_IT ja_JP ko_KR pt_BR ru_RU vi_VN zh_CN; do
@@ -20,14 +20,17 @@ for language in en_US th_TH ar_EG de_DE es_ES fr_FR id_ID it_IT ja_JP ko_KR pt_B
 done >> /etc/locale.gen
 locale-gen
 
-# Nobody has chosen a keyboard yet: undora-session takes that of the language. The installer
+# Nobody has chosen a keyboard yet: plumora-session takes that of the language. The installer
 # writes the chosen one here.
 rm -f /etc/default/keyboard
 
 # Calamares gives the logo no room of its own; without a margin it touches the lines around it.
-sed 's/viewBox="0 0 64 64"/viewBox="-9 -9 82 82"/' /usr/share/undora/logo/undora.svg |
+sed 's/viewBox="0 0 64 64"/viewBox="-9 -9 82 82"/' /usr/share/plumora/logo/undora.svg |
     rsvg-convert --width 160 --height 160 --output /etc/calamares/branding/undora/logo.png
-cp /usr/share/undora/logo/undora-256.png /etc/calamares/branding/undora/welcome.png
+cp /usr/share/plumora/logo/undora-256.png /etc/calamares/branding/undora/welcome.png
+# The installer names the version that it installs.
+version=$(sed -n 's/^VERSION_ID="\(.*\)"$/\1/p' /etc/os-release)
+sed -i "s/@VERSION@/$version/" /etc/calamares/branding/undora/branding.desc
 
 # Development image only: the person who uses the desktop. The installer makes the real one.
 useradd --no-create-home --shell /bin/bash --groups sudo user

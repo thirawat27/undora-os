@@ -27,7 +27,7 @@ Conflicts: undora
 Homepage: https://thirawat27.github.io/undora-os/
 Description: Key and source of the apt repository of Undora
  With this package, apt and the app store find the desktop of Undora and its updates.
- It installs nothing else: the desktop is the package undora-desktop.
+ It installs nothing else: the desktop is the package plumora.
 END
 # The same content makes the same file.
 export SOURCE_DATE_EPOCH=1798300800

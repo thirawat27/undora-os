@@ -20,8 +20,8 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Draw and write on a screenshot | Undora tools, or Super+Shift+D | `undora draw` | Runs only when you call it |
 | Record the screen | Panel on the right, or Super+Shift+R; again to stop | `undora record` | Runs only when you call it |
 | Send a file to a phone | Right-click, "Send to a phone", then scan the QR code | `undora send <file>` | Close the window with the QR code |
-| Emoji | Super+. | `undora-desktop emoji` | Runs only when you call it |
-| Keyboard on the screen | Ctrl+Super+O, or "Accessibility" in the settings | `undora-desktop keyboard` | The arrow at its lower left |
+| Emoji | Super+. | `plumora emoji` | Runs only when you call it |
+| Keyboard on the screen | Ctrl+Super+O, or "Accessibility" in the settings | `plumora keyboard` | The arrow at its lower left |
 | Clipboard history | Super+V | `undora clipboard` | "Remember what was copied" under "Privacy" in the settings |
 | Backup to another disk | Plug a USB disk in and answer once, or Undora tools | `undora backup use <folder>`, `undora backup now`, `undora backup restore <id>` | `undora backup off`, or in Undora tools |
 | Bring files from Windows | Undora tools | `undora from-windows` | Runs only when you call it |
@@ -31,22 +31,22 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Flathub | Undora tools | `sudo undora flathub on` | `sudo undora flathub off` |
 | Non-free programs from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
 | Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |
-| All open windows, and the workspaces | The button beside the start menu, or Super+Tab. Super+1 to 9 changes the workspace, with Shift the window goes along; so does a swipe with three fingers | `undora-desktop overview` | Remove the shortcuts from `~/.config/labwc/rc.xml` |
-| Windows that arrange themselves | Super+T: freely, in halves, a large one with the others beside it, in a row that goes on beside the screen, or one at a time. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `undora-desktop tiling` | Super+T again, or "Windows and workspaces" in the settings |
+| All open windows, and the workspaces | The button beside the start menu, or Super+Tab. Super+1 to 9 changes the workspace, with Shift the window goes along; so does a swipe with three fingers | `plumora overview` | Remove the shortcuts from `~/.config/labwc/rc.xml` |
+| Windows that arrange themselves | Super+T: freely, in halves, a large one with the others beside it, in a row that goes on beside the screen, or one at a time. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `plumora tiling` | Super+T again, or "Windows and workspaces" in the settings |
 | Every screen on its own | With two screens, Super+1 to 9 and a swipe change only the screen with the pointer. Super+` goes to the next screen, Super+O sends a window there, Super+Shift+O swaps what two screens show | - | "Each screen has its own workspaces" in the settings |
 | A stage for others | Super+P on the screen that others look at: the bar, the icons and messages leave it. Super+Shift+P holds its picture while you prepare the next window. A sign on your own bar shows both | - | Super+P again, or click the sign |
 | Put a window aside | Super+Alt+S puts it aside or takes it back, Super+S shows it on any workspace and hides it again | - | Runs only when you do it |
-| Bring back the program closed last | Super+Z, or "Just closed" at the bottom of the overview | `undora-desktop rebirth` | Remove the shortcut from `~/.config/labwc/rc.xml` |
-| Nests: open programs that belong together | At the bottom of the overview | The list is in `~/.config/undora/nests` | The cross on a nest forgets it |
+| Bring back the program closed last | Super+Z, or "Just closed" at the bottom of the overview | `plumora rebirth` | Remove the shortcut from `~/.config/labwc/rc.xml` |
+| Nests: open programs that belong together | At the bottom of the overview | The list is in `~/.config/plumora/nests` | The cross on a nest forgets it |
 | Timer, and time to focus | Type `25m` or `1h 30m` in the start menu. "Focus" also holds messages back | - | Click the time on the bar |
 | Change the volume or the workspace with the wheel | Turn the wheel on the speaker, or on the rest of the bar. Press it on a program for another window | - | Runs only when you do it |
-| Keep a program on the bar | Right-click it on the bar or in the start menu | The list is in `~/.config/undora/bar` | Right-click it again |
+| Keep a program on the bar | Right-click it on the bar or in the start menu | The list is in `~/.config/plumora/bar` | Right-click it again |
 | Find files, settings, sums and units | Type in the start menu, such as `12*3`, `5 km in mi` or `2 ไร่`. Enter copies the result | - | Runs only when you type |
-| Settings | The gear in the start menu, or Super+I | `undora-desktop settings` | Runs only when you call it |
+| Settings | The gear in the start menu, or Super+I | `plumora settings` | Runs only when you call it |
 | Change your password | "Account" in the settings | `undora password` | Runs only when you call it |
 | Connect my devices, with KDE Connect | "Phones and devices" under "Connections" in the settings | `kdeconnect-app` | The same switch; off at first |
 | Share the processor and memory by itself | "Resources" under "Storage" in the settings | - | The same switch |
-| Lock the screen | Super+L, or the menu for shutting down | `undora-lock` | "Power" in the settings: never |
+| Lock the screen | Super+L, or the menu for shutting down | `plumora-lock` | "Power" in the settings: never |
 | AI programs that control the computer, with MCP | "AI programs" in the settings; [what they can do](ai.md) | `sudo undora ai on` | The same switch; off at first |
 | Requests of an AI | A window asks by itself | `sudo undora ai requests` | `sudo undora ai off` |
 

@@ -35,7 +35,7 @@ mod tests {
     fn programs_have_a_name_in_every_language() {
         let files = [
             ("image/mkosi.extra/usr/share/applications", "\nName[{}]="),
-            ("image/mkosi.extra/usr/share/undora/applications", "\nName[{}]="),
+            ("image/mkosi.extra/usr/share/plumora/applications", "\nName[{}]="),
         ];
         let nameless = WORDS.nameless(&project(), &files).unwrap();
         assert!(nameless.is_empty(), "{}", nameless.join("\n"));

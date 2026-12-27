@@ -2,5 +2,5 @@
 vt = 7
 
 [default_session]
-command = "undora-session login"
+command = "plumora-session login"
 user = "_greetd"

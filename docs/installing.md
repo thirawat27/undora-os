@@ -79,7 +79,7 @@ sudo systemctl set-default graphical.target    # the desktop
 > only the terminal. They have never been done on a real computer.
 
 This adds Plumora, the desktop of Undora OS, to a Debian that you use already. Your files, your programs and your other desktops stay as
-they are, and you choose at each login which desktop starts. The package `undora-desktop` changes no files of the other
+they are, and you choose at each login which desktop starts. The package `plumora` changes no files of the other
 desktops, the login screen or the start, and its settings are kept apart from those of GNOME.
 
 **What you get:** the bar, the start menu, the settings, the tools and the look. **What only the whole system has:** restore
@@ -118,7 +118,7 @@ From version 0.2 on, Plumora also has packages for Ubuntu 26.04, Arch, Fedora 44
 
    ```sh
    sudo apt update
-   sudo apt install undora-desktop
+   sudo apt install plumora
    ```
 
    `apt` lists what it will install and asks once. Press Enter to go on. If it wants to *remove* something, answer `n`
@@ -147,7 +147,7 @@ programs of a desktop come with it.
    wget https://thirawat27.github.io/undora-os/undora-setup.deb
    sudo apt install ./undora-setup.deb
    sudo apt update
-   sudo apt install undora-desktop lightdm
+   sudo apt install plumora lightdm
    ```
 
 2. Restart with `sudo systemctl reboot`. The login screen appears.
@@ -157,7 +157,7 @@ programs of a desktop come with it.
 If the terminal appears again after the restart, this computer was told to start with it.
 `sudo systemctl set-default graphical.target` and another restart change that.
 
-**Without a login screen:** leave `lightdm` out, restart, log in at the terminal and type `undora-session`. Logging out leads
+**Without a login screen:** leave `lightdm` out, restart, log in at the terminal and type `plumora-session`. Logging out leads
 back to the terminal.
 
 **Wi-Fi:** a connection that was set up while Debian was installed belongs to `/etc/network/interfaces`, and the settings of
@@ -168,7 +168,7 @@ the file, restart, and choose the network in the panel.
 
 | What you see | What to do |
 |---|---|
-| `Unable to locate package undora-desktop` | Do step 1, then `sudo apt update` again. `apt policy undora-archive-keyring` says whether step 1 has worked |
+| `Unable to locate package plumora` | Do step 1, then `sudo apt update` again. `apt policy undora-archive-keyring` says whether step 1 has worked |
 | `... is not in the sudoers file` | Debian does this if you chose a password for `root`. Type `su -`, and then the commands without `sudo` |
 | "Plumora" is not in the login screen | Choose your name first. If it is still not there, restart the computer |
 | `held broken packages` or `unmet dependencies`, or `apt` wants to remove something | Usually this is not Debian 13, or it has sources of another version. `apt policy` lists them |
@@ -192,7 +192,7 @@ Log in to another desktop first. The second command lists what came with the des
 needed any more; read the list before you say yes:
 
 ```sh
-sudo apt purge undora-desktop undora-archive-keyring
+sudo apt purge plumora undora-archive-keyring
 sudo apt autoremove --purge
 sudo rm -f /etc/apt/sources.list.d/undora.sources /usr/share/keyrings/undora-archive-keyring.asc
 sudo apt update
@@ -207,7 +207,7 @@ sudo apt autoremove --purge -o APT::AutoRemove::SuggestsImportant=false
 
 If you have installed LightDM for it, add `lightdm` to the first line. The computer then starts with the terminal again.
 
-What you have set in the desktop stays in your home folder, for example in `~/.config/undora`.
+What you have set in the desktop stays in your home folder, for example in `~/.config/plumora`.
 
 ## In a container
 

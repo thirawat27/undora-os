@@ -120,7 +120,7 @@ pub fn allow_page(page: Page, plain: &str) -> Result<(), String> {
 }
 
 fn desktop(words: &[&str]) -> Result<String, String> {
-    output_for_person("undora-desktop", words)
+    output_for_person("plumora", words)
 }
 
 /// The parts of each line, which tabs divide.

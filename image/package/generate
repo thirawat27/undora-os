@@ -1,19 +1,19 @@
 #!/bin/sh
 # Makes the files that follow from others: generate <root> <desktop>, which are the folder of the package
-# undora and one with the files of undora-desktop. This happens while the package is built and not while it is
+# undora and one with the files of plumora. This happens while the package is built and not while it is
 # installed, so dpkg knows every file and takes all of them away again.
 set -eu
 umask 022
 root=$1 desktop=$2
 share=$root/usr/share
 
-# Our settings for programs count only in our desktop: see undora-session. On Undora OS they are also
+# Our settings for programs count only in our desktop: see plumora-session. On Undora OS they are also
 # for programs without its variables, such as those of root.
 mkdir -p "$share/glib-2.0/schemas" "$root/etc/xdg/gtk-3.0"
-sed 's/:Undora\]$/]/' "$desktop/usr/share/glib-2.0/schemas/90_undora.gschema.override" \
+sed 's/:Plumora\]$/]/' "$desktop/usr/share/glib-2.0/schemas/90_plumora.gschema.override" \
     > "$share/glib-2.0/schemas/91_undora-system.gschema.override"
-ln -s undora/mimeapps.list "$root/etc/xdg/mimeapps.list"
-ln -s ../undora/gtk-3.0/settings.ini "$root/etc/xdg/gtk-3.0/settings.ini"
+ln -s plumora/mimeapps.list "$root/etc/xdg/mimeapps.list"
+ln -s ../plumora/gtk-3.0/settings.ini "$root/etc/xdg/gtk-3.0/settings.ini"
 
 # GLib leaves a program in English as a whole if it has no words of its own in the language, also
 # the dialogs that GTK has translated. An empty catalog is enough for the one that opens files. These

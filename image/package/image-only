@@ -12,4 +12,4 @@ usr/lib/tmpfiles.d/undora-user.conf
 usr/libexec/undora-install-text
 usr/libexec/undora-installer
 usr/libexec/undora-setup
-usr/share/undora/applications/calamares.desktop
+usr/share/plumora/applications/calamares.desktop
