@@ -67,7 +67,10 @@ jobs:
           gpg --batch --verify site/dists/trixie/InRelease
           # For a Debian that gets only the desktop: see docs/installing.md.
           cp image/package/undora-archive-keyring.asc image/package/undora.sources site/
-          echo '<!doctype html><title>Undora OS</title><p>The apt repository of <a href="https://github.com/thirawat27/undora-os">Undora OS</a>.' > site/index.html
+      - name: Add the web page
+        env:
+          version: ${{ steps.packages.outputs.newest }}
+        run: sh tools/make-site.sh site "$version"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

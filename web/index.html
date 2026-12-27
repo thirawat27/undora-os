@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-version="@VERSION@" data-look="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undora OS: the computer that gets back up</title>
+<meta name="description" content="A Linux desktop on Debian 13 that goes back by itself when an update breaks it. In Thai, English and 12 more languages.">
+<meta property="og:title" content="Undora OS">
+<meta property="og:description" content="The computer that gets back up. คอมที่ล้มแล้วลุกเองได้">
+<meta property="og:image" content="https://thirawat27.github.io/undora-os/pictures/desktop-light.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Before anything is drawn: the language and the look of the last visit, or else those of the computer.
+  (function (root) {
+    var kept = function (name) { try { return localStorage.getItem(name); } catch (error) { return null; } };
+    root.lang = kept("language") || (/^th/.test(navigator.language) ? "th" : "en");
+    root.dataset.look = kept("look") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  })(document.documentElement);
+</script>
+<script src="page.js" defer></script>
+</head>
+<body>
+<header class="sky" id="top">
+  <div class="wide">
+    <div class="name"><img src="logo.svg" alt="" width="52" height="52">Undora OS</div>
+    <div>
+      <h1><span lang="en">The computer that gets back up.</span><span lang="th">คอมที่ล้มแล้ว<br>ลุกเองได้</span></h1>
+      <p class="lede" lang="en">Undora OS is a Linux desktop on Debian 13. It keeps a way back before every change of its programs, and if the computer does not start after an update, it takes that way by itself.</p><p class="lede" lang="th">Undora OS คือเดสก์ท็อป Linux บนฐาน Debian 13 ระบบเก็บจุดย้อนกลับไว้ก่อนเปลี่ยนโปรแกรมทุกครั้ง ถ้าอัปเดตแล้วเปิดเครื่องไม่ขึ้น ระบบจะย้อนกลับให้เอง</p>
+      <div class="do">
+        <a class="button main released" href="https://github.com/thirawat27/undora-os/releases/latest"><span lang="en">Download @VERSION@</span><span lang="th">ดาวน์โหลดรุ่น @VERSION@</span></a>
+        <a class="button main unreleased" href="#get"><span lang="en">How to get it</span><span lang="th">วิธีติดตั้ง</span></a>
+        <a class="button" href="https://github.com/thirawat27/undora-os"><span lang="en">Code on GitHub</span><span lang="th">ดูโค้ดบน GitHub</span></a>
+      </div>
+      <p class="note" lang="en">It has run in virtual machines only, never on a real computer.</p><p class="note" lang="th">ตอนนี้ทดสอบในเครื่องจำลองเท่านั้น ยังไม่เคยลองบนเครื่องจริง</p>
+    </div>
+    <picture>
+      <source srcset="pictures/tiled.png" media="(prefers-reduced-motion: reduce)">
+      <img class="shot" src="pictures/tour.webp" width="1200" height="674" alt="Undora OS in use: the start menu, arranged windows, the overview and dark mode">
+    </picture>
+  </div>
+</header>
+
+<main>
+<section id="safe"><div class="wide">
+  <h2><span lang="en">An update went wrong. You did nothing.</span><span lang="th">อัปเดตพัง แต่คุณไม่ต้องทำอะไร</span></h2>
+  <ol class="way">
+    <li><h3><span lang="en">You install something</span><span lang="th">คุณติดตั้งโปรแกรม</span></h3><p lang="en">From the store or with apt, as on any Debian.</p><p lang="th">จากร้านแอปหรือคำสั่ง apt เหมือน Debian ทั่วไป</p></li>
+    <li><h3><span lang="en">Undora keeps the way back</span><span lang="th">Undora เก็บจุดย้อนกลับ</span></h3><p lang="en">Before the change, not after it.</p><p lang="th">เก็บก่อนเปลี่ยน ไม่ใช่หลังเปลี่ยน</p></li>
+    <li class="broken"><h3><span lang="en">The computer does not start</span><span lang="th">เครื่องเปิดไม่ขึ้น</span></h3><p lang="en">It never reaches the desktop.</p><p lang="th">ไปไม่ถึงหน้าเดสก์ท็อป</p></li>
+    <li class="back"><h3><span lang="en">It goes back by itself</span><span lang="th">ระบบย้อนกลับเอง</span></h3><p lang="en">You are at your desktop again, and it tells you what happened.</p><p lang="th">คุณกลับมาที่เดสก์ท็อปเดิม พร้อมข้อความบอกว่าเกิดอะไรขึ้น</p></li>
+  </ol>
+</div></section>
+
+<section id="use"><div class="wide">
+  <div class="pair">
+    <div><h2><span lang="en">Try a program before you install it</span><span lang="th">ลองโปรแกรมก่อนติดตั้งจริง</span></h2>
+      <p class="lede" lang="en">Type its name in the start menu. It runs in a copy of the system. Keep it afterwards, or nothing of it is left.</p><p class="lede" lang="th">พิมพ์ชื่อในเมนูเริ่ม โปรแกรมจะเปิดในสำเนาของระบบ ใช้แล้วชอบก็เก็บไว้ ไม่ชอบก็ไม่เหลืออะไรทิ้งไว้ในเครื่อง</p></div>
+    <img class="shot" src="pictures/try.png" width="1366" height="768" alt="" loading="lazy">
+  </div>
+  <div class="pair turned">
+    <div><h2><span lang="en">Every change is in the diary</span><span lang="th">ทุกความเปลี่ยนแปลงมีบันทึก</span></h2>
+      <p class="lede" lang="en">What changed, when, and whether you or an AI did it. The way back is beside it.</p><p class="lede" lang="th">เปลี่ยนอะไร เมื่อไร และเป็นฝีมือคุณหรือ AI พร้อมปุ่มย้อนกลับอยู่ข้างกัน</p></div>
+    <img class="shot" src="pictures/diary.png" width="1366" height="768" alt="" loading="lazy">
+  </div>
+  <div class="pair">
+    <div><h2><span lang="en">Typed in the wrong layout?</span><span lang="th">ลืมเปลี่ยนภาษาอีกแล้ว?</span></h2>
+      <p class="lede" lang="en">Select the text and press <kbd>Super</kbd> <kbd>Backspace</kbd>. Try it here.</p><p class="lede" lang="th">เลือกข้อความแล้วกด <kbd>Super</kbd> <kbd>Backspace</kbd> ระบบจะแก้ให้ ลองตรงนี้ได้เลย</p></div>
+    <div class="try">
+      <label for="wrong"><span lang="en">Type anything, in Thai or English</span><span lang="th">พิมพ์อะไรก็ได้ ไทยหรืออังกฤษ</span></label>
+      <input id="wrong" value="l;ylfu" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="button" id="repair" type="button"><span lang="en">Repair the text</span><span lang="th">แก้ข้อความ</span></button>
+    </div>
+  </div>
+</div></section>
+
+<section id="ai"><div class="wide"><div class="pair turned">
+  <div><h2><span lang="en">An AI can help. You decide how far.</span><span lang="th">ให้ AI ช่วยได้ แต่คุณเป็นคนกำหนด</span></h2>
+    <p class="lede" lang="en">Connect any AI program that speaks MCP. It is off at first, and one button stops it at once.</p><p class="lede" lang="th">ต่อกับโปรแกรม AI ตัวไหนก็ได้ที่รองรับ MCP ตอนแรกปิดไว้ และมีปุ่มเดียวที่หยุดได้ทันที</p>
+    <dl class="levels">
+      <dt><span lang="en">Ask first</span><span lang="th">ถามก่อน</span></dt><dd><span lang="en">It asks before every change.</span><span lang="th">ถามก่อนเปลี่ยนทุกครั้ง</span></dd>
+      <dt><span lang="en">Helper</span><span lang="th">ผู้ช่วย</span></dt><dd><span lang="en">It uses the desktop by itself, and asks before it changes the system.</span><span lang="th">ใช้เดสก์ท็อปได้เอง แต่ถามก่อนเปลี่ยนระบบ</span></dd>
+      <dt><span lang="en">Automatic</span><span lang="th">อัตโนมัติ</span></dt><dd><span lang="en">It also installs and updates by itself, for the hours you choose.</span><span lang="th">ติดตั้งและอัปเดตได้เอง ตามจำนวนชั่วโมงที่คุณเลือก</span></dd>
+    </dl></div>
+  <img class="shot" src="pictures/ai.png" width="1366" height="768" alt="" loading="lazy">
+</div></div></section>
+
+<section id="see"><div class="wide">
+  <h2><span lang="en">More of the real system</span><span lang="th">ภาพจากระบบจริง</span></h2>
+  <p class="lede" lang="en">All taken in a virtual machine. Select one to see it in full size.</p><p class="lede" lang="th">ถ่ายในเครื่องจำลองทั้งหมด กดที่ภาพเพื่อดูขนาดเต็ม</p>
+  <ul class="pictures">
+    <li><a href="pictures/menu.png"><img src="pictures/menu.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">The start menu</span><span lang="th">เมนูเริ่ม</span></a></li>
+    <li><a href="pictures/overview.png"><img src="pictures/overview.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">All windows at once</span><span lang="th">ดูทุกหน้าต่างพร้อมกัน</span></a></li>
+    <li><a href="pictures/panel.png"><img src="pictures/panel.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">The panel, with the Thai calendar</span><span lang="th">แผงควบคุมกับปฏิทินไทย</span></a></li>
+    <li><a href="pictures/settings-dark.png"><img src="pictures/settings-dark.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">Dark, and any accent colour</span><span lang="th">โหมดมืด เลือกสีเน้นได้ทุกสี</span></a></li>
+    <li><a href="pictures/versions.png"><img src="pictures/versions.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">Earlier versions of a file</span><span lang="th">รุ่นก่อนหน้าของไฟล์</span></a></li>
+    <li><a href="pictures/send.png"><img src="pictures/send.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">A file to the phone by QR code</span><span lang="th">ส่งไฟล์เข้ามือถือด้วย QR</span></a></li>
+    <li><a href="pictures/doctor.png"><img src="pictures/doctor.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">What is wrong, and how to repair it</span><span lang="th">ตรวจสุขภาพเครื่องพร้อมวิธีซ่อม</span></a></li>
+    <li><a href="pictures/login.png"><img src="pictures/login.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">The login screen</span><span lang="th">หน้าเข้าสู่ระบบ</span></a></li>
+    <li><a href="pictures/arabic.png"><img src="pictures/arabic.png" width="1366" height="768" loading="lazy" alt=""><span lang="en">Right to left, too</span><span lang="th">รองรับภาษาที่เขียนจากขวาไปซ้าย</span></a></li>
+  </ul>
+</div></section>
+
+<section id="get"><div class="wide">
+  <h2><span lang="en">Install it</span><span lang="th">ติดตั้ง</span></h2>
+  <div class="get">
+    <div>
+      <h3><span lang="en">The whole system</span><span lang="th">ทั้งระบบ</span></h3>
+      <p lang="en">Start it from a USB stick and try it. Nothing is written to a disk before you confirm.</p><p lang="th">เปิดจากแฟลชไดรฟ์แล้วลองใช้ได้เลย ระบบจะไม่เขียนลงดิสก์จนกว่าคุณจะยืนยัน</p>
+      <ul>
+        <li><span lang="en">A 64-bit computer that starts with UEFI</span><span lang="th">คอมพิวเตอร์ 64 บิตที่เปิดเครื่องแบบ UEFI</span></li>
+        <li><span lang="en">A disk with 16 GB or more. The installer deletes all of it</span><span lang="th">ดิสก์ 16 GB ขึ้นไป ตัวติดตั้งจะลบข้อมูลทั้งดิสก์</span></li>
+        <li><span lang="en">No files on it that you need, as long as this is a trial version</span><span lang="th">ช่วงที่เป็นรุ่นทดลอง อย่าใช้กับเครื่องที่มีไฟล์สำคัญ</span></li>
+      </ul>
+      <p class="unreleased" lang="en">There is no version to download yet. You can <a href="https://github.com/thirawat27/undora-os/blob/main/docs/releasing.md#an-iso">make the ISO yourself</a>.</p><p class="unreleased" lang="th">ยังไม่มีรุ่นให้ดาวน์โหลด แต่<a href="https://github.com/thirawat27/undora-os/blob/main/docs/releasing.md#an-iso">สร้างไฟล์ ISO เองได้</a></p>
+      <p class="released" lang="en">The ISO for a USB stick is not among the downloads. You <a href="https://github.com/thirawat27/undora-os/blob/main/docs/releasing.md#an-iso">make it yourself</a>.</p><p class="released" lang="th">ไฟล์ ISO สำหรับแฟลชไดรฟ์ไม่ได้อยู่ในรายการดาวน์โหลด ต้อง<a href="https://github.com/thirawat27/undora-os/blob/main/docs/releasing.md#an-iso">สร้างเอง</a></p>
+      <div class="do"><a class="button main released" href="https://github.com/thirawat27/undora-os/releases/latest"><span lang="en">Download @VERSION@</span><span lang="th">ดาวน์โหลดรุ่น @VERSION@</span></a>
+      <a class="button" style="background:var(--raised)" href="https://github.com/thirawat27/undora-os/blob/main/docs/installing.md"><span lang="en">Read the steps</span><span lang="th">อ่านขั้นตอน</span></a></div>
+    </div>
+    <div>
+      <h3><span lang="en">Only the desktop, on Debian 13</span><span lang="th">เฉพาะเดสก์ท็อป บน Debian 13</span></h3>
+      <p lang="en">It stands beside the desktops you have, and leaves them as they are.</p><p lang="th">ใช้คู่กับเดสก์ท็อปเดิมได้ โดยไม่แตะของเดิม</p>
+      <p class="unreleased" lang="en">This works after the first release.</p><p class="unreleased" lang="th">ใช้ได้หลังปล่อยรุ่นแรก</p>
+      <pre class="released">sudo apt install ca-certificates wget
+sudo wget -O /usr/share/keyrings/undora-archive-keyring.asc \
+  https://thirawat27.github.io/undora-os/undora-archive-keyring.asc
+sudo wget -O /etc/apt/sources.list.d/undora.sources \
+  https://thirawat27.github.io/undora-os/undora.sources
+sudo apt update
+sudo apt install undora-desktop</pre>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wide">
+  <nav aria-label="Documents">
+    <a href="https://github.com/thirawat27/undora-os">GitHub</a>
+    <a href="https://github.com/thirawat27/undora-os/blob/main/docs/desktop.md"><span lang="en">The desktop</span><span lang="th">คู่มือเดสก์ท็อป</span></a>
+    <a href="https://github.com/thirawat27/undora-os/blob/main/docs/commands.md"><span lang="en">The commands</span><span lang="th">คำสั่ง</span></a>
+    <a href="https://github.com/thirawat27/undora-os/blob/main/docs/security.md"><span lang="en">Security</span><span lang="th">ความปลอดภัย</span></a>
+    <a href="https://github.com/thirawat27/undora-os/issues"><span lang="en">Report a problem</span><span lang="th">แจ้งปัญหา</span></a>
+  </nav>
+  <p lang="en">Made by <a href="https://github.com/thirawat27">Thirawat27</a> with Rust, on Debian. Free software under the GPL.</p><p lang="th">สร้างโดย <a href="https://github.com/thirawat27">Thirawat27</a> ด้วย Rust บนฐาน Debian เป็นซอฟต์แวร์เสรีภายใต้สัญญา GPL</p>
+</div></footer>
+
+<nav class="bar" aria-label="Undora OS">
+  <a class="start" href="#top" aria-label="Undora OS"><img src="logo.svg" alt=""></a>
+  <a href="#safe"><img src="icons/update.svg" alt=""><span lang="en">Safety</span><span lang="th">กู้คืนเอง</span></a>
+  <a href="#use"><img src="icons/overview.svg" alt=""><span lang="en">Desktop</span><span lang="th">เดสก์ท็อป</span></a>
+  <a href="#ai"><img src="icons/ai.svg" alt=""><span lang="en">AI</span><span lang="th">AI</span></a>
+  <a href="#see"><img src="icons/pictures.svg" alt=""><span lang="en">Pictures</span><span lang="th">ภาพ</span></a>
+  <a href="#get"><img src="icons/install.svg" alt=""><span lang="en">Install</span><span lang="th">ติดตั้ง</span></a>
+  <button class="rest" id="look" type="button" aria-label="Light or dark"><img src="icons/palette.svg" alt=""></button>
+  <button id="language" type="button" aria-label="ไทย / English"><b class="to-th">ไทย</b><b class="to-en">EN</b></button>
+  <time><b></b><span></span></time>
+</nav>
+</body>
+</html>

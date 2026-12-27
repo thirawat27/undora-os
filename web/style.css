@@ -1,0 +1,182 @@
+/* The page looks like the desktop it is about: its wallpaper, its floating bar, its windows. */
+@font-face { font-family: Undora; font-weight: 400; font-display: swap; src: url(fonts/latin-regular.woff2) format("woff2"); }
+@font-face { font-family: Undora; font-weight: 700; font-display: swap; src: url(fonts/latin-bold.woff2) format("woff2"); }
+@font-face { font-family: Undora; font-weight: 400; font-display: swap; src: url(fonts/thai-regular.woff2) format("woff2"); unicode-range: U+0E00-0E7F, U+25CC; }
+@font-face { font-family: Undora; font-weight: 700; font-display: swap; src: url(fonts/thai-bold.woff2) format("woff2"); unicode-range: U+0E00-0E7F, U+25CC; }
+
+:root {
+  --ground: #f6f4fd;
+  --window: #fbfbfc;
+  --raised: #ebe8f8;
+  --ink: #26222f;
+  --soft: #5c566b;
+  --accent: #6a57d5;
+  --on-accent: #fff;
+  --flame: #ffb454;
+  --line: #ddd8ef;
+  --shadow: 0 18px 50px rgb(60 45 130 / .22);
+  --sky: url(wallpaper-light.svg);
+  --round: 18px;
+  color-scheme: light;
+}
+:root[data-look="dark"] {
+  --ground: #17141f;
+  --window: #221f2b;
+  --raised: #302b3e;
+  --ink: #f1eef8;
+  --soft: #b6afc7;
+  --accent: #a99bf3;
+  --on-accent: #1b1530;
+  --line: #3a3549;
+  --shadow: 0 18px 50px rgb(0 0 0 / .5);
+  --sky: url(wallpaper-dark.svg);
+  color-scheme: dark;
+}
+
+/* Both languages are in the page, and only one is shown. */
+html[lang="en"] [lang="th"], html[lang="th"] [lang="en"] { display: none; }
+html[lang="en"] .to-en, html[lang="th"] .to-th,
+html[data-version=""] .released, html:not([data-version=""]) .unreleased { display: none; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+body {
+  margin: 0; padding-bottom: 7rem; background: var(--ground); color: var(--ink);
+  font: 400 1.0625rem/1.7 Undora, "Noto Sans", "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+}
+.wide { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h2 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); letter-spacing: -.015em; }
+h3 { font-size: 1.2rem; }
+html[lang="th"] :is(h1, h2) { letter-spacing: 0; line-height: 1.4; }
+p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+a { color: var(--accent); text-underline-offset: .2em; }
+img, video { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid var(--flame); outline-offset: 3px; border-radius: 8px; }
+section { padding-top: clamp(4.5rem, 10vw, 8rem); }
+.lede { margin-top: 1rem; color: var(--soft); font-size: 1.125rem; }
+.shot { border-radius: var(--round); box-shadow: var(--shadow); background: var(--raised); width: 100%; }
+
+/* The first screen: the wallpaper, and the system on it. */
+.sky { background: var(--sky) center / cover no-repeat; padding: clamp(2.5rem, 6vw, 4.5rem) 0 0; color: #221c3d; }
+[data-look="dark"] .sky { color: #fff; }
+.sky .wide { display: grid; gap: 2.5rem; }
+.name { display: flex; align-items: center; gap: .8rem; font-weight: 700; font-size: 1.25rem; }
+.name img { width: 52px; height: 52px; }
+.sky h1 { font-size: clamp(2.5rem, 7.4vw, 5.25rem); line-height: 1.08; letter-spacing: -.03em; max-width: 13ch; }
+html[lang="th"] .sky h1 { font-size: clamp(2.2rem, 6.4vw, 4.5rem); line-height: 1.35; }
+.sky .lede { color: inherit; max-width: 54ch; }
+.do { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.75rem; }
+.button {
+  display: inline-block; padding: .7rem 1.4rem; border-radius: 12px; font-weight: 700; text-decoration: none;
+  background: var(--window); color: var(--ink); border: 0; font-size: 1rem; font-family: inherit; cursor: pointer;
+}
+.button.main { background: #6a57d5; color: #fff; }
+.button:hover { filter: brightness(1.06); }
+.note { margin-top: 1rem; font-size: .95rem; }
+/* Beside the words, the screen goes over the edge of the page, as if you came closer to it. */
+@media (min-width: 1001px) {
+  .sky { overflow: hidden; padding-bottom: 9rem; }
+  .sky .wide { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 3rem; align-items: center; }
+  .sky .name { grid-column: 1 / -1; }
+  .sky .shot { width: max(900px, 60vw); max-width: none; }
+  .sky h1 { font-size: clamp(3rem, 5.4vw, 4.6rem); }
+  html[lang="th"] .sky h1 { font-size: clamp(2.8rem, 5vw, 4.2rem); }
+}
+@media (max-width: 1000px) {
+  .sky .shot { margin-bottom: -2.5rem; }
+  .sky + main > section:first-child { padding-top: calc(2.5rem + clamp(4.5rem, 10vw, 8rem)); }
+}
+
+/* What happens when an update breaks the computer: here the order counts. */
+.way { list-style: none; counter-reset: step; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.way li { counter-increment: step; padding: 1.75rem 1.25rem 0 0; border-top: 3px solid var(--line); position: relative; }
+.way li::before {
+  content: ""; position: absolute; top: -10px; left: 0; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 5px var(--ground);
+}
+.way li.broken { border-top-style: dashed; }
+.way li.broken::before { background: #e5484d; }
+.way li.back::before { background: var(--flame); }
+.way li:last-child { border-top-color: transparent; }
+.way p { color: var(--soft); margin-top: .35rem; font-size: 1rem; }
+
+.pair { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+.pair + .pair { margin-top: clamp(3.5rem, 8vw, 6rem); }
+.pair.turned { grid-template-columns: 7fr 5fr; }
+.pair.turned > :first-child { order: 2; }
+
+/* The repair of the wrong layout, to try. */
+.try { margin-top: 1.5rem; padding: 1.25rem; border-radius: var(--round); background: var(--window); box-shadow: var(--shadow); }
+.try label { display: block; font-size: .95rem; color: var(--soft); margin-bottom: .5rem; }
+.try input {
+  width: 100%; padding: .75rem 1rem; border-radius: 12px; border: 2px solid var(--line); background: var(--ground);
+  color: var(--ink); font: 400 1.35rem/1.6 Undora, sans-serif;
+}
+.try .button { margin-top: .8rem; background: var(--accent); color: var(--on-accent); }
+kbd {
+  font: 700 .9em Undora, sans-serif; padding: .1em .5em; border-radius: 7px; background: var(--raised);
+  border-bottom: 2px solid var(--line); white-space: nowrap;
+}
+.try .button kbd { background: none; border: 0; padding: 0; }
+
+.levels { margin: 1.5rem 0 0; }
+.levels dt { font-weight: 700; margin-top: .9rem; }
+.levels dd { margin: 0; color: var(--soft); }
+
+.pictures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem 1.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.pictures a { display: block; color: inherit; text-decoration: none; }
+.pictures img { border-radius: 12px; box-shadow: 0 6px 22px rgb(40 30 90 / .16); width: 100%; transition: transform .2s; }
+.pictures a:hover img { transform: translateY(-4px); }
+.pictures span { display: block; margin-top: .7rem; }
+html[lang="en"] .pictures span[lang="th"], html[lang="th"] .pictures span[lang="en"] { display: none; }
+
+.get { margin-top: 2.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.get > div { background: var(--window); border-radius: var(--round); padding: 1.75rem; min-width: 0; }
+.get p { color: var(--soft); margin-top: .5rem; }
+.get ul { color: var(--soft); margin: .75rem 0 0; padding-left: 1.2rem; }
+pre { margin: 1rem 0 0; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 12px; background: #2b2833; color: #f1eef8; font: .875rem/1.65 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+footer { margin-top: clamp(4.5rem, 10vw, 8rem); padding-top: 2rem; border-top: 1px solid var(--line); color: var(--soft); font-size: 1rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-bottom: 1rem; }
+
+/* The bar of the desktop is the way around the page. */
+.bar {
+  position: fixed; z-index: 5; inset: auto 10px 10px; height: 58px; padding: 0 .75rem; border-radius: 16px;
+  display: flex; align-items: center; gap: .25rem; background: var(--window); color: var(--ink);
+  box-shadow: 0 4px 22px rgb(40 30 90 / .28);
+}
+.bar a, .bar button {
+  display: flex; align-items: center; gap: .5rem; height: 44px; min-width: 44px; padding: 0 .6rem; border: 0; border-radius: 11px;
+  background: none; color: inherit; font: 400 .95rem Undora, sans-serif; text-decoration: none; cursor: pointer; justify-content: center;
+  position: relative; white-space: nowrap;
+}
+.bar a:hover, .bar button:hover, .bar a[aria-current] { background: var(--raised); }
+.bar a[aria-current]::after { content: ""; position: absolute; bottom: 1px; width: 18px; height: 3px; border-radius: 2px; background: var(--accent); }
+.bar img { width: 28px; height: 28px; }
+.bar .start img { width: 34px; height: 34px; }
+.bar .rest { margin-left: auto; }
+.bar time { text-align: right; line-height: 1.3; font-size: .8rem; color: var(--soft); padding: 0 .5rem; }
+.bar time b { display: block; font-size: .95rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* The names of the icons stay there for screen readers. */
+@media (max-width: 1000px) { .bar a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 860px) {
+  .pair, .pair.turned, .get { grid-template-columns: 1fr; }
+  .pair.turned > :first-child { order: 0; }
+  .pictures { grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
+  .way { grid-template-columns: 1fr; }
+  .way li, .way li:last-child { border-top: 0; border-left: 3px solid var(--line); padding: 0 0 1.75rem 1.75rem; margin-left: 8px; }
+  .way li.broken { border-left-style: dashed; }
+  .way li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .way li::before { top: 4px; left: -10px; }
+}
+@media (max-width: 560px) {
+  .bar time { display: none; }
+  .bar { padding: 0 .35rem; gap: 0; }
+  .bar a, .bar button { flex: 1 1 0; min-width: 0; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pictures img { transition: none; }
+}

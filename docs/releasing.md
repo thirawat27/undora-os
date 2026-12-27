@@ -111,6 +111,17 @@ elsewhere it needs `qemu-user-binfmt`, because it installs `live-boot` into a co
 - For everybody: publish a version with a higher number that undoes the change. `apt` never goes back to a lower one by
   itself.
 
+## The web page
+
+`https://thirawat27.github.io/undora-os/` is the folder `web/`, in Thai and English. `tools/make-site.sh` adds the logo, the
+icons and the pictures of `docs/screenshots` that it names, and *Publish updates* puts it beside the `apt` repository. After a
+change in `web/`, start that workflow by hand. The page offers a download only when there is a release. To look at it first:
+
+```sh
+sh tools/make-site.sh /tmp/site
+python3 -m http.server --directory /tmp/site
+```
+
 ## Limits
 
 - GitHub Pages: 1 GB in total and about 100 GB of downloads a month. The repository keeps the packages of the last three
