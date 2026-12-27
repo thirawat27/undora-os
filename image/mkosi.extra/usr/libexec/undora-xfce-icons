@@ -8,7 +8,8 @@ wanted() {
     kill -0 "$LABWC_PID" 2>/dev/null && grep -qx 'old-icons=yes' "$HOME/.config/undora/style" 2>/dev/null
 }
 wanted || exit 0
-exec 9> "$XDG_RUNTIME_DIR/undora-xfce-icons"
+# Only one in each session. The one of the session before can still be there for a moment, and ends by itself.
+exec 9> "$XDG_RUNTIME_DIR/undora-xfce-icons-$LABWC_PID"
 flock --nonblock 9 || exit 0
 # undora-desktop ends it when the names of the icons need another color, so it always starts again.
 # One that crashes at once, again and again, waits longer each time.
