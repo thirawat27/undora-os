@@ -89,7 +89,8 @@ tool and how to turn it off, and [The commands](docs/commands.md) lists what wor
 
 ## Pictures of the real system
 
-All of them were taken in a virtual machine. Most show the system in Thai.
+All of them were taken in a virtual machine. The system speaks English in them, and Arabic in the two that
+show writing from right to left.
 
 <table>
 <tr>
@@ -101,7 +102,7 @@ All of them were taken in a virtual machine. Most show the system in Thai.
 <td width="50%"><img src="docs/screenshots/search.png" alt="Type to find a program, a file or a setting, or to do a sum"><br>Type to find a program, a file or a setting, or to do a sum</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/panel.png" alt="The control panel, with the Thai calendar"><br>The control panel, with the Thai calendar</td>
+<td width="50%"><img src="docs/screenshots/panel.png" alt="The control panel, with the calendar"><br>The control panel, with the calendar</td>
 <td width="50%"><img src="docs/screenshots/notices.png" alt="Messages, each with an icon of its own"><br>Messages, each with an icon of its own</td>
 </tr>
 <tr>
