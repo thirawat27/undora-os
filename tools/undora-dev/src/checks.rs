@@ -850,10 +850,12 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 /// Xfce for whoever wants them back.
 fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
+    let soon = |what: &str| format!("timeout 30 sh -c \"until {what}; do sleep 0.2; done\"");
+    // The first session makes the folder, in its language, and then puts the programs into it.
+    machine.run(&soon("test -e /home/user/.config/undora/desktop-icons"))?;
     let desktop = machine.run("su - user -c 'xdg-user-dir DESKTOP'")?;
     // Our own icons write down where each of them stands.
     let stands = |program: &str| format!("grep -q ' {program}.desktop$' /home/user/.config/undora/icons");
-    let soon = |what: &str| format!("timeout 30 sh -c \"until {what}; do sleep 0.2; done\"");
     for program in ["firefox-esr", "org.gnome.Software", "org.xfce.mousepad", "undora-tools", "calamares"] {
         machine.run(&format!("test -x '{desktop}/{program}.desktop'"))?;
         machine.run(&soon(&stands(program)))?;
