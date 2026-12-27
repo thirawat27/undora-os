@@ -78,7 +78,7 @@ pub(super) const BELOW: [(Page, Page); 3] =
     [(Page::Keys, Page::Keyboard), (Page::Phones, Page::Connections), (Page::Resources, Page::Storage)];
 
 /// What only the whole system can do, by the names of the pages and rows. The desktop alone hides it.
-const OF_THE_SYSTEM: [Word; 14] = [
+const OF_THE_SYSTEM: [Word; 15] = [
     Word::AiPrograms,
     Word::AiConnect,
     Word::CopyConnection,
@@ -93,12 +93,12 @@ const OF_THE_SYSTEM: [Word; 14] = [
     Word::PowerButton,
     Word::Tools,
     Word::Health,
+    Word::OldIcons,
 ];
 
 /// What a page has beside the settings of the tables, for the search.
-const BESIDE: [(Page, &[Word]); 17] = [
+const BESIDE: [(Page, &[Word]); 16] = [
     (Page::Windows, &[Word::Stage]),
-    (Page::Desk, &[Word::DeskIcons]),
     (Page::About, &[Word::ComputerName]),
     (Page::Look, &[Word::LightMode, Word::DarkMode, Word::Reset]),
     (Page::Accessibility, &[Word::Magnifier, Word::Scale, Word::ScreenKeys]),

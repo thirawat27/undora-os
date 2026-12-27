@@ -11,7 +11,7 @@ Depends: cliphist, dbus-user-session, dconf-gsettings-backend, fontconfig, fonts
  librsvg2-bin, librsvg2-common, libvulkan1, libwayland-client0, libwlroots-0.18, libxkbcommon0, login,
  mako-notifier, mate-polkit, papirus-icon-theme, pipewire-bin, pipewire-pulse, pkexec, procps, slurp, swayidle, thunar,
  tzdata, wireplumber, wl-clipboard, wlopm, wlr-randr, wtype, xdg-desktop-portal-gtk, xdg-desktop-portal-wlr,
- xdg-user-dirs, xdg-utils, xfconf, xfdesktop4, xkb-data, xwayland, zenity
+ xdg-user-dirs, xdg-utils, xfconf, xkb-data, xwayland, zenity
 Recommends: 7zip, atril, brightnessctl, bubblewrap, celluloid, firefox-esr, fonts-font-awesome, fonts-noto-cjk,
  fonts-noto-color-emoji, fonts-noto-mono, fonts-powerline, fonts-tlwg-mono-otf, galculator, gammastep,
  gnome-themes-extra, gvfs, gvfs-backends, mesa-vulkan-drivers, mousepad, network-manager,

@@ -57,7 +57,8 @@ pub(super) type Wallpaper = ((u32, u32), Paper);
 pub(super) struct Canvas {
     pub(super) target: wgpu::Surface<'static>,
     pub(super) config: wgpu::SurfaceConfiguration,
-    /// The large clock has none: it changes once in a minute, and borrows the spare one.
+    /// The large clock has none: it changes once in a minute, and borrows the spare one. The icons have
+    /// one only while somebody uses them.
     pub(super) ui: Option<Embedded>,
 }
 
@@ -69,6 +70,8 @@ impl Desktop {
         let (layer, anchor) = match view {
             View::Wallpaper if self.shell.stage == Some(spot.screen) => (Layer::Bottom, Anchor::all()),
             View::Wallpaper => (Layer::Background, Anchor::all()),
+            // Above the wallpaper, which came first.
+            View::Icons => (Layer::Background, Anchor::Top | Anchor::Bottom | Anchor::Left),
             // Above the icons, below every window.
             View::Clock => (Layer::Bottom, Anchor::Bottom | Anchor::Right),
             View::Bar => (Layer::Top, edge | Anchor::Left | Anchor::Right),
@@ -78,6 +81,9 @@ impl Desktop {
             View::Level => (Layer::Overlay, Anchor::Bottom),
             // In the layer of the bar, which came first and keeps its place.
             View::Board => (Layer::Top, Anchor::Bottom),
+            View::Choices if self.shell.choices_top().is_some() => {
+                (Layer::Overlay, Anchor::Top | Anchor::Left)
+            }
             View::Choices | View::Peek => (Layer::Overlay, edge | Anchor::Left),
             View::Login => (Layer::Top, Anchor::all()),
             // The menu stands where the language starts.
@@ -111,7 +117,8 @@ impl Desktop {
             }
             // Windows end above the bar.
             View::Bar if beside == 0 => layer.set_exclusive_zone(BAR_ZONE as i32),
-            View::Bar => {}
+            // The icons take the keyboard only when they are clicked, see `follow_icons`.
+            View::Bar | View::Icons => {}
             // The windows make room, so that what is typed can be seen. The keyboard stays theirs.
             View::Board => layer.set_exclusive_zone(size.1 as i32),
             View::Start
@@ -124,7 +131,10 @@ impl Desktop {
             | View::Sheet
             | View::Settings => {
                 match view {
-                    View::Choices => layer.set_margin(beside, 0, beside, self.shell.choices_left()),
+                    View::Choices => {
+                        let top = self.shell.choices_top().unwrap_or(beside);
+                        layer.set_margin(top, 0, beside, self.shell.choices_left());
+                    }
                     View::Start | View::Quick => layer.set_margin(beside, 0, beside, 0),
                     _ => {}
                 }
@@ -266,6 +276,7 @@ impl Desktop {
         pixels: Option<Vec<u8>>,
         handle: &QueueHandle<Self>,
     ) -> Result<(), Box<dyn Error>> {
+        let has_icons = self.icons_screen() == Some(spot.screen);
         let Some(pane) = self.panes.iter_mut().find(|pane| pane.spot == spot) else { return Ok(()) };
         let Some(pixels) = pixels else { return Ok(()) };
         let scale = pane.scale as u32;
@@ -273,15 +284,14 @@ impl Desktop {
         pane.surface.set_buffer_scale(pane.scale);
         self.shell.bright = shell::is_bright(&pixels, size, scale);
         self.shell.follow_wallpaper(spot.screen, &pixels, size);
-        // The icons are on the first screen.
-        if self.screens.first().is_some_and(|(first, ..)| *first == spot.screen) {
+        if has_icons {
             let style = &self.shell.style;
             let is_ours = style.picture.is_none() && style.ground.is_none() && style.dim == 0;
             let bright = shell::is_bright_below_icons(&pixels, size, scale);
             // The theme of the programs has the right ink for ours, except when the hour or a
             // program that has changed the setting alone makes the two differ.
             let fits = is_ours && bright != self.shell.dark;
-            crate::look::tell_icons((!fits).then_some(!bright));
+            self.shell.know_ground(bright, (!fits).then_some(!bright));
         }
         let file = std::fs::File::from(memfd_create("undora-wallpaper", MemfdFlags::CLOEXEC)?);
         file.write_all_at(&pixels, 0)?;
@@ -350,7 +360,8 @@ impl Desktop {
         (config.width, config.height) = pixels;
         target.configure(&gpu.device, &config);
         let mut ready = || self.spare.take_if(|(ready, _)| *ready == kind).map(|(_, ui)| ui);
-        let ui = (spot.view != View::Clock).then(|| ready().unwrap_or_else(|| interface(gpu, kind)));
+        let ui = (!matches!(spot.view, View::Clock | View::Icons))
+            .then(|| ready().unwrap_or_else(|| interface(gpu, kind)));
         pane.canvas = Some(Canvas { target, config, ui });
         Ok(())
     }

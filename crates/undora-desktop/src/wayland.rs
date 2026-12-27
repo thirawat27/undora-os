@@ -1,5 +1,6 @@
 //! Puts the views of the shell on the screen, as surfaces of the layer shell.
 
+use crate::desk::Watch;
 use crate::keys::Keys;
 use crate::pictures::Pictures;
 use crate::shell::{self, BAR_ZONE, Face, Now, Painted, Paper, Shell, Space, State, View, Window, Wish};
@@ -41,6 +42,7 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
     zwlr_layer_surface_v1::{self as layer_surface, Anchor, KeyboardInteractivity},
 };
 
+mod icons;
 mod input;
 mod panes;
 mod repeat;
@@ -49,6 +51,7 @@ mod wake;
 mod windows;
 mod words;
 
+use icons::Icons;
 use panes::{Pane, Spot};
 use repeat::{Held, Rhythm};
 use typist::Typist;
@@ -79,6 +82,7 @@ pub struct Desktop {
     spare: Option<(Kind, Embedded)>,
     /// What the large clock shows.
     face: Option<Face>,
+    icons: Icons,
     /// What all views have shown last.
     state: Option<State>,
     /// When memory that is free goes back to the system.
@@ -160,6 +164,11 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
 
     let wake = Wake::new().inspect_err(|error| eprintln!("the clock can be late after sleep: {error}")).ok();
 
+    let watch = (!is_login).then(Watch::new).and_then(|watch| {
+        watch.inspect_err(|error| eprintln!("the icons do not follow their folder: {error}")).ok()
+    });
+    let mut is_mounted = false;
+
     let mut word = [0; 4096];
     loop {
         // First of all: while something moves, there is always more to do below, and a key had to wait
@@ -169,6 +178,10 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         }
         if wake.as_ref().is_some_and(Wake::has_jumped) | desktop.shell.hear() {
             desktop.refresh();
+        }
+        // Also while nobody shows them: what was heard is gone then.
+        if (watch.as_ref().is_some_and(Watch::has_changed) | is_mounted) && desktop.shell.has_icons() {
+            desktop.shell.read_icons();
         }
         queue.dispatch_pending(&mut desktop)?;
         desktop.repeat();
@@ -180,6 +193,7 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
         if desktop.shell.login.as_ref().is_some_and(|login| login.done) {
             return Ok(());
         }
+        desktop.rest_icons();
         desktop.tidy_up();
         desktop.shell.keep_programs();
         connection.flush()?;
@@ -190,11 +204,15 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
             files.extend(wishes.as_ref().ok().map(|socket| PollFd::new(socket, PollFlags::IN)));
             files.extend(desktop.shell.worker.bell().map(|bell| PollFd::new(bell, PollFlags::IN)));
             files.extend(wake.as_ref().map(|wake| PollFd::new(wake.file(), PollFlags::IN)));
-            match poll(&mut files, wait.as_ref()) {
+            files.extend(watch.iter().flat_map(Watch::files));
+            let ready = match poll(&mut files, wait.as_ref()) {
                 Ok(_) => !files[0].revents().is_empty(),
                 Err(rustix::io::Errno::INTR) => false,
                 Err(error) => return Err(error.into()),
-            }
+            };
+            // The kernel tells it once, and only here.
+            is_mounted = watch.is_some() && files.last().is_some_and(|file| !file.revents().is_empty());
+            ready
         };
         if ready {
             guard.read()?;
@@ -254,6 +272,7 @@ impl Desktop {
             usual: None,
             spare: None,
             face: None,
+            icons: Icons::default(),
             state: None,
             // The start needs much for a moment, such as the drawing of the wallpaper.
             tidy: Some(Instant::now() + TIDY),
@@ -310,7 +329,8 @@ impl Desktop {
     /// How long nothing has to be done, if nothing happens. Without an answer that is for ever.
     fn time_to_rest(&self) -> Option<Timespec> {
         let panes = self.panes.iter().filter(|pane| pane.canvas.is_some()).filter_map(Pane::next);
-        let others = [self.pictures.as_ref().and_then(Pictures::due), self.tidy, self.shell.programs_due()];
+        let pictures = self.pictures.as_ref().and_then(Pictures::due);
+        let others = [pictures, self.tidy, self.icons.rest, self.shell.programs_due()];
         let wait = panes.chain(others.into_iter().flatten()).chain(self.held.map(|held| held.due)).min();
         let wait = wait.map(|due| due.saturating_duration_since(Instant::now()));
         wait.map(|wait| Timespec { tv_sec: wait.as_secs() as _, tv_nsec: wait.subsec_nanos() as _ })
@@ -328,6 +348,7 @@ impl Desktop {
     fn remove_screen(&mut self, screen: u32) {
         self.screens.retain(|(known, ..)| *known != screen);
         ALWAYS.iter().for_each(|view| self.close(Spot { view: *view, screen }));
+        self.close(Spot { view: View::Icons, screen });
         self.shell.forget_screen(screen);
         self.used = self.used.filter(|used| *used != screen);
         self.shell.stage = self.shell.stage.filter(|stage| *stage != screen);
@@ -378,6 +399,8 @@ impl Desktop {
                     self.open(Spot { view, screen }, handle);
                 }
             }
+            // They come again above the new wallpaper.
+            self.close(Spot { view: View::Icons, screen });
         }
         self.used = self.popup_screen();
         self.measure();
@@ -390,6 +413,7 @@ impl Desktop {
         }
         self.show_papers(handle)?;
         self.follow_papers(handle)?;
+        self.follow_icons(handle);
         if self.shell.open != Some(View::Settings) {
             self.shell.end_settings();
         }
@@ -569,6 +593,12 @@ impl Desktop {
             let theme = shell::theme(&self.shell);
             let mut program =
                 Show { shell: &mut self.shell, view: pane.spot.view, leaving: pane.leaving, is_there: true };
+            if let (View::Icons, None, Some((_, kind))) = (pane.spot.view, &canvas.ui, &self.usual) {
+                let spare = self.spare.take_if(|(ready, _)| ready == kind).map(|(_, ui)| ui);
+                canvas.ui = Some(spare.unwrap_or_else(|| interface(gpu, *kind)));
+                // The next view needs a spare one.
+                self.tidy.get_or_insert(now + TIDY);
+            }
             let mut borrowed = None;
             let ui = match (&mut canvas.ui, self.usual.as_ref().map(|(_, kind)| *kind)) {
                 (Some(ui), _) => ui,
@@ -586,6 +616,9 @@ impl Desktop {
             if let Some((_, ui)) = &mut borrowed {
                 forget(ui, size, pane.scale as f32);
                 self.spare = borrowed;
+            }
+            if pane.spot.view == View::Icons {
+                self.icons.rest_later(now);
             }
             if self.pointed == Some(pane.spot) {
                 look = Some(match painted.cursor {
@@ -633,9 +666,9 @@ impl Desktop {
     }
 
     /// Draws everything again, because something that all views show has changed. The large clock
-    /// has a look of its own, see `follow_clock`.
+    /// has a look of its own, see `follow_clock`, and so have the icons.
     fn refresh(&mut self) {
-        self.redraw(|view| view != View::Clock);
+        self.redraw(|view| !matches!(view, View::Clock | View::Icons));
     }
 
     /// Draws the large clock again only when it would look different. While a view is open there is no

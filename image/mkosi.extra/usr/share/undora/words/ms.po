@@ -577,6 +577,36 @@ msgstr "Ikon pada desktop"
 msgid "Hidden"
 msgstr "Tersembunyi"
 
+msgid "Home folder"
+msgstr "Folder peribadi"
+
+msgid "Open"
+msgstr "Buka"
+
+msgid "Open with another app"
+msgstr "Buka dengan aplikasi lain"
+
+msgid "Trust it and open"
+msgstr "Percayai dan buka"
+
+msgid "Rename"
+msgstr "Namakan semula"
+
+msgid "Move to trash"
+msgstr "Alih ke tong sampah"
+
+msgid "Empty the trash"
+msgstr "Kosongkan tong sampah"
+
+msgid "Eject"
+msgstr "Keluarkan"
+
+msgid "Properties"
+msgstr "Sifat"
+
+msgid "Use the icons of Xfce"
+msgstr "Guna ikon Xfce"
+
 msgid "Small"
 msgstr "Kecil"
 

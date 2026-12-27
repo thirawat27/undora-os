@@ -153,7 +153,7 @@ impl Shell {
         let corner = match view {
             View::Bar => vec2(0.0, if above { 0.0 } else { screen.y - size.y }),
             View::Start | View::Quick => vec2(if is_first { 0.0 } else { screen.x - size.x }, beside),
-            View::Choices => vec2(self.choices_left() as f32, beside),
+            View::Choices => self.choices_corner(beside),
             View::Peek => vec2(self.peek_left() as f32, beside),
             View::Level | View::Board => vec2(middle.x, floor - size.y),
             View::Overview => Vec2::ZERO,

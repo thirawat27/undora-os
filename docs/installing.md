@@ -84,7 +84,7 @@ they are, and you choose at each login which desktop starts. The package `undora
 desktops, the login screen or the start, and its settings are kept apart from those of GNOME.
 
 **What you get:** the bar, the start menu, the settings, the tools and the look. **What only the whole system has:** restore
-points before each change, going back by itself when the computer does not start, and icons on the desktop.
+points before each change, and going back by itself when the computer does not start.
 
 ### What you need
 

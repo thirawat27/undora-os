@@ -84,14 +84,10 @@ fn lines_of_gtk4(style: &Style, dark: bool, whole: bool) -> String {
     )
 }
 
-/// The names of the icons on the desktop fit our wallpaper by themselves. On anything else they are
-/// written in white or in dark, whatever can be read there. The program that draws them has to
-/// start again for it, and does so by itself.
-pub fn tell_icons(ink: Option<bool>) {
-    // On another Debian these icons belong to Xfce.
-    if !crate::system::is_whole() {
-        return;
-    }
+/// For the icons of Xfce. Their names fit our wallpaper by themselves. On anything else they are written
+/// in white or in dark, whatever can be read there. The program that draws them has to start again for
+/// it, and does so by itself.
+pub fn tell_old_icons(ink: Option<bool>) {
     let Some(home) = std::env::var_os("HOME") else { return };
     let folder = std::path::Path::new(&home).join(".config/gtk-3.0");
     let file = folder.join("gtk.css");

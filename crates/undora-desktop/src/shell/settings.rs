@@ -78,6 +78,7 @@ pub enum Act {
     Dim,
     Change,
     Icons,
+    OldIcons,
     Warmth,
     WarmEvening,
     DarkEvening,
@@ -281,8 +282,6 @@ pub(super) struct Settings {
     order: (Vec<usize>, usize),
     /// Whether the list has just opened, and what is typed shall go into its search.
     is_new: bool,
-    /// How large the icons on the desktop are; 0 is hidden.
-    icons: usize,
     host: String,
     recent: bool,
     clipboard: bool,
@@ -480,12 +479,15 @@ impl Shell {
 
     /// Everything that it says, at once.
     pub(super) fn take_style(&mut self, style: Style) {
-        let was_warm = std::mem::replace(&mut self.style, style).warmth;
-        if self.warm && was_warm != self.style.warmth {
+        let before = std::mem::replace(&mut self.style, style);
+        if self.warm && before.warmth != self.style.warmth {
             self.set_warm(true);
         }
         self.follow_calendar();
         self.show_paper();
+        if (before.icons, before.old_icons) != (self.style.icons, self.style.old_icons) {
+            self.tell_old_icons();
+        }
         look::tell_accent(&self.style, self.dark);
         self.style.tell_windows(self.dark);
     }

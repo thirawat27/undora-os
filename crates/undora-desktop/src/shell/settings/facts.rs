@@ -48,10 +48,7 @@ impl Shell {
                     (shell.settings.languages, shell.settings.listed) = (languages, None);
                 }
             }),
-            Page::Bar | Page::Connections | Page::Care => {}
-            Page::Desk => {
-                return asked(self, page, system::icons, |shell, icons| shell.settings.icons = icons);
-            }
+            Page::Bar | Page::Connections | Page::Care | Page::Desk => {}
             Page::Notifications => {
                 own.message_time =
                     kept("message-time").and_then(|text| text.trim().parse().ok()).unwrap_or(6);

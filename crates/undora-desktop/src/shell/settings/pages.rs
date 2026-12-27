@@ -137,7 +137,6 @@ impl Shell {
     }
 
     fn desk_page(&self, card: Add) {
-        let own = &self.settings;
         let style = &self.style;
         let now = match &style.picture {
             Some(picture) => usize::from(!picture.starts_with(PAPERS_FOLDER)),
@@ -162,8 +161,7 @@ impl Shell {
             let row = Row::Pick(Word::ChangeAfter, times.to_vec(), Act::Change);
             card(vec![row], Some(Word::ChangeNote));
         }
-        let icons = self.words(&[Word::Hidden, Word::Small, Word::Medium, Word::Large], own.icons);
-        card(vec![Row::Pick(Word::DeskIcons, icons, Act::Icons)], None);
+        card(self.rows([Act::Icons, Act::OldIcons]), None);
         let mut rows = self.rows([Act::DeskClock]);
         if style.clock {
             rows.extend(self.row(Act::Outline));
@@ -656,6 +654,7 @@ mod tests {
             Word::Security,
             Word::AiConnect,
             Word::AiLevel,
+            Word::OldIcons,
         ];
         assert_eq!(hidden.iter().filter(|word| !wanted.contains(word)).collect::<Vec<_>>(), [&Word::Health]);
         assert!(wanted.iter().all(|word| hidden.contains(word)));

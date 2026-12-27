@@ -132,11 +132,12 @@ pub fn has_lid() -> bool {
 
 // ---- The icons on the desktop
 
-/// Hidden, and then as large as in `ICONS`: small, medium and large.
-const ICONS: [u32; 3] = [40, 52, 72];
+/// How large the pictures of the icons are: small, medium and large.
+pub const ICONS: [u32; 3] = [40, 52, 72];
 const DESK: [&str; 3] = ["xfconf-query", "-c", "xfce4-desktop"];
 
-pub fn icons() -> usize {
+/// What the person has chosen for the icons of Xfce: a place in `style::ICONS`.
+pub fn old_icons() -> usize {
     let value = |name: &str| {
         let answer = ask(&[&DESK[..], &["-p", name]].concat())?;
         answer.trim().parse::<u32>().ok()
@@ -148,7 +149,7 @@ pub fn icons() -> usize {
     1 + (0..ICONS.len()).min_by_key(|index| ICONS[*index].abs_diff(size)).unwrap_or(1)
 }
 
-pub fn set_icons(way: usize) {
+pub fn set_old_icons(way: usize) {
     let set = |name: &str, kind: &str, value: &str| {
         run(&[&DESK[..], &["-p", name, "-n", "-t", kind, "-s", value]].concat());
     };

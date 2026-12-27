@@ -577,6 +577,36 @@ msgstr "Masaüstündeki simgeler"
 msgid "Hidden"
 msgstr "Gizli"
 
+msgid "Home folder"
+msgstr "Kişisel klasör"
+
+msgid "Open"
+msgstr "Aç"
+
+msgid "Open with another app"
+msgstr "Başka uygulamayla aç"
+
+msgid "Trust it and open"
+msgstr "Güven ve aç"
+
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
+msgid "Move to trash"
+msgstr "Çöpe taşı"
+
+msgid "Empty the trash"
+msgstr "Çöpü boşalt"
+
+msgid "Eject"
+msgstr "Çıkar"
+
+msgid "Properties"
+msgstr "Özellikler"
+
+msgid "Use the icons of Xfce"
+msgstr "Xfce simgelerini kullan"
+
 msgid "Small"
 msgstr "Küçük"
 

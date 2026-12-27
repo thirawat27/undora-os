@@ -7,7 +7,7 @@ use crate::dates::Date;
 pub type Face = (usize, [String; 2], [bool; 5], u32, u32);
 
 /// The letters of the large clock on something bright, and their edge on something dark.
-const DARK_INK: Color = Color::hex(0x2b2545);
+pub(super) const DARK_INK: Color = Color::hex(0x2b2545);
 
 impl Shell {
     /// All that the large clock looks like now.

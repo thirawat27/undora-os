@@ -292,6 +292,7 @@ impl Shell {
             Then::FollowPicture => self.follow_picture(),
             Then::Calendar => self.follow_calendar(),
             Then::Light if self.warm => self.set_warm(true),
+            Then::Icons => self.tell_old_icons(),
             _ => {}
         }
     }

@@ -577,6 +577,36 @@ msgstr "डेस्कटॉप पर आइकन"
 msgid "Hidden"
 msgstr "छिपे हुए"
 
+msgid "Home folder"
+msgstr "निजी फ़ोल्डर"
+
+msgid "Open"
+msgstr "खोलें"
+
+msgid "Open with another app"
+msgstr "दूसरे ऐप से खोलें"
+
+msgid "Trust it and open"
+msgstr "भरोसा करें और खोलें"
+
+msgid "Rename"
+msgstr "नाम बदलें"
+
+msgid "Move to trash"
+msgstr "ट्रैश में डालें"
+
+msgid "Empty the trash"
+msgstr "ट्रैश खाली करें"
+
+msgid "Eject"
+msgstr "बाहर निकालें"
+
+msgid "Properties"
+msgstr "गुण"
+
+msgid "Use the icons of Xfce"
+msgstr "Xfce के आइकन इस्तेमाल करें"
+
 msgid "Small"
 msgstr "छोटा"
 

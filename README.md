@@ -278,7 +278,7 @@ For that, plug a USB disk in or see [Backup to another disk](docs/tools.md).
 | `crates/undora-system` | What the command hands over to the rest of the system: restore points, backups, AI and the `undorad` service |
 | `crates/undora-shared` | What these two both need, such as the windows of the tools and their words |
 | `crates/undora-desktop` | The bar, the menu, the control panel and the login screen |
-| `crates/undora-icons-screen` | A small library that lets the desktop icons of Xfce work with labwc |
+| `crates/undora-icons-screen` | A small library that lets the desktop icons of Xfce work with labwc, for those who want them back |
 | `crates/undora-cursors` | Draws the mouse pointers from code |
 | `crates/undora-wallpapers` | Draws the six wallpapers beside the usual one from code |
 | `crates/undora-words` | Reads the translations that are files, one for each language |

@@ -14,9 +14,11 @@ for program in calamares firefox-esr org.gnome.Software org.xfce.mousepad undora
         [ -r "$file" ] || continue
         [ -e "$desktop/$program.desktop" ] || {
             install -m 755 "$file" "$desktop/$program.desktop"
-            # Xfce starts a file from the desktop without a question only with this mark.
+            # A file on the desktop starts without a question only with this mark.
             sum=$(sha256sum < "$file")
             gio set "$desktop/$program.desktop" metadata::xfce-exe-checksum "${sum%% *}" || true
+            # Nobody hears of the mark alone.
+            touch -r "$file" "$desktop/$program.desktop"
         }
         break
     done

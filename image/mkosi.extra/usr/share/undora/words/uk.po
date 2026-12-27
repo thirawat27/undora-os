@@ -577,6 +577,36 @@ msgstr "Значки на робочому столі"
 msgid "Hidden"
 msgstr "Приховано"
 
+msgid "Home folder"
+msgstr "Домашня тека"
+
+msgid "Open"
+msgstr "Відкрити"
+
+msgid "Open with another app"
+msgstr "Відкрити в іншій програмі"
+
+msgid "Trust it and open"
+msgstr "Довіритися й відкрити"
+
+msgid "Rename"
+msgstr "Перейменувати"
+
+msgid "Move to trash"
+msgstr "Перемістити в кошик"
+
+msgid "Empty the trash"
+msgstr "Спорожнити кошик"
+
+msgid "Eject"
+msgstr "Вийняти"
+
+msgid "Properties"
+msgstr "Властивості"
+
+msgid "Use the icons of Xfce"
+msgstr "Використовувати значки Xfce"
+
 msgid "Small"
 msgstr "Малі"
 

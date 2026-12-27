@@ -11,6 +11,9 @@ const LEFT: u32 = 0x110;
 const RIGHT: u32 = 0x111;
 const MIDDLE: u32 = 0x112;
 const ESCAPE: u32 = 1;
+/// To give an icon another name, and to see what can be done with it.
+const F2: u32 = 60;
+const MENU: u32 = 127;
 
 impl Desktop {
     /// Gives the pointer a picture, while it is over one of the views.
@@ -61,7 +64,10 @@ impl Desktop {
     pub(super) fn press(&mut self, code: u32, again: bool) {
         if code == ESCAPE && self.shell.login.is_none() {
             self.shell.open = None;
+            self.shell.leave_icon();
             self.refresh();
+        } else if matches!(code, F2 | MENU) && !again && self.are_icons_used() {
+            if code == F2 { self.shell.rename_icon() } else { self.shell.offer_icon() }
         } else if let Some(known) = known_key(code) {
             // Space also presses a button, which nobody wants again and again.
             if !(again && known == Key::Space) {
@@ -82,9 +88,14 @@ impl Desktop {
             && self.keys.as_ref().is_some_and(|keys| keys.repeats(code))
     }
 
-    /// Keys are for what is open.
+    /// Keys are for what is open, or else for the icons if they were clicked last.
     pub(super) fn tell_open(&mut self, event: Event) {
-        self.tell(self.shell.open.map(Spot::from), event);
+        let icons = || self.are_icons_used().then(|| self.icons_spot()).flatten();
+        self.tell(self.shell.open.map(Spot::from).or_else(icons), event);
+    }
+
+    fn are_icons_used(&self) -> bool {
+        self.shell.open.is_none() && self.shell.desk.has_keyboard
     }
 }
 
@@ -172,8 +183,9 @@ impl Dispatch<wl_pointer::WlPointer, ()> for Desktop {
             wl_pointer::Event::Button { button, state: WEnum::Value(state), .. } => {
                 let down = state == wl_pointer::ButtonState::Pressed;
                 desktop.come(spot);
-                if down && view == Some(View::Wallpaper) {
+                if down && matches!(view, Some(View::Wallpaper | View::Icons)) {
                     desktop.shell.open = None;
+                    desktop.shell.leave_icon();
                     desktop.refresh();
                 }
                 match (button, down) {
@@ -298,9 +310,14 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for Desktop {
                     }
                 }
             }
+            wl_keyboard::Event::Enter { surface, .. } => {
+                let view = surface.data::<Spot>().map(|spot| spot.view);
+                desktop.shell.desk.has_keyboard = view == Some(View::Icons);
+            }
             // Something else has the keyboard now, such as a program that was clicked.
             wl_keyboard::Event::Leave { surface, .. } => {
                 desktop.held = None;
+                desktop.shell.desk.has_keyboard = false;
                 let view = surface.data::<Spot>().map(|spot| spot.view);
                 if view == desktop.shell.open && desktop.shell.login.is_none() {
                     desktop.shell.open = None;

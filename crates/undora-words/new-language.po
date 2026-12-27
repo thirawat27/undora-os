@@ -578,6 +578,36 @@ msgstr ""
 msgid "Hidden"
 msgstr ""
 
+msgid "Home folder"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open with another app"
+msgstr ""
+
+msgid "Trust it and open"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Move to trash"
+msgstr ""
+
+msgid "Empty the trash"
+msgstr ""
+
+msgid "Eject"
+msgstr ""
+
+msgid "Properties"
+msgstr ""
+
+msgid "Use the icons of Xfce"
+msgstr ""
+
 msgid "Small"
 msgstr ""
 

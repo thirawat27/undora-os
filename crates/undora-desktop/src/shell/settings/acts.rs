@@ -82,10 +82,6 @@ impl Shell {
                 self.style.change = CHANGES_OF_PICTURE[index].0;
                 self.follow(Then::NextPicture);
             }
-            Act::Icons => {
-                self.settings.icons = index;
-                system::set_icons(index);
-            }
             Act::HostName => {
                 // Its window would be behind this one.
                 self.open = None;

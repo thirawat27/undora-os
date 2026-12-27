@@ -577,6 +577,36 @@ msgstr "រូបតំណាងលើផ្ទៃតុ"
 msgid "Hidden"
 msgstr "បានលាក់"
 
+msgid "Home folder"
+msgstr "ថតផ្ទាល់ខ្លួន"
+
+msgid "Open"
+msgstr "បើក"
+
+msgid "Open with another app"
+msgstr "បើកដោយកម្មវិធីផ្សេង"
+
+msgid "Trust it and open"
+msgstr "ទុកចិត្ត ហើយបើក"
+
+msgid "Rename"
+msgstr "ប្ដូរឈ្មោះ"
+
+msgid "Move to trash"
+msgstr "ផ្លាស់ទៅធុងសំរាម"
+
+msgid "Empty the trash"
+msgstr "សម្អាតធុងសំរាម"
+
+msgid "Eject"
+msgstr "ដកចេញ"
+
+msgid "Properties"
+msgstr "លក្ខណៈសម្បត្តិ"
+
+msgid "Use the icons of Xfce"
+msgstr "ប្រើរូបតំណាងរបស់ Xfce"
+
 msgid "Small"
 msgstr "តូច"
 

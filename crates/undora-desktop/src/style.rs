@@ -36,6 +36,14 @@ pub const PLACES: [(&str, Label); 4] = [
     ("cursor", Label::Say(Word::AtPointer)),
 ];
 
+/// How large the icons on the desktop are, if there are any.
+pub const ICONS: [(&str, Label); 4] = [
+    ("hidden", Label::Say(Word::Hidden)),
+    ("small", Label::Say(Word::Small)),
+    ("medium", Label::Say(Word::Medium)),
+    ("large", Label::Say(Word::Large)),
+];
+
 settings! {
     #[derive(Clone, Debug, Eq, PartialEq)]
     Style, LOOK;
@@ -67,6 +75,12 @@ settings! {
     /// Whether its letters have an edge, in the color that fits what is behind them.
     outline: bool = true => "outline", switch,
         Word::Outline, Act::Outline, [More(Page::Desk)], Then::Nothing;
+    /// The icons on the desktop: a place in `ICONS`.
+    icons: usize = 2 => "icons", choice(ICONS),
+        Word::DeskIcons, Act::Icons, [First(Page::Desk)], Then::Icons;
+    /// Whether the program of Xfce shows them, as it did before Plumora had its own.
+    old_icons: bool = false => "old-icons", switch,
+        Word::OldIcons, Act::OldIcons, [More(Page::Desk)], Then::Icons;
     /// Whether a day has twice twelve hours.
     half_days: bool = false => "half-days", switch,
         Word::HalfDays, Act::HalfDays, [First(Page::Time)], Then::Nothing;
@@ -466,6 +480,8 @@ mod tests {
             font: "Loma".to_string(),
             clock: false,
             outline: false,
+            icons: 0,
+            old_icons: true,
             half_days: true,
             date: "dd/MM/yyyy = 'x'".to_string(),
             bar_form: dates::SHORT.to_string(),
@@ -526,7 +542,10 @@ mod tests {
         // Every line says something else than usual, so that none can be lost without being seen.
         let usual = Style::default().text();
         assert!(file.lines().all(|line| !usual.lines().any(|known| known == line)));
-        assert_eq!(style.text(), file);
+        // Only what came later is new, and says what it says without a file.
+        let later = "icons=medium\nold-icons=no\n";
+        assert_eq!(style.text(), file.replace("half-days", &format!("{later}half-days")));
+        assert!(usual.contains(later));
         assert_eq!((style.tiling, style.place, style.week_start), (2, 3, Some(5)));
         assert_eq!((style.ground, style.picture), (Some(0x00FF10), Some("/home/a/My = b.png".into())));
 

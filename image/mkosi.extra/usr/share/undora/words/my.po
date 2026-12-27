@@ -577,6 +577,36 @@ msgstr "ဒက်စ်တော့ပေါ်ရှိ အိုင်ကွ�
 msgid "Hidden"
 msgstr "ဝှက်ထားသည်"
 
+msgid "Home folder"
+msgstr "ကိုယ်ပိုင်ဖိုင်တွဲ"
+
+msgid "Open"
+msgstr "ဖွင့်ရန်"
+
+msgid "Open with another app"
+msgstr "အခြားအက်ပ်ဖြင့် ဖွင့်ရန်"
+
+msgid "Trust it and open"
+msgstr "ယုံကြည်ပြီး ဖွင့်ရန်"
+
+msgid "Rename"
+msgstr "အမည်ပြောင်းရန်"
+
+msgid "Move to trash"
+msgstr "အမှိုက်ပုံးသို့ ရွှေ့ရန်"
+
+msgid "Empty the trash"
+msgstr "အမှိုက်ပုံးကို ရှင်းရန်"
+
+msgid "Eject"
+msgstr "ထုတ်ရန်"
+
+msgid "Properties"
+msgstr "ဂုဏ်သတ္တိများ"
+
+msgid "Use the icons of Xfce"
+msgstr "Xfce ၏ အိုင်ကွန်များကို သုံးရန်"
+
 msgid "Small"
 msgstr "သေး"
 

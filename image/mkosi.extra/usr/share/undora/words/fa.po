@@ -577,6 +577,36 @@ msgstr "نمادهای میزکار"
 msgid "Hidden"
 msgstr "پنهان"
 
+msgid "Home folder"
+msgstr "پوشهٔ شخصی"
+
+msgid "Open"
+msgstr "باز کردن"
+
+msgid "Open with another app"
+msgstr "باز کردن با برنامهٔ دیگر"
+
+msgid "Trust it and open"
+msgstr "اعتماد و باز کردن"
+
+msgid "Rename"
+msgstr "تغییر نام"
+
+msgid "Move to trash"
+msgstr "انتقال به سطل زباله"
+
+msgid "Empty the trash"
+msgstr "خالی کردن سطل زباله"
+
+msgid "Eject"
+msgstr "بیرون دادن"
+
+msgid "Properties"
+msgstr "ویژگی‌ها"
+
+msgid "Use the icons of Xfce"
+msgstr "استفاده از نمادهای Xfce"
+
 msgid "Small"
 msgstr "کوچک"
 

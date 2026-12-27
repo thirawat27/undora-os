@@ -823,11 +823,39 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     vm.take().unwrap().power_off()
 }
 
-/// The icons on the desktop: there from the start, and gone for good when the person removes them.
+/// The icons on the desktop: there from the start, gone for good when the person removes them, and those of
+/// Xfce for whoever wants them back.
 fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
-    let wait = "until pgrep -x xfdesktop; do sleep 0.2; done; sleep 3";
-    machine.run(wait)?;
+    let desktop = machine.run("su - user -c 'xdg-user-dir DESKTOP'")?;
+    // Our own icons write down where each of them stands.
+    let stands = |program: &str| format!("grep -q ' {program}.desktop$' /home/user/.config/undora/icons");
+    let soon = |what: &str| format!("timeout 30 sh -c \"until {what}; do sleep 0.2; done\"");
+    for program in ["firefox-esr", "org.gnome.Software", "org.xfce.mousepad", "undora-tools", "calamares"] {
+        machine.run(&format!("test -x '{desktop}/{program}.desktop'"))?;
+        machine.run(&soon(&stands(program)))?;
+    }
+    machine.run("! pgrep -x xfdesktop")?;
+    machine.run(&format!("rm '{desktop}/firefox-esr.desktop'"))?;
+    machine.run(&soon(&format!("! {}", stands("firefox-esr"))))?;
+    machine.run(&format!("systemctl restart undora-session; {}", soon("pgrep -x undora-desktop")))?;
+    machine.run(&format!(
+        "sleep 3; test ! -e '{desktop}/firefox-esr.desktop' && test -e '{desktop}/undora-tools.desktop' \
+         && ! {} && {}",
+        stands("firefox-esr"),
+        stands("undora-tools")
+    ))?;
+
+    // Those of Xfce come back with a setting, and go with it.
+    let person = "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0";
+    let wait = "timeout 60 sh -c 'until pgrep -x xfdesktop; do sleep 0.2; done' && sleep 3";
+    for _ in 0..2 {
+        machine.run(&format!("{person} undora-desktop setting old-icons yes; {wait}"))?;
+        machine.run("test $(pgrep -xc xfdesktop) = 1")?;
+        machine
+            .run(&format!("{person} undora-desktop setting old-icons no; sleep 5; ! pgrep -x xfdesktop"))?;
+    }
+    machine.run(&format!("{person} undora-desktop setting old-icons yes; {wait}"))?;
     machine.run("grep -q icons-screen.so /proc/$(pgrep -x xfdesktop)/maps")?;
     // What it starts must not load the library: `sh` has the functions here, so that it can start.
     let left = machine.run(
@@ -835,14 +863,7 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
          | grep -E '^LD_PRELOAD|^end'",
     )?;
     expect(left == "end", || format!("programs on the desktop get {left}"))?;
-    let desktop = machine.run("su - user -c 'xdg-user-dir DESKTOP'")?;
-    for program in ["firefox-esr", "org.gnome.Software", "org.xfce.mousepad", "undora-tools", "calamares"] {
-        machine.run(&format!("test -x '{desktop}/{program}.desktop'"))?;
-    }
-    machine.run(&format!("rm '{desktop}/firefox-esr.desktop'; systemctl restart undora-session; {wait}"))?;
-    machine.run(&format!(
-        "test ! -e '{desktop}/firefox-esr.desktop' && test -e '{desktop}/undora-tools.desktop'"
-    ))?;
+    machine.run(&format!("systemctl restart undora-session; {wait}"))?;
     // The services of the person went on meanwhile. An empty setting takes the dark look away from them.
     let settings = machine.run(
         "runuser -u user -- env XDG_RUNTIME_DIR=/run/user/$(id -u user) systemctl --user show-environment",
@@ -851,11 +872,10 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         format!("the second session gives its services: {settings}")
     })?;
     // labwc reads its settings again whenever they change, and the icons stay the same program.
-    machine.run(
+    machine.run(&format!(
         "before=$(pgrep -x xfdesktop); for way in main none main none; do \
-         runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0 \
-         undora-desktop arrange $way; sleep 1; done; test \"$(pgrep -x xfdesktop)\" = \"$before\"",
-    )?;
+         {person} undora-desktop arrange $way; sleep 1; done; test \"$(pgrep -x xfdesktop)\" = \"$before\""
+    ))?;
     // It starts again after a crash, and does not outlive its session.
     machine.run(&format!("pkill -SEGV -x xfdesktop; sleep 0.5; {wait}"))?;
     // Nobody logs in here: after logging out, the desktop comes back by itself.

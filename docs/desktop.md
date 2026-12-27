@@ -43,9 +43,10 @@ disturb", the languages, the health of the computer, and the way to screenshots,
 **The overview** opens with Super+Tab. It shows every window as it looks now, the workspaces, the program closed last and
 your nests, which are sets of programs that open together.
 
-**The desktop itself** has icons, a wallpaper whose sky follows the time of day, and a large clock. The clock has letters
-and an edge that fit what is behind them, dark on a bright picture and white on a dark one. It goes when a window covers
-it, and comes back when the place is free.
+**The desktop itself** has icons, a wallpaper whose sky follows the time of day, and a large clock. The icons move with
+the pointer, and the arrows, Enter, F2 and Delete work on the chosen one. The clock has letters and an edge that fit what
+is behind them, dark on a bright picture and white on a dark one. It goes when a window covers it, and comes back when the
+place is free.
 
 ## Windows and workspaces
 
@@ -133,7 +134,7 @@ Super+I opens them, and the field at the top searches in all pages. Each page be
 | Page | What it changes |
 |---|---|
 | Personalize | Light or dark, dark by itself in the evening, any accent colour or the one that stands out in the wallpaper, the font, how round the corners are, how solid the panels are and whether they look like frosted glass, animations, and the way back to the usual look |
-| Desktop | The sky that follows the time of day, one of six other wallpapers, an own picture or one colour; how the picture fits, how dark it is, and the next one of its folder after some time; the icons and their size; the clock and its outline |
+| Desktop | The sky that follows the time of day, one of six other wallpapers, an own picture or one colour; how the picture fits, how dark it is, and the next one of its folder after some time; the icons and their size, or those of Xfce instead; the clock and its outline |
 | Bar | Below or above, the apps at the start or in the middle, hidden while it is not used, how solid it is, and whether it shows the names of windows, seconds, the date and in which form, and the battery in percent |
 | Multitasking | How windows arrange themselves, the corner that opens all windows, faster pictures in games, the gap, where a new window opens, the buttons at the left or the right, a half at the edge of the screen, the keyboard that follows the pointer, shadows, windows without the focus, the frame, the number of workspaces, the swipe, and whether each screen has its own |
 | Notifications | "Do not disturb", how long a message stays and in which corner |

@@ -74,7 +74,8 @@ It only reads them. A file that is missing means "off" or the usual.
 | `/etc/passwd` | The account `undora-guest` exists while guests may log in |
 | `/usr/share/undora/mcp.json` | What the settings copy for an AI program |
 
-The session also starts `/usr/libexec/undora-with-system` and `/usr/libexec/undora-desktop-icons`, if they are there.
+The session also starts `/usr/libexec/undora-with-system`, `/usr/libexec/undora-desktop-icons` and `/usr/libexec/undora-xfce-icons`,
+if they are there. The last one shows the icons of Xfce for those who want them back.
 
 ## What the system asks of the desktop
 

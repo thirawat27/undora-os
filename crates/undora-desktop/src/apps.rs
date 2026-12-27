@@ -8,7 +8,7 @@ use std::process::Command;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct App {
     pub id: String,
     pub name: String,
@@ -59,7 +59,7 @@ impl Group {
 }
 
 /// The later folder wins: Undora names and hides programs of Debian, a person has the last word.
-fn folders() -> [String; 6] {
+pub fn folders() -> [String; 6] {
     let home = std::env::var("HOME").unwrap_or_default();
     [
         "/var/lib/flatpak/exports/share/applications".to_string(),
@@ -176,12 +176,34 @@ pub fn installed(language: &Language) -> Vec<App> {
 
 fn parse(id: &str, text: &str, languages: &[&str]) -> Option<App> {
     let values = values(text, "Desktop Entry");
-    let yes = |key: &str| values.get(key).is_some_and(|value| *value == "true");
-    if yes("NoDisplay") || yes("Hidden") || values.get("Type") != Some(&"Application") {
+    let is_hidden = ["NoDisplay", "Hidden"].iter().any(|key| values.get(key) == Some(&"true"));
+    if is_hidden { None } else { program(id, &values, languages) }
+}
+
+/// The program of a file that stands somewhere else, such as on the desktop.
+pub fn from_file(path: &Path, text: &str, languages: &[&str]) -> Option<App> {
+    program(path.file_stem()?.to_str()?, &values(text, "Desktop Entry"), languages)
+}
+
+/// The name and the address of a file that leads into the web.
+pub fn link(text: &str, languages: &[&str]) -> Option<(String, String)> {
+    let values = values(text, "Desktop Entry");
+    let address = values.get("URL").filter(|_| values.get("Type") == Some(&"Link"))?;
+    let is_web = ["https://", "http://"].iter().any(|start| address.starts_with(start));
+    is_web.then(|| Some((name_in(&values, languages)?.to_string(), address.to_string())))?
+}
+
+fn name_in<'a>(values: &BTreeMap<&'a str, &'a str>, languages: &[&str]) -> Option<&'a str> {
+    let own = languages.iter().find_map(|language| values.get(format!("Name[{language}]").as_str()));
+    own.or(values.get("Name")).copied()
+}
+
+fn program(id: &str, values: &BTreeMap<&str, &str>, languages: &[&str]) -> Option<App> {
+    if values.get("Type") != Some(&"Application") {
         return None;
     }
-    let own = languages.iter().find_map(|language| values.get(format!("Name[{language}]").as_str()));
-    let name = own.or(values.get("Name"))?;
+    let yes = |key: &str| values.get(key) == Some(&"true");
+    let name = name_in(values, languages)?;
     let command = split(values.get("Exec")?, None);
     if command.is_empty() {
         return None;
@@ -191,7 +213,7 @@ fn parse(id: &str, text: &str, languages: &[&str]) -> Option<App> {
     Some(App {
         id: id.to_string(),
         name: name.to_string(),
-        english: values.get("Name").unwrap_or(name).to_string(),
+        english: values.get("Name").unwrap_or(&name).to_string(),
         command,
         terminal: yes("Terminal"),
         icon: icon(values.get("Icon").copied().unwrap_or(id)),
@@ -231,7 +253,7 @@ fn split(command: &str, file: Option<&str>) -> Vec<String> {
 
 /// The name as dictionaries sort it: Thai writes the vowels เ แ โ ใ ไ before the consonant
 /// under which a word stands.
-fn dictionary(name: &str) -> String {
+pub fn dictionary(name: &str) -> String {
     let mut letters: Vec<char> = name.to_lowercase().chars().collect();
     let mut place = 0;
     while place + 1 < letters.len() {
@@ -283,6 +305,21 @@ fn find_icon(name: &str) -> Option<PathBuf> {
     let shown =
         |path: &PathBuf| path.extension().is_some_and(|end| end == "svg" || end == "png") && path.is_file();
     std::iter::once(system).chain(files).find(shown)
+}
+
+/// The picture of what is no program, such as a folder, a disk or a kind of file: the first of these
+/// names that has one.
+pub fn drawing(names: &[&str]) -> Option<PathBuf> {
+    const THEMES: [&str; 2] = ["/usr/share/icons/Undora/scalable", "/usr/share/icons/Papirus/64x64"];
+    let is_name = |name: &&&str| !name.is_empty() && !name.contains('/');
+    // The better name counts more than the theme.
+    let files = names.iter().filter(is_name).flat_map(|name| {
+        THEMES.iter().flat_map(move |theme| {
+            ["places", "mimetypes", "devices", "apps"]
+                .map(|part| Path::new(theme).join(part).join(format!("{name}.svg")))
+        })
+    });
+    files.into_iter().find(|file| file.is_file()).and_then(|file| as_png(&file))
 }
 
 /// Drawings become pictures once, and again after the program has brought a new one.

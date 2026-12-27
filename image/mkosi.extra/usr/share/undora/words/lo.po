@@ -577,6 +577,36 @@ msgstr "ໄອຄອນເທິງເດັສທັອບ"
 msgid "Hidden"
 msgstr "ເຊື່ອງໄວ້"
 
+msgid "Home folder"
+msgstr "ໂຟນເດີສ່ວນຕົວ"
+
+msgid "Open"
+msgstr "ເປີດ"
+
+msgid "Open with another app"
+msgstr "ເປີດດ້ວຍແອັບອື່ນ"
+
+msgid "Trust it and open"
+msgstr "ເຊື່ອຖືແລະເປີດ"
+
+msgid "Rename"
+msgstr "ປ່ຽນຊື່"
+
+msgid "Move to trash"
+msgstr "ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ"
+
+msgid "Empty the trash"
+msgstr "ລ້າງຖັງຂີ້ເຫຍື້ອ"
+
+msgid "Eject"
+msgstr "ເອົາອອກ"
+
+msgid "Properties"
+msgstr "ຄຸນສົມບັດ"
+
+msgid "Use the icons of Xfce"
+msgstr "ໃຊ້ໄອຄອນຂອງ Xfce"
+
 msgid "Small"
 msgstr "ນ້ອຍ"
 

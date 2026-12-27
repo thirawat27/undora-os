@@ -27,6 +27,7 @@ mod choices;
 mod clock;
 mod computer;
 mod deeds;
+mod desk;
 mod emoji;
 mod frost;
 mod kept;
@@ -52,6 +53,7 @@ use bar::{middle_of, name_of};
 pub use board::{Board, Layout, POINTER, Typed};
 pub use clock::{Face, Now};
 use computer::*;
+pub use desk::{IconsFace, forget_pictures};
 pub use kept::{keep, kept};
 use messages::*;
 use motion::{lively, presence};
@@ -75,6 +77,8 @@ const ROW: f32 = 48.0;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum View {
     Wallpaper,
+    /// The files on the desktop.
+    Icons,
     /// The time, large, on the desktop.
     Clock,
     Bar,
@@ -172,6 +176,7 @@ pub struct Shell {
     /// The programs that are always on the bar.
     pins: Vec<String>,
     choices: Option<choices::Choices>,
+    pub desk: desk::Desk,
     /// Whether the compositor gives pictures of the windows, and those that there are.
     pub has_pictures: bool,
     pub pictures: HashMap<u32, Picture>,
@@ -290,6 +295,7 @@ impl Shell {
         };
         let (dark, style) = (shell.dark, shell.style.clone());
         shell.worker.tell("look", move || look::keep_together(dark, &style));
+        shell.take_old_size();
         shell
     }
 
@@ -341,6 +347,8 @@ impl Shell {
             // It is there before the size of the screen is known, and fits on every one.
             View::Clock => return ((400.0 + 2.0 * MARGIN) as u32, (112.0 + 2.0 * MARGIN) as u32),
             View::Bar => return (0, (BAR_HEIGHT + 2.0 * MARGIN) as u32),
+            // As high as the room that the bar leaves.
+            View::Icons => return (self.icons_width(), 0),
             View::Start => (620.0, 500.0),
             View::Quick => {
                 (372.0, if self.brightness.is_some() { 670.0 } else { 626.0 } + self.media_height())
@@ -436,6 +444,7 @@ impl Shell {
             View::Wallpaper => return,
             View::Clock if self.style.clock => return self.clock(ui),
             View::Clock => return,
+            View::Icons => return self.show_icons(ui),
             View::Login => return self.log_in(ui),
             View::Overview => return self.overview(ui, there),
             View::Bar => ("bar", (8.0, 6.0).into(), Self::bar),

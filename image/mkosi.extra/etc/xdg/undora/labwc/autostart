@@ -12,24 +12,11 @@ xdg-user-dirs-update
 # The settings make it give back what it needed only for a moment, a third of its memory.
 (export MALLOC_ARENA_MAX=1 MALLOC_TRIM_THRESHOLD_=65536 MALLOC_MMAP_THRESHOLD_=65536
 while kill -0 "$LABWC_PID" 2>/dev/null && ! undora-desktop; do sleep 1; done) >/dev/null &
-# The icons on the desktop, over the wallpaper of undora-desktop. The library repairs what
-# Debian's libxfce4windowing 4.20 does with labwc; without it the wallpaper is black.
-# On another Debian the wallpaper of Xfce would cover ours, and it belongs to Xfce: see
-# image/package/undora/diverted. There the desktop has no icons yet.
-[ ! -e /usr/share/undora/system ] || (until pgrep -U "$USER" -x undora-desktop >/dev/null; do sleep 0.2; done; sleep 1
-/usr/libexec/undora-desktop-icons
-# undora-desktop ends it when the names of the icons need another color, so it always starts again.
-# One that crashes at once, again and again, waits longer each time.
-pause=1
-while kill -0 "$LABWC_PID" 2>/dev/null; do
-    start=$(date +%s)
-    if LD_PRELOAD=/usr/lib/undora/icons-screen.so xfdesktop || [ $(($(date +%s) - start)) -ge 10 ]; then
-        pause=1
-    elif [ "$pause" -lt 60 ]; then
-        pause=$((pause * 2))
-    fi
-    sleep "$pause"
-done) >/dev/null 2>&1 &
+# On Undora OS: the most used programs on the desktop, once for every person, and the icons of Xfce for
+# those who want them back. They need the wallpaper below them first.
+[ ! -x /usr/libexec/undora-desktop-icons ] || /usr/libexec/undora-desktop-icons >/dev/null 2>&1 &
+[ ! -x /usr/libexec/undora-xfce-icons ] || (until pgrep -U "$USER" -x undora-desktop >/dev/null; do sleep 0.2; done; sleep 1
+/usr/libexec/undora-xfce-icons) >/dev/null 2>&1 &
 # Once in a session; a desktop that starts again stays quiet. The sound system needs a moment.
 (sleep 1.5; undora sound service-login) >/dev/null 2>&1 &
 # Messages of programs.

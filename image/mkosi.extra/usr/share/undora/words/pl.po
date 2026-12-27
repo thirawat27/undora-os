@@ -577,6 +577,36 @@ msgstr "Ikony na pulpicie"
 msgid "Hidden"
 msgstr "Ukryte"
 
+msgid "Home folder"
+msgstr "Katalog domowy"
+
+msgid "Open"
+msgstr "Otwórz"
+
+msgid "Open with another app"
+msgstr "Otwórz w innej aplikacji"
+
+msgid "Trust it and open"
+msgstr "Zaufaj i otwórz"
+
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+msgid "Move to trash"
+msgstr "Przenieś do kosza"
+
+msgid "Empty the trash"
+msgstr "Opróżnij kosz"
+
+msgid "Eject"
+msgstr "Wysuń"
+
+msgid "Properties"
+msgstr "Właściwości"
+
+msgid "Use the icons of Xfce"
+msgstr "Użyj ikon Xfce"
+
 msgid "Small"
 msgstr "Małe"
 

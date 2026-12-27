@@ -577,6 +577,36 @@ msgstr "Pictogrammen op het bureaublad"
 msgid "Hidden"
 msgstr "Verborgen"
 
+msgid "Home folder"
+msgstr "Persoonlijke map"
+
+msgid "Open"
+msgstr "Openen"
+
+msgid "Open with another app"
+msgstr "Openen met een andere app"
+
+msgid "Trust it and open"
+msgstr "Vertrouwen en openen"
+
+msgid "Rename"
+msgstr "Naam wijzigen"
+
+msgid "Move to trash"
+msgstr "Naar prullenbak"
+
+msgid "Empty the trash"
+msgstr "Prullenbak legen"
+
+msgid "Eject"
+msgstr "Uitwerpen"
+
+msgid "Properties"
+msgstr "Eigenschappen"
+
+msgid "Use the icons of Xfce"
+msgstr "Pictogrammen van Xfce gebruiken"
+
 msgid "Small"
 msgstr "Klein"
 

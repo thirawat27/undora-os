@@ -103,7 +103,7 @@ fn with_its_number(text: &str) -> Cow<'_, str> {
     }
 }
 
-fn read_png(path: &Path) -> Result<(u32, u32, Vec<u8>), Box<dyn std::error::Error>> {
+pub fn read_png(path: &Path) -> Result<(u32, u32, Vec<u8>), Box<dyn std::error::Error>> {
     decode_png(std::io::BufReader::new(std::fs::File::open(path)?), MOST)
 }
 

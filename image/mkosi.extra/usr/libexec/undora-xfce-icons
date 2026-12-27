@@ -1,0 +1,24 @@
+#!/bin/sh
+# The icons of Xfce on the desktop, for those who want them back instead of those of undora-desktop: with
+# `old-icons=yes` in the settings. It ends with the session, or when that changes.
+# The library repairs what Debian's libxfce4windowing 4.20 does with labwc; without it the wallpaper is
+# black.
+set -u
+wanted() {
+    kill -0 "$LABWC_PID" 2>/dev/null && grep -qx 'old-icons=yes' "$HOME/.config/undora/style" 2>/dev/null
+}
+wanted || exit 0
+exec 9> "$XDG_RUNTIME_DIR/undora-xfce-icons"
+flock --nonblock 9 || exit 0
+# undora-desktop ends it when the names of the icons need another color, so it always starts again.
+# One that crashes at once, again and again, waits longer each time.
+pause=1
+while wanted; do
+    start=$(date +%s)
+    if LD_PRELOAD=/usr/lib/undora/icons-screen.so xfdesktop 9>&- || [ $(($(date +%s) - start)) -ge 10 ]; then
+        pause=1
+    elif [ "$pause" -lt 60 ]; then
+        pause=$((pause * 2))
+    fi
+    sleep "$pause"
+done

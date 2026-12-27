@@ -72,6 +72,7 @@ undora usr/lib/udev
 undora usr/libexec/undora-desktop-icons
 undora usr/libexec/undora-system
 undora usr/libexec/undora-with-system
+undora usr/libexec/undora-xfce-icons
 undora usr/share/applications
 undora usr/share/backgrounds/xfce
 undora usr/share/doc/undora

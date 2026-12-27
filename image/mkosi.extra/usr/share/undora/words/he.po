@@ -577,6 +577,36 @@ msgstr "סמלים בשולחן העבודה"
 msgid "Hidden"
 msgstr "מוסתר"
 
+msgid "Home folder"
+msgstr "תיקיית הבית"
+
+msgid "Open"
+msgstr "פתיחה"
+
+msgid "Open with another app"
+msgstr "פתיחה ביישום אחר"
+
+msgid "Trust it and open"
+msgstr "מתן אמון ופתיחה"
+
+msgid "Rename"
+msgstr "שינוי שם"
+
+msgid "Move to trash"
+msgstr "העברה לאשפה"
+
+msgid "Empty the trash"
+msgstr "ריקון האשפה"
+
+msgid "Eject"
+msgstr "הוצאה"
+
+msgid "Properties"
+msgstr "מאפיינים"
+
+msgid "Use the icons of Xfce"
+msgstr "שימוש בסמלים של Xfce"
+
 msgid "Small"
 msgstr "קטן"
 

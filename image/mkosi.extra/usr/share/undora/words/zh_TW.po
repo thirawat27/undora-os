@@ -577,6 +577,36 @@ msgstr "桌面圖示"
 msgid "Hidden"
 msgstr "隱藏"
 
+msgid "Home folder"
+msgstr "個人資料夾"
+
+msgid "Open"
+msgstr "開啟"
+
+msgid "Open with another app"
+msgstr "用其他應用程式開啟"
+
+msgid "Trust it and open"
+msgstr "信任並開啟"
+
+msgid "Rename"
+msgstr "重新命名"
+
+msgid "Move to trash"
+msgstr "移到垃圾桶"
+
+msgid "Empty the trash"
+msgstr "清空垃圾桶"
+
+msgid "Eject"
+msgstr "退出"
+
+msgid "Properties"
+msgstr "內容"
+
+msgid "Use the icons of Xfce"
+msgstr "使用 Xfce 的圖示"
+
 msgid "Small"
 msgstr "小"
 

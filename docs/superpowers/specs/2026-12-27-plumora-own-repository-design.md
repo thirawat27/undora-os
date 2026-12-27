@@ -1,7 +1,7 @@
 # Plumora in a repository of its own (0.2)
 
-Date: 2026-12-27. State: the owner has chosen way A on 2026-12-27, and steps 1 and 2 are done. The repository itself, which
-is steps 3 to 5, is not decided.
+Date: 2026-12-27. State: the owner has chosen way A on 2026-12-27, and steps 1 and 2 are done. The repository is
+there with a page of pictures. Its code, which is steps 3 to 5, has not moved yet.
 
 ## What it is for
 
@@ -62,4 +62,5 @@ older ones, never as `Depends`: it has to work without the system.
 ## What the owner decides
 
 1. ~~Way A, B or C.~~ A, on 2026-12-27.
-2. The name of the repository, proposed: `thirawat27/plumora`, public, with the same license.
+2. ~~The name of the repository.~~ [`thirawat27/plumora`](https://github.com/thirawat27/plumora), public, with the same license, on
+   2026-12-27. It has a page with pictures so far; the code comes with step 3.

@@ -179,7 +179,6 @@ GTK 3 apps come first, because they follow almost all colours of the theme.
 | What the computer is doing | Xfce Task Manager |
 | App store | GNOME Software |
 | Terminal | foot |
-| Icons on the desktop | xfdesktop |
 
 Alovira is used for the desktop itself only: the bar, the start menu, the control panel and the login screen.
 
@@ -356,8 +355,6 @@ plain Debian with GNOME and on one with only a terminal.
 
 What is still missing:
 
-- **The icons on the desktop** are only there on Undora OS. `xfdesktop` paints the wallpaper of Xfce over ours, unless its
-  file is replaced, and that belongs to the people who use Xfce.
 - **A test** with the login screen of KDE; the one of GNOME offers it.
 
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a
@@ -372,8 +369,9 @@ Nothing changes for those who have it: the names of the packages and the address
    out of pictures, the clipboard, typing. What it does not know it hands to `undora-system` of the package `undora`:
    restore points, the diary, languages, `undorad` and all that works on the whole computer.
 2. **Done:** [what Plumora asks of the system](plumora.md) is written down, and what it does without it.
-3. Move `crates/undora-desktop`, `crates/undora`, `crates/undora-shared`, `crates/undora-words` and `image/labwc` with their
-   history. This step and the next one wait for the owner.
+3. **The repository is there:** [thirawat27/plumora](https://github.com/thirawat27/plumora), public since 2026-12-27, with
+   pictures and without code. Move `crates/undora-desktop`, `crates/undora`, `crates/undora-shared`, `crates/undora-words` and `image/labwc` with their
+   history.
 4. The image takes Plumora as a package with a fixed version. The checks of the whole system stay here; the new repository
    checks the package on a plain Debian.
 
@@ -386,7 +384,7 @@ replace them:
 
 | | Part | Today | Why our own |
 |---|---|---|---|
-| 1 | Icons on the desktop | `xfdesktop` of Xfce | Seen all day, and keeps 36 MB of memory (measured 2026-12-27). A plain Debian gets no icons today, because `xfdesktop` paints over our wallpaper there |
+| 1 | Icons on the desktop | **Our own** since 2026-12-27, see below. `xfdesktop` stays installed on Undora OS | Seen all day, and a plain Debian had none, because `xfdesktop` paints over our wallpaper there |
 | 2 | Lock screen | `gtklock`, with our look | One screen with the login, which is our own already: all languages, the keyboard on the screen, music |
 | 3 | Password of the administrator | `mate-polkit` | The look and the words of the desktop where people must trust what they see |
 | 4 | Questions and progress | `zenity` | The same look as the settings, and no program to start for each question |
@@ -406,12 +404,26 @@ replace them:
   scanning, KDE Connect, and the programs for text, pictures, music and PDF. Others maintain them well, Debian brings
   their security updates, and none of them is what makes Undora different.
 
+**The icons on the desktop** are drawn by `undora-desktop` in a view of their own (`shell/desk.rs`, `wayland/icons.rs`).
+They can be moved, opened, renamed and thrown away with the pointer and the keys, take the names and pictures of programs,
+and ask before a program starts that nobody has allowed. Thunar does what needs a window: another name, properties, another
+app. In a trial without a graphics card they need 13 MB, and `xfdesktop` 28 MB (PSS, 2026-12-27); what draws them goes back
+one second after the last use. A computer with a graphics card has not been measured yet.
+
+`old-icons=yes` in the settings brings `xfdesktop` back on Undora OS. It can go once ours also does what is missing:
+
+- choose several icons at once, and copy and paste them with the keys
+- take files from the file manager by dragging, and give them to it
+- begin at the right in Arabic, Persian and Hebrew
+- show what finds no room on a small screen
+
 ### The next versions of Plumora
 
 [The design of the next Plumora](superpowers/specs/2026-12-27-plumora-next-design.md) has goals that can be measured. All of it
 comes in one version, 0.2, in four stages; labwc stays, and a compositor of our own is tried beside it. How the desktop gets
 [its own repository](superpowers/specs/2026-12-27-plumora-own-repository-design.md):
-the command is divided, and the repository itself is not decided yet.
+the command is divided, and [the repository](https://github.com/thirawat27/plumora) is there with pictures of Plumora. Its code
+moves in the next steps of that plan.
 
 ## The kernels
 

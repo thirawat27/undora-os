@@ -56,6 +56,8 @@ pub enum Then {
     Programs,
     /// The files of the compositor for the mouse and the keyboard are written.
     Hands,
+    /// Another program draws the icons on the desktop, or hears how large they are.
+    Icons,
 }
 
 pub struct Setting<T: 'static> {

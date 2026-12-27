@@ -6,6 +6,7 @@
 
 mod apps;
 mod dates;
+mod desk;
 mod door;
 mod find;
 mod keys;
