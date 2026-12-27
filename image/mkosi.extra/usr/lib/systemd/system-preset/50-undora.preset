@@ -17,3 +17,6 @@ disable keyboard-setup.service
 # CUPS starts when something is printed.
 disable cups.service
 disable cups-browsed.service
+# The voice of the screen reader starts with it, and only for the person who uses it.
+disable speech-dispatcher.service
+disable speech-dispatcherd.service
