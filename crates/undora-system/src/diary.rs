@@ -240,7 +240,7 @@ mod tests {
     use super::*;
 
     fn point(number: u32, created: &str) -> Info {
-        let text = format!("created={created}\nreason=apt\nkernel=6\nautomatic=true\ncopy=a\n");
+        let text = format!("created={created}\nreason=apt\nkernel=6\nautomatic=true\nproven=true\ncopy=a\n");
         Info::from_text(number, &text).unwrap()
     }
 

@@ -53,8 +53,7 @@ impl Info {
             reason: field("reason")?,
             kernel: field("kernel")?,
             automatic: field("automatic")? == "true",
-            // Undora 0.1 did not write it.
-            is_proven: field("proven").is_none_or(|proven| proven == "true"),
+            is_proven: field("proven")? == "true",
             copy: field("copy")?,
         })
     }
@@ -460,11 +459,6 @@ mod tests {
         assert_eq!(Info::from_text(7, &info().to_text()), Some(info()));
         let later = Info { is_proven: false, ..info() };
         assert_eq!(Info::from_text(7, &later.to_text()), Some(later));
-        assert_eq!(
-            Info::from_text(7, &info().to_text().replace("proven=true\n", "")),
-            Some(info()),
-            "of 0.1"
-        );
         assert_eq!(Info::from_text(7, "created=now\n"), None);
     }
 
