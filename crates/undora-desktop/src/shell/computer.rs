@@ -136,26 +136,37 @@ impl Shell {
     }
 }
 
-/// Whether a cable or a radio is connected.
-pub(super) fn is_connected() -> bool {
-    is_connected_in(Path::new("/sys/class/net"))
+/// What connects the computer.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Network {
+    Cable,
+    /// Wi-Fi or a modem.
+    Radio,
 }
 
-fn is_connected_in(folder: &Path) -> bool {
+/// The cable before the radio, as the system itself chooses between them.
+pub(super) fn network() -> Option<Network> {
+    network_in(Path::new("/sys/class/net"))
+}
+
+fn network_in(folder: &Path) -> Option<Network> {
     /// The kernel's number for a modem that is dialed, which has no device of its own.
     const DIALED: &str = "512";
-    let mut cards = folder.read_dir().into_iter().flatten().flatten().map(|card| card.path());
-    cards.any(|card| {
+    let cards = folder.read_dir().into_iter().flatten().flatten().map(|card| card.path());
+    let connected = cards.filter_map(|card| {
         let read = |name: &str| std::fs::read_to_string(card.join(name)).unwrap_or_default();
-        let is_real = card.join("device").exists() || read("type").trim() == DIALED;
-        is_real
-            && match read("operstate").trim() {
-                "up" => true,
-                // Some drivers, such as those of phones and modems, never say more than this.
-                "unknown" => read("carrier").trim() == "1",
-                _ => false,
-            }
-    })
+        let is_dialed = read("type").trim() == DIALED;
+        let is_real = card.join("device").exists() || is_dialed;
+        let is_connected = match read("operstate").trim() {
+            "up" => true,
+            // Some drivers, such as those of phones and modems, never say more than this.
+            "unknown" => read("carrier").trim() == "1",
+            _ => false,
+        };
+        let is_radio = is_dialed || card.join("wireless").exists() || card.join("phy80211").exists();
+        (is_real && is_connected).then_some(if is_radio { Network::Radio } else { Network::Cable })
+    });
+    connected.min_by_key(|network| *network == Network::Radio)
 }
 
 /// How full the battery is, in percent, and whether it is being charged.
@@ -298,24 +309,31 @@ mod tests {
     #[test]
     fn a_connection_is_found_with_every_driver() {
         let folder = std::env::temp_dir().join(format!("undora-net-{}", std::process::id()));
-        let connected = |cards: &[(&str, bool, &str, &str, &str)]| {
+        let found = |cards: &[(&str, bool, &str, &str, &str)]| {
             _ = std::fs::remove_dir_all(&folder);
             for (name, has_device, state, carrier, kind) in cards {
                 let card = folder.join(name);
                 std::fs::create_dir_all(if *has_device { card.join("device") } else { card.clone() })
                     .unwrap();
+                if name.starts_with("wlan") {
+                    std::fs::create_dir(card.join("wireless")).unwrap();
+                }
                 for (file, text) in [("operstate", state), ("carrier", carrier), ("type", kind)] {
                     std::fs::write(card.join(file), format!("{text}\n")).unwrap();
                 }
             }
-            is_connected_in(&folder)
+            network_in(&folder)
         };
         let nobody = [("lo", false, "unknown", "1", "772"), ("docker0", false, "up", "1", "1")];
-        assert!(!connected(&nobody));
-        assert!(connected(&[("wlan0", true, "up", "1", "1")]));
-        assert!(connected(&[("usb0", true, "unknown", "1", "1")]));
-        assert!(connected(&[("ppp0", false, "unknown", "1", "512")]));
-        assert!(!connected(&[("usb0", true, "unknown", "0", "1"), ("eth0", true, "down", "0", "1")]));
+        let (radio, cable) = (("wlan0", true, "up", "1", "1"), ("eth0", true, "up", "1", "1"));
+        assert_eq!(found(&nobody), None);
+        assert_eq!(found(&[radio]), Some(Network::Radio));
+        assert_eq!(found(&[cable]), Some(Network::Cable));
+        assert_eq!(found(&[radio, cable]), Some(Network::Cable));
+        assert_eq!(found(&[radio, ("eth0", true, "down", "0", "1")]), Some(Network::Radio));
+        assert_eq!(found(&[("usb0", true, "unknown", "1", "1")]), Some(Network::Cable));
+        assert_eq!(found(&[("ppp0", false, "unknown", "1", "512")]), Some(Network::Radio));
+        assert_eq!(found(&[("usb0", true, "unknown", "0", "1"), ("eth0", true, "down", "0", "1")]), None);
         std::fs::remove_dir_all(&folder).unwrap();
     }
 

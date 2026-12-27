@@ -308,7 +308,7 @@ impl Shell {
         let text = self.turn(row, rect(row.min.x + 58.0, row.min.y, row.width() * 0.5, row.height()));
         self.write(ui, text, self.say(word), TextStyle::new(13.5).max_lines(1), color);
         let state = match word {
-            Word::Network => Some(if self.connected { Word::Connected } else { Word::NotConnected }),
+            Word::Network => Some(if self.network.is_some() { Word::Connected } else { Word::NotConnected }),
             Word::Bluetooth => Some(match self.bluetooth {
                 Some(true) => Word::On,
                 Some(false) => Word::Off,

@@ -50,10 +50,10 @@ impl Shell {
     /// The four large switches.
     fn tiles(&mut self, ui: &mut Ui, area: Rect) {
         let on = |on: bool| if on { Word::On } else { Word::Off };
-        let connected = if self.connected { Word::Connected } else { Word::NotConnected };
+        let connected = if self.network.is_some() { Word::Connected } else { Word::NotConnected };
         let energy = self.energy();
         let tiles = [
-            (self.network_icon(), Word::Network, self.say(connected), self.connected),
+            (self.network_icon(), Word::Network, self.say(connected), self.network.is_some()),
             (
                 if self.bluetooth == Some(true) { icons::BLUETOOTH } else { icons::BLUETOOTH_OFF },
                 Word::Bluetooth,

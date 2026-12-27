@@ -20,8 +20,8 @@ The programs that belong to the system, such as backups and trying a program out
 - It holds the start menu, the overview, the programs that are kept there and the open ones with their names.
 - Rest the pointer on a program to see its windows as they look now. Press the wheel on it for another window, and
   right-click it to keep it on the bar, open one more window or close it.
-- On the right are the network, the volume, the battery of a laptop and the time. The wheel changes the volume on the
-  speaker, and the workspace on the rest of the bar.
+- On the right are the network (with another sign for a cable than for Wi-Fi), the volume, the battery of a laptop and the
+  time. The wheel changes the volume on the speaker, and the workspace on the rest of the bar.
 
 **The start menu** opens with the Super key. It lists the programs by category, and typing searches:
 

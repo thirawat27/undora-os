@@ -131,7 +131,8 @@ pub struct State {
     open: Option<View>,
     language: usize,
     style: Style,
-    switches: [bool; 6],
+    network: Option<Network>,
+    switches: [bool; 5],
     pins: Vec<String>,
 }
 
@@ -203,8 +204,8 @@ pub struct Shell {
     turned: i64,
     volume: f32,
     muted: bool,
-    /// Whether the computer is connected, by a cable or a radio.
-    connected: bool,
+    /// What connects the computer, if anything does.
+    network: Option<Network>,
     battery: Option<(u32, bool)>,
     /// When these two were read.
     looked: Option<std::time::Instant>,
@@ -258,7 +259,7 @@ impl Shell {
             smart: settings::is_smart(),
             timer: timer::kept_timer(),
             nests: nest::kept_nests(),
-            connected: is_connected(),
+            network: network(),
             battery: battery(),
             ..Self::before_login()
         };
@@ -288,12 +289,12 @@ impl Shell {
             open: self.open,
             language: self.language.index,
             style: self.style.clone(),
+            network: self.network,
             switches: [
                 self.dark,
                 self.still,
                 self.contrast,
                 self.muted || self.volume == 0.0,
-                self.connected,
                 self.timer.is_some(),
             ],
             pins: self.pins.clone(),

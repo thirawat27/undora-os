@@ -38,7 +38,7 @@ impl Shell {
             return;
         }
         let before = self.battery;
-        (self.connected, self.battery) = (is_connected(), battery());
+        (self.network, self.battery) = (network(), battery());
         self.save_energy();
         if is_warning_due(before, self.battery) {
             let (title, text) = (self.say(Word::BatteryLow), self.say(Word::PlugIn));
@@ -297,7 +297,11 @@ impl Shell {
     }
 
     pub(super) fn network_icon(&self) -> Icon {
-        if self.connected { icons::WIFI } else { icons::WIFI_OFF }
+        match self.network {
+            Some(Network::Cable) => icons::ETHERNET,
+            Some(Network::Radio) => icons::WIFI,
+            None => icons::WIFI_OFF,
+        }
     }
 
     pub(super) fn volume_icon(&self) -> Icon {

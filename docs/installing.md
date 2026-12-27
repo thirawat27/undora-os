@@ -76,8 +76,8 @@ sudo systemctl set-default graphical.target    # the desktop
 
 > [!IMPORTANT]
 > **This does not work yet.** The packages can be downloaded only after the first release, and there is none so far.
-> The steps below have been done from beginning to end with test packages, on Debian 13 with GNOME in a virtual machine, never
-> on a real computer.
+> The steps below have been done from beginning to end with test packages, in virtual machines: on Debian 13 with GNOME,
+> and on one that had only the terminal. They have never been done on a real computer.
 
 This adds the desktop of Undora to a Debian that you use already. Your files, your programs and your other desktops stay as
 they are, and you choose at each login which desktop starts. The package `undora-desktop` changes no files of the other
@@ -90,7 +90,8 @@ points before each change, going back by itself when the computer does not start
 
 - Debian 13 (trixie), 64-bit, for amd64 or arm64. `cat /etc/debian_version` has to begin with `13`. Other versions of Debian,
   Ubuntu and Linux Mint have not been tried
-- A login screen that lets you choose the desktop, such as GDM (GNOME) or SDDM (KDE)
+- A login screen that lets you choose the desktop, such as GDM (GNOME) or SDDM (KDE). Is there only a terminal? Then follow
+  [Debian with only a terminal](#debian-with-only-a-terminal)
 - A connection to the internet, and a user who may use `sudo`
 - With GNOME on the computer, about 160 MB to download and 600 MB on the disk
 - A graphics card with Vulkan is better. Without one, everything moves less smoothly
@@ -133,6 +134,34 @@ place.
 > [!CAUTION]
 > Do not install the package `undora` for this. It makes the whole computer Undora OS.
 
+### Debian with only a terminal
+
+This is for a Debian that was installed without a desktop. It downloads about 630 MB and needs 2.4 GB on the disk, because the
+programs of a desktop come with it.
+
+1. Log in, and type these lines. The last one also installs LightDM, a small login screen:
+
+   ```sh
+   wget https://thirawat27.github.io/undora-os/undora-setup.deb
+   sudo apt install ./undora-setup.deb
+   sudo apt update
+   sudo apt install undora-desktop lightdm
+   ```
+
+2. Restart with `sudo systemctl reboot`. The login screen appears.
+3. Type your name, open the list of desktops with the first sign at the top right, choose "Undora", and type your password.
+   LightDM remembers the choice. "Default Xsession" is not a desktop here.
+
+If the terminal appears again after the restart, this computer was told to start with it.
+`sudo systemctl set-default graphical.target` and another restart change that.
+
+**Without a login screen:** leave `lightdm` out, restart, log in at the terminal and type `undora-session`. Logging out leads
+back to the terminal.
+
+**Wi-Fi:** a connection that was set up while Debian was installed belongs to `/etc/network/interfaces`, and the settings of
+the desktop cannot change it. It goes on working. To hand it over to the desktop, put a `#` before the lines of that device in
+the file, restart, and choose the network in the panel.
+
 ### If something does not work
 
 | What you see | What to do |
@@ -166,5 +195,14 @@ sudo apt autoremove --purge
 sudo rm -f /etc/apt/sources.list.d/undora.sources /usr/share/keyrings/undora-archive-keyring.asc
 sudo apt update
 ```
+
+`apt` keeps programs that another package suggests, for example Firefox. This removes them too; read the list, because it
+also names other programs that came along with something else and that nothing needs:
+
+```sh
+sudo apt autoremove --purge -o APT::AutoRemove::SuggestsImportant=false
+```
+
+If you have installed LightDM for it, add `lightdm` to the first line. The computer then starts with the terminal again.
 
 What you have set in the desktop stays in your home folder, for example in `~/.config/undora`.
