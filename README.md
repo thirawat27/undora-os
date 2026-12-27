@@ -5,8 +5,8 @@
 
 ![Half a minute with Undora OS: the start menu, windows that arrange themselves, the overview, the panel, dark mode and the accent color](docs/screenshots/tour.webp)
 
-Undora OS is based on Debian 13 (trixie) with the usual `apt`, and runs **Linux 7.3** from the backports of Debian. The
-long-term kernel 6.12 stays beside it in the boot menu as a spare one.
+Undora OS keeps a way back before every change of its programs. If the computer does not start after an update, it takes
+that way by itself. You install programs with the usual `apt` or from the store, with everything that Debian has.
 Its own parts are written in Rust: Plumora, which is its desktop, the `undora` command, the services behind it, the mouse pointers and the sounds.
 
 > [!WARNING]
@@ -53,7 +53,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 | **Your own look** | Light and dark, also by the time of day, any colour for accent, pointer and background, own pictures that change by themselves, the bar above or below, hidden or in the middle, fonts, round corners, solid panels or frosted glass, text size, and contrast |
 | **Settings** | 24 pages with a search: where windows open and their buttons go, six keys for your own programs, what Caps Lock does, double click and wheel, night light, messages, and the name of the computer |
 | **Search** | Programs, open windows, actions, files, settings, sums, units, timers, and programs that are not installed yet |
-| **Kernel** | Linux 7.3, signed by Debian for Secure Boot, with new graphics cards, Wi-Fi and laptops in mind, and 6.12 as a spare one in the boot menu |
+| **New computers** | A recent kernel for new graphics cards, Wi-Fi and laptops, which starts with Secure Boot on, and a long-term one as a spare in the boot menu |
 | **Safety net** | Restore points before each change, going back by itself, earlier versions of files, encrypted backups, a diary, a health check, and a check of the whole disk every month |
 | **Programs** | `apt` and the store with everything in Debian, a trial before installing, and on request Flathub, non-free programs and Windows programs through Wine |
 | **Moving in** | Files and bookmarks from Windows, the programs and settings of an earlier computer, and an installer that lets you try first |
