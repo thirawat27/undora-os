@@ -391,7 +391,7 @@ impl Shell {
             let center = vec2(area.min.x + left, area.center().y);
             self.turn(area, Rect::from_center_size(center, Vec2::splat(size)))
         };
-        if let Some(logo) = picture(ui, Path::new("/usr/share/undora/logo/undora-64.png")) {
+        if let Some(logo) = picture(ui, &self.logo_file(64)) {
             ui.painter().image(at(24.0, 32.0), 0.0, logo);
         }
         show_drawing(ui, at(74.0, 30.0), "overview");

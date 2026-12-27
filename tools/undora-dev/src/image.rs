@@ -127,7 +127,7 @@ install -D -m 644 {desktop}/libundora_icons_screen.so "$root/usr/lib/undora/icon
 install -D -m 644 -t "$root/usr/share/backgrounds/undora" {assets}/wallpaper/*.svg
 install -D -m 644 -t "$root/usr/share/backgrounds/undora/more" {wallpapers}/*.png
 install -D -m 644 -t "$root/usr/share/undora/papers" {wallpapers}/small/*.png
-install -D -m 644 -t "$root/usr/share/undora/logo" {assets}/logo/undora.svg {assets}/logo/desk-*.svg
+install -D -m 644 -t "$root/usr/share/undora/logo" {assets}/logo/undora.svg {assets}/logo/plumora.svg {assets}/logo/desk-*.svg
 install -D -m 644 -t "$root/usr/share/sounds/undora" {sounds}/index.theme
 install -D -m 644 -t "$root/usr/share/sounds/undora/stereo" {sounds}/stereo/*.wav
 pointer="$root/usr/share/icons/Undora-Pointer"

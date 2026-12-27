@@ -95,6 +95,8 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - The bar, the menu and the panels float a little away from the edge, with round corners and a thin shadow.
 - Backgrounds are solid at first, so text is always easy to read. The settings can make the panels clearer.
 - One accent colour, only for what can be pressed or is selected.
+- Undora OS is the bird, and Plumora is one of its feathers. On another Debian the start menu has the feather
+  (`assets/logo/plumora.svg`, traced from the picture of the owner beside it).
 - Plain, but nothing hidden: important buttons have a label, and it is clear what can be pressed. Where plain would
   make it hard to use, easy wins.
 - The desktop shows the time and the date large at the lower right. It goes when a window covers it, and its

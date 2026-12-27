@@ -164,7 +164,7 @@ impl Shell {
         let at = |left: f32, width: f32| rect(area.min.x + left, area.min.y, width, BUTTON);
         let start = self.turn(area, at(0.0, 48.0));
         let r = spot(ui, "start", start, self.open == Some(View::Start));
-        if let Some(logo) = picture(ui, Path::new("/usr/share/undora/logo/undora-64.png")) {
+        if let Some(logo) = picture(ui, &self.logo_file(64)) {
             self.phoenix(ui, &r, start.center(), logo);
         }
         if r.clicked {

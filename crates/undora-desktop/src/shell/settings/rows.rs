@@ -121,7 +121,7 @@ impl Shell {
     fn logo(&self, ui: &mut Ui, row: Rect) {
         let color = ui.surface.text();
         let logo = self.turn(row, rect(row.min.x, row.min.y, 64.0, 64.0));
-        if let Some(picture) = picture(ui, Path::new("/usr/share/undora/logo/undora-128.png")) {
+        if let Some(picture) = picture(ui, &self.logo_file(128)) {
             ui.painter().image(logo, 0.0, picture);
         }
         // On another Debian there is only the desktop of Undora OS.

@@ -36,6 +36,7 @@ for size in 16 24 32 48 64 128 256 512; do
     mkdir -p "$root$folder"
     draw "$share/undora/logo/undora.svg" "$size" "$size" "$root$folder/undora.png"
     ln -s "$folder/undora.png" "$share/undora/logo/undora-$size.png"
+    draw "$share/undora/logo/plumora.svg" "$size" "$size" "$share/undora/logo/plumora-$size.png"
 done
 mkdir -p "$share/undora/pictures"
 for look in light dark; do

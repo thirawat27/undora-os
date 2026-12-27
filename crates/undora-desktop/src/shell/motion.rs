@@ -57,6 +57,13 @@ impl Shell {
         }
     }
 
+    /// The logo as a picture of 64 or 128 points: the bird of Undora OS, or one of its feathers where Plumora
+    /// is alone.
+    pub(super) fn logo_file(&self, size: u32) -> PathBuf {
+        let name = if self.whole { "undora" } else { "plumora" };
+        format!("/usr/share/undora/logo/{name}-{size}.png").into()
+    }
+
     /// The bird of the start menu looks at the pointer, and flies up when a timer has ended.
     pub(super) fn phoenix(&mut self, ui: &mut Ui, r: &Response, center: Vec2, logo: ImageId) {
         self.cheer.take_if(|since| since.elapsed() > PATIENCE || self.still);
