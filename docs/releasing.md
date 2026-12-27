@@ -76,7 +76,7 @@ Undora, and without it nobody can update them any more.
    of `linux-image-6.12…`: installed systems get their spare kernel through this.
 3. Run all checks on your own computer, and push. If you could not run them there, wait until CI is green: a tag whose
    checks fail makes no draft, but it has to be taken back.
-4. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
+4. Push a tag: `git tag v<version>`, then `git push origin v<version>`, such as `v1.2.3`.
 5. GitHub runs all checks again and builds the images for amd64 and arm64 beside them. If both succeed, it leaves a **draft** with the images, the
    ISO for amd64, the packages and `SHA256SUMS`. Only the image for amd64 was started and checked there; try the other one on a computer with
    ARM64, or at least run `cargo undora test system arm64`, which emulates one.
@@ -117,7 +117,8 @@ elsewhere it needs `qemu-user-binfmt`, because it installs `live-boot` into a co
 
 ## Going back
 
-- On one computer: `undora restore-point list` and `undora restore-point restore <number>`.
+- On one computer: `undora restore-point list` and `sudo undora restore-point restore <number>`, or the version before from the
+  `apt` repository, which has the last three ([how](tools.md#the-way-back)).
 - For everybody: publish a version with a higher number that undoes the change. `apt` never goes back to a lower one by
   itself.
 

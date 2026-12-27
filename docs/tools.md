@@ -1,6 +1,6 @@
 # The tools of Undora OS
 
-Last updated: 2026-12-27. [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) has the settings and all keys, and [The commands](commands.md) what works
+Last updated: 2026-12-28. [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) has the settings and all keys, and [The commands](commands.md) what works
 in a terminal. Everything runs on your computer and sends nothing anywhere, except where it says so.
 
 | Tool | On the screen | Command | How to turn it off |
@@ -45,8 +45,11 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Settings | The gear in the start menu, or Super+I | `plumora settings` | Runs only when you call it |
 | Change your password | "Account" in the settings | `undora password` | Runs only when you call it |
 | Connect my devices, with KDE Connect | "Phones and devices" under "Connections" in the settings | `kdeconnect-app` | The same switch; off at first |
+| Screen reader | Super+Alt+R, also at the login, or "Accessibility" in the settings | `plumora screen-reader` | The same key |
+| Extensions | "Extensions" in the settings | `plumora extension list`, `on <name>`, `off <name>` | The switch of each one; off at first |
+| What happens when something is plugged in | A message asks; "Storage" in the settings changes it | `plumora drives` | "Nothing" for each kind |
 | Share the processor and memory by itself | "Resources" under "Storage" in the settings | - | The same switch |
-| Lock the screen | Super+L, or the menu for shutting down | `plumora-lock` | "Power" in the settings: never |
+| Lock the screen | Super+L, or the menu for shutting down. It also comes after a pause and before the computer sleeps | `plumora-lock` | "Power" in the settings: never |
 | AI programs that control the computer, with MCP | "AI programs" in the settings; [what they can do](ai.md) | `sudo undora ai on` | The same switch; off at first |
 | Requests of an AI | A window asks by itself | `sudo undora ai requests` | `sudo undora ai off` |
 
@@ -71,6 +74,16 @@ emergency mode, where a computer usually waits for a person. After several chang
 before the first of them, because only that system is known to start.
 The new system is not deleted until a person has answered. Files in `/home` are not taken back.
 
+### The way back
+
+- **The whole system:** "Go back to before this" in "Diary of the computer", or `sudo undora restore-point restore <number>` with
+  a number from `undora restore-point list`. It counts from the next start, and your files stay as they are now.
+- **Only Undora, to the version before:** the `apt` repository has the last three releases. `apt list -a undora plumora` shows
+  them, and `sudo apt install undora=<version> plumora=<version>` installs one. The next update brings the newest again.
+- **Only one part of the desktop:** `plumora setting old-lock yes` brings back the simple lock, `old-messages` the messages of
+  mako, and `old-icons` the icons of Xfce. `no` ends that again. They are in the settings too.
+- **A desktop that does not start:** Ctrl+Alt+F2 leads to a terminal, where the first two ways work as well.
+
 **Try a program out:** `apt` puts the program into a copy of the system, which takes hardly any space, and it runs there
 with an empty home folder. When you close it you are asked whether to keep it. If not, the copy is deleted with everything
 the program has written. The system itself is not touched meanwhile, and no service of the program is started, so programs
@@ -82,8 +95,8 @@ trial talks to the same desktop as every other program, and only programs from t
 graphics card. Its home folder and `/tmp` are empty and gone when it ends. It does not see your files, your other programs
 or the services of your session, and it has no network.
 
-- `--net` gives it the network, and with it every program on this computer that listens there. Programs for X11 can be reached
-  in this way too.
+- `--net` gives it the network, and with it every program on this computer that listens there. Linux 6.12 and newer keep it
+  away from the programs for X11.
 - `--folder <path>` opens one folder, in which it can change and delete everything. Your whole home folder, hidden folders in
   it such as `~/.config`, and folders of the system are refused.
 - Only programs in `/usr` or in the open folder start. One that needs X11 has no window there, and one that knows only
@@ -124,10 +137,9 @@ Firefox can import, and offers programs like those you had. Saved passwords are 
 of Firefox. A disk with BitLocker has to be decrypted in Windows first. Files that are only in OneDrive cannot be copied.
 
 **Move to another computer** writes a folder with `undora.toml`: the programs that you installed with `apt`, the time zone,
-whether the desktop is dark, its look, the bar, the mouse and the keyboard, and the settings of the terminal and Git. The
+whether the desktop is dark or light, its look, the bar, your own keys, the rules for messages, the mouse and the keyboard, and the settings of the terminal and Git. The
 other computer first shows a table of how each thing is now and how it will be, and the desktop follows at once. Not in the
-folder are documents, a wallpaper of your own, programs from Flathub, and passwords. Undora 0.1.0 cannot read a folder from
-a dark desktop; update that computer first.
+folder are documents, a wallpaper of your own, programs from Flathub, the switch of the screen reader, extensions, and passwords.
 
 **Guest login** lets anyone in without a password. A guest has no administrator rights and cannot open the home folders
 of others. At the logout, the programs of the guest end and everything saved on the computer is deleted; the next guest

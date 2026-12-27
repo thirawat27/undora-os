@@ -25,6 +25,12 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 - **A stage for others:** Super+P keeps the bar, icons and messages off the projector, and Super+Shift+P holds its
   picture while you prepare what comes next.
 - **Windows that arrange themselves:** Super+T shares the screen between them, in halves, in a row or one at a time.
+- **Usable without seeing the screen:** Super+Alt+R starts a screen reader that reads the whole desktop aloud, also at the
+  login. Every part is reached with the keyboard, keys can stay pressed, and the number pad can move the pointer.
+- **Extensions in a closed room:** the weather, breaks and the time elsewhere are there, and anybody can write one. Each
+  gets only what you allowed, and no more than its share of the computer.
+- **A lock that stays shut:** it stands before the computer sleeps, and a crash does not open it. Leave a note on it for
+  others, and see what plays and how much you have missed.
 - **A closed room for programs you do not trust:** `undora contain` runs one without your files, without the network and
   without a look at the rest of the screen.
 - **Programs rise again:** Super+Z brings back what you closed last. A nest opens a whole set of programs together.
@@ -47,19 +53,22 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 
 | | |
 |---|---|
-| **Plumora, the desktop** | Floating bar with previews of windows, start menu with search, panel, overview, icons, a clock that fits the wallpaper, a sky that follows the time of day ([guide](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md)) |
-| **Windows** | Arranged freely, in halves or quarters, as main and side, in a row or one at a time, up to nine workspaces, a place to put windows aside, swipes with three fingers, movement, and frames in the accent colour |
+| **Plumora, the desktop** | Floating bar with previews of windows, start menu with search and favorites, panel, overview, icons, signs of programs in the background, a clock that fits the wallpaper, a sky that follows the time of day, notes, photos and more things for the desktop ([guide](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md)) |
+| **Windows** | Arranged freely, in halves or quarters, as main and side, in a row or one at a time, up to nine workspaces with names, a place to put windows aside, corners and swipes that do what you choose, movement, and frames in the accent colour |
 | **Several screens** | A desktop for each screen, jumping between them, swapping them, a stage with a held picture, mirroring, and windows that return when a screen is plugged in again |
 | **Your own look** | Light and dark, also by the time of day, any colour for accent, pointer and background, own pictures that change by themselves, the bar above or below, hidden or in the middle, fonts, round corners, solid panels or frosted glass, text size, and contrast |
-| **Settings** | 24 pages with a search: where windows open and their buttons go, six keys for your own programs, what Caps Lock does, double click and wheel, night light, messages, and the name of the computer |
+| **Settings** | More than 30 pages with one search: where windows open and their buttons go, every key of the desktop and keys of your own, what starts at the login, night light, and the name of the computer |
+| **Messages** | With their pictures, all buttons and a line for an answer, together for each program in the panel, rules for each program, and "Do not disturb" by itself |
+| **Calendar** | Appointments from files, from the web and your own, with a reminder before them |
+| **Accessibility** | A screen reader, sticky, slow and repeated keys, a pointer moved by keys, clicks by resting, a flash in place of sounds, a magnifier, more contrast, and a keyboard on the screen |
 | **Search** | Programs, open windows, actions, files, settings, sums, units, timers, and programs that are not installed yet |
 | **New computers** | A recent kernel for new graphics cards, Wi-Fi and laptops, which starts with Secure Boot on, and a long-term one as a spare in the boot menu |
 | **Safety net** | Restore points before each change, going back by itself, earlier versions of files, encrypted backups, a diary, a health check, and a check of the whole disk every month |
 | **Programs** | `apt` and the store with everything in Debian, a trial before installing, and on request Flathub, non-free programs and Windows programs through Wine |
 | **Moving in** | Files and bookmarks from Windows, the programs and settings of an earlier computer, and an installer that lets you try first |
-| **Devices** | Firmware for Wi-Fi and graphics, printers, scanners, Bluetooth, files to a phone by QR code, and KDE Connect |
+| **Devices** | Firmware for Wi-Fi and graphics, networks with their passwords, VPN and a hotspot in the panel, printers, scanners, Bluetooth, sound for each program, a question when a USB stick, a card or a camera is plugged in, touchpads, pens, files to a phone by QR code, and KDE Connect |
 | **Tools** | Screenshots with a pen, screen recording, colors from the screen, emoji, music in the panel, a keyboard on the screen, text out of pictures in 14 languages, clipboard history, repair of the wrong layout, timer and focus |
-| **Resources** | The program in front goes first, compressed memory, energy modes, and if the memory is full, only the program that fills it is closed |
+| **Resources** | The program in front goes first, compressed memory, energy modes, staying awake when you or a film want it, times of their own for the cable and the battery, and if the memory is full, only the program that fills it is closed |
 | **Privacy** | Nothing is sent anywhere by itself, a guest login that leaves nothing, a lock screen, and keys that resist quantum computers |
 | **AI** | An MCP server with fixed tools, three levels of what an AI may do by itself, tasks in one folder, and a button that stops it |
 | **Languages** | 62, of which 48 were translated by a machine and wait for native speakers; Arabic, Hebrew, Persian and Urdu from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
@@ -74,6 +83,8 @@ tool and how to turn it off, and [The commands](docs/commands.md) lists what wor
 | Super | Start menu and search | Super+T | Arrange the windows |
 | Super+Tab | Overview | Super+1 to 9 | Workspace |
 | Super+A | Panel | Super+\` | Next screen |
+| Super+N | Messages | Super+L | Lock the screen |
+| Alt+F2 | Run a command | Super+Alt+R | Screen reader |
 | Super+I | Settings | Super+P | Stage for others |
 | Super+V | Clipboard history | Super+Z | Bring back what was closed |
 | Super+Shift+S | Screenshot | Super+Backspace | Repair the wrong layout |
@@ -83,8 +94,9 @@ tool and how to turn it off, and [The commands](docs/commands.md) lists what wor
 
 - It has not run on a real computer. Secure Boot, the encrypted disk and the firewall have been tested in virtual
   machines only.
-- There is no screen reader and there are no sticky keys yet.
-- The glass of the panels shows the wallpaper, not the windows behind them. There are no tabs for windows and no plugins.
+- The screen reader has not been tried by people who need one. It has a voice for all but four of the 62 languages:
+  Filipino, Khmer, Lao and Mongolian.
+- The glass of the panels shows the wallpaper, not the windows behind them. There are no tabs for windows.
 - The graphics card should support Vulkan. Without one, the processor draws and everything moves less smoothly.
 
 ## Pictures of the real system
@@ -193,7 +205,7 @@ start the computer from it. You can try the system first, and install it on the 
 
 **Only Plumora, the desktop, on a Debian 13 that you have already:** download one small file, open it to
 install it, and then install the package `plumora`. Your files and your other desktops stay as they are.
-[The steps](docs/installing.md#install-only-the-desktop-on-debian-13)
+[The steps](docs/installing.md#install-only-the-desktop-on-debian-13), also for Ubuntu, Arch, Fedora and openSUSE
 
 **In a container,** for scripts and tests, on amd64 and arm64:
 

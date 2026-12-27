@@ -1,6 +1,6 @@
 # Install Undora OS
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 > [!WARNING]
 > **Undora has never run on a real computer.** The ISO and the installer have only been tested in virtual machines.
@@ -24,7 +24,7 @@ mode, choose **DD**, not ISO: the stick has to be an exact copy.
 
 ```sh
 sha256sum -c undora-*.iso.sha256
-sudo dd if=undora-0.1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress
+sudo dd if=undora-0.2.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 **In a virtual machine**, put the ISO into the DVD drive and choose UEFI as the firmware.
@@ -85,7 +85,7 @@ desktops, the login screen or the start, and its settings are kept apart from th
 **What you get:** the bar, the start menu, the settings, the tools and the look. **What only the whole system has:** restore
 points before each change, and going back by itself when the computer does not start.
 
-From version 0.2 on, Plumora also has packages for Ubuntu 26.04, Arch, Fedora 44 and openSUSE Tumbleweed: see
+Plumora also has packages for Ubuntu 26.04, Arch, Fedora 44 and openSUSE Tumbleweed: see
 [Installing Plumora](https://github.com/thirawat27/plumora/blob/main/docs/installing.md).
 
 ### What you need
@@ -221,11 +221,12 @@ It is the smallest Undora OS: `apt` with everything in Debian, and the packages 
 your own:
 
 ```dockerfile
-FROM ghcr.io/thirawat27/undora-os:0.1.0
+FROM ghcr.io/thirawat27/undora-os:latest
 RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
 ```
 
-- **Names:** `0.1.0` stays with that version, `0.1` follows its repairs, and `latest` is the newest version.
+- **Names:** `latest` is the newest version. A name with three numbers, such as `1.2.3`, stays with that version, and one with
+  two, such as `1.2`, follows its repairs.
 - **What is not in it:** the desktop, the `undora` command, a kernel and restore points. A container uses the kernel of the
   computer it runs on, so it cannot start or repair a computer. For that, use the ISO.
 - You are `root` in it, as in the images of other distributions.

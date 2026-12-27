@@ -1,6 +1,6 @@
 # Roadmap of Undora OS
 
-Last updated: 2026-12-27. This page gives the overview and the order. Details of a stage are in its design document.
+Last updated: 2026-12-28. This page gives the overview and the order. Details of a stage are in its design document.
 
 ## What Undora is
 
@@ -32,8 +32,7 @@ them, and that moves to a new computer as a whole.
 7. **The desktop on its own:** packages with which a plain Debian 13 gets only the desktop. They work in virtual machines, but are not finished
    ([details](#the-desktop-on-its-own))
 
-On 2026-12-26, stages 1–4 and 6 work in a virtual machine. Version 0.1.0 was the first release
-([how a release is made](releasing.md)). Still missing: tests on real
+Stages 1–4 and 6 work in a virtual machine ([how a release is made](releasing.md)). Still missing: tests on real
 computers. The image of `cargo undora build` is for development only. Do not hand it out: `root` and `user` can log in
 without a password.
 
@@ -101,7 +100,10 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   make it hard to use, easy wins.
 - The desktop shows the time and the date large at the lower right. It goes when a window covers it, and its
   letters have an edge that fits the wallpaper.
-- Messages that went by are kept in the panel on the right. "Do not disturb" holds back all but the critical ones.
+- The desktop shows the messages of programs itself, and keeps them in the panel on the right. "Do not disturb" holds back all but
+  the critical ones. `mako` stays installed: it shows them while the desktop does not run, and for who prefers it.
+- The lock is a part of the desktop too, and looks like the login. `gtklock` stays installed: it locks when ours cannot, and for who
+  prefers it.
 - Messages and questions are as large as their text, with the picture above it.
 - The bar shows the network, the volume and, on a laptop, how full the battery is.
 - When a window fills the screen, the bar moves to the edge so that no space is lost.
@@ -130,7 +132,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - The keys for sound and brightness show for a moment how loud or how bright it is.
 - The start menu also finds files, settings, sums and units, starts a timer, and offers to try a program that is missing. It reads only names, only in the home folder, and
   leaves out hidden files.
-- One window for all settings, with a search. [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) describes its 24 pages.
+- One window for all settings, with a search. [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) describes its pages.
 - For languages written from the right, such as Arabic, the bar, the menu and the panels are mirrored.
 - Names of days and months come from the locale of the system. Thai uses the Buddhist calendar, with weeks from Monday.
 - To add a language: copy `crates/undora-system/new-language.po` to `image/mkosi.extra/usr/share/undora/system-words` under its
@@ -349,7 +351,7 @@ plain Debian with GNOME and on one with only a terminal.
 
 - Each has a repository of its own. The build fails if a file is in both.
 - The settings in `/etc/xdg/plumora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
-  where `XDG_CURRENT_DESKTOP` is `Undora`.
+  where `XDG_CURRENT_DESKTOP` is `Plumora`.
 - `/usr/share/undora/system` is there only on Undora OS. The session asks for it before it takes Thai as the language.
   Without it the settings hide what needs the whole system, such as AI control and the firewall, and the `undora` command
   says that these things need the package `undora`. [What Plumora asks of the system](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md) lists all of it.
@@ -389,6 +391,18 @@ Cinnamon is GPL-2.0 and Plumora GPL-3.0-only, so the ideas are taken and the cod
 - **Not taken:** what only works with X11, and starting the desktop again when it has lost memory, which hides the fault
 
 [The changelog of Plumora](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md) says what is there by now.
+
+What the image gets for it, measured on 2026-12-28 with `apt` against the packages that were there before:
+
+| Package | What it is for | With what comes along, on the disk | To load |
+|---|---|---|---|
+| `orca`, `speech-dispatcher-espeak-ng` | The screen reader and its voice, for all but four of the 62 languages | 83.7 MB | 17.3 MB |
+| `bolt`, `iio-sensor-proxy`, `switcheroo-control` | Thunderbolt, turning and light, the second graphics card | 0.7 MB | 0.1 MB |
+| `curl`, `bzip2`, `upower` | Calendars from the web, themes from a file, batteries | 1.1 MB | 0.4 MB |
+
+`thunar-volman` went, because the desktop itself asks what to do with a stick. The checks `lock`, `reader`, `messages`,
+`tray`, `extensions`, `devices` and `power` try the new parts where systemd, PAM, NetworkManager and a real kernel run.
+**No check has** a battery, Thunderbolt, a finger reader or a network with a real authentication server.
 
 ## The kernels
 

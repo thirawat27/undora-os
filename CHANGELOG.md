@@ -9,12 +9,18 @@ Like 0.1.0 it has run only in virtual machines so far, never on a real computer.
 
 - Plumora, the desktop, has a repository, a name and versions of its own, and other distributions can have it too. Its
   package, its program and its folders are called `plumora`, and `undora` is the rest of the system. What is new in it stands in [its changelog](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md)
+- The desktop now has messages, a lock and icons of its own, networks with their passwords in the panel, signs of programs in the background,
+  appointments, extensions, things on the desktop, and a key for everything. All of it is in that changelog
+- A screen reader with a voice is there from the start, also at the login: Super+Alt+R. It speaks all but four of the 62 languages
+- No key opens a program before somebody has logged in. Before, some keys of the window manager itself did that at the login
+- Before it sleeps, the computer waits up to 15 seconds for the lock instead of 5, so that the simple lock can still
+  come when the usual one hangs
 - 62 languages instead of 26, in the desktop and in all tools. 48 of them were translated by a machine and not yet read by
   native speakers
 - The tools have windows in the look of the desktop. **Computer health** and **Security** begin with what needs your
   attention, each with a button where one can help
 - The earlier versions of a file are shown beside the one of today, with what is different between them
-- The look of the desktop moves to another computer as well. Before anything changes, a table shows what is now and what will
+- The look of the desktop, your own keys and the rules for messages move to another computer as well, also when it is light and not dark. Before anything changes, a table shows what is now and what will
   be
 - An AI that asks for a change shows what is installed, removed or changed, and why it wants that. The question goes away
   when somebody has answered it in the terminal
@@ -23,7 +29,13 @@ Like 0.1.0 it has run only in virtual machines so far, never on a real computer.
 - Earlier versions of files stay when a new one cannot be made, and a guest cannot read those of others
 - A program that this computer cannot get no longer keeps the rest away when you move from another one
 - After a way back that failed, the computer has one entry for it at the start, not two
+- USB sticks, cards and cameras are asked about by the desktop itself; `thunar-volman`, which did it before, is no longer there
+- Thunderbolt devices, the sensors of a laptop that turns, and a second graphics card work without installing anything
 - `undora` has the commands of the desktop, and hands those of the system over to `undora-system`
+
+**The way back:** the restore points under "Undora diary" take the whole system to before an update
+([how](docs/tools.md#the-way-back)). Of the new parts of the desktop, the lock, the messages and the icons can each be exchanged for the
+one from before in the settings.
 
 ## 0.1.0
 

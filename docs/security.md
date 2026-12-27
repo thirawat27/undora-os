@@ -1,6 +1,6 @@
 # Security
 
-Last updated: 2026-12-26. `undora security`, or "Security" in Undora tools, shows the state of your computer.
+Last updated: 2026-12-28. `undora security`, or "Security" in Undora tools, shows the state of your computer.
 
 ## Quantum computers
 
@@ -62,8 +62,22 @@ loader and a kernel that Debian has signed, and the kernel then loads only modul
 build yourself, such as those of NVIDIA, need [a key of your own](https://wiki.debian.org/SecureBoot#MOK_-_Machine_Owner_Key).
 The initramfs is not signed, as in Debian.
 
+## The lock and the login
+
+- **Only the password opens the lock.** PAM checks it in a process of its own. If the lock crashes, the screen stays shut
+  and the lock comes back ([how it is made](https://github.com/thirawat27/plumora/blob/main/docs/superpowers/specs/2026-12-28-lock-screen-design.md)).
+- **It stands before the computer sleeps.** The computer waits up to 15 seconds for it, set in
+  `/usr/lib/systemd/logind.conf.d/undora-sleep.conf`. The 5 seconds of systemd are too few for a lock that hangs: after 5 seconds the
+  simple lock, `gtklock`, takes its place. If neither can lock within that time, the computer sleeps all the same.
+- **An account without a password is not locked,** because there is nothing to ask for.
+- `plumora setting old-lock yes` uses only `gtklock`. It is weaker: a program of yours can end it, and the screen is open.
+- **At the login no key opens a program.** Super+Alt+R starts the screen reader there, and nothing else.
+- Nothing that is plugged in opens while the screen is locked.
+
 ## Programs
 
+- **An extension of the desktop** runs in a closed room: without your files, the network and other programs unless you allowed
+  it, with at most 300 MB of memory, half of a processor and 64 processes.
 - AppArmor limits what the programs with a profile in Debian may do, for example the print server.
 - A program can look into the memory of another one only if it has started it. To debug a running program:
   `sudo sysctl kernel.yama.ptrace_scope=0`, until the next start.
@@ -71,6 +85,9 @@ The initramfs is not signed, as in Debian.
 
 ## How this is checked
 
+The check `lock` puts the computer to sleep with each of the locks, also with one that hangs, and types a wrong and the right password.
+`reader` presses keys at the login, and `extensions` looks at the room from inside and outside.
+
 The check `security` starts the image, lets another computer (a network of its own) try a port while the firewall is on,
 open, closed and off, and starts the image a second time on a machine with Secure Boot and the keys of Microsoft. All of
-it was done in virtual machines, never on a real computer.
+it is done in virtual machines, never on a real computer.

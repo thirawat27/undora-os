@@ -1,4 +1,4 @@
-# A tag such as v0.1.0 builds that version, checks it and leaves a draft on GitHub.
+# A tag such as v1.2.3 builds that version, checks it and leaves a draft on GitHub.
 # Nobody gets it before a person has looked at the draft and published it: see publish.yml.
 # Started by hand, it rehearses: everything is built and checked, and no draft is made.
 name: Release

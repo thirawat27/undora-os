@@ -1,6 +1,6 @@
 # The commands of Undora OS
 
-Last updated: 2026-12-27. Everything here can be done on the screen too; [The tools](tools.md) says where.
+Last updated: 2026-12-28. Everything here can be done on the screen too; [The tools](tools.md) says where.
 `undora` without anything shows this list in the terminal.
 
 `sudo` stands before the commands that change the system for everyone.
@@ -50,7 +50,7 @@ earlier versions of files, backups, accounts, the firewall and the like belong t
 | `undora state diff <folder>` | Shows what this computer lacks |
 | `undora state apply <folder> [--yes]` | Makes this computer the same |
 
-"Move to another computer" in Undora tools adds the look of the desktop, the bar, the mouse and the keyboard by itself. The
+"Move to another computer" in Undora tools adds the look of the desktop, the bar, your own keys, the rules for messages, the mouse and the keyboard by itself. The
 command writes down only the dotfiles that you name, such as `~/.config/plumora/style` for the look.
 
 ## The computer and its people
@@ -103,7 +103,12 @@ These speak to the desktop that is running, so that you can put them on keys of 
 | Command | What it opens or changes |
 |---|---|
 | `plumora menu`, `panel`, `overview`, `settings`, `languages` | That part of the desktop |
+| `plumora messages`, `tray`, `run`, `drives` | The messages, the signs of programs in the background, the line for a command, what is plugged in |
 | `plumora emoji`, `shortcuts`, `keyboard` | The emoji, the list of keys, the keyboard on the screen |
+| `plumora screen-reader` | Starts the screen reader, or ends it |
+| `plumora setting` | Lists all settings of the desktop with their values; `plumora setting <name> <value>` changes one, such as `old-lock yes` |
+| `plumora extension list`, `install <folder or file>`, `on <name>`, `off <name>`, `remove <name>` | The extensions |
+| `plumora fast <program>` | Starts a program on the fast graphics card |
 | `plumora tiling` | The next way to arrange windows |
 | `plumora rebirth` | Brings back the program closed last |
 | `plumora wallpaper <picture>` | The wallpaper |
@@ -111,4 +116,4 @@ These speak to the desktop that is running, so that you can put them on keys of 
 | `plumora play`, `pause`, `next`, `previous` | What a program plays; `play` also pauses |
 | `plumora page` | A window that a script asks for ([how](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md#questions-from-a-script)) |
 | `plumora read-again` | Takes over what another program has written into the settings of the desktop |
-| `plumora-lock` | Locks the screen, with your picture, wallpaper and accent colour |
+| `plumora-lock` | Locks the screen, and comes back once nothing of the desktop can be seen |
