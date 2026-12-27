@@ -58,7 +58,8 @@ jobs:
           export GNUPGHOME=$(mktemp -d)
           printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
           key=$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
-          shopt -s nullglob
+          # It goes into the repository too, so that a Debian with it gets a new key or address as an update.
+          sh tools/make-setup-package.sh packages
           sh tools/make-repository.sh "$PWD/site" "$key" packages/*.deb
           rm -rf "$GNUPGHOME"
           # Installed systems know only the key in the source code. Another one would lock them out.
@@ -66,6 +67,7 @@ jobs:
           gpg --batch --import image/package/undora-archive-keyring.asc
           gpg --batch --verify site/dists/trixie/InRelease
           # For a Debian that gets only the desktop: see docs/installing.md.
+          cp packages/undora-archive-keyring_*_all.deb site/undora-setup.deb
           cp image/package/undora-archive-keyring.asc image/package/undora.sources site/
       - name: Add the web page
         env:
@@ -87,19 +89,23 @@ jobs:
     runs-on: ${{ matrix.runner }}
     container: debian:trixie
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git
-      - uses: actions/checkout@v7
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl
       - name: Ask apt for the newest version
         env:
           version: ${{ needs.repository.outputs.newest }}
+          site: https://thirawat27.github.io/undora-os
         run: |
-          cp image/package/undora-archive-keyring.asc /usr/share/keyrings/
-          cp image/package/undora.sources /etc/apt/sources.list.d/
+          offers() { apt-cache madison "$1" | grep -F " $2 "; }
+          # The way of a Debian that gets only the desktop. The package also brings what Undora OS has already.
+          ready() {
+            curl --fail --silent --show-error --remote-name "$site/undora-setup.deb" && dpkg --install undora-setup.deb &&
+              apt-get update --error-on=any && apt-cache policy undora-archive-keyring | grep -F "$site" || return 1
+            # Without a version there is no release yet: then it is enough that apt accepts the repository.
+            [ -z "$version" ] || { offers undora "$version" && offers undora-desktop "$version"; }
+          }
           # What was there before stays in the caches of GitHub for ten minutes.
           for try in $(seq 15); do
-            # Without a version there is no release yet: then it is enough that apt accepts the repository.
-            apt-get update --error-on=any && { [ -z "$version" ] || { apt-cache madison undora | grep -F " $version " &&
-              apt-cache madison undora-desktop | grep -F " $version "; }; } && exit 0
+            ready && exit 0
             sleep 60
           done
           echo "::error::apt does not see undora and undora-desktop $version"

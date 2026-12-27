@@ -77,49 +77,84 @@ sudo systemctl set-default graphical.target    # the desktop
 > **This does not work yet.** The packages can be downloaded only after the first release, and there is none so far. The
 > desktop has been installed and removed on a plain Debian in a folder, but nobody has logged in to it there.
 
-A computer with Debian 13 (trixie), for amd64 or arm64, can have the desktop beside the ones it has. The package
-`undora-desktop` changes no files of the other desktops, the login screen or the start. Its settings are kept apart from those of GNOME.
+This adds the desktop of Undora to a Debian that you use already. Your files, your programs and your other desktops stay as
+they are, and you choose at each login which desktop starts. The package `undora-desktop` changes no files of the other
+desktops, the login screen or the start, and its settings are kept apart from those of GNOME.
 
-1. Get the key with which the packages are signed, and the source for `apt`:
+**What you get:** the bar, the start menu, the settings, the tools and the look. **What only the whole system has:** restore
+points before each change, and going back by itself when the computer does not start.
+
+### What you need
+
+- Debian 13 (trixie), 64-bit, for amd64 or arm64. `cat /etc/debian_version` has to begin with `13`. Other versions of Debian,
+  Ubuntu and Linux Mint have not been tried
+- A login screen that lets you choose the desktop, such as GDM (GNOME) or SDDM (KDE)
+- A connection to the internet, and a user who may use `sudo`
+- A graphics card with Vulkan is better. Without one, everything moves less smoothly
+
+### The steps
+
+1. **Tell the computer where Undora is.** Download
+   [undora-setup.deb](https://thirawat27.github.io/undora-os/undora-setup.deb), open it with a double click, press *Install*, and
+   type your password. It holds the key with which our packages are signed and the source for `apt`, and nothing else.
+
+   If a double click does not open an app store, install it in a terminal:
 
    ```sh
-   sudo apt install ca-certificates wget
-   sudo wget -O /usr/share/keyrings/undora-archive-keyring.asc \
-       https://thirawat27.github.io/undora-os/undora-archive-keyring.asc
-   sudo wget -O /etc/apt/sources.list.d/undora.sources https://thirawat27.github.io/undora-os/undora.sources
+   cd ~/Downloads
+   sudo apt install ./undora-setup.deb
    ```
 
-   `cat /etc/apt/sources.list.d/undora.sources` now shows this. `Signed-By` means that `apt` takes this key for this source
-   only, and nothing from it without the key:
-
-   ```
-   # The updates of Undora itself. Everything else comes from Debian.
-   Types: deb
-   URIs: https://thirawat27.github.io/undora-os
-   Suites: trixie
-   Components: main
-   Signed-By: /usr/share/keyrings/undora-archive-keyring.asc
-   ```
-
-2. Install the desktop:
+2. **Install the desktop.** Open a terminal and type these two lines:
 
    ```sh
    sudo apt update
    sudo apt install undora-desktop
    ```
 
-3. Log out, and choose "Undora" at the login screen.
+   `apt` lists what it will install and asks once. Press Enter to go on.
 
-Updates come with all others through `sudo apt update` and `sudo apt upgrade`. Do not install the package `undora` for this:
-it makes the whole computer Undora OS.
+3. **Log in to it.** Log out, choose your name, and then choose "Undora" before you type the password. In GDM the choice is
+   behind the gear wheel at the bottom right, in SDDM behind the name of the session. The login screen remembers it.
 
-**To remove it again**, log in to another desktop first. The second command lists what came with the desktop and is not
+To go back to your earlier desktop, log out and choose it in the same place.
+
+**Updates** come with all others, in the app store or through `sudo apt update` and `sudo apt upgrade`.
+
+> [!CAUTION]
+> Do not install the package `undora` for this. It makes the whole computer Undora OS.
+
+### If something does not work
+
+| What you see | What to do |
+|---|---|
+| `Unable to locate package undora-desktop` | Do step 1, then `sudo apt update` again. `apt policy undora-archive-keyring` says whether step 1 has worked |
+| `... is not in the sudoers file` | Debian does this if you chose a password for `root`. Type `su -`, and then the commands without `sudo` |
+| "Undora" is not in the login screen | Choose your name first. If it is still not there, restart the computer |
+| `held broken packages` or `unmet dependencies` | Usually this is not Debian 13, or it has sources of another version. `apt policy` lists them |
+| Something else | [Report it](https://github.com/thirawat27/undora-os/issues) with the text of the error |
+
+### Without `undora-setup.deb`
+
+The same two files can be fetched by hand. `Signed-By` in the second one means that `apt` takes this key for this source only,
+and nothing from it without the key:
+
+```sh
+sudo apt install ca-certificates wget
+sudo wget -O /usr/share/keyrings/undora-archive-keyring.asc \
+    https://thirawat27.github.io/undora-os/undora-archive-keyring.asc
+sudo wget -O /etc/apt/sources.list.d/undora.sources https://thirawat27.github.io/undora-os/undora.sources
+```
+
+### Remove it again
+
+Log in to another desktop first. The second command lists what came with the desktop and is not
 needed any more; read the list before you say yes:
 
 ```sh
-sudo apt purge undora-desktop
+sudo apt purge undora-desktop undora-archive-keyring
 sudo apt autoremove --purge
-sudo rm /etc/apt/sources.list.d/undora.sources /usr/share/keyrings/undora-archive-keyring.asc
+sudo rm -f /etc/apt/sources.list.d/undora.sources /usr/share/keyrings/undora-archive-keyring.asc
 sudo apt update
 ```
 

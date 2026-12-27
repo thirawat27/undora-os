@@ -121,14 +121,14 @@
     <div>
       <h3><span lang="en">Only the desktop, on Debian 13</span><span lang="th">เฉพาะเดสก์ท็อป บน Debian 13</span></h3>
       <p lang="en">It stands beside the desktops you have, and leaves them as they are.</p><p lang="th">ใช้คู่กับเดสก์ท็อปเดิมได้ โดยไม่แตะของเดิม</p>
-      <p class="unreleased" lang="en">This works after the first release.</p><p class="unreleased" lang="th">ใช้ได้หลังปล่อยรุ่นแรก</p>
-      <pre class="released">sudo apt install ca-certificates wget
-sudo wget -O /usr/share/keyrings/undora-archive-keyring.asc \
-  https://thirawat27.github.io/undora-os/undora-archive-keyring.asc
-sudo wget -O /etc/apt/sources.list.d/undora.sources \
-  https://thirawat27.github.io/undora-os/undora.sources
-sudo apt update
-sudo apt install undora-desktop</pre>
+      <p class="unreleased" lang="en">Three steps, as soon as the first version is out:</p><p class="unreleased" lang="th">ทำแค่ 3 ขั้น ใช้ได้เมื่อปล่อยรุ่นแรกแล้ว</p>
+      <ol>
+        <li><span class="released"><span lang="en"><a href="undora-setup.deb" download>Download undora-setup.deb</a></span><span lang="th"><a href="undora-setup.deb" download>ดาวน์โหลด undora-setup.deb</a></span></span><span class="unreleased"><span lang="en">Download undora-setup.deb</span><span lang="th">ดาวน์โหลด undora-setup.deb</span></span><span lang="en">, open it and install it. It only tells the computer where to find Undora.</span><span lang="th"> แล้วเปิดไฟล์และกดติดตั้ง ไฟล์นี้แค่บอกเครื่องว่าจะหา Undora ได้ที่ไหน</span></li>
+        <li><span lang="en">Install the desktop in a terminal:</span><span lang="th">ติดตั้งเดสก์ท็อปในเทอร์มินัล</span>
+          <pre>sudo apt update
+sudo apt install undora-desktop</pre></li>
+        <li><span lang="en">Log out, and choose “Undora” at the login screen.</span><span lang="th">ออกจากระบบ แล้วเลือก "Undora" ที่หน้าเข้าสู่ระบบ</span></li>
+      </ol>
     </div>
   </div>
 </div></section>

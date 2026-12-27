@@ -9,6 +9,10 @@ Installed systems get two kinds of updates through `apt` and the app store, in o
   - `undora`: the rest, which makes the computer Undora OS: restore points, the start, the login screen, the console, the
     firewall. `apt` does not remove it by accident.
 
+A plain Debian learns of the repository from a third, small package, `undora-archive-keyring`: the key and the source.
+*Publish updates* makes it with `tools/make-setup-package.sh`, offers it as `undora-setup.deb`, and puts it into the
+repository. When the key or the address changes, raise the version in that script.
+
 The list `image/package/contents` says which file belongs to which package. The build fails if a file is in no line or in
 two. When a file moves from one package to the other after a release, the package that gets it needs
 `Replaces: <the other> (<< <this version>)` and the same as `Breaks`. `undora` is protected, and `dpkg` may refuse to

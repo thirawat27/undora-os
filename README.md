@@ -186,6 +186,10 @@ There is no version to download yet. [Make the ISO](docs/releasing.md#an-iso) yo
 start the computer from it. You can try the system first, and install it on the desktop or in the terminal.
 [Install Undora OS](docs/installing.md) has the steps. They have only been tested in virtual machines.
 
+**Only the desktop, on a Debian 13 that you have already:** after the first release, download one small file, open it to
+install it, and then install the package `undora-desktop`. Your files and your other desktops stay as they are.
+[The steps](docs/installing.md#install-only-the-desktop-on-debian-13)
+
 ## Build it and try it
 
 You can build it on Windows through WSL2 with Debian, or directly on Debian. Tested: Windows 11 with WSL2.
