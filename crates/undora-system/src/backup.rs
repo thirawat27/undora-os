@@ -204,10 +204,18 @@ fn restic(folder: &Path, password: &str, words: &[&str]) -> Result<(String, Made
     match meaning(output.status.code()) {
         Ok(made) => Ok((String::from_utf8_lossy(&output.stdout).into_owned(), made)),
         Err(Trouble::Other(error)) if error.is_empty() => {
-            Err(Trouble::Other(String::from_utf8_lossy(&output.stderr).trim().to_string()))
+            Err(Trouble::Other(cause(&String::from_utf8_lossy(&output.stderr))))
         }
         Err(trouble) => Err(trouble),
     }
+}
+
+/// The line that says why. restic writes one for every try, and the last one often names only what followed.
+fn cause(said: &str) -> String {
+    const CAUSES: [&str; 3] = ["no such device", "input/output error", "no space left"];
+    let is_cause = |line: &&str| CAUSES.iter().any(|cause| line.contains(cause));
+    let end = || said.lines().rfind(|line| line.starts_with("Fatal:"));
+    said.lines().find(is_cause).or_else(end).unwrap_or(said).trim().to_string()
 }
 
 /// How restic has ended, by its number. An empty error is one that it explains itself.
@@ -354,7 +362,12 @@ fn bring_back(folder: &Path, password: &str, id: &str, part: &str) -> Result<Pat
         words.push(&include);
     }
     restic(folder, password, &words)?;
-    if target.is_dir() { Ok(target) } else { Err(format!("{part} is not in this backup")) }
+    if target.join(part).symlink_metadata().is_ok() {
+        return Ok(target);
+    }
+    // restic makes the folder also when it finds nothing to put there.
+    let _ = fs::remove_dir(&target);
+    Err(format!("{part} is not in this backup"))
 }
 
 /// A name for restic, which would take these characters for a pattern.
@@ -520,6 +533,15 @@ fn names(text: &str, folder: &str) -> Vec<(String, bool)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_cause_is_told_and_not_every_try() {
+        let end = "Fatal: unable to save snapshot: open /media/a/b: no such file or directory";
+        let first = "Save(<data/a7>) returned error, retrying after 1s: sync /media/a/b: no such device";
+        assert_eq!(cause(&format!("{first}\nSave(<data/a7>) failed\n{end}\n")), first);
+        assert_eq!(cause(&format!("Save(<data/a7>) failed\n{end}\n")), end);
+        assert_eq!(cause("something else\nof two lines\n"), "something else\nof two lines");
+    }
 
     #[test]
     fn only_disks_that_can_be_unplugged_count() {

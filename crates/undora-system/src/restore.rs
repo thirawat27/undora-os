@@ -146,6 +146,7 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
     }
     output("btrfs", &["subvolume", "snapshot", &inside(number), &new])?;
     let kernels = kernels::list(Path::new(&new))?;
+    let entries = boot::entries()?;
     let ready = install_kernels(&new, &kernels).and_then(|()| {
         // The new restore point holds a copy of the chosen one until the two change places.
         let reason = format!("{WENT_BACK}{}", info.reason.trim_start_matches(WENT_BACK));
@@ -168,11 +169,17 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
             // The menu already has the kernels of the other system. It gets back those of this one.
             let back = kernels::list(Path::new(&system)).and_then(|own| {
                 install_kernels(&system, &own)?;
-                let others = kernels.iter().filter(|kernel| !own.contains(kernel));
-                others
-                    .into_iter()
-                    .try_for_each(|kernel| output("kernel-install", &["remove", kernel]).map(|_| ()))
+                for other in kernels.iter().filter(|kernel| !own.contains(kernel)) {
+                    output("kernel-install", &["remove", other])?;
+                }
+                // One whose starts are counted got a second entry, which does not count.
+                boot::entries()?
+                    .iter()
+                    .filter(|entry| is_second(entry, &entries))
+                    .try_for_each(|entry| remove_if_there(fs::remove_file(&entry.file)))
             });
+            // Else what was taken away here would be there again if the power went out now.
+            let _ = output("sync", &[]);
             return Err(match back {
                 Ok(()) => error,
                 Err(second) => format!("{error}\n{second}"),
@@ -184,6 +191,11 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
         eprintln!("undora: {error}");
     }
     Ok(before)
+}
+
+/// Whether an entry of the boot menu was not there before, and another one starts the same kernel.
+fn is_second(entry: &boot::Entry, before: &[boot::Entry]) -> bool {
+    before.iter().all(|old| old.file != entry.file) && before.iter().any(|old| old.kernel == entry.kernel)
 }
 
 /// Puts the kernels of a system that does not run yet into the boot menu.
@@ -383,6 +395,21 @@ fn lock() -> Result<File, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_counted_kernel_keeps_one_entry() {
+        let entry = |file: &str, kernel: &str, left| boot::Entry {
+            file: file.into(),
+            kernel: kernel.to_string(),
+            left,
+        };
+        let before = [entry("a+2.conf", "a", Some(2)), entry("b.conf", "b", None)];
+        assert!(is_second(&entry("a.conf", "a", None), &before));
+        for stays in [entry("a+2.conf", "a", Some(2)), entry("b.conf", "b", None), entry("c.conf", "c", None)]
+        {
+            assert!(!is_second(&stays, &before), "{}", stays.file.display());
+        }
+    }
 
     fn info() -> Info {
         Info {
