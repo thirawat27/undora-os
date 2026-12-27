@@ -375,6 +375,27 @@ the address of the `apt` repository stay.
   [how it was divided](superpowers/specs/2026-12-27-plumora-own-repository-design.md) has the reasons and the way back.
 - What comes next for the desktop, also on other distributions, is in [its own plan](https://github.com/thirawat27/plumora/blob/main/docs/ROADMAP.md).
 
+## Version 0.3
+
+Decided by the owner on 2026-12-27: the work on it begins when 0.2 is released, and 0.2 gets only repairs until then. It brings
+what Cinnamon has and Plumora lacks, found by reading the source of both. Cinnamon is GPL-2.0 and Plumora GPL-3.0-only, so the ideas
+are taken and the code is written anew.
+
+| Order | Whole systems that are missing |
+|---|---|
+| 1 | Signs of programs in the background (system tray) · Wi-Fi, its password and VPN in the panel · "Stay awake", also for programs that ask for it |
+| 2 | Accessibility: a screen reader for the views of Plumora, sticky and slow keys, the pointer moved by keys · every key can be changed in the settings · messages set for each program |
+| 3 | Gestures of one's own · a lock screen with a message for others, music and what was missed |
+| 4 | Extensions · things to put on the desktop, such as pictures and notes. They come last, because they depend on an interface that must not change afterwards |
+
+**More choice in what is there:** windows, workspaces, corners of the screen, bar, start menu, power, sound, fonts, themes, wallpaper,
+programs at the login, removable media, mouse and touchpad. **The icons on the desktop** get what is
+[still missing](https://github.com/thirawat27/plumora/blob/main/docs/ROADMAP.md).
+
+**Not taken:** what only works with X11, and starting the desktop again when it has lost memory, which hides the fault.
+
+The lock screen comes only after a security review. Each part is designed before it is written.
+
 ## The kernels
 
 Decided by the owner on 2026-12-27: the main kernel is the newest one from the backports of Debian, for newer graphics
