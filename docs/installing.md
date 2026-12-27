@@ -10,8 +10,8 @@ Last updated: 2026-12-27
 
 - A 64-bit computer (Intel or AMD) that starts with UEFI, not in the old way (BIOS). Secure Boot can stay on
 - A disk with 16 GB or more
-- The ISO: `undora-…-amd64.iso`, and `undora-…-amd64.iso.sha256` to check it, from the [releases](https://github.com/thirawat27/undora-os/releases). There is none
-  before the first release; until then [make it yourself](releasing.md#an-iso)
+- The ISO: `undora-…-amd64.iso`, and `undora-…-amd64.iso.sha256` to check it, from the
+  [latest release](https://github.com/thirawat27/undora-os/releases/latest)
 - A USB stick that is larger than the ISO. **Everything on it will be deleted**
 
 ## Write the stick
@@ -74,10 +74,9 @@ sudo systemctl set-default graphical.target    # the desktop
 
 ## Install only the desktop on Debian 13
 
-> [!IMPORTANT]
-> **This does not work yet.** The packages can be downloaded only after the first release, and there is none so far.
-> The steps below have been done from beginning to end with test packages, in virtual machines: on Debian 13 with GNOME,
-> and on one that had only the terminal. They have never been done on a real computer.
+> [!NOTE]
+> The steps below have been done from beginning to end in virtual machines: on Debian 13 with GNOME, and on one that had
+> only the terminal. They have never been done on a real computer.
 
 This adds Plumora, the desktop of Undora OS, to a Debian that you use already. Your files, your programs and your other desktops stay as
 they are, and you choose at each login which desktop starts. The package `undora-desktop` changes no files of the other

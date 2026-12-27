@@ -88,8 +88,6 @@ Undora, and without it nobody can update them any more.
 7. Wait for "Publish updates" under *Actions*. It puts both packages of the last three releases, for both architectures, into
    the repository, signs it, and then asks `apt` on both architectures for the new version. If it fails, repair the cause and
    start it again with *Run workflow*.
-8. Once, after the first release: take the note away that [installing only the desktop](installing.md#install-only-the-desktop-on-debian-13)
-   does not work yet.
 
 To rehearse a release, start "Release" under *Actions* with *Run workflow*. It checks and builds everything, and makes no draft.
 
