@@ -50,6 +50,8 @@ base="?essential ?priority(required) systemd-sysv"
 # The build of the image does not load all of these.
 [ -n "$loaded" ] || base="$base ?priority(important)"
 needs=$(dpkg-deb --field "$package" Depends | tr ',' '\n' | sed 's/[(|].*//' | xargs)
+# gtklock unlocks with the PAM rules of login but does not depend on it. Without them no password is right.
+case " $needs " in *" login "*) ;; *) echo "the desktop does not depend on login: its lock could not be opened"; exit 1 ;; esac
 # shellcheck disable=SC2086
 apt-get --quiet=2 --yes --download-only install $base $needs > "$work/apt/log"
 # shellcheck disable=SC2086

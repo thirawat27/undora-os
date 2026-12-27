@@ -74,15 +74,16 @@ sudo systemctl set-default graphical.target    # the desktop
 ## Install only the desktop on Debian 13
 
 > [!IMPORTANT]
-> **This does not work yet.** The packages can be downloaded only after the first release, and there is none so far. The
-> desktop has been installed and removed on a plain Debian in a folder, but nobody has logged in to it there.
+> **This does not work yet.** The packages can be downloaded only after the first release, and there is none so far.
+> The steps below have been done from beginning to end with test packages, on Debian 13 with GNOME in a virtual machine, never
+> on a real computer.
 
 This adds the desktop of Undora to a Debian that you use already. Your files, your programs and your other desktops stay as
 they are, and you choose at each login which desktop starts. The package `undora-desktop` changes no files of the other
 desktops, the login screen or the start, and its settings are kept apart from those of GNOME.
 
 **What you get:** the bar, the start menu, the settings, the tools and the look. **What only the whole system has:** restore
-points before each change, and going back by itself when the computer does not start.
+points before each change, going back by itself when the computer does not start, and icons on the desktop.
 
 ### What you need
 
@@ -90,6 +91,7 @@ points before each change, and going back by itself when the computer does not s
   Ubuntu and Linux Mint have not been tried
 - A login screen that lets you choose the desktop, such as GDM (GNOME) or SDDM (KDE)
 - A connection to the internet, and a user who may use `sudo`
+- With GNOME on the computer, about 160 MB to download and 600 MB on the disk
 - A graphics card with Vulkan is better. Without one, everything moves less smoothly
 
 ### The steps
@@ -97,6 +99,9 @@ points before each change, and going back by itself when the computer does not s
 1. **Tell the computer where Undora is.** Download
    [undora-setup.deb](https://thirawat27.github.io/undora-os/undora-setup.deb), open it with a double click, press *Install*, and
    type your password. It holds the key with which our packages are signed and the source for `apt`, and nothing else.
+
+   The app store shows it as `undora-archive-keyring` and marks it as "Potentially Unsafe, Provided by a third party". It says
+   so about every file that does not come from Debian itself.
 
    If a double click does not open an app store, install it in a terminal:
 
@@ -112,12 +117,15 @@ points before each change, and going back by itself when the computer does not s
    sudo apt install undora-desktop
    ```
 
-   `apt` lists what it will install and asks once. Press Enter to go on.
+   `apt` lists what it will install and asks once. Press Enter to go on. If it wants to *remove* something, answer `n`
+   and look at [what to do](#if-something-does-not-work): that does not belong to these steps.
 
 3. **Log in to it.** Log out, choose your name, and then choose "Undora" before you type the password. In GDM the choice is
-   behind the gear wheel at the bottom right, in SDDM behind the name of the session. The login screen remembers it.
+   behind the gear wheel at the bottom right; other login screens have a menu for it. The login screen remembers it. There
+   is also "labwc" in the list: that is only the window manager below Undora, without the bar and the menu.
 
-To go back to your earlier desktop, log out and choose it in the same place.
+To go back to your earlier desktop, log out (start menu, the sign for switching off, *Log out*) and choose it in the same
+place.
 
 **Updates** come with all others, in the app store or through `sudo apt update` and `sudo apt upgrade`.
 
@@ -131,7 +139,7 @@ To go back to your earlier desktop, log out and choose it in the same place.
 | `Unable to locate package undora-desktop` | Do step 1, then `sudo apt update` again. `apt policy undora-archive-keyring` says whether step 1 has worked |
 | `... is not in the sudoers file` | Debian does this if you chose a password for `root`. Type `su -`, and then the commands without `sudo` |
 | "Undora" is not in the login screen | Choose your name first. If it is still not there, restart the computer |
-| `held broken packages` or `unmet dependencies` | Usually this is not Debian 13, or it has sources of another version. `apt policy` lists them |
+| `held broken packages` or `unmet dependencies`, or `apt` wants to remove something | Usually this is not Debian 13, or it has sources of another version. `apt policy` lists them |
 | Something else | [Report it](https://github.com/thirawat27/undora-os/issues) with the text of the error |
 
 ### Without `undora-setup.deb`
