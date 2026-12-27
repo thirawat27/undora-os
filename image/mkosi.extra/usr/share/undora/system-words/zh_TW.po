@@ -794,7 +794,7 @@ msgid "Make these changes"
 msgstr "套用這些變更"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "完成。這台電腦現在有了該資料夾中的程式和設定。"
+msgstr "完成。這台電腦現在已有資料夾中的程式和設定。"
 
 msgid "Choose the folder"
 msgstr "選擇資料夾"

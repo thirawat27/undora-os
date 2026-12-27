@@ -791,10 +791,10 @@ msgid "Parts that come with it"
 msgstr "Частини, що йдуть разом"
 
 msgid "Make these changes"
-msgstr "Внести ці зміни"
+msgstr "Застосувати ці зміни"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "Готово. Тепер на цьому комп’ютері програми й налаштування з папки."
+msgstr "Готово. Тепер на цьому комп’ютері є програми й налаштування з папки."
 
 msgid "Choose the folder"
 msgstr "Вибрати папку"

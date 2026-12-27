@@ -791,10 +791,10 @@ msgid "Parts that come with it"
 msgstr "חלקים שמגיעים איתו"
 
 msgid "Make these changes"
-msgstr "לבצע את השינויים"
+msgstr "ביצוע השינויים האלה"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "בוצע. למחשב הזה יש עכשיו התוכניות וההגדרות מהתיקייה."
+msgstr "בוצע. במחשב הזה יש עכשיו את התוכניות וההגדרות מהתיקייה."
 
 msgid "Choose the folder"
 msgstr "לבחור תיקייה"

@@ -791,7 +791,7 @@ msgid "Parts that come with it"
 msgstr "Części, które są potrzebne"
 
 msgid "Make these changes"
-msgstr "Wprowadź zmiany"
+msgstr "Wprowadź te zmiany"
 
 msgid "Done. This computer now has the programs and settings from the folder."
 msgstr "Gotowe. Ten komputer ma teraz programy i ustawienia z folderu."

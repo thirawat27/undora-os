@@ -791,10 +791,10 @@ msgid "Parts that come with it"
 msgstr "ສ່ວນປະກອບທີ່ມາພ້ອມ"
 
 msgid "Make these changes"
-msgstr "ປ່ຽນຕາມນີ້"
+msgstr "ປັບຕາມນີ້"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "ສຳເລັດແລ້ວ ເຄື່ອງນີ້ມີໂປຣແກຣມ ແລະ ການຕັ້ງຄ່າຕາມໂຟນເດີແລ້ວ"
+msgstr "ສຳເລັດແລ້ວ ຕອນນີ້ຄອມພິວເຕີເຄື່ອງນີ້ມີໂປຣແກຣມ ແລະ ການຕັ້ງຄ່າຈາກໂຟນເດີແລ້ວ"
 
 msgid "Choose the folder"
 msgstr "ເລືອກໂຟນເດີ"

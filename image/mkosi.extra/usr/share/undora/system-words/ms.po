@@ -794,7 +794,7 @@ msgid "Make these changes"
 msgstr "Buat perubahan ini"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "Selesai. Komputer ini kini mempunyai program dan tetapan daripada folder itu."
+msgstr "Selesai. Komputer ini kini mempunyai program dan tetapan daripada folder."
 
 msgid "Choose the folder"
 msgstr "Pilih folder"

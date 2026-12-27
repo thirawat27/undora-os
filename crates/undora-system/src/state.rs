@@ -355,10 +355,10 @@ fn is_replaced(change: &Change) -> bool {
 /// The picture, and what a person calls the settings in a file. For another one the place says the most.
 fn name_of(target: &str) -> Option<(&'static str, Word)> {
     Some(match target.strip_prefix("~/.config/")? {
-        "undora/style" => ("wallpaper", Word::Desktop),
+        "undora/style" => ("palette", Word::Desktop),
         "undora/bar" => ("bar", Word::Bar),
         "undora/hands" => ("mouse", Word::Mouse),
-        "undora/animations" => ("overview", Word::Animations),
+        "undora/animations" => ("windows-arranged", Word::Animations),
         "undora/message-corner" | "undora/message-time" => ("message", Word::Notifications),
         "undora/language" => ("language", Word::Language),
         "labwc/environment" => ("keyboard", Word::Keyboard),
@@ -370,6 +370,16 @@ fn name_of(target: &str) -> Option<(&'static str, Word)> {
     })
 }
 
+/// The end of a long path says the most, and a window would leave out just that.
+fn end_of(path: &str) -> String {
+    const LONGEST: usize = 28;
+    let length = path.chars().count();
+    if length <= LONGEST {
+        return path.to_string();
+    }
+    format!("…{}", path.chars().skip(length + 1 - LONGEST).collect::<String>())
+}
+
 fn rows(changes: &[Change], zone: &str) -> Vec<Row> {
     let row = |icon: &str, name: &str, now: &str, after: &str| Row {
         now: now.to_string(),
@@ -378,7 +388,8 @@ fn rows(changes: &[Change], zone: &str) -> Vec<Row> {
     };
     let of_file = |dotfile: &Dotfile, now: Word| {
         let known = name_of(&dotfile.target).map(|(icon, name)| (icon, name.say()));
-        let (icon, name) = known.unwrap_or((page::drawing_of(&dotfile.target), &dotfile.target));
+        let path = end_of(&dotfile.target);
+        let (icon, name) = known.unwrap_or((page::drawing_of(&dotfile.target), &path));
         row(icon, name, now.say(), Word::FromFolder.say())
     };
     let switch = |on: bool| if on { Word::On } else { Word::Off }.say();
@@ -390,7 +401,7 @@ fn rows(changes: &[Change], zone: &str) -> Vec<Row> {
             }
             Change::Timezone(new) => rows.push(row("clock", Word::TimeZone.say(), zone, new)),
             Change::Dark(dark) => {
-                rows.push(row("palette", Word::DarkMode.say(), switch(!dark), switch(*dark)))
+                rows.push(row("display", Word::DarkMode.say(), switch(!dark), switch(*dark)))
             }
             Change::Create(dotfile) => rows.push(of_file(dotfile, Word::Usual)),
             Change::Replace(dotfile) => rows.push(of_file(dotfile, Word::YourOwn)),
@@ -532,20 +543,23 @@ mod tests {
             Change::Create(dotfile("~/.config/undora/message-corner")),
             Change::Replace(dotfile("~/.config/undora/message-time")),
             Change::Replace(dotfile("~/.bashrc")),
+            Change::Replace(dotfile("~/.config/some-program/profiles/default.conf")),
         ];
         let folder = Word::FromFolder.say();
         let expected = [
-            ["git", "–", Word::Install.say()],
-            ["vlc", "–", Word::Install.say()],
-            [Word::TimeZone.say(), "Etc/UTC", "Asia/Bangkok"],
-            [Word::DarkMode.say(), Word::Off.say(), Word::On.say()],
-            [Word::Desktop.say(), Word::Usual.say(), folder],
-            [Word::Bar.say(), Word::YourOwn.say(), folder],
-            [Word::Notifications.say(), Word::Usual.say(), folder],
-            ["~/.bashrc", Word::YourOwn.say(), folder],
+            ["file-package", "git", "–", Word::Install.say()],
+            ["file-package", "vlc", "–", Word::Install.say()],
+            ["clock", Word::TimeZone.say(), "Etc/UTC", "Asia/Bangkok"],
+            ["display", Word::DarkMode.say(), Word::Off.say(), Word::On.say()],
+            ["palette", Word::Desktop.say(), Word::Usual.say(), folder],
+            ["bar", Word::Bar.say(), Word::YourOwn.say(), folder],
+            ["message", Word::Notifications.say(), Word::Usual.say(), folder],
+            ["file-text", "~/.bashrc", Word::YourOwn.say(), folder],
+            ["file-text", "…ogram/profiles/default.conf", Word::YourOwn.say(), folder],
         ];
         let rows = rows(&changes, "Etc/UTC");
-        assert_eq!(rows.iter().map(|row| [&*row.name, &*row.now, &*row.value]).collect::<Vec<_>>(), expected);
+        let seen = rows.iter().map(|row| [&*row.icon, &*row.name, &*row.now, &*row.value]);
+        assert_eq!(seen.collect::<Vec<_>>(), expected);
     }
 
     #[test]

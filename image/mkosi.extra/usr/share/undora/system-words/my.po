@@ -791,10 +791,10 @@ msgid "Parts that come with it"
 msgstr "အတူပါလာသော အစိတ်အပိုင်းများ"
 
 msgid "Make these changes"
-msgstr "ဤအတိုင်း ပြောင်းရန်"
+msgstr "ဤပြောင်းလဲမှုများ ပြုလုပ်ရန်"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "ပြီးပါပြီ။ ဤကွန်ပျူတာတွင် ဖိုင်တွဲမှ ပရိုဂရမ်နှင့် ဆက်တင်များ ရှိပါပြီ။"
+msgstr "ပြီးပါပြီ။ ဤကွန်ပျူတာတွင် ဖိုင်တွဲမှ ပရိုဂရမ်များနှင့် ဆက်တင်များ ရှိနေပါပြီ။"
 
 msgid "Choose the folder"
 msgstr "ဖိုင်တွဲ ရွေးရန်"

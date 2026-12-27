@@ -791,10 +791,10 @@ msgid "Parts that come with it"
 msgstr "Onderdelen die erbij horen"
 
 msgid "Make these changes"
-msgstr "Wijzigingen doorvoeren"
+msgstr "Deze wijzigingen uitvoeren"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "Klaar. Deze computer heeft nu de programma’s en instellingen uit de map."
+msgstr "Klaar. Deze computer heeft nu de programma's en instellingen uit de map."
 
 msgid "Choose the folder"
 msgstr "Map kiezen"

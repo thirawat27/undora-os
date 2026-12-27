@@ -791,10 +791,10 @@ msgid "Parts that come with it"
 msgstr "Birlikte gelen parçalar"
 
 msgid "Make these changes"
-msgstr "Değişiklikleri yap"
+msgstr "Bu değişiklikleri yap"
 
 msgid "Done. This computer now has the programs and settings from the folder."
-msgstr "Tamamlandı. Bu bilgisayarda artık klasördeki programlar ve ayarlar var."
+msgstr "Tamam. Bu bilgisayarda artık klasördeki programlar ve ayarlar var."
 
 msgid "Choose the folder"
 msgstr "Klasörü seç"
