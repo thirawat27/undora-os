@@ -82,7 +82,7 @@ struct Choice {
 }
 
 fn settings() -> Result<PathBuf, String> {
-    Ok(home()?.join(".config/plumora"))
+    Ok(home()?.join(".config/undora"))
 }
 
 fn choice() -> Option<Choice> {
