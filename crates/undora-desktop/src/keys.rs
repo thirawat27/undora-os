@@ -30,7 +30,7 @@ impl Keys {
 
     fn new(text: &[u8]) -> Option<Self> {
         let length = text.iter().position(|byte| *byte == 0).unwrap_or(text.len());
-        let mut keys = Self::made(|library, context| {
+        Self::made(|library, context| {
             // SAFETY: the library reads `length` bytes of `text` and keeps none of them.
             unsafe {
                 (library.xkb_keymap_new_from_buffer)(
@@ -41,21 +41,17 @@ impl Keys {
                     xkb_keymap_compile_flags::XKB_KEYMAP_COMPILE_NO_FLAGS,
                 )
             }
-        })?;
-        keys.names = names(&text[..length]);
-        Some(keys)
+        })
     }
 
     /// The keymap that the session was started with, for a computer without a keyboard.
     pub fn of_session() -> Option<Self> {
-        let mut keys = Self::made(|library, context| {
+        Self::made(|library, context| {
             let flags = xkb_keymap_compile_flags::XKB_KEYMAP_COMPILE_NO_FLAGS;
             // SAFETY: without names the library takes those of the environment, `XKB_DEFAULT_LAYOUT`
             // and the like, as labwc does.
             unsafe { (library.xkb_keymap_new_from_names)(context, std::ptr::null(), flags) }
-        })?;
-        keys.names = names(&keys.keymap()?);
-        Some(keys)
+        })
     }
 
     fn made(keymap: impl FnOnce(&XkbCommon, *mut xkb_context) -> *mut xkb_keymap) -> Option<Self> {
@@ -79,7 +75,12 @@ impl Keys {
                 return None;
             }
             keys.state = (library.xkb_state_new)(keys.keymap);
-            (!keys.state.is_null()).then_some(keys)
+            if keys.state.is_null() {
+                return None;
+            }
+            // As the library writes it: a text that was given may only include the layouts.
+            keys.names = names(&keys.keymap()?);
+            Some(keys)
         }
     }
 
