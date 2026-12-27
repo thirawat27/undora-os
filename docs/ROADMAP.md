@@ -403,6 +403,12 @@ replace them:
   scanning, KDE Connect, and the programs for text, pictures, music and PDF. Others maintain them well, Debian brings
   their security updates, and none of them is what makes Undora different.
 
+### The next versions of Plumora
+
+[The design of the next Plumora](superpowers/specs/2026-12-27-plumora-next-design.md) has goals that can be measured. All of it
+comes in one version, 0.2, in four stages; labwc stays, and a compositor of our own is tried beside it. How the desktop gets
+[its own repository](superpowers/specs/2026-12-27-plumora-own-repository-design.md) is still a proposal.
+
 ## The kernels
 
 Decided by the owner on 2026-12-27: the main kernel is the newest one from the backports of Debian, for newer graphics

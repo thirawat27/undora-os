@@ -1,0 +1,107 @@
+# The next Plumora: design of the system
+
+Date: 2026-12-27. State: the owner has chosen the compositor (way A, with C as an experiment beside it) and
+that everything planned for 0.2 to 0.5 comes in one version, 0.2.
+The repository of its own comes first: [its design](2026-12-27-plumora-own-repository-design.md).
+
+## Goal
+
+The owner wants the new Plumora to be better in every respect. That is only true if it can be measured, so each respect gets
+a number or a test, and no version may be worse in any of them than the one before.
+
+| Respect | Today | Goal | How we know |
+|---|---|---|---|
+| Light | The desktop holds 76 MB after the start, the whole system 574 MB | Less than KDE Plasma and GNOME on the same computer, and not more than today with every new feature | The check `speed`; first of all, KDE, GNOME and Hyprland are measured in the same virtual machine |
+| Smooth | Not measured on a real graphics card | No lost picture at 60 Hz and 120 Hz while windows move and panels open | The times of the pictures, on a real computer |
+| Beautiful | Glass shows the wallpaper, not what is behind it | Real blur, and movement that follows the finger | Pictures of every view, compared in each build |
+| Easy | 24 pages with a search, a list of keys | Each daily task within three steps without reading | Five people who have never seen it |
+| For everybody | Large text, magnifier, contrast, a keyboard on the screen | A screen reader reads every view; sticky and slow keys | A test that walks through the tree of every view |
+| Safe | A closed room for programs, a lock from another project | Extensions cannot read files or the screen; the lock stays shut when it crashes | Tests that try to break in |
+| Never lost | Programs open again, but empty | Windows come back in their place, and the desktop can restart without anybody noticing | Tests that end each part while it is used |
+| Extensible | No extensions | A small program in any language can add to the bar, the menu and the panel | Three extensions of our own use the same door |
+
+**Where it will not win soon:** KDE and GNOME have run on far more kinds of hardware, for many years, with many more people.
+Only real computers and time help there. HDR and color profiles are large works of their own, and KDE is
+[far ahead](https://phoronix.com/news/kde-plasma-6.7-hdr-icc).
+
+## The parts
+
+```
+ programs          extensions, each in a closed room
+    │ Wayland          │ lines of JSON over a socket
+┌───┴──────────────────┴──────────────────────────────┐
+│ compositor: windows, workspaces, input, movement     │  labwc with our patches today
+└───┬───────────────┬───────────────┬─────────────────┘
+    │ layer-shell   │ session-lock  │ own small protocol
+┌───┴────────┐ ┌────┴─────┐ ┌───────┴────────┐
+│ shell      │ │ lock and │ │ guard: password │  each a process of its own: if one
+│ bar, menu, │ │ login    │ │ of the admin    │  ends, the others stay
+│ panel, ... │ └────┬─────┘ └───────┬────────┘
+└───┬────────┘      │               │
+┌───┴───────────────┴───────────────┴────────┐
+│ common: settings, words, look, icons, Alovira│  crates, no process
+└───┬────────────────────────────────────────┘
+    │ the contract: what the desktop asks of a system
+ Undora OS (restore points, trials, health), or a plain Debian without them
+```
+
+1. **One list of settings.** Today a setting is written in five places: how it is kept, its row, its search words, what it does,
+   and the tool for an AI. One table describes each setting once: name, kind, limits, usual value, words, and what has to be
+   drawn again. The file, the pages, the search, the command `undora-desktop setting` and the tool for an AI come from it. A new
+   setting is then one entry, and none can be missing somewhere.
+2. **Parts that fail alone.** The lock, the login and the question for the password do not share a process with the bar. The
+   shell writes down what it needs to come back, and starts again without closing a program.
+3. **Extensions outside, not inside.** An extension is a program in the room of `undora contain`. It says in JSON what it wants to
+   show (text, icon, button, slider), and the shell draws it in our look. It gets only what its file asks for and the person has
+   allowed. An extension that hangs or crashes cannot take the desktop with it. The price: it cannot draw freely.
+4. **Accessibility from the start.** Alovira already describes its widgets for screen readers through AccessKit, but only in
+   windows of its own. `Embedded`, which draws our panels, has to give that out too, and the compositor has to offer the
+   interface through which Orca hears keys, as [niri does](https://niri-wm.github.io/niri/Accessibility.html).
+5. **Standards before own ways.** `ext-background-effect-v1` for blur and `xdg-session-management-v1` for windows that come back
+   to their place: [Plasma 6.7 has both](https://kde.org/announcements/plasma/6/6.7.0/), so programs will learn them.
+
+## The large decision: what puts the windows on the screen
+
+Our changes to labwc and wlroots are about 1,900 added lines today, and each new version of them has to be adapted. Tabs for
+windows, blur and movement that follows the finger would make that much more.
+
+| | Way | Good | Bad |
+|---|---|---|---|
+| **A** | Keep labwc with our patches | Works today, proven by 23 checks | Every new feature makes the patches larger. No blur in the renderer |
+| B | labwc with [SceneFX](https://github.com/wlrfx/scenefx) as the renderer | Blur, shadows and round corners without our own shaders | Its page says that it is not ready for others than SwayFX, and it is one more part whose security updates are our duty |
+| C | A compositor of our own in Rust with [Smithay](https://github.com/Smithay/smithay), as COSMIC and niri have | Everything is ours, in one language; blur, tabs and movement without patches | By far the largest work of the project. Months in which nothing new is seen, and all errors with hardware are found again |
+
+**Chosen: A now, and C as an experiment beside it, with an end.** Version 0.2 stays with labwc, and what the shell asks of it goes
+through one small part of the code, so that the compositor can be changed. Beside that a compositor on Smithay is tried. It replaces
+labwc only when it passes all checks, needs no more memory, and has run on three real computers. If it does not get there,
+nothing is lost but the experiment.
+
+## Version 0.2, in stages
+
+Everything comes in one version. The stages give the order of the work; each ends with all checks passed, on `main`, and is
+no release of its own.
+
+| Stage | What people will see | What is built below |
+|---|---|---|
+| 1 | Icons on the desktop of our own, also on a plain Debian; a color for every emoji | Repository of its own; one list of settings; KDE, GNOME and Hyprland measured; first real computers |
+| 2 | Lock screen, password question and dialogs of our own; screen reader, sticky keys | Parts that fail alone; accessibility through `Embedded` |
+| 3 | Tabs for windows; windows come back to their place; messages with answers | `xdg-session-management`; the experiment with Smithay is judged |
+| 4 | Extensions; own task manager; blur, only if the compositor of the experiment is ready | The door for extensions |
+
+- **What this costs:** there is a long time between 0.1 and 0.2, and errors of all stages meet in one version. So pre-releases
+  (`0.2.0-alpha.1` and so on) can be downloaded after each stage; they do not reach installed systems through `apt`.
+- **Repairs do not wait:** security updates and repairs come as 0.1.1, 0.1.2 and so on, from a branch `0.1`.
+- **The experiment does not hold 0.2 up.** If it is not ready, 0.2 comes with labwc and without blur.
+
+Version 1.0 brings nothing new: every goal of the table above is met on real computers.
+
+## Way back
+
+- Every new part that replaces an old one comes in 0.2 together with it, with a setting that brings the old one back. The old
+  one leaves in a later version.
+- The files of the settings stay readable: a new version reads the old form, and an old version ignores what it does not know.
+
+## Decided on 2026-12-27
+
+1. The compositor: labwc stays, and one of our own is tried beside it.
+2. One version 0.2 holds what was planned for 0.2 to 0.5.
