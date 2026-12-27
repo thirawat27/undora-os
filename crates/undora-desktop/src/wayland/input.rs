@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::keys::Keys;
+use crate::shell::POINTER;
 use alovira::input::{Key, Touch};
 use wayland_client::protocol::wl_keyboard::KeymapFormat;
 
@@ -32,6 +33,7 @@ impl Desktop {
     /// The pointer is no longer on any view.
     fn pointer_left(&mut self) {
         self.tell(self.pointed, Event::PointerLeft);
+        self.use_board(|board| board.let_go(|finger| finger == POINTER));
         self.pointed = None;
         self.used = None;
         self.measure();
@@ -49,6 +51,7 @@ impl Desktop {
     }
 
     fn lose_touch(&mut self) {
+        self.use_board(|board| board.let_go(|finger| finger != POINTER));
         if let Some((view, _, at)) = self.touched.take() {
             self.tell(Some(view), Event::Touch(Touch::Canceled, at));
         }
@@ -127,6 +130,10 @@ impl Dispatch<wl_seat::WlSeat, ()> for Desktop {
             } else if desktop.touch.is_none() {
                 desktop.touch = Some(seat.get_touch(handle, ()));
             }
+            if desktop.shell.has_touch != has.contains(Capability::Touch) {
+                desktop.shell.has_touch = has.contains(Capability::Touch);
+                desktop.redraw(|view| view == View::Bar);
+            }
         }
     }
 }
@@ -157,6 +164,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for Desktop {
             wl_pointer::Event::Motion { surface_x, surface_y, .. } => {
                 desktop.pointer_at = point(surface_x, surface_y);
                 desktop.tell(spot, Event::PointerMoved(point(surface_x, surface_y)));
+                if view == Some(View::Board) {
+                    let at = desktop.pointer_at;
+                    desktop.use_board(|board| board.moved(POINTER, at));
+                }
             }
             wl_pointer::Event::Button { button, state: WEnum::Value(state), .. } => {
                 let down = state == wl_pointer::ButtonState::Pressed;
@@ -166,6 +177,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for Desktop {
                     desktop.refresh();
                 }
                 match (button, down) {
+                    // A key goes down at once, and stays as long as the button.
+                    (LEFT, _) if view == Some(View::Board) => {
+                        let at = desktop.pointer_at;
+                        desktop.use_board(
+                            |board| if down { board.down(POINTER, at) } else { board.up(POINTER) },
+                        );
+                    }
                     (LEFT, true) => desktop.tell(spot, Event::PointerDown),
                     (LEFT, false) => desktop.tell(spot, Event::PointerUp),
                     (RIGHT, true) => desktop.tell(spot, Event::SecondaryClick),
@@ -204,6 +222,12 @@ impl Dispatch<wl_touch::WlTouch, ()> for Desktop {
         _: &QueueHandle<Self>,
     ) {
         match event {
+            // Every finger has a key of its own there. Elsewhere only the first one counts.
+            wl_touch::Event::Down { surface, id, x, y, .. }
+                if surface.data::<Spot>().is_some_and(|spot| spot.view == View::Board) =>
+            {
+                desktop.use_board(|board| board.down(id, point(x, y)));
+            }
             wl_touch::Event::Down { surface, id, x, y, .. } if desktop.touched.is_none() => {
                 if let Some(spot) = surface.data::<Spot>().copied() {
                     desktop.come(Some(spot));
@@ -212,6 +236,7 @@ impl Dispatch<wl_touch::WlTouch, ()> for Desktop {
                 }
             }
             wl_touch::Event::Motion { id, x, y, .. } => {
+                desktop.use_board(|board| board.moved(id, point(x, y)));
                 if let Some((view, finger, at)) = &mut desktop.touched
                     && *finger == id
                 {
@@ -221,6 +246,7 @@ impl Dispatch<wl_touch::WlTouch, ()> for Desktop {
                 }
             }
             wl_touch::Event::Up { id, .. } => {
+                desktop.use_board(|board| board.up(id));
                 if let Some((view, _, at)) = desktop.touched.take_if(|(_, finger, _)| *finger == id) {
                     desktop.tell(Some(view), Event::Touch(Touch::Up, at));
                 }
@@ -245,6 +271,7 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for Desktop {
         match event {
             wl_keyboard::Event::Keymap { format: WEnum::Value(KeymapFormat::XkbV1), fd, size } => {
                 desktop.keys = Keys::read(fd, size);
+                desktop.follow_keymap();
             }
             wl_keyboard::Event::RepeatInfo { rate, delay } => {
                 (desktop.rhythm, desktop.held) = (Rhythm::new(rate, delay), None);
@@ -260,6 +287,7 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for Desktop {
                 desktop.held = desktop.held.filter(|held| !held.is(key));
             }
             wl_keyboard::Event::Modifiers { mods_depressed, mods_latched, mods_locked, group, .. } => {
+                desktop.hear_layout(group);
                 if let Some(keys) = &mut desktop.keys {
                     keys.hold(mods_depressed, mods_latched, mods_locked, group);
                     if let Some(login) = &mut desktop.shell.login {

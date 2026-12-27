@@ -37,13 +37,14 @@ impl Shell {
             self.reading = true;
         }
 
-        const LINE: f32 = 30.0;
+        // Lower on a low screen: the names of the days and up to six weeks have to fit.
+        let high = ((area.height() - 36.0) / 7.0).min(30.0);
         // The numbers of the weeks have a narrow column of their own before the days.
         let before = if self.style.weeks { 30.0 } else { 0.0 };
         let width = (area.width() - before) / 7.0;
         let cell = |column: usize, line: usize| {
-            let corner = vec2(before + column as f32 * width, 36.0 + line as f32 * LINE);
-            rect(area.min.x + corner.x, area.min.y + corner.y, width, LINE)
+            let corner = vec2(before + column as f32 * width, 36.0 + line as f32 * high);
+            rect(area.min.x + corner.x, area.min.y + corner.y, width, high)
         };
         let (quiet, accent) = (ui.surface.secondary(), ui.ctx.theme.accent);
         let start = self.language.first_day;
@@ -56,7 +57,7 @@ impl Shell {
         for line in 0..lines {
             // A week has the number of its Thursday, wherever it starts.
             let thursday = (line * 7 + (10 - start) % 7 + 1) as i64 - empty as i64;
-            let place = rect(area.min.x, cell(0, 1 + line).min.y, before - 4.0, LINE);
+            let place = rect(area.min.x, cell(0, 1 + line).min.y, before - 4.0, high);
             let week = dates::week(year, month, thursday).to_string();
             write(ui, self.turn(area, place), &week, TextStyle::new(10.5), quiet, 0.5);
         }
@@ -65,7 +66,7 @@ impl Shell {
             let place = self.turn(area, cell(index % 7, 1 + index / 7));
             let today = day == now.day && self.turned == 0;
             if today {
-                let mark = Rect::from_center_size(place.center(), Vec2::splat(28.0));
+                let mark = Rect::from_center_size(place.center(), Vec2::splat(high.min(28.0)));
                 ui.painter().fill(mark, Corners::Capsule, accent);
             }
             let color = if today { accent.contrasting() } else { color };

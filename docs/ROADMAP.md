@@ -16,7 +16,7 @@ them, and that moves to a new computer as a whole.
 | Any AI can control the computer, and a person decides how far | Done | 2 (command), 3 (screen) |
 | Sounds of its own | Done | 3 |
 | Mouse pointers of its own | Done | 3 |
-| Works well in 14 languages from the first start | Done | 2 and 3 |
+| Works well in 14 languages from the first start, and in 12 more that wait for native speakers | Done | 2 and 3 |
 | Says in Thai what will happen before something is installed | Proposal | 3 |
 
 ## The stages
@@ -29,7 +29,7 @@ them, and that moves to a new computer as a whole.
 5. **Release:** real computers and updates
 6. **Final polish:** performance, and then tools that set Undora apart. It begins when stages 1–4 have passed all
    checks, and comes before the release ([details](#final-polish))
-7. **The desktop on its own:** packages with which a plain Debian 13 gets only the desktop. They are split, but not finished
+7. **The desktop on its own:** packages with which a plain Debian 13 gets only the desktop. They work in virtual machines, but are not finished
    ([details](#the-desktop-on-its-own))
 
 On 2026-12-26, stages 1–4 and 6 work in a virtual machine. The way of updates and releases is written
@@ -109,7 +109,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   icons and the wallpaper.
 
 ### Languages
-- The desktop has 14 languages and changes at once from the settings. Apps follow after the next login.
+- The desktop has 14 languages in the program and 12 more in files, and changes at once from the settings. Apps follow after the next login.
 - On a Thai system the commands in a terminal speak English, because Thai does not fit the cells of a terminal well. Thai
   names and texts are still shown. `touch ~/.config/undora-thai-terminal` brings Thai back there.
 - A click with the other button on a program of the bar opens another window, closes the window, or keeps the program there.
@@ -124,15 +124,16 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - That labwc also has what we added to it, modelled on Hyprland: windows that arrange themselves, a stash for windows,
   movement and fading, windows without the focus that are less solid, and a swipe with three fingers. The two patches are
   in `image/labwc`, and **a new version of labwc or wlroots needs them to be adapted**. There is no blur behind windows:
-  the renderer of wlroots has none. The labwc of Debian leaves these settings out, and the windows stay as they are put.
+  the renderer of wlroots has none, so the glass of our panels shows a softened copy of the wallpaper. The labwc of Debian leaves these settings out, and the windows stay as they are put.
 - The keys for sound and brightness show for a moment how loud or how bright it is.
 - The start menu also finds files, settings, sums and units, starts a timer, and offers to try a program that is missing. It reads only names, only in the home folder, and
   leaves out hidden files.
 - One window for all settings, with a search. [The desktop](desktop.md) describes its 24 pages.
 - For languages written from the right, such as Arabic, the bar, the menu and the panels are mirrored.
 - Names of days and months come from the locale of the system. Thai uses the Buddhist calendar, with weeks from Monday.
-- To add a language: `crates/undora-desktop/src/words.rs`, the list of locales in `image/mkosi.postinst.chroot`, and the
-  names of the apps in `image/mkosi.extra/usr/share/undora/applications`.
+- To add a language: copy `crates/undora-words/new-language.po` to `image/mkosi.extra/usr/share/undora/words` under its code.
+  `cargo undora words` brings these files up to date after a text in the code has changed. The 14 that the image has from
+  the start are in the code.
 - After choosing Chinese, Japanese or Korean, the system offers to install the input method (`fcitx5`).
 
 ### Rules
@@ -153,7 +154,8 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - No code is copied from a local source of Alovira. What is missing is proposed to Alovira.
 - Alovira cannot place a window at the edge of the screen on Wayland. `undora-desktop` opens the layer-shell surface and
   lets Alovira draw through `Embedded`, a part marked `unstable` that has to be checked with every new version.
-- Surfaces are solid (`Finish::plain`), as "Float + Solid Minimal" asks for.
+- Panels float and are solid for the most part, as "Float + Solid Minimal" asks for: 28 % of the wallpaper shines
+  through, and none if "Frosted glass" is off.
 - The default fonts are Noto Sans, Noto Sans Thai, and Noto Sans Mono in the terminal.
 - Vulkan is needed. Without a graphics card that supports it, Mesa draws with the processor, which is slower.
 
@@ -333,8 +335,9 @@ work, and Rust connects them.
 
 ## The desktop on its own
 
-By the wish of the owner: somebody with a plain Debian 13 installs only the desktop of Undora, and the rest of the system
-stays that of Debian. The packages are split, but no desktop has been started on another Debian yet.
+By the wish of the owner: somebody with a plain Debian 13 installs only Plumora, the desktop of Undora OS, and the
+rest of the system stays that of Debian. The packages are split, and in virtual machines the desktop has started on a
+plain Debian with GNOME and on one with only a terminal.
 
 | Package | What belongs to it |
 |---|---|
@@ -353,10 +356,52 @@ What is still missing:
 
 - **The icons on the desktop** are only there on Undora OS. `xfdesktop` paints the wallpaper of Xfce over ours, unless its
   file is replaced, and that belongs to the people who use Xfce.
-- **A test** with the login screens of GNOME and KDE.
+- **A test** with the login screen of KDE; the one of GNOME offers it.
 
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a
 trace in the rest of the system.
+
+### A repository of its own, first thing in 0.2
+
+Decided by the owner on 2026-12-27: Plumora stays here for 0.1 and gets a repository of its own as the first work of 0.2.
+Nothing changes for those who have it: the names of the packages and the address of the `apt` repository stay.
+
+1. Divide the `undora` command first. The package `undora-desktop` has all of it today, but only a part belongs to a
+   desktop: pictures, recording, text out of pictures, the clipboard, languages. Restore points, the diary, `undorad` and
+   what needs Btrfs belong to the system.
+2. Write down what Plumora asks of the system, such as `undora try` and `undora doctor`, and what it does without it.
+3. Move `crates/undora-desktop`, `crates/undora-words`, `image/labwc` and the part of the command with their history.
+4. The image takes Plumora as a package with a fixed version. The checks of the whole system stay here; the new repository
+   checks the package on a plain Debian.
+
+## More parts of its own
+
+By the wish of the owner, on 2026-12-27: later versions take fewer parts from other desktops. The bar, the menu, the panel,
+the overview, the settings, the emoji and the keyboard on the screen are our own already, written in Rust with Alovira;
+Plumora itself uses no library of GTK or KDE. These parts come from others today, in the order in which it pays to
+replace them:
+
+| | Part | Today | Why our own |
+|---|---|---|---|
+| 1 | Icons on the desktop | `xfdesktop` of Xfce | Seen all day, and keeps 36 MB of memory (measured 2026-12-27). A plain Debian gets no icons today, because `xfdesktop` paints over our wallpaper there |
+| 2 | Lock screen | `gtklock`, with our look | One screen with the login, which is our own already: all languages, the keyboard on the screen, music |
+| 3 | Password of the administrator | `mate-polkit` | The look and the words of the desktop where people must trust what they see |
+| 4 | Questions and progress | `zenity` | The same look as the settings, and no program to start for each question |
+| 5 | Messages | `mako`, with our icons | Answers and several buttons in a message, and one list with the panel |
+| 6 | Clipboard history and other lists | `fuzzel` | Pictures and pinned entries, in the look of the start menu |
+| 7 | Networks and sound in detail | `nm-connection-editor`, `pavucontrol` | Pages of the settings instead of windows of their own |
+| 8 | Pen for screenshots | `swappy`, `slurp` | Choose, draw and save in one step |
+| 9 | Task manager | `xfce4-taskmanager` | Grows out of the page "Resources" |
+| 10 | File manager | `Thunar` of Xfce | The largest of them, and only when all others are done. Restore points and backups could be part of it |
+
+- **One at a time**, each in a version of its own. The old part stays installed until the new one does everything that
+  people use of it, and can be brought back with one setting.
+- **The lock screen and the password** protect the computer. They come only after a security review and tests with a
+  program that crashes, a screen that is unplugged, and wrong passwords.
+- **Memory** is measured before and after. A part that needs more than the one it replaces has to be worth it.
+- **What stays with others:** labwc and wlroots with our patches, Firefox, the store, the installer Calamares, printing,
+  scanning, KDE Connect, and the programs for text, pictures, music and PDF. Others maintain them well, Debian brings
+  their security updates, and none of them is what makes Undora different.
 
 ## The kernels
 

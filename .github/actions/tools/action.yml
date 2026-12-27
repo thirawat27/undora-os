@@ -13,18 +13,18 @@ runs:
           amd64)
             processor=x86_64
             packages="ovmf qemu-system-x86"
-            sum=70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00 ;;
+            sum=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a ;;
           arm64)
             processor=aarch64
             packages="ipxe-qemu qemu-efi-aarch64 qemu-system-arm"
-            sum=ea4b09bfb22ec6f6c6ceac57ab63efb6b46e17ab08d21f69f3a48b38e1534f17 ;;
+            sum=a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795 ;;
         esac
         apt-get install -y --no-install-recommends apt-utils curl gcc gnupg libc6-dev librsvg2-bin \
           mkosi qemu-utils rustup xz-utils $packages
         rustup toolchain install stable --profile minimal \
           --target "$processor-unknown-linux-musl" --target "$processor-unknown-linux-gnu"
         rustup default stable
-        zig=zig-$processor-linux-0.16.0
-        curl -fsSL -o /tmp/zig.tar.xz "https://ziglang.org/download/0.16.0/$zig.tar.xz"
+        zig=zig-$processor-linux-0.17.1
+        curl -fsSL -o /tmp/zig.tar.xz "https://ziglang.org/download/0.17.1/$zig.tar.xz"
         echo "$sum  /tmp/zig.tar.xz" | sha256sum --check
         tar -xJf /tmp/zig.tar.xz -C /opt && ln -s "/opt/$zig/zig" /usr/local/bin/zig

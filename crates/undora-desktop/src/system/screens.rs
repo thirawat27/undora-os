@@ -33,9 +33,27 @@ pub struct Screen {
     pub scale: u32,
     pub turn: usize,
     pub at: (i32, i32),
+    /// How large its glass is, in millimeters, if it says so.
+    pub glass: (u32, u32),
 }
 
 impl Screen {
+    /// With how many percent texts have their usual size: a screen with fine dots needs more.
+    fn fitting_scale(&self) -> u32 {
+        let Some(Mode { size: (wide, high), .. }) = self.mode else { return 100 };
+        let long = |(a, b): (u32, u32)| f64::from(a).hypot(f64::from(b));
+        // Projectors and televisions often say only their form, such as 160 to 90.
+        if self.glass.0.max(self.glass.1) <= 160 || self.glass.0.min(self.glass.1) == 0 {
+            return 100;
+        }
+        let inches = long(self.glass) / 25.4;
+        // The eyes are nearer to a laptop than to a screen on the table.
+        let usual = if inches < 20.0 { 120.0 } else { 96.0 };
+        let percent = (long((wide, high)) / inches / usual * 4.0) as u32 * 25;
+        // The settings need this much room.
+        percent.min(wide.min(high) / 6 / 25 * 25).clamp(100, 300)
+    }
+
     /// Its size on the desktop.
     pub fn size(&self) -> (i32, i32) {
         let (width, height) = self.mode.map_or((1920, 1080), |mode| mode.size);
@@ -77,6 +95,12 @@ fn read_screens(text: &str) -> Vec<Screen> {
                 "Enabled" => screen.on = value == "yes",
                 "Scale" => {
                     screen.scale = value.parse::<f32>().map_or(100, |scale| (scale * 100.0).round() as u32)
+                }
+                "Physical size" => {
+                    let sides = value.strip_suffix(" mm").and_then(|value| value.split_once('x'));
+                    if let Some((Ok(wide), Ok(high))) = sides.map(|(x, y)| (x.parse(), y.parse())) {
+                        screen.glass = (wide, high);
+                    }
                 }
                 "Transform" => screen.turn = TURNS.iter().position(|turn| *turn == value).unwrap_or(0),
                 "Position" => {
@@ -140,12 +164,16 @@ pub fn keep_screens(screens: &[Screen]) {
     keep("screens", &(lines.join("\n") + "\n"));
 }
 
-/// The screens as they were kept, if that changes something.
+/// The screens as they were kept, if that changes something. A new one gets the scale that fits it.
 fn as_kept(screens: &[Screen], text: &str) -> Option<Vec<Screen>> {
     let mut new = screens.to_vec();
     for screen in &mut new {
         let words = text.lines().map(|line| line.split(' ').collect::<Vec<_>>());
         let Some(words) = words.into_iter().find(|words| words.len() == 6 && words[0] == screen.name) else {
+            // One that has another scale got it from somebody.
+            if screen.scale == 100 {
+                screen.scale = screen.fitting_scale();
+            }
             continue;
         };
         let wanted = |mode: &&Mode| format!("{}x{}@{}", mode.size.0, mode.size.1, mode.rate) == words[1];
@@ -167,9 +195,7 @@ fn as_kept(screens: &[Screen], text: &str) -> Option<Vec<Screen>> {
 
 /// Gives the screens what was chosen in an earlier session, or before they were unplugged.
 pub fn restore_screens() {
-    if let Some(text) = kept("screens")
-        && let Some(mut wanted) = as_kept(&screens(), &text)
-    {
+    if let Some(mut wanted) = as_kept(&screens(), &kept("screens").unwrap_or_default()) {
         set_screens(&mut wanted);
     }
 }
@@ -198,6 +224,45 @@ mod tests {
         assert_eq!((screens[1].on, screens[1].mode), (false, None));
         assert!(read_screens("").is_empty());
         assert!(read_screens("  Scale: 1.0\n").is_empty());
+    }
+
+    #[test]
+    fn a_screen_with_fine_dots_gets_larger_texts() {
+        let screen = |size, glass| Screen {
+            on: true,
+            mode: Some(Mode { size, rate: 60_000 }),
+            scale: 100,
+            glass,
+            ..Default::default()
+        };
+        for (size, glass, percent) in [
+            // Laptops: usual ones, and those with fine dots.
+            ((1366, 768), (344, 194), 100),
+            ((1920, 1080), (344, 194), 100),
+            ((2560, 1600), (286, 179), 175),
+            ((2880, 1800), (302, 189), 200),
+            ((3840, 2160), (344, 194), 225),
+            // On the table.
+            ((2560, 1440), (597, 336), 100),
+            ((3840, 2160), (597, 336), 150),
+            ((3840, 2160), (708, 399), 125),
+            // Televisions, and what does not know its size.
+            ((3840, 2160), (1600, 900), 100),
+            ((3840, 2160), (160, 90), 100),
+            ((3840, 2160), (0, 0), 100),
+            // So small that the settings would not fit any more.
+            ((1280, 800), (170, 106), 125),
+        ] {
+            assert_eq!(screen(size, glass).fitting_scale(), percent, "{size:?} on {glass:?}");
+        }
+        let fine = read_screens(
+            "eDP-1 \"(null)\"\n  Physical size: 302x189 mm\n  Enabled: yes\n  Modes:\n    \
+             2880x1800 px, 60.0 Hz (current)\n  Scale: 1.0\n",
+        );
+        assert_eq!(fine[0].glass, (302, 189));
+        assert_eq!(as_kept(&fine, "").unwrap()[0].scale, 200);
+        // What a person has chosen stays.
+        assert_eq!(as_kept(&fine, "eDP-1 2880x1800@60000 100 normal 0 on\n"), None);
     }
 
     #[test]

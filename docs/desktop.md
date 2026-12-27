@@ -1,4 +1,4 @@
-# The desktop of Undora OS
+# Plumora, the desktop of Undora OS
 
 Last updated: 2026-12-26. What the desktop can do, what every page of the settings holds, and all keys.
 The programs that belong to the system, such as backups and trying a program out, are in [The tools](tools.md).
@@ -29,14 +29,16 @@ The programs that belong to the system, such as backups and trying a program out
 |---|---|
 | `fire` | Programs whose names match |
 | `dark`, `wallpaper` | The page of the settings that has it |
+| The title of a window, such as `inbox` | That open window |
+| `record`, `night`, `restart` | An action. Those that end the session only open the row with the buttons for it |
 | `report` | Files in your home folder, by name; hidden ones are left out |
 | `12*3`, `5 km in mi`, `2 ไร่` | The result. Enter copies it |
 | `25m`, `1h 30m` | A timer, and "Focus", which also holds messages back |
 | `gimp`, if it is not installed | A way to try it before you install it |
 
 **The panel** opens with Super+A or a click on the time. It has the network, Bluetooth, dark mode, night light,
-the energy mode, volume and brightness, the calendar, the messages that went by with "Do not disturb", the languages, the
-health of the computer, and the way to screenshots, screen recording and copying text.
+the energy mode, volume and brightness, what a program plays, the calendar, the messages that went by with "Do not
+disturb", the languages, the health of the computer, and the way to screenshots, screen recording and copying text.
 
 **The overview** opens with Super+Tab. It shows every window as it looks now, the workspaces, the program closed last and
 your nests, which are sets of programs that open together.
@@ -50,7 +52,8 @@ it, and comes back when the place is free.
 | What | How |
 |---|---|
 | Fill half of the screen, all of it, or put a window away | Super with the arrow keys, or drag it to an edge |
-| Let the windows share the screen by themselves | Super+T changes between freely, in halves, and a large one with the others beside it |
+| Fill a quarter | Super+Left and then Super+Up, and so on for the other corners |
+| Let the windows share the screen by themselves | Super+T changes between freely, in halves, a large one with the others beside it, all in a row, and one at a time |
 | Move a window that is arranged | Super with the arrow keys, or drag it onto another one |
 | Change how much space each one gets | Drag the edge of a window |
 | Leave one window out of it | Super+F |
@@ -63,7 +66,17 @@ it, and comes back when the place is free.
 The settings change the gap between windows, a frame in the accent colour, how solid the windows without the focus are,
 the number of workspaces and the movement.
 
-There is no blur behind windows, no tabs that group windows, and there are no plugins.
+**A corner that opens all windows:** when it is turned on, moving the pointer into the upper left corner opens the overview.
+
+**Faster pictures in games:** when it is turned on, a game that fills the screen no longer waits for it. It reacts faster,
+and the picture can tear.
+
+**The apps of the last time:** when it is turned on, the programs that were open when you logged out open again at the next
+login. They come back as new windows; what was not saved is not kept.
+
+The bar and the panels are like frosted glass, through which the wallpaper shines. That is computed once for each
+wallpaper and not again for every picture, so it costs almost nothing. Windows behind a panel are therefore not seen
+through it. There are no tabs that group windows, and there are no plugins.
 
 ## Several screens
 
@@ -84,7 +97,16 @@ all of them: what you press acts on the screen with the pointer, and the others 
 - **Unplug a screen** and its windows go to another one. Plug it in again and they return to their workspace.
 - "Display" in the settings changes the resolution, the scale, the rotation and the order of the screens, turns one off,
   or shows the same on both. A new resolution goes back by itself after 15 seconds unless you keep it.
+- **A screen with fine dots**, such as one with 4K on a laptop, gets larger texts by itself, from its size and its
+  resolution. What you choose under "Scale" stays.
 - For the same workspace on all screens, turn off "Each screen has its own workspaces".
+
+## Without a keyboard
+
+**The keyboard on the screen** has the letters of all layouts that you have chosen, and a key that changes between them.
+Shift counts for one letter, and after a second tap until the third. The windows make room for it. It opens with
+Ctrl+Super+O or under "Accessibility" in the settings, and on a computer with a touchscreen also from the bar. It is not
+there at the login and on the lock screen.
 
 ## Phones and other devices
 
@@ -110,12 +132,12 @@ Super+I opens them, and the field at the top searches in all pages. Each page be
 
 | Page | What it changes |
 |---|---|
-| Personalize | Light or dark, dark by itself in the evening, any accent colour, the font, how round the corners are and how solid the panels, animations, and the way back to the usual look |
+| Personalize | Light or dark, dark by itself in the evening, any accent colour or the one that stands out in the wallpaper, the font, how round the corners are, how solid the panels are and whether they look like frosted glass, animations, and the way back to the usual look |
 | Desktop | The sky that follows the time of day, one of six other wallpapers, an own picture or one colour; how the picture fits, how dark it is, and the next one of its folder after some time; the icons and their size; the clock and its outline |
 | Bar | Below or above, the apps at the start or in the middle, hidden while it is not used, how solid it is, and whether it shows the names of windows, seconds, the date and in which form, and the battery in percent |
-| Multitasking | How windows arrange themselves, the gap, where a new window opens, the buttons at the left or the right, a half at the edge of the screen, the keyboard that follows the pointer, shadows, windows without the focus, the frame, the number of workspaces, the swipe, and whether each screen has its own |
+| Multitasking | How windows arrange themselves, the corner that opens all windows, faster pictures in games, the gap, where a new window opens, the buttons at the left or the right, a half at the edge of the screen, the keyboard that follows the pointer, shadows, windows without the focus, the frame, the number of workspaces, the swipe, and whether each screen has its own |
 | Notifications | "Do not disturb", how long a message stays and in which corner |
-| Accessibility | The size of text and pointer, a magnifier (Super+Plus and Super+Minus), more contrast, animations |
+| Accessibility | The size of text and pointer, a magnifier (Super+Plus and Super+Minus), a keyboard on the screen, more contrast, animations |
 | Language | The desktop in 14 languages, and every other language of Debian for the programs, the dates and the keyboard |
 | Display | Resolution, scale, rotation, order, the same picture on both, brightness, night light with its warmth, by itself in the evening, a variable refresh rate |
 | Volume | The volume, where sound plays, the microphone, the sounds of the system, the volume of each program |
@@ -158,15 +180,20 @@ Super is the key with the Windows logo on most keyboards.
 | Ctrl+Alt+T | Terminal |
 | Super+L | Lock the screen |
 | Super+V | Clipboard history |
+| Super+. | Emoji: the arrow keys and Enter type one into the window below |
+| Ctrl+Super+O | Keyboard on the screen |
+| Super+/ | All of these keys, on the screen |
 | Super+Backspace | Repair selected text that was typed in the wrong layout |
 | Super+Shift+T | Copy text out of a part of the screen |
 | Super+Shift+S | Picture of a part of the screen |
 | Print | Picture of the whole screen |
+| Super+Shift+D | Draw and write on a picture of a part of the screen |
+| Super+Shift+C | Copy the color of a point |
 | Super+Shift+R | Record a part of the screen; again to stop |
 | Super+Z | Bring back the program closed last |
 | Alt+Tab, Alt+F4 | Next window, close the window |
 | Super+Left, Right | Left or right half; swaps arranged windows |
-| Super+Up, Down | Fill the screen, put the window away; swaps arranged windows |
+| Super+Up, Down | Fill the screen, put the window away; a quarter if the window has a half; swaps arranged windows |
 | Super+T, Super+F | How windows are arranged, let one float |
 | Super+Alt+arrow keys | Focus on the window beside |
 | Super+S, Super+Alt+S | Show what was put aside, put a window aside |
@@ -177,6 +204,7 @@ Super is the key with the Windows logo on most keyboards.
 | Super+Plus, Super+Minus | Magnifier |
 | Super+F1 to F6 | The programs that you chose under "Shortcuts" |
 | Keys for sound and brightness | Change them, and show how far |
+| Keys for music | Pause and go on, the next one, the one before |
 
 To change one, put your own `<keybind>` into `~/.config/labwc/rc.xml`. It is added to those of the system, and an update
 does not touch it.
@@ -198,7 +226,15 @@ Thai and Vietnamese.
 - Text in pictures is read in all 14 languages.
 - **More languages** at the end of the list leads to all others of Debian, more than 300 with their countries, such as
   Hebrew, Hindi, Polish, Ukrainian or Swahili. Undora builds the language, installs the words of Firefox and a dictionary
-  where Debian has them, and sets the usual keyboard. Undora itself speaks English in these languages. In a terminal:
-  `undora language` lists them, and `sudo undora language add he_IL.UTF-8` adds one.
+  where Debian has them, and sets the usual keyboard. Undora itself speaks these too: Burmese, Chinese (Taiwan), Dutch,
+  Hebrew, Hindi, Khmer, Lao, Malay, Persian, Polish, Turkish and Ukrainian. In the others it is English.
+- **These translations were made by a machine** and no native speaker has read them yet. If a word is wrong or strange,
+  please tell the project, or better it yourself as described below.
+- In a terminal, `undora language` lists them, and `sudo undora language add he_IL.UTF-8` adds one.
+- **Add a language to Undora, or better a word:** the translations beyond the 14 are files in the form of gettext, which
+  programs such as Poedit open. Copy [the empty file](../crates/undora-words/new-language.po) to
+  `/usr/local/share/undora/words/` under the code of the language, such as `sw.po`, translate as much as you like, and log
+  in again. Nothing has to be built, and a text without a translation stays English. Send it to the project, and
+  everybody gets it.
 - In a terminal the commands speak English on a Thai system, because Thai does not fit its cells well.
   `touch ~/.config/undora-thai-terminal` changes that.

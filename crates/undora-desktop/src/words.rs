@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 use std::process::Command;
+use undora_words::Words;
 
 /// The locales that the image has, and what each language calls itself.
 pub const LANGUAGES: [(&str, &str); 14] = [
@@ -23,6 +24,31 @@ pub const LANGUAGES: [(&str, &str); 14] = [
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Word {
+    InRow,
+    OneAtATime,
+    HotCorner,
+    HotCornerNote,
+    Games,
+    GamesNote,
+    Frosted,
+    FrostedNote,
+    AccentOfPicture,
+    Reopen,
+    StartMenu,
+    QuickPanel,
+    AllWindows,
+    NextWindow,
+    HalfOrQuarter,
+    LetFloat,
+    PutAside,
+    Terminal,
+    DrawOnPicture,
+    PickColor,
+    Emoji,
+    ScreenKeys,
+    FixTyping,
+    OpenWindow,
+    Recent,
     DesktopPage,
     PlainColor,
     GroundColor,
@@ -70,6 +96,14 @@ pub enum Word {
     ChangeKeys,
     KeysPage,
     KeysNote,
+    WindowKeys,
+    SpaceKeys,
+    FillOrHide,
+    WindowBeside,
+    ToSpace,
+    SendToSpace,
+    NextScreen,
+    WindowToScreen,
     Nothing,
     Warmth,
     WarmEvening,
@@ -316,6 +350,31 @@ impl Word {
     #[rustfmt::skip]
     pub const fn all(self) -> [&'static str; LANGUAGES.len()] {
         match self {
+            Self::InRow => ["In a row", "เรียงแถว", "في صف", "In einer Reihe", "En fila", "En rangée", "Berderet", "In fila", "横に並べる", "한 줄로", "Em fila", "В ряд", "Thành hàng", "排成一行"],
+            Self::OneAtATime => ["One at a time", "ทีละบาน", "واحدة كل مرة", "Einzeln", "De una en una", "Une à la fois", "Satu per satu", "Una alla volta", "1つずつ", "하나씩", "Uma por vez", "По одному", "Từng cái một", "一次一个"],
+            Self::HotCorner => ["Corner of the screen opens all windows", "มุมจอเปิดหน้ารวมหน้าต่าง", "زاوية الشاشة تعرض كل النوافذ", "Bildschirmecke zeigt alle Fenster", "La esquina muestra todas las ventanas", "Le coin de l'écran montre les fenêtres", "Sudut layar menampilkan semua jendela", "L'angolo mostra tutte le finestre", "画面の角ですべてのウィンドウを表示", "화면 모서리로 모든 창 보기", "O canto da tela mostra as janelas", "Угол экрана показывает все окна", "Góc màn hình mở mọi cửa sổ", "屏幕角落显示所有窗口"],
+            Self::HotCornerNote => ["Move the pointer into the upper left corner.", "เลื่อนตัวชี้ไปชนมุมซ้ายบนของจอ", "حرّك المؤشر إلى الزاوية العلوية اليسرى.", "Zeiger in die obere linke Ecke bewegen.", "Lleve el puntero a la esquina superior izquierda.", "Placez le pointeur dans le coin supérieur gauche.", "Gerakkan penunjuk ke sudut kiri atas.", "Porta il puntatore nell'angolo in alto a sinistra.", "ポインターを左上の角へ動かします。", "포인터를 왼쪽 위 모서리로 옮기세요.", "Leve o ponteiro ao canto superior esquerdo.", "Переместите указатель в левый верхний угол.", "Đưa con trỏ vào góc trên bên trái.", "将指针移到左上角。"],
+            Self::Games => ["Faster pictures in games", "เกมตอบสนองเร็วขึ้น", "صور أسرع في الألعاب", "Schnellere Bilder in Spielen", "Imágenes más rápidas en juegos", "Images plus rapides en jeu", "Gambar lebih cepat di gim", "Immagini più rapide nei giochi", "ゲームの表示を速くする", "게임 화면을 더 빠르게", "Imagens mais rápidas em jogos", "Быстрее картинка в играх", "Hình ảnh nhanh hơn trong trò chơi", "游戏画面更快"],
+            Self::GamesNote => ["A game that fills the screen no longer waits for it. The picture can tear.", "เกมเต็มจอไม่ต้องรอจังหวะของจอ แต่ภาพอาจขาดเป็นแนว", "اللعبة التي تملأ الشاشة لا تنتظرها. قد تتقطع الصورة.", "Ein Spiel im Vollbild wartet nicht mehr auf den Bildschirm. Das Bild kann reißen.", "Un juego a pantalla completa ya no la espera. La imagen puede cortarse.", "Un jeu en plein écran n'attend plus l'écran. L'image peut se déchirer.", "Gim layar penuh tidak lagi menunggu layar. Gambar bisa terpotong.", "Un gioco a tutto schermo non lo aspetta più. L'immagine può spezzarsi.", "全画面のゲームが画面を待たなくなります。表示がずれることがあります。", "전체 화면 게임이 화면을 기다리지 않습니다. 그림이 어긋날 수 있습니다.", "Um jogo em tela cheia não espera mais por ela. A imagem pode se cortar.", "Игра на весь экран больше не ждёт его. Возможны разрывы картинки.", "Trò chơi toàn màn hình không còn chờ màn hình. Hình có thể bị xé.", "全屏游戏不再等待屏幕，画面可能撕裂。"],
+            Self::Frosted => ["Frosted glass", "กระจกฝ้า", "زجاج مصنفر", "Milchglas", "Cristal esmerilado", "Verre dépoli", "Kaca buram", "Vetro satinato", "すりガラス", "불투명 유리", "Vidro fosco", "Матовое стекло", "Kính mờ", "磨砂玻璃"],
+            Self::FrostedNote => ["The less solid the bar and the panels are, the more of the wallpaper shines through them.", "ยิ่งแถบและแผงทึบน้อย ยิ่งเห็นสีของวอลเปเปอร์ผ่านมากขึ้น", "كلما قلّت عتامة الشريط واللوحات ظهرت الخلفية أكثر.", "Je weniger deckend Leiste und Flächen sind, desto mehr scheint der Hintergrund durch.", "Cuanto menos opacos sean la barra y los paneles, más se ve el fondo.", "Moins la barre et les panneaux sont opaques, plus le fond transparaît.", "Makin tidak pekat bilah dan panel, makin tampak wallpaper-nya.", "Meno la barra e i pannelli sono opachi, più traspare lo sfondo.", "バーとパネルの不透明度を下げるほど、壁紙が透けて見えます。", "막대와 패널이 덜 불투명할수록 배경이 더 비칩니다.", "Quanto menos opacos a barra e os painéis, mais o papel de parede aparece.", "Чем прозрачнее панели, тем больше видны обои.", "Thanh và bảng càng ít đục thì hình nền càng hiện rõ.", "任务栏和面板的不透明度越低，壁纸透出越多。"],
+            Self::AccentOfPicture => ["Accent color from the wallpaper", "สีเน้นตามวอลเปเปอร์", "لون التمييز من الخلفية", "Akzentfarbe aus dem Hintergrund", "Color de acento del fondo", "Couleur d'accent du fond d'écran", "Warna aksen dari wallpaper", "Colore principale dallo sfondo", "壁紙からアクセントカラーを選ぶ", "배경에서 강조 색 가져오기", "Cor de destaque do papel de parede", "Цвет акцента с обоев", "Màu nhấn theo hình nền", "强调色取自壁纸"],
+            Self::Reopen => ["Open the apps of the last time again", "เปิดแอปที่ใช้ครั้งก่อนอีกครั้ง", "فتح تطبيقات المرة السابقة", "Zuletzt offene Apps wieder öffnen", "Volver a abrir las aplicaciones anteriores", "Rouvrir les applications précédentes", "Buka lagi aplikasi sebelumnya", "Riapri le app dell'ultima volta", "前回のアプリを再び開く", "지난번 앱 다시 열기", "Reabrir os aplicativos da última vez", "Снова открывать прошлые приложения", "Mở lại ứng dụng lần trước", "重新打开上次的应用"],
+            Self::StartMenu => ["Start menu", "เมนูเริ่ม", "قائمة البدء", "Startmenü", "Menú de inicio", "Menu de démarrage", "Menu mulai", "Menu di avvio", "スタートメニュー", "시작 메뉴", "Menu iniciar", "Меню «Пуск»", "Menu bắt đầu", "开始菜单"],
+            Self::QuickPanel => ["Panel with switches and calendar", "แผงปุ่มลัดและปฏิทิน", "لوحة المفاتيح والتقويم", "Feld mit Schaltern und Kalender", "Panel de controles y calendario", "Panneau de réglages et calendrier", "Panel tombol dan kalender", "Pannello con comandi e calendario", "スイッチとカレンダーのパネル", "스위치와 달력 패널", "Painel de controles e calendário", "Панель с кнопками и календарём", "Bảng công tắc và lịch", "开关和日历面板"],
+            Self::AllWindows => ["All windows", "หน้าต่างทั้งหมด", "كل النوافذ", "Alle Fenster", "Todas las ventanas", "Toutes les fenêtres", "Semua jendela", "Tutte le finestre", "すべてのウィンドウ", "모든 창", "Todas as janelas", "Все окна", "Tất cả cửa sổ", "所有窗口"],
+            Self::NextWindow => ["Next window", "หน้าต่างถัดไป", "النافذة التالية", "Nächstes Fenster", "Ventana siguiente", "Fenêtre suivante", "Jendela berikutnya", "Finestra successiva", "次のウィンドウ", "다음 창", "Próxima janela", "Следующее окно", "Cửa sổ kế tiếp", "下一个窗口"],
+            Self::HalfOrQuarter => ["Fill a half or a quarter", "เต็มครึ่งจอหรือเสี้ยวจอ", "ملء نصف الشاشة أو ربعها", "Hälfte oder Viertel füllen", "Ocupar la mitad o un cuarto", "Remplir la moitié ou le quart", "Isi setengah atau seperempat", "Riempi metà o un quarto", "半分または4分の1に広げる", "절반 또는 4분의 1 채우기", "Ocupar metade ou um quarto", "Занять половину или четверть", "Lấp nửa hoặc một phần tư", "占半屏或四分之一"],
+            Self::LetFloat => ["Let a window float", "ปล่อยหน้าต่างให้ลอย", "تعويم نافذة", "Fenster schweben lassen", "Dejar flotar una ventana", "Laisser flotter une fenêtre", "Biarkan jendela mengambang", "Rendi libera una finestra", "ウィンドウを浮かせる", "창 띄우기", "Deixar uma janela flutuar", "Сделать окно свободным", "Thả nổi cửa sổ", "让窗口浮动"],
+            Self::PutAside => ["Put a window aside, show it again", "เก็บหน้าต่างไว้ก่อน หรือเรียกกลับมา", "وضع نافذة جانبًا وإظهارها", "Fenster beiseitelegen, wieder zeigen", "Apartar una ventana y mostrarla", "Mettre de côté, puis remontrer", "Simpan jendela, tampilkan lagi", "Metti da parte e mostra di nuovo", "ウィンドウをしまう・呼び出す", "창 치워 두기, 다시 보기", "Guardar uma janela, mostrar de novo", "Отложить окно и показать снова", "Cất cửa sổ, hiện lại", "收起窗口，再次显示"],
+            Self::Terminal => ["Terminal", "เทอร์มินัล", "الطرفية", "Terminal", "Terminal", "Terminal", "Terminal", "Terminale", "端末", "터미널", "Terminal", "Терминал", "Thiết bị đầu cuối", "终端"],
+            Self::DrawOnPicture => ["Draw on a screenshot", "วาดบนภาพหน้าจอ", "الرسم على لقطة شاشة", "Auf Bildschirmfoto zeichnen", "Dibujar en una captura", "Dessiner sur une capture", "Gambar di tangkapan layar", "Disegna su una schermata", "スクリーンショットに描く", "스크린샷에 그리기", "Desenhar em uma captura", "Рисовать на снимке экрана", "Vẽ lên ảnh chụp màn hình", "在截图上绘制"],
+            Self::PickColor => ["Pick a color from the screen", "ดูดสีจากหน้าจอ", "التقاط لون من الشاشة", "Farbe vom Bildschirm nehmen", "Tomar un color de la pantalla", "Prélever une couleur à l'écran", "Ambil warna dari layar", "Preleva un colore dallo schermo", "画面から色を取る", "화면에서 색 가져오기", "Pegar uma cor da tela", "Взять цвет с экрана", "Lấy màu trên màn hình", "从屏幕取色"],
+            Self::Emoji => ["Emoji", "อีโมจิ", "رموز تعبيرية", "Emoji", "Emojis", "Émojis", "Emoji", "Emoji", "絵文字", "이모지", "Emojis", "Эмодзи", "Biểu tượng cảm xúc", "表情符号"],
+            Self::ScreenKeys => ["On-screen keyboard", "แป้นพิมพ์บนจอ", "لوحة مفاتيح على الشاشة", "Bildschirmtastatur", "Teclado en pantalla", "Clavier à l'écran", "Papan ketik di layar", "Tastiera su schermo", "画面キーボード", "화면 키보드", "Teclado na tela", "Экранная клавиатура", "Bàn phím trên màn hình", "屏幕键盘"],
+            Self::FixTyping => ["Repair the wrong keyboard language", "แก้ข้อความที่ลืมเปลี่ยนภาษา", "إصلاح لغة لوحة المفاتيح الخاطئة", "Falsche Tastatursprache berichtigen", "Corregir el idioma de teclado equivocado", "Corriger la mauvaise langue de clavier", "Perbaiki salah bahasa papan ketik", "Correggi la lingua di tastiera sbagliata", "入力言語の間違いを直す", "잘못된 키보드 언어 고치기", "Corrigir idioma errado do teclado", "Исправить неверную раскладку", "Sửa gõ nhầm ngôn ngữ", "修正错误的键盘语言"],
+            Self::OpenWindow => ["Open window", "หน้าต่างที่เปิดอยู่", "نافذة مفتوحة", "Offenes Fenster", "Ventana abierta", "Fenêtre ouverte", "Jendela terbuka", "Finestra aperta", "開いているウィンドウ", "열린 창", "Janela aberta", "Открытое окно", "Cửa sổ đang mở", "打开的窗口"],
+            Self::Recent => ["Used last", "ใช้ล่าสุด", "المستخدمة أخيرًا", "Zuletzt benutzt", "Usados hace poco", "Utilisés récemment", "Terakhir dipakai", "Usati di recente", "最近使ったもの", "최근 사용", "Usados recentemente", "Недавние", "Dùng gần đây", "最近使用"],
             Self::Search => ["Search apps, files and settings", "ค้นหาแอป ไฟล์ และการตั้งค่า", "ابحث عن التطبيقات والملفات والإعدادات", "Apps, Dateien und Einstellungen suchen", "Buscar aplicaciones, archivos y ajustes", "Rechercher applis, fichiers et réglages", "Cari aplikasi, berkas, dan pengaturan", "Cerca app, file e impostazioni", "アプリ、ファイル、設定を検索", "앱, 파일, 설정 검색", "Buscar aplicativos, arquivos e configurações", "Поиск приложений, файлов и настроек", "Tìm ứng dụng, tệp và cài đặt", "搜索应用、文件和设置"],
             Self::NothingFound => ["Nothing found", "ไม่พบสิ่งที่ค้นหา", "لا نتائج", "Nichts gefunden", "Sin resultados", "Aucun résultat", "Tidak ditemukan", "Nessun risultato", "見つかりません", "결과 없음", "Nada encontrado", "Ничего не найдено", "Không tìm thấy", "未找到"],
             Self::Favorites => ["Favorites", "รายการโปรด", "المفضلة", "Favoriten", "Favoritos", "Favoris", "Favorit", "Preferiti", "お気に入り", "즐겨찾기", "Favoritos", "Избранное", "Yêu thích", "收藏"],
@@ -518,6 +577,14 @@ impl Word {
             Self::ChangeKeys => ["Change the language with", "ปุ่มสลับภาษา", "تبديل اللغة بواسطة", "Sprache wechseln mit", "Cambiar de idioma con", "Changer de langue avec", "Ganti bahasa dengan", "Cambia lingua con", "言語の切り替え", "언어 전환 키", "Trocar o idioma com", "Смена языка", "Đổi ngôn ngữ bằng", "切换语言"],
             Self::KeysPage => ["Shortcuts", "ปุ่มลัด", "الاختصارات", "Tastenkürzel", "Atajos", "Raccourcis", "Pintasan", "Scorciatoie", "ショートカット", "단축키", "Atalhos", "Сочетания клавиш", "Phím tắt", "快捷键"],
             Self::KeysNote => ["Choose a program for each of these keys.", "เลือกโปรแกรมให้แต่ละปุ่มได้เอง", "اختر برنامجاً لكل من هذه المفاتيح.", "Wähle für jede dieser Tasten ein Programm.", "Elija un programa para cada tecla.", "Choisissez un programme pour chaque touche.", "Pilih program untuk setiap tombol ini.", "Scegli un programma per ogni tasto.", "それぞれのキーにプログラムを選べます。", "각 키에 프로그램을 지정하세요.", "Escolha um programa para cada tecla.", "Выберите программу для каждой клавиши.", "Chọn chương trình cho từng phím.", "为每个按键选择一个程序。"],
+            Self::WindowKeys => ["Windows", "หน้าต่าง", "النوافذ", "Fenster", "Ventanas", "Fenêtres", "Jendela", "Finestre", "ウィンドウ", "창", "Janelas", "Окна", "Cửa sổ", "窗口"],
+            Self::SpaceKeys => ["Workspaces and screens", "พื้นที่ทำงานและจอ", "مساحات العمل والشاشات", "Arbeitsflächen und Bildschirme", "Áreas de trabajo y pantallas", "Espaces et écrans", "Ruang kerja dan layar", "Spazi di lavoro e schermi", "ワークスペースと画面", "작업 공간과 화면", "Áreas de trabalho e telas", "Рабочие столы и экраны", "Không gian và màn hình", "工作区和屏幕"],
+            Self::FillOrHide => ["Fill the screen, or hide", "เต็มจอ หรือเก็บลงแถบ", "ملء الشاشة أو الإخفاء", "Bildschirm füllen oder ablegen", "Llenar la pantalla u ocultar", "Remplir l'écran ou masquer", "Penuhi layar atau sembunyikan", "Riempi lo schermo o nascondi", "全画面に広げる・しまう", "화면 채우기 또는 숨기기", "Preencher a tela ou ocultar", "На весь экран или свернуть", "Lấp màn hình hoặc ẩn", "占满屏幕或隐藏"],
+            Self::WindowBeside => ["Go to the window beside", "ไปหน้าต่างข้างๆ", "الانتقال إلى النافذة المجاورة", "Zum Fenster daneben", "Ir a la ventana de al lado", "Aller à la fenêtre voisine", "Ke jendela di samping", "Vai alla finestra accanto", "隣のウィンドウへ", "옆 창으로 가기", "Ir para a janela ao lado", "К соседнему окну", "Sang cửa sổ bên cạnh", "转到旁边的窗口"],
+            Self::ToSpace => ["Go to a workspace", "ไปพื้นที่ทำงาน", "الانتقال إلى مساحة عمل", "Zu einer Arbeitsfläche", "Ir a un área de trabajo", "Aller à un espace", "Ke ruang kerja", "Vai a uno spazio di lavoro", "ワークスペースへ移動", "작업 공간으로 가기", "Ir para uma área de trabalho", "К рабочему столу", "Sang không gian làm việc", "转到工作区"],
+            Self::SendToSpace => ["Take the window to a workspace", "พาหน้าต่างไปพื้นที่ทำงาน", "نقل النافذة إلى مساحة عمل", "Fenster auf eine Arbeitsfläche mitnehmen", "Llevar la ventana a un área", "Emmener la fenêtre vers un espace", "Bawa jendela ke ruang kerja", "Porta la finestra in uno spazio", "ウィンドウをワークスペースへ移す", "창을 작업 공간으로 옮기기", "Levar a janela para uma área", "Перенести окно на рабочий стол", "Đưa cửa sổ sang không gian khác", "将窗口带到工作区"],
+            Self::NextScreen => ["Go to the next screen", "ไปจอถัดไป", "الانتقال إلى الشاشة التالية", "Zum nächsten Bildschirm", "Ir a la pantalla siguiente", "Aller à l'écran suivant", "Ke layar berikutnya", "Vai allo schermo successivo", "次の画面へ", "다음 화면으로 가기", "Ir para a próxima tela", "К следующему экрану", "Sang màn hình kế tiếp", "转到下一屏幕"],
+            Self::WindowToScreen => ["Send the window to the next screen", "ส่งหน้าต่างไปจอถัดไป", "إرسال النافذة إلى الشاشة التالية", "Fenster zum nächsten Bildschirm schicken", "Enviar la ventana a la pantalla siguiente", "Envoyer la fenêtre à l'écran suivant", "Kirim jendela ke layar berikutnya", "Manda la finestra allo schermo successivo", "ウィンドウを次の画面へ送る", "창을 다음 화면으로 보내기", "Enviar a janela para a próxima tela", "Отправить окно на следующий экран", "Gửi cửa sổ sang màn hình kế tiếp", "将窗口送到下一屏幕"],
             Self::Nothing => ["Nothing", "ไม่ใช้", "لا شيء", "Nichts", "Nada", "Rien", "Tidak ada", "Niente", "なし", "없음", "Nada", "Ничего", "Không có", "无"],
             Self::Warmth => ["Warmth", "ความอุ่นของสี", "دفء الألوان", "Wärme", "Calidez", "Chaleur", "Kehangatan", "Calore", "暖かさ", "따뜻함", "Calor", "Теплота", "Độ ấm", "暖色程度"],
             Self::WarmEvening => ["Night light in the evening", "เปิดแสงกลางคืนตอนเย็นเอง", "الإضاءة الليلية مساءً", "Nachtlicht am Abend", "Luz nocturna por la noche", "Éclairage nocturne le soir", "Cahaya malam di petang hari", "Luce notturna la sera", "夜は自動で夜間モード", "저녁에 야간 모드", "Luz noturna à noite", "Ночной свет вечером", "Ánh sáng đêm vào buổi tối", "傍晚开启夜灯"],
@@ -607,6 +674,8 @@ impl Word {
 pub struct Language {
     /// Its place in `LANGUAGES`: the words of the desktop. English stands for all that it lacks.
     pub index: usize,
+    /// Words from a file, which come before those.
+    more: Option<&'static Words>,
     /// Such as `th_TH.UTF-8`, also one that is not in `LANGUAGES`.
     locale: String,
     /// From Monday.
@@ -644,6 +713,7 @@ impl Language {
             output.map(|output| String::from_utf8_lossy(&output.stdout).into_owned()).unwrap_or_default();
         let mut language = Self::from_calendar(index, &text);
         language.locale = locale.to_string();
+        language.more = undora_words::of(locale);
         language
     }
 
@@ -672,6 +742,7 @@ impl Language {
         let first_day = if LANGUAGES[index].0.starts_with("th") { 0 } else { first_day };
         Self {
             index,
+            more: None,
             locale: LANGUAGES[index].0.to_string(),
             short_days,
             days,
@@ -685,14 +756,14 @@ impl Language {
     }
 
     pub fn say(&self, word: Word) -> &'static str {
-        word.all()[self.index]
+        self.more.and_then(|more| more.get(word.english())).unwrap_or(word.all()[self.index])
     }
 
     pub fn locale(&self) -> &str {
         &self.locale
     }
 
-    /// Whether the desktop has no words of its own for it.
+    /// Whether it is not one of `LANGUAGES`. There can be a file with words for it.
     pub fn is_foreign(&self) -> bool {
         self.code() != parts(LANGUAGES[self.index].0).0
     }
@@ -702,14 +773,21 @@ impl Language {
         parts(&self.locale).0
     }
 
-    /// Whether the words of the desktop are read from the right. In Hebrew they are English.
+    /// Whether the words of the desktop are read from the right. Without a file with words for it, they are
+    /// English in Hebrew.
     pub fn starts_right(&self) -> bool {
-        parts(LANGUAGES[self.index].0).0 == "ar"
+        const FROM_THE_RIGHT: [&str; 9] = ["ar", "ckb", "dv", "fa", "he", "ps", "sd", "ug", "ur"];
+        let is_said = self.more.is_some() || !self.is_foreign();
+        is_said && FROM_THE_RIGHT.contains(&self.code())
     }
 
     /// Whether 1,5 is one and a half here, and 1.500 more than a thousand.
     pub fn has_comma(&self) -> bool {
-        matches!(self.code(), "de" | "es" | "fr" | "id" | "it" | "pt" | "ru" | "vi")
+        const COMMA: [&str; 20] = [
+            "cs", "da", "de", "el", "es", "fi", "fr", "hu", "id", "it", "nb", "nl", "pl", "pt", "ro", "ru",
+            "sv", "tr", "uk", "vi",
+        ];
+        COMMA.contains(&self.code())
     }
 
     pub fn day(&self, weekday: usize) -> &str {
@@ -803,6 +881,8 @@ mod tests {
         let hebrew = Language::of(find("he_IL.UTF-8"), "he_IL.UTF-8");
         assert_eq!((hebrew.code(), hebrew.keys(), hebrew.say(Word::Close)), ("he", ["he_IL", "he"], "Close"));
         assert!(hebrew.is_foreign() && !hebrew.starts_right());
+        let words: &Words = Box::leak(Box::default());
+        assert!(Language { more: Some(words), ..hebrew }.starts_right());
         let austrian = Language::of(find("de_AT.UTF-8"), "de_AT.UTF-8");
         assert_eq!((LANGUAGES[austrian.index].1, austrian.locale()), ("Deutsch", "de_AT.UTF-8"));
         assert!(!austrian.is_foreign());

@@ -57,6 +57,9 @@ pub(super) enum Other {
     /// Of the settings.
     Page((settings::Page, &'static str, Word)),
     File(PathBuf),
+    /// One that is open: its number, its title and its program.
+    Window(u32, String, App),
+    Deed(deeds::Deed),
     /// A program that is not installed.
     Try(String),
 }
@@ -100,9 +103,9 @@ impl Shell {
         const SIDE: f32 = 164.0;
         const FOOT: f32 = 52.0;
         let top = field.rect.max.y + 12.0;
-        self.shelves(ui, rect(area.min.x, top, SIDE, 0.0), wanted.is_empty());
-
         let bottom = area.max.y - FOOT;
+        self.shelves(ui, rect(area.min.x, top, SIDE, bottom - 8.0 - top), wanted.is_empty());
+
         let list = Rect::from_min_max(vec2(area.min.x + SIDE + 12.0, top), vec2(area.max.x, bottom - 8.0));
         let list = self.turn(area, list);
         let (mut chosen, mut opened, mut asked) = (None, None, None);
@@ -183,6 +186,9 @@ impl Shell {
             }
             let comma = self.language.has_comma();
             others.extend(find::sum(wanted, comma).or_else(|| units::convert(wanted, comma)).map(Other::Sum));
+            let windows = self.windows_for(wanted).into_iter();
+            others.extend(windows.map(|(number, title, app)| Other::Window(number, title, app)));
+            others.extend(self.deeds_for(wanted).into_iter().map(Other::Deed));
             others.extend(self.pages_for(wanted).into_iter().map(Other::Page));
             others.extend(self.files.find(wanted, 8).into_iter().map(Other::File));
             // The last hope: Debian may have it.
@@ -196,16 +202,19 @@ impl Shell {
     /// The groups of programs, one below the other in `column`.
     fn shelves(&mut self, ui: &mut Ui, column: Rect, is_marked: bool) {
         let (area, color, tint) = (ui.area(), ui.surface.text(), self.tint());
+        // They stand closer on a low screen, such as above the keyboard on it.
+        let step = (column.height() / SHELVES.len() as f32).min(40.0);
         for (index, (icon, shelf)) in SHELVES.into_iter().enumerate() {
-            let place =
-                self.turn(area, rect(column.min.x, column.min.y + 40.0 * index as f32, column.width(), 38.0));
+            let top = column.min.y + step * index as f32;
+            let place = self.turn(area, rect(column.min.x, top, column.width(), step - 2.0));
             let r = spot(ui, ("shelf", index), place, false);
             if is_marked && self.shelf == shelf {
                 ui.painter().fill(place, 10.0, tint);
             }
-            let sign = self.turn(place, rect(place.min.x + 12.0, place.min.y, 18.0, 38.0));
+            let sign = self.turn(place, rect(place.min.x + 12.0, place.min.y, 18.0, place.height()));
             ui.painter().icon(sign.center(), 18.0, icon, color);
-            let text = self.turn(place, rect(place.min.x + 40.0, place.min.y, column.width() - 48.0, 38.0));
+            let text = rect(place.min.x + 40.0, place.min.y, column.width() - 48.0, place.height());
+            let text = self.turn(place, text);
             self.write(ui, text, self.say(shelf.name()), TextStyle::new(13.5).max_lines(1), color);
             if r.clicked {
                 self.shelf = shelf;
@@ -223,6 +232,8 @@ impl Shell {
                 self.settings.is_open = true;
                 self.toggle(View::Settings);
             }
+            Other::Window(number, ..) => self.wishes.push(Wish::Activate(*number)),
+            Other::Deed(deed) => self.do_deed(deed),
             Other::Try(name) => run(&["undora", "try", name]),
             Other::File(path) => run(&["gio", "open", &path.to_string_lossy()]),
         }
@@ -230,6 +241,7 @@ impl Shell {
 
     fn show_other(&self, ui: &mut Ui, place: Rect, other: &Other) {
         let (color, quiet) = (ui.surface.text(), ui.surface.secondary());
+        let sign = self.turn(place, rect(place.min.x + 8.0, place.min.y + 7.0, 32.0, 32.0));
         let (icon, name, note) = match other {
             Other::Sum(result) => ("calculator", result.clone(), self.say(Word::Copy).to_string()),
             Other::Timer(length, focus) => {
@@ -243,6 +255,15 @@ impl Shell {
             Other::Page((_, icon, word)) => {
                 (*icon, self.say(*word).to_string(), self.say(Word::Settings).to_string())
             }
+            Other::Window(_, title, app) => {
+                show_icon(ui, sign, app);
+                ("", title.clone(), format!("{} · {}", self.say(Word::OpenWindow), app.name))
+            }
+            Other::Deed(deed) => {
+                ui.painter().icon(sign.center(), 20.0, deed.icon, color);
+                let state = self.is_done(deed).map(|done| if done { Word::On } else { Word::Off });
+                ("", self.say(deed.name).to_string(), self.say(state.unwrap_or(Word::Tools)).to_string())
+            }
             Other::Try(name) => ("try", name.clone(), self.say(Word::TryOut).to_string()),
             Other::File(path) => {
                 let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
@@ -252,8 +273,9 @@ impl Shell {
                 (icon, name, folder.replacen(&home, "~", 1))
             }
         };
-        let sign = self.turn(place, rect(place.min.x + 8.0, place.min.y + 7.0, 32.0, 32.0));
-        show_drawing(ui, sign, icon);
+        if !icon.is_empty() {
+            show_drawing(ui, sign, icon);
+        }
         let text = |top: f32| rect(place.min.x + 50.0, place.min.y + top, place.width() - 60.0, 20.0);
         let style = TextStyle::new(13.5).max_lines(1);
         self.write(ui, self.turn(place, text(4.0)), &name, style, color);

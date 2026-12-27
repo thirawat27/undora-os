@@ -40,8 +40,8 @@ END
 fi
 # Each of them only once, also one that comes with an update: what the person turned off stays off.
 mkdir -p /var/lib/undora/enabled
-for unit in kmsconvt@tty1.service undora-files.timer undora-firewall.service undora-started.service \
-    undora-fallback.service undora-emergency.service; do
+for unit in kmsconvt@tty1.service undora-files.timer undora-scrub.timer undora-firewall.service \
+    undora-started.service undora-fallback.service undora-emergency.service; do
     [ ! -e "/var/lib/undora/enabled/$unit" ] || continue
     systemctl enable "$unit"
     : > "/var/lib/undora/enabled/$unit"

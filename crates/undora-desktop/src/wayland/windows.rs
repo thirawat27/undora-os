@@ -68,6 +68,7 @@ impl Desktop {
         }
         self.shell.pictures.retain(|number, _| self.windows.contains_key(number));
         self.shell.share();
+        self.shell.follow_programs();
         self.redraw(|view| matches!(view, View::Bar | View::Overview | View::Peek));
     }
 }

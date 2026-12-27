@@ -6,7 +6,7 @@ The release on GitHub takes its text from the section with the same version.
 
 The first version. It has run only in virtual machines so far, never on a real computer.
 
-- Debian 13 with a desktop, tools and a look of its own, in 14 languages, with all other languages of Debian for the programs
+- Debian 13 with a desktop, tools and a look of its own, in 26 languages, with all others of Debian for the programs
 - Restore points before every change of packages, and a way back by itself if an update does not start
 - An installer that can begin with the programs and settings of an earlier computer
 - An ISO for USB sticks and virtual machines, which also starts without the desktop, and an installer in the terminal
@@ -41,3 +41,9 @@ The first version. It has run only in virtual machines so far, never on a real c
 - A window with 24 pages of settings and a search, phones over KDE Connect, and processor time that goes to the program in
   front
 - Updates of Undora itself through `apt`
+- Panels of frosted glass, an accent colour from the wallpaper, windows in a row, one at a time or in quarters, a corner
+  that opens all windows, and programs that open again at the next login
+- What plays in the panel and on the keys for music, emoji, a list of all keys, a keyboard on the screen, drawing on
+  screenshots, and colors from the screen
+- A closed room for programs that are not trusted, and a check of the whole disk every month
+- 12 more languages, translated by a machine and not yet read by native speakers, and files with which anybody can add one

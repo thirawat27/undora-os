@@ -1,5 +1,6 @@
 Lets a tree of the scene have two round corners at the bottom, and be drawn less solid: a picture of a
 window is a rectangle, and only what draws it can leave out its corners.
+The picture of a window for other programs keeps what is clear in it, such as the shadow around it.
 Part of Undora OS, under the license of wlroots (MIT).
 
 diff wlroots-0.20.2.orig/include/wlr/types/wlr_scene.h wlroots-0.20.2/include/wlr/types/wlr_scene.h
@@ -36,16 +37,33 @@ diff wlroots-0.20.2.orig/include/wlr/types/wlr_scene.h wlroots-0.20.2/include/wl
   * Move the node right above the specified sibling.
   * Asserts that node and sibling are distinct and share the same parent.
   */
+diff wlroots-0.20.2.orig/types/ext_image_capture_source_v1/scene.c wlroots-0.20.2/types/ext_image_capture_source_v1/scene.c
+--- wlroots-0.20.2.orig/types/ext_image_capture_source_v1/scene.c
++++ wlroots-0.20.2/types/ext_image_capture_source_v1/scene.c
+@@ -1,3 +1,4 @@
++#include <drm_fourcc.h>
+ #include <limits.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -313,6 +314,7 @@
+ 	source->backend.buffer_caps = WLR_BUFFER_CAP_DMABUF | WLR_BUFFER_CAP_SHM;
+ 
+ 	wlr_output_init(&source->output, &source->backend, &output_impl, event_loop, NULL);
++	source->output.render_format = DRM_FORMAT_ARGB8888;
+ 
+ 	size_t output_num = ++last_output_num;
+ 	char name[64];
 diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_scene.c
 --- wlroots-0.20.2.orig/types/scene/wlr_scene.c
 +++ wlroots-0.20.2/types/scene/wlr_scene.c
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,6 @@
  #include <assert.h>
++#include <drm_fourcc.h>
 +#include <math.h>
  #include <stdlib.h>
  #include <string.h>
  #include <wlr/backend.h>
-@@ -170,6 +171,7 @@
+@@ -170,6 +172,7 @@
  	*tree = (struct wlr_scene_tree){0};
  	scene_node_init(&tree->node, WLR_SCENE_NODE_TREE, parent);
  	wl_list_init(&tree->children);
@@ -53,7 +71,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  }
  
  struct wlr_scene *wlr_scene_create(void) {
-@@ -256,8 +258,21 @@
+@@ -256,8 +259,21 @@
  	return _scene_nodes_in_box(node, box, iterator, user_data, x, y);
  }
  
@@ -75,7 +93,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  	int width, height;
  	scene_node_get_size(node, &width, &height);
  
-@@ -579,6 +594,38 @@
+@@ -579,6 +595,38 @@
  }
  #endif
  
@@ -114,7 +132,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  static bool scene_node_update_iterator(struct wlr_scene_node *node,
  		int lx, int ly, void *_data) {
  	struct scene_update_data *data = _data;
-@@ -590,11 +637,13 @@
+@@ -590,11 +638,13 @@
  	pixman_region32_union(&node->visible, &node->visible, data->visible);
  	pixman_region32_intersect_rect(&node->visible, &node->visible,
  		lx, ly, box.width, box.height);
@@ -128,7 +146,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  		pixman_region32_subtract(data->visible, data->visible, &opaque);
  		pixman_region32_fini(&opaque);
  	}
-@@ -1260,6 +1309,40 @@
+@@ -1260,6 +1310,40 @@
  	scene_node_update(node, NULL);
  }
  
@@ -169,7 +187,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  void wlr_scene_node_place_above(struct wlr_scene_node *node,
  		struct wlr_scene_node *sibling) {
  	assert(node != sibling);
-@@ -1478,6 +1561,7 @@
+@@ -1478,6 +1562,7 @@
  	logical_to_buffer_coords(&opaque, data, false);
  	pixman_region32_subtract(&opaque, &render_region, &opaque);
  
@@ -177,7 +195,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  	switch (node->type) {
  	case WLR_SCENE_NODE_TREE:
  		assert(false);
-@@ -1488,10 +1572,10 @@
+@@ -1488,10 +1573,10 @@
  		wlr_render_pass_add_rect(data->render_pass, &(struct wlr_render_rect_options){
  			.box = dst_box,
  			.color = {
@@ -192,7 +210,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  			},
  			.clip = &render_region,
  		});
-@@ -1504,11 +1588,14 @@
+@@ -1504,11 +1589,14 @@
  			wlr_render_pass_add_rect(data->render_pass, &(struct wlr_render_rect_options){
  				.box = dst_box,
  				.color = {
@@ -211,7 +229,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  				},
  				.clip = &render_region,
  			});
-@@ -1538,13 +1625,14 @@
+@@ -1538,13 +1626,14 @@
  			WLR_COLOR_TRANSFER_FUNCTION_SRGB, &srgb_lum);
  		float luminance_multiplier = get_luminance_multiplier(&src_lum, &srgb_lum);
  
@@ -227,7 +245,21 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  			.filter_mode = scene_buffer->filter_mode,
  			.blend_mode = !data->output->scene->calculate_visibility ||
  					!pixman_region32_empty(&opaque) ?
-@@ -1943,7 +2031,7 @@
+@@ -1915,6 +2004,7 @@
+ 	bool calculate_visibility;
+ 	bool highlight_transparent_region;
+ 	bool fractional_scale;
++	bool is_clear;
+ };
+ 
+ static bool scene_buffer_is_black_opaque(struct wlr_scene_buffer *scene_buffer) {
+@@ -1938,22 +2028,22 @@
+ 	// black rect, we can ignore rendering everything under the rect, and
+ 	// unless fractional scale is used even the rect itself (to avoid running
+ 	// into issues regarding damage region expansion).
+-	if (node->type == WLR_SCENE_NODE_RECT && data->calculate_visibility &&
++	if (node->type == WLR_SCENE_NODE_RECT && data->calculate_visibility && !data->is_clear &&
+ 			(!data->fractional_scale || data->render_list->size == 0)) {
  		struct wlr_scene_rect *rect = wlr_scene_rect_from_node(node);
  		float *black = (float[4]){ 0.f, 0.f, 0.f, 1.f };
  
@@ -236,7 +268,10 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  			return false;
  		}
  	}
-@@ -1953,7 +2041,7 @@
+ 
+ 	// Apply the same special-case to black opaque single-pixel buffers
+-	if (node->type == WLR_SCENE_NODE_BUFFER && data->calculate_visibility &&
++	if (node->type == WLR_SCENE_NODE_BUFFER && data->calculate_visibility && !data->is_clear &&
  			(!data->fractional_scale || data->render_list->size == 0)) {
  		struct wlr_scene_buffer *scene_buffer = wlr_scene_buffer_from_node(node);
  
@@ -245,7 +280,7 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
  			return false;
  		}
  	}
-@@ -2084,7 +2172,7 @@
+@@ -2084,7 +2174,7 @@
  	}
  
  	struct wlr_scene_buffer *buffer = wlr_scene_buffer_from_node(node);
@@ -253,4 +288,32 @@ diff wlroots-0.20.2.orig/types/scene/wlr_scene.c wlroots-0.20.2/types/scene/wlr_
 +	if (buffer->buffer == NULL || opacity_above(node) != 1) {
  		return SCANOUT_INELIGIBLE;
  	}
+ 
+@@ -2378,12 +2468,16 @@
+ 	render_data.logical.width = render_data.trans_width / render_data.scale;
+ 	render_data.logical.height = render_data.trans_height / render_data.scale;
+ 
++	// The picture of a window keeps what is clear in it, such as its shadow
++	bool is_clear = output->render_format == DRM_FORMAT_ARGB8888;
++
+ 	struct render_list_constructor_data list_con = {
+ 		.box = render_data.logical,
+ 		.render_list = &scene_output->render_list,
+ 		.calculate_visibility = scene_output->scene->calculate_visibility,
+ 		.highlight_transparent_region = scene_output->scene->highlight_transparent_region,
+ 		.fractional_scale = floor(render_data.scale) != render_data.scale,
++		.is_clear = is_clear,
+ 	};
+ 
+ 	list_con.render_list->size = 0;
+@@ -2573,8 +2667,9 @@
+ 
+ 	wlr_render_pass_add_rect(render_pass, &(struct wlr_render_rect_options){
+ 		.box = { .width = buffer->width, .height = buffer->height },
+-		.color = { .r = 0, .g = 0, .b = 0, .a = 1 },
++		.color = { .r = 0, .g = 0, .b = 0, .a = is_clear ? 0 : 1 },
+ 		.clip = &background,
++		.blend_mode = WLR_RENDER_BLEND_MODE_NONE,
+ 	});
+ 	pixman_region32_fini(&background);
  

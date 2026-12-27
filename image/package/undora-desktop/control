@@ -12,13 +12,13 @@ Depends: cliphist, dbus-user-session, dconf-gsettings-backend, fontconfig, fonts
  mako-notifier, mate-polkit, papirus-icon-theme, pipewire-bin, pipewire-pulse, pkexec, procps, slurp, swayidle, thunar,
  tzdata, wireplumber, wl-clipboard, wlopm, wlr-randr, wtype, xdg-desktop-portal-gtk, xdg-desktop-portal-wlr,
  xdg-user-dirs, xdg-utils, xfconf, xfdesktop4, xkb-data, xwayland, zenity
-Recommends: 7zip, atril, brightnessctl, celluloid, firefox-esr, fonts-font-awesome, fonts-noto-cjk,
+Recommends: 7zip, atril, brightnessctl, bubblewrap, celluloid, firefox-esr, fonts-font-awesome, fonts-noto-cjk,
  fonts-noto-color-emoji, fonts-noto-mono, fonts-powerline, fonts-tlwg-mono-otf, galculator, gammastep,
  gnome-themes-extra, gvfs, gvfs-backends, mesa-vulkan-drivers, mousepad, network-manager,
  nm-connection-editor, pavucontrol, power-profiles-daemon, qrencode, qt6-gtk-platformtheme, qt6-wayland,
- ristretto, rtkit, tesseract-ocr, thunar-volman, tumbler, wf-recorder, wl-mirror, xarchiver,
+ ristretto, rtkit, swappy, tesseract-ocr, thunar-volman, tumbler, wf-recorder, wl-mirror, xarchiver,
  xfce4-taskmanager
 Suggests: blueman, gnome-software, kdeconnect, simple-scan, system-config-printer
-Description: the desktop of Undora OS
+Description: Plumora, the desktop of Undora OS
  A bar, a start menu, settings and tools around labwc, with a look of their own. The login screen
- offers it as "Undora", beside the desktops that are there already. These stay as they are.
+ offers it as "Plumora", beside the desktops that are there already. These stay as they are.

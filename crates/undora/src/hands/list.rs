@@ -72,7 +72,8 @@ pub fn tools() -> Vec<Tool> {
         ),
         tool(
             "arrange_windows",
-            "Arranges the windows beside each other, or lets them float again.",
+            "Arranges the windows: each in half of what is left, a main one with the others beside it, in a \
+             row that goes on beside the screen, or one at a time. With none they float again.",
             json!({ "way": one_of(&WAYS) }),
             &["way"],
             Usual,

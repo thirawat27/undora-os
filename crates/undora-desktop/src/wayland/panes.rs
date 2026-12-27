@@ -73,9 +73,11 @@ impl Desktop {
             View::Clock => (Layer::Bottom, Anchor::Bottom | Anchor::Right),
             View::Bar => (Layer::Top, edge | Anchor::Left | Anchor::Right),
             // In the middle.
-            View::Card | View::Settings => (Layer::Overlay, Anchor::empty()),
+            View::Card | View::Settings | View::Emoji | View::Sheet => (Layer::Overlay, Anchor::empty()),
             View::Overview => (Layer::Top, Anchor::all()),
             View::Level => (Layer::Overlay, Anchor::Bottom),
+            // In the layer of the bar, which came first and keeps its place.
+            View::Board => (Layer::Top, Anchor::Bottom),
             View::Choices | View::Peek => (Layer::Overlay, edge | Anchor::Left),
             View::Login => (Layer::Top, Anchor::all()),
             // The menu stands where the language starts.
@@ -110,12 +112,16 @@ impl Desktop {
             // Windows end above the bar.
             View::Bar if beside == 0 => layer.set_exclusive_zone(BAR_ZONE as i32),
             View::Bar => {}
+            // The windows make room, so that what is typed can be seen. The keyboard stays theirs.
+            View::Board => layer.set_exclusive_zone(size.1 as i32),
             View::Start
             | View::Quick
             | View::Card
             | View::Login
             | View::Choices
             | View::Overview
+            | View::Emoji
+            | View::Sheet
             | View::Settings => {
                 match view {
                     View::Choices => layer.set_margin(beside, 0, beside, self.shell.choices_left()),
@@ -164,7 +170,8 @@ impl Desktop {
     /// Lets a view go, or takes back one that is on its way out. Meanwhile the keyboard and the
     /// pointer reach what is below it.
     pub(super) fn leave(&mut self, view: View, leaving: bool, handle: &QueueHandle<Self>) {
-        let is_gone = self.shell.still || matches!(view, View::Card | View::Level);
+        // The keyboard on the screen has nothing on its keys any more, and the windows get its room.
+        let is_gone = self.shell.still || matches!(view, View::Card | View::Level | View::Board);
         let Some(pane) = self.panes.iter_mut().find(|pane| pane.spot.view == view) else { return };
         if leaving && (is_gone || pane.canvas.is_none()) {
             return self.close(view.into());
@@ -265,6 +272,7 @@ impl Desktop {
         // The compositor takes only a picture that fits its scale.
         pane.surface.set_buffer_scale(pane.scale);
         self.shell.bright = shell::is_bright(&pixels, size, scale);
+        self.shell.follow_wallpaper(spot.screen, &pixels, size);
         // The icons are on the first screen.
         if self.screens.first().is_some_and(|(first, ..)| *first == spot.screen) {
             let style = &self.shell.style;
@@ -394,7 +402,9 @@ impl Dispatch<layer_surface::ZwlrLayerSurfaceV1, Spot> for Desktop {
             }
             layer_surface::Event::Closed => {
                 desktop.close(*spot);
-                if spot.view == View::Login {
+                if spot.view == View::Board {
+                    desktop.shell.board = None;
+                } else if spot.view == View::Login {
                     // Its screen is gone. The login starts again on the next one.
                     desktop.failure = Some("the screen was removed".to_string());
                 } else if desktop.shell.open == Some(spot.view) {

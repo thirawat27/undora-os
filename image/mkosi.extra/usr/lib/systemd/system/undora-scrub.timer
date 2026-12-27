@@ -1,0 +1,12 @@
+[Unit]
+Description=Check of the disk for damage, about every month
+
+[Timer]
+# The service does nothing while the last check is younger than a month.
+OnCalendar=weekly
+# If the computer was off then, soon after its next start.
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

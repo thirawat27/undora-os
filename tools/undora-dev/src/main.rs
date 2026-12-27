@@ -5,6 +5,7 @@ mod checks;
 mod image;
 mod linux;
 mod vm;
+mod words;
 
 use arch::Arch;
 use std::process::ExitCode;
@@ -17,6 +18,7 @@ Usage: cargo undora <command> [amd64 | arm64]
   release       builds the image for a USB stick: nobody gets in as root
   unit          runs the tests of the programs that need Linux
   run           boots the image in this terminal; changes are thrown away
+  words         brings the files with translations up to date with the texts in the code
   test [name]   boots the image and checks it, or only the checks with this name
 
 The last word is the architecture; without it, it is that of this computer.";
@@ -39,6 +41,7 @@ fn command(words: &[&str], arch: &'static Arch) -> Result<(), String> {
         ["build"] => image::build(false, arch),
         ["package"] => image::package(arch),
         ["release"] => image::build(true, arch),
+        ["words"] => words::update(),
         ["unit"] => image::unit_tests(arch),
         ["run"] => ready(arch).and_then(|paths| vm::run(&paths)),
         ["test"] => ready(arch).and_then(|paths| checks::run(&paths, "")),

@@ -40,6 +40,15 @@ fn problem(program: &str, output: &Output) -> String {
     }
 }
 
+/// Says how to get a program that is not on this computer, before the person has done something for it.
+pub fn need(program: &str, package: &str) -> Result<(), String> {
+    let folders = std::env::var_os("PATH").unwrap_or_default();
+    if std::env::split_paths(&folders).any(|folder| folder.join(program).is_file()) {
+        return Ok(());
+    }
+    Err(format!("{package} is not installed. This installs it: sudo apt install {package}"))
+}
+
 /// Runs a program that a person watches: it uses this terminal.
 pub fn show(program: &str, arguments: &[&str]) -> Result<(), String> {
     let status = Command::new(program)
@@ -299,6 +308,12 @@ mod tests {
         })
         .unwrap();
         assert_eq!((status.code(), errors.as_str()), (Some(4), "why\n"));
+    }
+
+    #[test]
+    fn a_missing_program_names_its_package() {
+        assert_eq!(need("sh", "dash"), Ok(()));
+        assert!(need("no-such-program", "its-package").unwrap_err().ends_with("apt install its-package"));
     }
 
     #[test]

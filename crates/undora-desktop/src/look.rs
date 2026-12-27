@@ -130,7 +130,8 @@ fn with_ours(text: &str, ours: &str) -> String {
 pub fn theme(dark: bool, style: &Style) -> Theme {
     let mut theme = if dark { Theme::dark() } else { Theme::default() };
     let mut surface = {
-        let solid = style.solid as f32 / 100.0;
+        // Frosted glass is drawn on a solid ground.
+        let solid = if style.frosted { 1.0 } else { style.solid as f32 / 100.0 };
         Finish::plain(ground(false).fade(solid), ground(true).fade(solid))
     };
     surface.bevel = 0.0;

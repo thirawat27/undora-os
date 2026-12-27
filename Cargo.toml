@@ -7,10 +7,11 @@ members = [
     "crates/undora-icons-screen",
     "crates/undora-sounds",
     "crates/undora-wallpapers",
+    "crates/undora-words",
     "tools/undora-dev",
 ]
 # `undora`, `undora-desktop` and `undora-icons-screen` run on Linux only: `cargo undora unit` tests the first.
-default-members = ["crates/undora-cursors", "crates/undora-sounds", "crates/undora-wallpapers", "tools/undora-dev"]
+default-members = ["crates/undora-cursors", "crates/undora-sounds", "crates/undora-wallpapers", "crates/undora-words", "tools/undora-dev"]
 
 [workspace.package]
 version = "0.1.0"

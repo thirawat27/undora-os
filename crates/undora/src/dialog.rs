@@ -20,7 +20,7 @@ const PICTURES: [(&str, &[Word]); 17] = [
     ("phone", &[Word::Send]),
     ("password", &[Word::WrongPassword, Word::NotTheSame]),
     ("update", &[Word::KeptIt]),
-    ("note", &[Word::TextCopied, Word::NoText, Word::SelectFirst, Word::NothingCopied]),
+    ("note", &[Word::TextCopied, Word::ColorCopied, Word::NoText, Word::SelectFirst, Word::NothingCopied]),
     ("language", &[Word::Languages]),
     ("users", &[Word::People]),
 ];

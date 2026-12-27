@@ -1,0 +1,1577 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_TW\n"
+
+msgid "In a row"
+msgstr "排成一列"
+
+msgid "One at a time"
+msgstr "一次一個"
+
+msgid "Corner of the screen opens all windows"
+msgstr "螢幕角落開啟所有視窗"
+
+msgid "Move the pointer into the upper left corner."
+msgstr "將指標移到左上角。"
+
+msgid "Faster pictures in games"
+msgstr "遊戲畫面更快"
+
+msgid "A game that fills the screen no longer waits for it. The picture can tear."
+msgstr "全螢幕遊戲不再等待螢幕，畫面可能會撕裂。"
+
+msgid "Frosted glass"
+msgstr "毛玻璃"
+
+msgid "The less solid the bar and the panels are, the more of the wallpaper shines through them."
+msgstr "工作列和面板的不透明度越低，透出的桌布就越多。"
+
+msgid "Accent color from the wallpaper"
+msgstr "從桌布取強調色"
+
+msgid "Open the apps of the last time again"
+msgstr "重新開啟上次的應用程式"
+
+msgid "Start menu"
+msgstr "開始功能表"
+
+msgid "Panel with switches and calendar"
+msgstr "開關與行事曆面板"
+
+msgid "All windows"
+msgstr "所有視窗"
+
+msgid "Next window"
+msgstr "下一個視窗"
+
+msgid "Fill a half or a quarter"
+msgstr "填滿一半或四分之一"
+
+msgid "Let a window float"
+msgstr "讓視窗浮動"
+
+msgid "Put a window aside, show it again"
+msgstr "將視窗收到一旁，再次顯示"
+
+msgid "Terminal"
+msgstr "終端機"
+
+msgid "Draw on a screenshot"
+msgstr "在螢幕截圖上繪圖"
+
+msgid "Pick a color from the screen"
+msgstr "從螢幕挑選顏色"
+
+msgid "Emoji"
+msgstr "表情符號"
+
+msgid "On-screen keyboard"
+msgstr "螢幕小鍵盤"
+
+msgid "Repair the wrong keyboard language"
+msgstr "修正用錯的鍵盤語言"
+
+msgid "Open window"
+msgstr "開啟的視窗"
+
+msgid "Used last"
+msgstr "最近使用"
+
+msgid "Search apps, files and settings"
+msgstr "搜尋應用程式、檔案和設定"
+
+msgid "Nothing found"
+msgstr "找不到任何項目"
+
+msgid "Favorites"
+msgstr "我的最愛"
+
+msgid "All apps"
+msgstr "所有應用程式"
+
+msgid "Office"
+msgstr "辦公"
+
+msgid "Media"
+msgstr "影音"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "System"
+msgstr "系統"
+
+msgid "Log out"
+msgstr "登出"
+
+msgid "Sleep"
+msgstr "睡眠"
+
+msgid "Restart"
+msgstr "重新啟動"
+
+msgid "Shut down"
+msgstr "關機"
+
+msgid "Network"
+msgstr "網路"
+
+msgid "Connected"
+msgstr "已連線"
+
+msgid "Not connected"
+msgstr "未連線"
+
+msgid "Personal"
+msgstr "個人"
+
+msgid "Personalize"
+msgstr "個人化"
+
+msgid "Light mode"
+msgstr "淺色模式"
+
+msgid "Devices"
+msgstr "裝置"
+
+msgid "Display"
+msgstr "顯示器"
+
+msgid "Connections"
+msgstr "連線"
+
+msgid "Care and tools"
+msgstr "維護與工具"
+
+msgid "About"
+msgstr "關於"
+
+msgid "Security"
+msgstr "安全性"
+
+msgid "Processor"
+msgstr "處理器"
+
+msgid "Memory"
+msgstr "記憶體"
+
+msgid "Free on the disk"
+msgstr "磁碟可用空間"
+
+msgid "Battery"
+msgstr "電池"
+
+msgid "Accessibility"
+msgstr "無障礙"
+
+msgid "Mouse and touchpad"
+msgstr "滑鼠與觸控板"
+
+msgid "Keyboard"
+msgstr "鍵盤"
+
+msgid "Phones and devices"
+msgstr "手機與裝置"
+
+msgid "Apps"
+msgstr "應用程式"
+
+msgid "Storage"
+msgstr "儲存空間"
+
+msgid "Resources"
+msgstr "資源"
+
+msgid "Date and time"
+msgstr "日期與時間"
+
+msgid "Account"
+msgstr "帳號"
+
+msgid "Privacy"
+msgstr "隱私"
+
+msgid "Accent color"
+msgstr "強調色"
+
+msgid "Messages wait in the panel. Urgent ones still appear."
+msgstr "訊息會留在面板中，緊急訊息仍會顯示。"
+
+msgid "Show messages for"
+msgstr "訊息顯示時間"
+
+msgid "System sounds"
+msgstr "系統音效"
+
+msgid "Text size"
+msgstr "文字大小"
+
+msgid "For the text in programs. To make everything larger, use Display."
+msgstr "適用於程式中的文字。若要放大所有內容，請使用「顯示器」。"
+
+msgid "Pointer size"
+msgstr "指標大小"
+
+msgid "High contrast"
+msgstr "高對比"
+
+msgid "Click a screen to change it."
+msgstr "點一下螢幕即可變更。"
+
+msgid "Use this screen"
+msgstr "使用這個螢幕"
+
+msgid "Resolution"
+msgstr "解析度"
+
+msgid "Rotation"
+msgstr "旋轉"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "To the left"
+msgstr "往左"
+
+msgid "To the right"
+msgstr "往右"
+
+msgid "Mirror on every screen"
+msgstr "所有螢幕顯示相同畫面"
+
+msgid "Keep these screens as they are?"
+msgstr "要保留目前的螢幕設定嗎？"
+
+msgid "Keep"
+msgstr "保留"
+
+msgid "Undo"
+msgstr "復原"
+
+msgid "Play on"
+msgstr "播放裝置"
+
+msgid "Listen with"
+msgstr "收音裝置"
+
+msgid "Microphone"
+msgstr "麥克風"
+
+msgid "Volume of each app"
+msgstr "各應用程式音量"
+
+msgid "Pointer speed"
+msgstr "指標速度"
+
+msgid "Left-handed"
+msgstr "慣用左手"
+
+msgid "Natural scrolling"
+msgstr "自然捲動"
+
+msgid "With natural scrolling the page follows your fingers, as on a phone."
+msgstr "使用自然捲動時，頁面會跟著手指移動，就像在手機上一樣。"
+
+msgid "Tap the touchpad to click"
+msgstr "輕觸觸控板即可點按"
+
+msgid "Languages of the keyboard"
+msgstr "鍵盤語言"
+
+msgid "Super+Space changes between them."
+msgstr "按 Super+空白鍵切換語言。"
+
+msgid "Speed of a held key"
+msgstr "按住按鍵的重複速度"
+
+msgid "Time until a held key repeats"
+msgstr "按住按鍵到開始重複的時間"
+
+msgid "Connect my devices"
+msgstr "連接我的裝置"
+
+msgid "Pair, send files, find a phone"
+msgstr "配對、傳送檔案、尋找手機"
+
+msgid "Install KDE Connect on the phone or the other computer, in the same network. Messages, files and copied text then go between them, encrypted."
+msgstr "請在同一個網路中的手機或另一台電腦上安裝 KDE Connect，之後訊息、檔案和複製的文字就能在兩者之間加密傳送。"
+
+msgid "Turn the screen off after"
+msgstr "關閉螢幕前等待"
+
+msgid "Lock after"
+msgstr "鎖定前等待"
+
+msgid "Sleep after"
+msgstr "睡眠前等待"
+
+msgid "Never"
+msgstr "永不"
+
+msgid "min"
+msgstr "分鐘"
+
+msgid "Web pages"
+msgstr "網頁"
+
+msgid "E-mail"
+msgstr "電子郵件"
+
+msgid "Pictures"
+msgstr "圖片"
+
+msgid "Video"
+msgstr "影片"
+
+msgid "Music"
+msgstr "音樂"
+
+msgid "Text files"
+msgstr "文字檔"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Open at login"
+msgstr "登入時開啟"
+
+msgid "Trash"
+msgstr "垃圾桶"
+
+msgid "Share resources by itself"
+msgstr "自動分配資源"
+
+msgid "The app in front goes first, hidden ones step back and give memory back when it is short. A low battery saves energy."
+msgstr "最前面的應用程式優先，隱藏的會讓出資源，並在記憶體不足時歸還記憶體。電量低時會節省電力。"
+
+msgid "All running programs"
+msgstr "所有執行中的程式"
+
+msgid "Set the clock from the internet"
+msgstr "透過網際網路校時"
+
+msgid "Time zone"
+msgstr "時區"
+
+msgid "Change the password"
+msgstr "變更密碼"
+
+msgid "Remember recent files"
+msgstr "記住最近的檔案"
+
+msgid "Remember what was copied"
+msgstr "記住複製過的內容"
+
+msgid "Only on this computer. Turning it off also deletes what is there."
+msgstr "只保存在這台電腦上。關閉時也會刪除已有的內容。"
+
+msgid "Firewall"
+msgstr "防火牆"
+
+msgid "Nobody in the network reaches a program on this computer, unless you open its port."
+msgstr "除非您開啟連接埠，否則網路上沒有人能連到這台電腦上的程式。"
+
+msgid "Computer"
+msgstr "電腦"
+
+msgid "Find a setting"
+msgstr "尋找設定"
+
+msgid "Wallpaper"
+msgstr "桌布"
+
+msgid "Undora"
+msgstr "Undora"
+
+msgid "Choose a picture"
+msgstr "選擇圖片"
+
+msgid "Font"
+msgstr "字型"
+
+msgid "Round corners"
+msgstr "圓角"
+
+msgid "Solid bar and panels"
+msgstr "工作列和面板的不透明度"
+
+msgid "Outline of the clock"
+msgstr "時鐘外框"
+
+msgid "Clock on the desktop"
+msgstr "桌面時鐘"
+
+msgid "12-hour clock"
+msgstr "12 小時制"
+
+msgid "Date on the desktop"
+msgstr "桌面上的日期"
+
+msgid "Date on the bar"
+msgstr "工作列上的日期"
+
+msgid "Search"
+msgstr "搜尋"
+
+msgid "More options"
+msgstr "更多選項"
+
+msgid "Make your own form"
+msgstr "自訂格式"
+
+msgid "Weekday"
+msgstr "星期"
+
+msgid "Month"
+msgstr "月"
+
+msgid "Year"
+msgstr "年"
+
+msgid "Order"
+msgstr "順序"
+
+msgid "Between them"
+msgstr "分隔符號"
+
+msgid "Two digits for days and months"
+msgstr "日和月用兩位數"
+
+msgid "Seconds on the bar"
+msgstr "工作列顯示秒數"
+
+msgid "The week starts on"
+msgstr "每週開始於"
+
+msgid "Numbers of the weeks"
+msgstr "週數"
+
+msgid "Years"
+msgstr "紀年"
+
+msgid "When the lid closes"
+msgstr "闔上上蓋時"
+
+msgid "The power button"
+msgstr "電源按鈕"
+
+msgid "Magnifier"
+msgstr "放大鏡"
+
+msgid "Delete trash after 30 days"
+msgstr "30 天後刪除垃圾"
+
+msgid "Variable refresh rate"
+msgstr "可變更新率"
+
+msgid "Log me in without a password"
+msgstr "免密碼登入"
+
+msgid "Only after the start of the computer. Whoever starts it can read your files."
+msgstr "只在電腦開機後有效。任何開機的人都能讀取您的檔案。"
+
+msgid "Other people"
+msgstr "其他使用者"
+
+msgid "My picture"
+msgstr "我的圖片"
+
+msgid "Back to the usual look"
+msgstr "恢復預設外觀"
+
+msgid "The colors, the wallpaper, the bar, the clock and the windows become as they were on the first day."
+msgstr "顏色、桌布、工作列、時鐘和視窗會恢復成第一天的樣子。"
+
+msgid "Pointer color"
+msgstr "指標顏色"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Saturation"
+msgstr "飽和度"
+
+msgid "Lightness"
+msgstr "明度"
+
+msgid "Color code"
+msgstr "色碼"
+
+msgid "Multitasking"
+msgstr "多工"
+
+msgid "Arrange windows"
+msgstr "排列視窗"
+
+msgid "Freely"
+msgstr "自由"
+
+msgid "In halves"
+msgstr "各半"
+
+msgid "One large"
+msgstr "一個大視窗"
+
+msgid "Gap between windows"
+msgstr "視窗間距"
+
+msgid "Solidity of other windows"
+msgstr "其他視窗的不透明度"
+
+msgid "Colored frame"
+msgstr "彩色邊框"
+
+msgid "Number of workspaces"
+msgstr "工作區數量"
+
+msgid "Swipe with three fingers"
+msgstr "三指滑動"
+
+msgid "Super+T changes this. Super+arrow keys move an arranged window, Super+F lets it float."
+msgstr "Super+T 可切換。Super+方向鍵移動已排列的視窗，Super+F 讓視窗浮動。"
+
+msgid "Super+Alt+S puts a window aside, Super+S brings it to any workspace and hides it again."
+msgstr "Super+Alt+S 將視窗收到一旁，Super+S 可在任何工作區叫出它，並再次隱藏。"
+
+msgid "Each screen has its own workspaces"
+msgstr "每個螢幕有自己的工作區"
+
+msgid "Only the screen with the pointer changes. Super+` goes to the next screen, Super+O sends a window there."
+msgstr "只切換指標所在的螢幕。Super+` 前往下一個螢幕，Super+O 將視窗傳送過去。"
+
+msgid "Made by"
+msgstr "製作者"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "One color"
+msgstr "單一顏色"
+
+msgid "Background color"
+msgstr "背景顏色"
+
+msgid "How the picture fits"
+msgstr "圖片顯示方式"
+
+msgid "Fills the screen"
+msgstr "填滿螢幕"
+
+msgid "Seen as a whole"
+msgstr "顯示完整圖片"
+
+msgid "Darker"
+msgstr "調暗"
+
+msgid "Next picture after"
+msgstr "更換圖片間隔"
+
+msgid "The pictures come from the folder of your own picture."
+msgstr "圖片來自您所選圖片的資料夾。"
+
+msgid "Icons on the desktop"
+msgstr "桌面圖示"
+
+msgid "Hidden"
+msgstr "隱藏"
+
+msgid "Small"
+msgstr "小"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Large"
+msgstr "大"
+
+msgid "Bar"
+msgstr "工作列"
+
+msgid "Edge of the screen"
+msgstr "螢幕邊緣"
+
+msgid "Below"
+msgstr "下方"
+
+msgid "Above"
+msgstr "上方"
+
+msgid "Apps on the bar"
+msgstr "工作列上的應用程式"
+
+msgid "At the start"
+msgstr "靠起始處"
+
+msgid "In the middle"
+msgstr "置中"
+
+msgid "Hide it while it is not used"
+msgstr "不使用時隱藏"
+
+msgid "Move the pointer to the edge of the screen, and it comes back."
+msgstr "將指標移到螢幕邊緣，它就會再出現。"
+
+msgid "Names of the windows"
+msgstr "視窗名稱"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Battery in percent"
+msgstr "電池百分比"
+
+msgid "Buttons of the windows"
+msgstr "視窗按鈕"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Shadows"
+msgstr "陰影"
+
+msgid "Fill a half when dragged to an edge"
+msgstr "拖曳到邊緣時填滿一半"
+
+msgid "The keyboard follows the pointer"
+msgstr "鍵盤跟隨指標"
+
+msgid "A new window opens"
+msgstr "新視窗開啟位置"
+
+msgid "In steps"
+msgstr "階梯式"
+
+msgid "Where there is room"
+msgstr "有空位的地方"
+
+msgid "At the pointer"
+msgstr "指標所在處"
+
+msgid "Corner for messages"
+msgstr "訊息顯示角落"
+
+msgid "Speed of the wheel"
+msgstr "滾輪速度"
+
+msgid "Faster when moved quickly"
+msgstr "快速移動時加速"
+
+msgid "Time for a double click"
+msgstr "按兩下的間隔時間"
+
+msgid "Touchpad rests while typing"
+msgstr "打字時停用觸控板"
+
+msgid "Both buttons are the middle one"
+msgstr "同時按兩鍵當作中鍵"
+
+msgid "Number keys on after login"
+msgstr "登入後開啟數字鍵"
+
+msgid "Caps Lock is"
+msgstr "Caps Lock 用作"
+
+msgid "Change the language with"
+msgstr "切換語言按鍵"
+
+msgid "Shortcuts"
+msgstr "快速鍵"
+
+msgid "Choose a program for each of these keys."
+msgstr "為每個按鍵選擇一個程式。"
+
+msgid "Windows"
+msgstr "視窗"
+
+msgid "Workspaces and screens"
+msgstr "工作區與螢幕"
+
+msgid "Fill the screen, or hide"
+msgstr "填滿螢幕或隱藏"
+
+msgid "Go to the window beside"
+msgstr "前往旁邊的視窗"
+
+msgid "Go to a workspace"
+msgstr "前往工作區"
+
+msgid "Take the window to a workspace"
+msgstr "將視窗帶到工作區"
+
+msgid "Go to the next screen"
+msgstr "前往下一個螢幕"
+
+msgid "Send the window to the next screen"
+msgstr "將視窗傳送到下一個螢幕"
+
+msgid "Nothing"
+msgstr "無"
+
+msgid "Warmth"
+msgstr "暖色程度"
+
+msgid "Night light in the evening"
+msgstr "傍晚開啟夜燈"
+
+msgid "Dark mode in the evening"
+msgstr "傍晚開啟深色模式"
+
+msgid "The evening is from 18:00 to 6:00."
+msgstr "傍晚是指 18:00 到 6:00。"
+
+msgid "Name of this computer"
+msgstr "這台電腦的名稱"
+
+msgid "Stage"
+msgstr "舞台"
+
+msgid "Picture held"
+msgstr "畫面定格"
+
+msgid "Swap two screens"
+msgstr "對調兩個螢幕"
+
+msgid "The stage is the screen that others look at. The bar, icons and messages stay off it, and its picture can stand still."
+msgstr "舞台是給別人看的螢幕。工作列、圖示和訊息不會出現在上面，畫面也可以定格。"
+
+msgid "Dark mode"
+msgstr "深色模式"
+
+msgid "On"
+msgstr "開啟"
+
+msgid "Off"
+msgstr "關閉"
+
+msgid "Language"
+msgstr "語言"
+
+msgid "Screenshot"
+msgstr "螢幕截圖"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Lock"
+msgstr "鎖定"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Not available"
+msgstr "無法使用"
+
+msgid "Power"
+msgstr "電源"
+
+msgid "Saving"
+msgstr "省電"
+
+msgid "Balanced"
+msgstr "平衡"
+
+msgid "Fast"
+msgstr "高效能"
+
+msgid "Just closed"
+msgstr "剛剛關閉"
+
+msgid "Timer"
+msgstr "計時器"
+
+msgid "Focus"
+msgstr "專注"
+
+msgid "It counts down on the bar"
+msgstr "在工作列上倒數"
+
+msgid "Time is up"
+msgstr "時間到"
+
+msgid "Keep these programs as a nest"
+msgstr "將這些程式存成一組"
+
+msgid "Try it out without installing it"
+msgstr "不安裝，直接試用"
+
+msgid "Animations"
+msgstr "動畫"
+
+msgid "Night light"
+msgstr "夜燈"
+
+msgid "Health"
+msgstr "健康狀態"
+
+msgid "Record"
+msgstr "錄影"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Copy text"
+msgstr "複製文字"
+
+msgid "The battery is almost empty"
+msgstr "電池電量即將用盡"
+
+msgid "Plug the computer in soon."
+msgstr "請盡快接上電源。"
+
+msgid "Guest"
+msgstr "訪客"
+
+msgid "No password needed"
+msgstr "不需要密碼"
+
+msgid "Password"
+msgstr "密碼"
+
+msgid "Unlock"
+msgstr "解鎖"
+
+msgid "Log in"
+msgstr "登入"
+
+msgid "Good morning"
+msgstr "早安"
+
+msgid "Good afternoon"
+msgstr "午安"
+
+msgid "Good evening"
+msgstr "晚安"
+
+msgid "AI programs"
+msgstr "AI 程式"
+
+msgid "Let AI programs control this computer"
+msgstr "允許 AI 程式控制這台電腦"
+
+msgid "They connect with MCP. Without your yes, they cannot change anything."
+msgstr "它們透過 MCP 連線。未經您同意，無法變更任何內容。"
+
+msgid "Copy the connection"
+msgstr "複製連線資訊"
+
+msgid "Paste it into the MCP settings of your AI program."
+msgstr "請貼到您 AI 程式的 MCP 設定中。"
+
+msgid "What it may do by itself"
+msgstr "可自行執行的操作"
+
+msgid "Stop it now"
+msgstr "立即停止"
+
+msgid "Ask first"
+msgstr "先詢問"
+
+msgid "It asks you before everything that it does."
+msgstr "做任何事之前都會先詢問您。"
+
+msgid "Helper"
+msgstr "幫手"
+
+msgid "It uses the desktop by itself, and asks before it installs something."
+msgstr "會自行操作桌面，安裝前會先詢問。"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "It also installs and updates by itself. It always asks before it removes something."
+msgstr "也會自行安裝和更新。移除任何項目前一定會先詢問。"
+
+msgid "Until {}."
+msgstr "到 {} 為止。"
+
+msgid "Caps Lock is on"
+msgstr "Caps Lock 已開啟"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Airplane mode"
+msgstr "飛航模式"
+
+msgid "Do not disturb"
+msgstr "請勿打擾"
+
+msgid "No notifications"
+msgstr "沒有通知"
+
+msgid "Checking…"
+msgstr "正在檢查…"
+
+msgid "The password is wrong. Try again."
+msgstr "密碼錯誤，請再試一次。"
+
+msgid "Apps change after you log in again"
+msgstr "重新登入後，應用程式才會變更"
+
+msgid "New window"
+msgstr "新視窗"
+
+msgid "Keep on the bar"
+msgstr "釘選到工作列"
+
+msgid "Remove from the bar"
+msgstr "從工作列移除"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "No open windows"
+msgstr "沒有開啟的視窗"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Size of everything on the screen"
+msgstr "螢幕上所有內容的大小"
+
+msgid "Printers"
+msgstr "印表機"
+
+msgid "Files"
+msgstr "檔案"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Copy"
+msgstr "複製"
+
+msgid "Earlier versions"
+msgstr "先前的版本"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "選擇要還原的內容。目前的內容會維持不變。"
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "「{}」還沒有其他版本。電腦每小時會保留一個版本。"
+
+msgid "Time"
+msgstr "時間"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Bring back a copy"
+msgstr "還原副本"
+
+msgid "Show"
+msgstr "顯示"
+
+msgid "It is back as “{}”"
+msgstr "已還原為「{}」"
+
+msgid "It did not work: {}"
+msgstr "未成功：{}"
+
+msgid "This needs the whole Undora OS, the package “undora”. Only its desktop is installed here."
+msgstr "這需要完整的 Undora OS，也就是「undora」套件。這裡只安裝了它的桌面。"
+
+msgid "Install"
+msgstr "安裝"
+
+msgid "Not now"
+msgstr "暫時不要"
+
+msgid "Installing {} …"
+msgstr "正在安裝 {} …"
+
+msgid "{} is ready"
+msgstr "{} 已就緒"
+
+msgid "Computer health"
+msgstr "電腦健康狀態"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "系統可以用量子電腦無法破解的方式連線"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "連線無法抵禦未來的量子電腦"
+
+msgid "The disk is encrypted"
+msgstr "磁碟已加密"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "磁碟未加密：拿到電腦的人都能讀取"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "備份已開啟，並以您的密碼加密"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "備份已開啟，但沒有密碼：拿到磁碟的人都能讀取"
+
+msgid "There is no backup on another disk"
+msgstr "其他磁碟上沒有備份"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot 已開啟"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot 已關閉"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "防火牆已開啟：網路無法連到您未開放的程式"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "防火牆已關閉：網路可以連到正在等待連線的程式"
+
+msgid "Everything is fine"
+msgstr "一切正常"
+
+msgid "A part of the system has stopped: {}"
+msgstr "系統的一部分已停止：{}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "請重新啟動。若再次發生：journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "只剩 {} 可用"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "請刪除檔案或舊的還原點：undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "磁碟發生了 {} 個錯誤"
+
+msgid "Copy your files to another disk now"
+msgstr "請立即將檔案複製到其他磁碟"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "上次檢查磁碟（{}）：未發現損壞"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "上次檢查磁碟（{}）：發現損壞"
+
+msgid "The disk is being checked for damage right now"
+msgstr "正在檢查磁碟是否損壞"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "磁碟尚未完整檢查是否損壞。系統每個月會自動檢查。"
+
+msgid "There is no network"
+msgstr "沒有網路"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "請在時鐘旁的面板中選擇網路"
+
+msgid "The clock is not checked against the network"
+msgstr "時鐘尚未與網路校時"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "請稍候幾分鐘，或執行：timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "有程式只安裝了一半"
+
+msgid "The system of {} is running"
+msgstr "正在執行 {} 的系統"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "永久保留：sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "電池容量只有全新時的 {} %"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "請將充電器放在手邊，或更換電池"
+
+msgid "No earlier versions of your files are kept"
+msgstr "沒有保留檔案先前的版本"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "上次變更後電腦無法啟動，因此改為啟動變更前的系統。\n\n{}\n\n要保留這個系統嗎？"
+
+msgid "Keep it"
+msgstr "保留"
+
+msgid "This system is used from the next start on"
+msgstr "從下次啟動開始使用這個系統"
+
+msgid "Select the text first, then press the keys again"
+msgstr "請先選取文字，再按一次按鍵"
+
+msgid "Text copied"
+msgstr "已複製文字"
+
+msgid "Nothing was copied yet"
+msgstr "尚未複製任何內容"
+
+msgid "No text was found there"
+msgstr "該處找不到文字"
+
+msgid "Color copied"
+msgstr "已複製顏色"
+
+msgid "Picture saved and copied"
+msgstr "圖片已儲存並複製"
+
+msgid "Recording saved"
+msgstr "錄影已儲存"
+
+msgid "Send to a phone"
+msgstr "傳送到手機"
+
+msgid "Scan this with the camera of the phone"
+msgstr "請用手機相機掃描"
+
+msgid "Both must be in the same network. It works once, for 10 minutes."
+msgstr "兩者必須在同一個網路中。只能使用一次，10 分鐘內有效。"
+
+msgid "“{}” was sent"
+msgstr "已傳送「{}」"
+
+msgid "“{}” is a program for Windows. Undora can open many of them with Wine, which needs about 1 GB.\n\nOnly open programs from people you trust."
+msgstr "「{}」是 Windows 程式。Undora 可以用 Wine 開啟許多這類程式，約需 1 GB。\n\n請只開啟您信任的人提供的程式。"
+
+msgid "To type in {}, one more program is needed. Install it?"
+msgstr "若要輸入 {}，還需要一個程式。要安裝嗎？"
+
+msgid "Move to another computer"
+msgstr "移到另一台電腦"
+
+msgid "Write down my programs and settings"
+msgstr "記下我的程式和設定"
+
+msgid "Make this computer like a folder says"
+msgstr "依照資料夾設定這台電腦"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "已寫入 {}。請將這個資料夾複製到另一台電腦。"
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "您有 Undora 在之前的電腦上寫出的資料夾嗎？新系統可以取得相同的程式和設定。變更之前，您會先看到內容。"
+
+msgid "This will change:"
+msgstr "將會變更："
+
+msgid "This computer has everything already"
+msgstr "這台電腦已具備所有項目"
+
+msgid "Undora tools"
+msgstr "Undora 工具"
+
+msgid "Keep earlier versions of files"
+msgstr "保留檔案先前的版本"
+
+msgid "More programs from Flathub"
+msgstr "來自 Flathub 的更多程式"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub 是獨立於 Debian 的商店，程式來自許多開發者，需要較多空間。\n\n要在商店中顯示這些程式嗎？"
+
+msgid "Programs that are not free, from Debian"
+msgstr "來自 Debian 的非自由程式"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian 將這些程式分開存放，例如 Steam 和 NVIDIA 的驅動程式。只有開發者本身能檢查或修復它們。\n\n要允許這台電腦安裝它們嗎？"
+
+msgid "Turn on"
+msgstr "開啟"
+
+msgid "Turn off"
+msgstr "關閉"
+
+msgid "Backup to another disk"
+msgstr "備份到其他磁碟"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "要使用「{}」備份您的檔案嗎？之後每次接上這個磁碟都會備份。磁碟上的內容不會被刪除。"
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "請為備份選擇密碼。磁碟遺失時，密碼能保護您的檔案；沒有密碼，任何人都無法開啟備份，連您也不行。若不要使用密碼，請將兩欄都留空。"
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "這個磁碟上已經有備份。請輸入備份的密碼；若沒有密碼，請留空。"
+
+msgid "Choose a new password. After that the system asks for the old one."
+msgstr "請選擇新密碼。接著系統會要求輸入舊密碼。"
+
+msgid "The password is changed"
+msgstr "密碼已變更"
+
+msgid "People"
+msgstr "使用者"
+
+msgid "Add a person"
+msgstr "新增使用者"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "登入名稱（a-z，可留空）"
+
+msgid "Rights"
+msgstr "權限"
+
+msgid "Uses the computer"
+msgstr "使用電腦"
+
+msgid "Also manages it"
+msgstr "也能管理電腦"
+
+msgid "Choose"
+msgstr "選擇"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "這是您自己，必須由其他人移除。"
+
+msgid "Remove {} from this computer?"
+msgstr "要從這台電腦移除 {} 嗎？"
+
+msgid "The files stay in {}."
+msgstr "檔案會保留在 {}。"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "這個名稱無法使用，或已經有人使用"
+
+msgid "{} can log in now"
+msgstr "{} 現在可以登入了"
+
+msgid "The same again"
+msgstr "再輸入一次"
+
+msgid "The two passwords are not the same"
+msgstr "兩次輸入的密碼不同"
+
+msgid "This password does not open the backup"
+msgstr "這個密碼無法開啟備份"
+
+msgid "Plug the disk in, then try again"
+msgstr "請接上磁碟，然後再試一次"
+
+msgid "More languages"
+msgstr "更多語言"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} 已就緒，重新登入後就會使用。"
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "要將備份放在哪個磁碟？上面的內容不會被刪除。"
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "正在備份您的檔案，請勿拔除磁碟。"
+
+msgid "Your files are backed up"
+msgstr "您的檔案已備份"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "備份已完成，但有些檔案無法讀取，未包含在內"
+
+msgid "Back up now"
+msgstr "立即備份"
+
+msgid "Bring files back from the backup"
+msgstr "從備份還原檔案"
+
+msgid "Stop backing up to this disk"
+msgstr "停止備份到這個磁碟"
+
+msgid "Backup"
+msgstr "備份"
+
+msgid "Everything"
+msgstr "全部"
+
+msgid "Bring files from Windows"
+msgstr "從 Windows 匯入檔案"
+
+msgid "From Windows"
+msgstr "來自 Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "在這台電腦的 Windows 中找不到任何使用者的檔案"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows 所在的磁碟已用 BitLocker 加密。請在 Windows 中關閉 BitLocker，然後再試一次。"
+
+msgid "Whose files?"
+msgstr "誰的檔案？"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "要複製哪些內容？Windows 會維持原樣。"
+
+msgid "Bookmarks"
+msgstr "書籤"
+
+msgid "Copying to {} …"
+msgstr "正在複製到 {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "可用空間不足以容納 {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "複製完成。請在「文件」、「圖片」等資料夾中尋找「{}」資料夾。"
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "有 {} 個檔案無法讀取，例如只存在 OneDrive 上的檔案"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "書籤位於「文件」中的該資料夾。請在 Firefox 中按 Ctrl+Shift+O，然後選擇「匯入及備份」、「從 HTML 匯入書籤」。"
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "這些程式可以取代您 Windows 中的程式。要安裝嗎？"
+
+msgid "Guest login"
+msgstr "訪客登入"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "之後任何人都能以訪客身分登入，不需要密碼。訪客看不到您的檔案，而訪客儲存的所有內容都會在登出時刪除。"
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "您目前是訪客。您在這台電腦上儲存的所有內容，都會在登出時刪除。"
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI 要求在您的電腦上執行：\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "它的理由：{}"
+
+msgid "What will happen:\n{}"
+msgstr "將會發生：\n{}"
+
+msgid "Allow"
+msgstr "允許"
+
+msgid "Done: {}"
+msgstr "已完成：{}"
+
+msgid "install {}"
+msgstr "安裝 {}"
+
+msgid "remove {}"
+msgstr "移除 {}"
+
+msgid "make a restore point: {}"
+msgstr "建立還原點：{}"
+
+msgid "go back to restore point {}"
+msgstr "回到還原點 {}"
+
+msgid "install all updates"
+msgstr "安裝所有更新"
+
+msgid "open {}"
+msgstr "開啟 {}"
+
+msgid "see which windows are open"
+msgstr "查看開啟的視窗"
+
+msgid "bring {} to the front"
+msgstr "將 {} 移到最前面"
+
+msgid "put {} away"
+msgstr "最小化 {}"
+
+msgid "arrange the windows"
+msgstr "排列視窗"
+
+msgid "set the volume to {}"
+msgstr "將音量設為 {}"
+
+msgid "set the brightness to {}"
+msgstr "將亮度設為 {}"
+
+msgid "change to the dark look"
+msgstr "切換到深色外觀"
+
+msgid "change to the light look"
+msgstr "切換到淺色外觀"
+
+msgid "start a timer: {}"
+msgstr "啟動計時器：{}"
+
+msgid "look for files named {}"
+msgstr "尋找名為 {} 的檔案"
+
+msgid "close {}"
+msgstr "關閉 {}"
+
+msgid "look at {}"
+msgstr "查看 {}"
+
+msgid "change this setting: {}"
+msgstr "變更這項設定：{}"
+
+msgid "connect to {}"
+msgstr "連線到 {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "放到剪貼簿：{}"
+
+msgid "end the program {}"
+msgstr "結束程式 {}"
+
+msgid "move {} to the trash"
+msgstr "將 {} 移到垃圾桶"
+
+msgid "move or rename {}"
+msgstr "移動或重新命名 {}"
+
+msgid "make the folder {}"
+msgstr "建立資料夾 {}"
+
+msgid "save a picture of the screen"
+msgstr "儲存螢幕畫面"
+
+msgid "lock the screen"
+msgstr "鎖定螢幕"
+
+msgid "put the computer to sleep"
+msgstr "讓電腦睡眠"
+
+msgid "restart the computer"
+msgstr "重新啟動電腦"
+
+msgid "turn off the computer"
+msgstr "將電腦關機"
+
+msgid "back up your files now"
+msgstr "立即備份您的檔案"
+
+msgid "delete restore point {}"
+msgstr "刪除還原點 {}"
+
+msgid "load the new lists of programs"
+msgstr "載入新的程式清單"
+
+msgid "finish an interrupted installation"
+msgstr "完成中斷的安裝"
+
+msgid "clean up what no program needs any more"
+msgstr "清理不再有程式需要的項目"
+
+msgid "change the service {}"
+msgstr "變更服務 {}"
+
+msgid "name this computer {}"
+msgstr "將這台電腦命名為 {}"
+
+msgid "change the firewall: {}"
+msgstr "變更防火牆：{}"
+
+msgid "add the language {}"
+msgstr "新增語言 {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "之後任何人都無法再回到這個還原點。"
+
+msgid "write {}"
+msgstr "寫入 {}"
+
+msgid "control what plays: {}"
+msgstr "控制播放：{}"
+
+msgid "work on: {}"
+msgstr "處理：{}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "在桌面上執行這項工作，不必每次詢問：{}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "它可以讀取、變更 {} 中的檔案、將檔案移到垃圾桶，並提供給它的公司。"
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "最多 {} 分鐘。工作列會顯示它在做什麼，也能讓它停止。"
+
+msgid "The AI has finished"
+msgstr "AI 已完成"
+
+msgid "set the time zone to {}"
+msgstr "將時區設為 {}"
+
+msgid "Installs or upgrades {}"
+msgstr "安裝或升級 {}"
+
+msgid "Removes {}"
+msgstr "移除 {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "保留目前的系統，不做任何變更。"
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "系統會恢復到 {} 時的狀態。/home 中的檔案維持不變。"
+
+msgid "Try a program out"
+msgstr "試用程式"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "要試用哪個程式？它會在系統的副本中執行，之後再由您決定是否保留。"
+
+msgid "Try it"
+msgstr "試用"
+
+msgid "Nothing was found for: {}"
+msgstr "找不到：{}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "正在準備試用 {}…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "這是試用。{} 會使用自己的空資料夾，請不要在其中儲存重要內容。"
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "要保留 {} 嗎？\n\n選擇保留會正式安裝，否則不會留下任何試用內容。"
+
+msgid "Leave nothing"
+msgstr "不保留"
+
+msgid "{} is already installed."
+msgstr "{} 已經安裝。"
+
+msgid "Diary of this computer"
+msgstr "這台電腦的日誌"
+
+msgid "Nothing has changed yet."
+msgstr "尚無任何變更。"
+
+msgid "Installed {}"
+msgstr "已安裝 {}"
+
+msgid "Removed {}"
+msgstr "已移除 {}"
+
+msgid "Updated {}"
+msgstr "已更新 {}"
+
+msgid "Went back to: {}"
+msgstr "已回到：{}"
+
+msgid "What"
+msgstr "內容"
+
+msgid "Who"
+msgstr "誰"
+
+msgid "Go back to before this"
+msgstr "回到這之前"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "要回到 {} 之前嗎？\n\n程式和系統會恢復，您的檔案維持不變。這項操作可以復原。"
+
+msgid "This takes a moment…"
+msgstr "請稍候…"
+
+msgid "Restart the computer to go back."
+msgstr "請重新啟動電腦，以回到先前的狀態。"
+
+msgid "The restore point from before this no longer exists."
+msgstr "在這之前的還原點已不存在。"
+
+msgid "The time zone is now {}."
+msgstr "時區現在是 {}。"

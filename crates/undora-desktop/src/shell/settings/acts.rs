@@ -42,6 +42,7 @@ impl Shell {
             if matches!(act, Act::WarmEvening | Act::DarkEvening) {
                 self.evening = None;
             }
+            self.follow_programs();
             // The windows hear of it when the hand rests.
             return if is_for_windows(act) { self.later(act) } else { self.style.keep() };
         }
@@ -66,6 +67,11 @@ impl Shell {
                 self.ask_right(&["pkexec", "undora", "as-admin", "ai", "level", ai::LEVELS[index]])
             }
             Act::Animations => self.set_still(!self.still),
+            Act::AccentOfPicture => {
+                self.style.accent_of_picture = !self.style.accent_of_picture;
+                self.style.keep();
+                self.follow_picture();
+            }
             Act::Accent | Act::PointerColor | Act::Ground => {
                 let (offered, now) = match act {
                     Act::Accent => (&ACCENTS, &mut self.style.accent),
@@ -75,6 +81,7 @@ impl Shell {
                 match offered.get(index) {
                     Some(color) => {
                         *now = *color;
+                        self.style.accent_of_picture &= act != Act::Accent;
                         self.later(act);
                     }
                     None => {
@@ -299,6 +306,7 @@ impl Shell {
                     run(&["cliphist", "wipe"]);
                 }
             }
+            Act::Board => self.toggle_board(),
             // These are slid.
             _ => {}
         }
@@ -325,6 +333,10 @@ impl Shell {
             Act::EachScreen => &mut style.screens,
             Act::Swipe => &mut style.swipe,
             Act::VariableRate => &mut style.variable_rate,
+            Act::Frosted => &mut style.frosted,
+            Act::HotCorner => &mut style.hot_corner,
+            Act::Games => &mut style.games,
+            Act::Reopen => &mut style.reopen,
             _ => return None,
         })
     }
@@ -539,6 +551,8 @@ fn is_for_windows(act: Act) -> bool {
             | Act::Snap
             | Act::Follow
             | Act::VariableRate
+            | Act::HotCorner
+            | Act::Games
             | Act::Animations
     )
 }

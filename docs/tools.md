@@ -1,6 +1,6 @@
 # The tools of Undora OS
 
-Last updated: 2026-12-26. [The desktop](desktop.md) has the settings and all keys, and [The commands](commands.md) what works
+Last updated: 2026-12-27. [The desktop](desktop.md) has the settings and all keys, and [The commands](commands.md) what works
 in a terminal. Everything runs on your computer and sends nothing anywhere, except where it says so.
 
 | Tool | On the screen | Command | How to turn it off |
@@ -9,13 +9,19 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Earlier versions of files | Right-click in the file manager, "Earlier versions" | `undora files list`, `undora files restore <file> <time>` | `sudo undora files off`, or in Undora tools |
 | Updates that cannot break the computer | Works by itself, and asks after you log in | `undora restore-point list` | Remove the `Post-Invoke` line from `/etc/apt/apt.conf.d/80undora` |
 | Try a program out before you install it | Type its name in the start menu, or Undora tools | `undora try <package>` | Runs only when you call it |
+| Run a program that does not see your files | - | `undora contain <program>` | Runs only when you call it |
 | Diary of the computer | Undora tools | `undora diary` | Runs only when you call it |
 | Computer health | Panel on the right, "Health" | `undora doctor` | Runs only when you call it |
+| Check of the disk for damage | Works by itself every month; "Health" shows the last one | `undora doctor` | `sudo systemctl disable --now undora-scrub.timer` |
 | Security: what protects the computer, and what does not | Undora tools | `undora security` | Runs only when you call it |
 | Copy text out of a picture | Panel on the right, or Super+Shift+T | `undora copy-text` | Runs only when you call it |
 | Screenshots | Panel on the right, Super+Shift+S or Print | `undora picture`, `undora picture all` | Runs only when you call it |
+| Copy a color from the screen | Undora tools or Super+Shift+C, then click the point | `undora color` | Runs only when you call it |
+| Draw and write on a screenshot | Undora tools, or Super+Shift+D | `undora draw` | Runs only when you call it |
 | Record the screen | Panel on the right, or Super+Shift+R; again to stop | `undora record` | Runs only when you call it |
 | Send a file to a phone | Right-click, "Send to a phone", then scan the QR code | `undora send <file>` | Close the window with the QR code |
+| Emoji | Super+. | `undora-desktop emoji` | Runs only when you call it |
+| Keyboard on the screen | Ctrl+Super+O, or "Accessibility" in the settings | `undora-desktop keyboard` | The arrow at its lower left |
 | Clipboard history | Super+V | `undora clipboard` | "Remember what was copied" under "Privacy" in the settings |
 | Backup to another disk | Plug a USB disk in and answer once, or Undora tools | `undora backup use <folder>`, `undora backup now`, `undora backup restore <id>` | `undora backup off`, or in Undora tools |
 | Bring files from Windows | Undora tools | `undora from-windows` | Runs only when you call it |
@@ -26,7 +32,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Programs that are not free, from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
 | Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |
 | All open windows, and the workspaces | The button beside the start menu, or Super+Tab. Super+1 to 9 changes the workspace, with Shift the window goes along; so does a swipe with three fingers | `undora-desktop overview` | Remove the shortcuts from `~/.config/labwc/rc.xml` |
-| Windows that arrange themselves | Super+T: freely, in halves, or a large one with the others beside it. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `undora-desktop tiling` | Super+T again, or "Windows and workspaces" in the settings |
+| Windows that arrange themselves | Super+T: freely, in halves, a large one with the others beside it, in a row that goes on beside the screen, or one at a time. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `undora-desktop tiling` | Super+T again, or "Windows and workspaces" in the settings |
 | Every screen on its own | With two screens, Super+1 to 9 and a swipe change only the screen with the pointer. Super+` goes to the next screen, Super+O sends a window there, Super+Shift+O swaps what two screens show | - | "Each screen has its own workspaces" in the settings |
 | A stage for others | Super+P on the screen that others look at: the bar, the icons and messages leave it. Super+Shift+P holds its picture while you prepare the next window. A sign on your own bar shows both | - | Super+P again, or click the sign |
 | Put a window aside | Super+Alt+S puts it aside or takes it back, Super+S shows it on any workspace and hides it again | - | Runs only when you do it |
@@ -65,6 +71,32 @@ with an empty home folder. When you close it you are asked whether to keep it. I
 the program has written. The system itself is not touched meanwhile, and no service of the program is started, so programs
 that need one cannot be tried this way. **This keeps the computer clean; it does not protect it from harmful programs:** a
 trial talks to the same desktop as every other program, and only programs from the sources of `apt` can be tried.
+
+**Run a program that does not see your files:** `undora contain` builds a closed room with
+[Bubblewrap](https://github.com/containers/bubblewrap). The program can read the system, and it gets windows, sound and the
+graphics card. Its home folder and `/tmp` are empty and gone when it ends. It does not see your files, your other programs
+or the services of your session, and it has no network.
+
+- `--net` gives it the network, and with it every program on this computer that listens there. Programs for X11 can be reached
+  in this way too.
+- `--folder <path>` opens one folder, in which it can change and delete everything. Your whole home folder, hidden folders in
+  it such as `~/.config`, and folders of the system are refused.
+- Only programs in `/usr` or in the open folder start. One that needs X11 has no window there, and one that knows only
+  PulseAudio has no sound: through its socket a program could make the sound service outside load files.
+
+Every other program with a window can take pictures of the screen and type into other windows. One in the room cannot: its
+windows come through a door of their own, behind which the desktop offers nothing else. It sees the clipboard only while
+you use its window.
+
+**This is no wall against a program that was made to break out.** Through PipeWire it can listen to the microphone, and an
+error in the kernel or in the driver of the graphics card can open the room.
+
+**Check of the disk for damage:** once a month Btrfs reads everything on the disk and compares it with its checksums, with
+`btrfs scrub`. It gives way to other work and starts only with the power cable in; if that is not so, it tries again a week later.
+Btrfs repairs what it has twice, which on one disk is usually only its own lists and not your files. So a backup is still needed.
+
+**Draw and write on a screenshot** opens [Swappy](https://github.com/jtheoof/swappy). Ctrl+S saves into your folder for
+pictures, and Ctrl+C copies.
 
 **Diary of the computer** reads what `apt` has written down this month and the month before, and the restore points. "Go
 back to before this" needs the restore point from right before the change; only the five newest automatic ones are kept.

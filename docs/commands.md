@@ -1,6 +1,6 @@
 # The commands of Undora OS
 
-Last updated: 2026-12-26. Everything here can be done on the screen too; [The tools](tools.md) says where.
+Last updated: 2026-12-27. Everything here can be done on the screen too; [The tools](tools.md) says where.
 `undora` without anything shows this list in the terminal.
 
 `sudo` stands before the commands that change the system for everyone.
@@ -36,6 +36,7 @@ earlier versions of files, backups, accounts, the firewall and the like belong t
 | Command | What it does |
 |---|---|
 | `undora try <package>` | Runs a program in a copy of the system, before you install it |
+| `undora contain [--net] [--folder <path>] <program> [argument...]` | Runs a program that does not see your files and has no network. [What it does not protect](tools.md#the-rules-they-follow) |
 | `sudo undora flathub on`, `off` | Shows the programs of Flathub in the store |
 | `sudo undora non-free on`, `off` | Lets `apt` install what Debian keeps apart, such as Steam |
 | `undora windows-program <file>` | Opens an `.exe` or `.msi` file, and offers to install Wine first |
@@ -53,7 +54,7 @@ earlier versions of files, backups, accounts, the firewall and the like belong t
 
 | Command | What it does |
 |---|---|
-| `undora doctor` | Says what is wrong, and what helps |
+| `undora doctor` | Says what is wrong, what helps, and when the disk was last checked for damage |
 | `undora security` | What protects this computer, and what does not |
 | `undora firewall` | Shows whether the firewall is on, and the open ports |
 | `sudo undora firewall on`, `off` | Turns it on or off |
@@ -74,6 +75,8 @@ earlier versions of files, backups, accounts, the firewall and the like belong t
 | `undora fix-layout <text>` | Repairs text that was typed with the wrong keyboard layout |
 | `undora copy-text [picture]` | Copies the text in a part of the screen, or prints that of a picture |
 | `undora picture [all]` | A picture of a part of the screen, or of everything |
+| `undora color` | Copies the color of a point on the screen, such as `#8576ea` |
+| `undora draw` | A picture of a part of the screen, to draw and write on |
 | `undora record` | Records a part of the screen; the second time ends it |
 | `undora clipboard` | Shows what was copied before |
 
@@ -97,8 +100,10 @@ These speak to the desktop that is running, so that you can put them on keys of 
 | Command | What it opens or changes |
 |---|---|
 | `undora-desktop menu`, `panel`, `overview`, `settings`, `languages` | That part of the desktop |
+| `undora-desktop emoji`, `shortcuts`, `keyboard` | The emoji, the list of keys, the keyboard on the screen |
 | `undora-desktop tiling` | The next way to arrange windows |
 | `undora-desktop rebirth` | Brings back the program closed last |
 | `undora-desktop wallpaper <picture>` | The wallpaper |
 | `undora-desktop louder`, `quieter`, `mute`, `brighter`, `darker` | Sound and brightness |
+| `undora-desktop play`, `pause`, `next`, `previous` | What a program plays; `play` also pauses |
 | `undora-lock` | Locks the screen, with your picture, wallpaper and accent colour |

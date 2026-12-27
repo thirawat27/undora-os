@@ -79,7 +79,7 @@ sudo systemctl set-default graphical.target    # the desktop
 > The steps below have been done from beginning to end with test packages, in virtual machines: on Debian 13 with GNOME,
 > and on one that had only the terminal. They have never been done on a real computer.
 
-This adds the desktop of Undora to a Debian that you use already. Your files, your programs and your other desktops stay as
+This adds Plumora, the desktop of Undora OS, to a Debian that you use already. Your files, your programs and your other desktops stay as
 they are, and you choose at each login which desktop starts. The package `undora-desktop` changes no files of the other
 desktops, the login screen or the start, and its settings are kept apart from those of GNOME.
 
@@ -122,9 +122,9 @@ points before each change, going back by itself when the computer does not start
    `apt` lists what it will install and asks once. Press Enter to go on. If it wants to *remove* something, answer `n`
    and look at [what to do](#if-something-does-not-work): that does not belong to these steps.
 
-3. **Log in to it.** Log out, choose your name, and then choose "Undora" before you type the password. In GDM the choice is
+3. **Log in to it.** Log out, choose your name, and then choose "Plumora" before you type the password. In GDM the choice is
    behind the gear wheel at the bottom right; other login screens have a menu for it. The login screen remembers it. There
-   is also "labwc" in the list: that is only the window manager below Undora, without the bar and the menu.
+   is also "labwc" in the list: that is only the window manager below Plumora, without the bar and the menu.
 
 To go back to your earlier desktop, log out (start menu, the sign for switching off, *Log out*) and choose it in the same
 place.
@@ -149,7 +149,7 @@ programs of a desktop come with it.
    ```
 
 2. Restart with `sudo systemctl reboot`. The login screen appears.
-3. Type your name, open the list of desktops with the first sign at the top right, choose "Undora", and type your password.
+3. Type your name, open the list of desktops with the first sign at the top right, choose "Plumora", and type your password.
    LightDM remembers the choice. "Default Xsession" is not a desktop here.
 
 If the terminal appears again after the restart, this computer was told to start with it.
@@ -168,7 +168,7 @@ the file, restart, and choose the network in the panel.
 |---|---|
 | `Unable to locate package undora-desktop` | Do step 1, then `sudo apt update` again. `apt policy undora-archive-keyring` says whether step 1 has worked |
 | `... is not in the sudoers file` | Debian does this if you chose a password for `root`. Type `su -`, and then the commands without `sudo` |
-| "Undora" is not in the login screen | Choose your name first. If it is still not there, restart the computer |
+| "Plumora" is not in the login screen | Choose your name first. If it is still not there, restart the computer |
 | `held broken packages` or `unmet dependencies`, or `apt` wants to remove something | Usually this is not Debian 13, or it has sources of another version. `apt policy` lists them |
 | Something else | [Report it](https://github.com/thirawat27/undora-os/issues) with the text of the error |
 

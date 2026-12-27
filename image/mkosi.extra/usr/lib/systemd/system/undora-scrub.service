@@ -1,0 +1,20 @@
+[Unit]
+Description=Check of the disk for damage
+Documentation=man:btrfs-scrub(8)
+# It reads the whole disk, which can take hours.
+ConditionACPower=true
+ConditionPathExists=/.snapshots
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/undora scrub due
+ExecStart=/usr/bin/btrfs scrub start -B /
+# For `undora doctor`: only root may ask Btrfs for the result.
+ExecStopPost=/usr/bin/undora scrub note
+# Damage that it cannot repair. The doctor tells the person about it, in better words than a failed service.
+SuccessExitStatus=3
+# With this one it ends at once and keeps what it knows, so that the computer can turn off.
+KillSignal=SIGINT
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle

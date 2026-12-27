@@ -14,7 +14,7 @@ diff labwc-0.20.3.orig/include/config/rcxml.h labwc-0.20.3/include/config/rcxml.
  
  #define BUTTON_MAP_MAX 16
  
-@@ -78,6 +79,14 @@
+@@ -78,6 +79,15 @@
  	bool xdg_shell_server_side_deco;
  	bool hide_maximized_window_titlebar;
  	int gap;
@@ -25,6 +25,7 @@ diff labwc-0.20.3.orig/include/config/rcxml.h labwc-0.20.3/include/config/rcxml.
 +	bool undora_swipe;
 +	bool undora_screens; /* have workspaces of their own */
 +	int undora_solid; /* windows without the focus, in percent */
++	bool undora_corner; /* the first one of a screen opens the overview */
 +
  	enum adaptive_sync_mode adaptive_sync;
  	enum tearing_mode allow_tearing;
@@ -92,7 +93,7 @@ diff labwc-0.20.3.orig/include/theme.h labwc-0.20.3/include/theme.h
 diff labwc-0.20.3.orig/include/undora.h labwc-0.20.3/include/undora.h
 --- labwc-0.20.3.orig/include/undora.h
 +++ labwc-0.20.3/include/undora.h
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,98 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +#ifndef LABWC_UNDORA_H
 +#define LABWC_UNDORA_H
@@ -117,12 +118,18 @@ diff labwc-0.20.3.orig/include/undora.h labwc-0.20.3/include/undora.h
 +	UNDORA_TILING_HALVES,
 +	/* A large window, and all others in a column beside it */
 +	UNDORA_TILING_MAIN,
++	/* As many side by side as there is room for; the others wait at the sides */
++	UNDORA_TILING_ROW,
++	/* One that fills the screen, and all others wait */
++	UNDORA_TILING_ONE,
 +};
 +
 +/* Something has changed that windows arrange themselves by */
 +void undora_arrange_soon(void);
-+/* The focus has changed, which decides how solid a window is */
++/* Draws the next frame, in which something may look different */
 +void undora_wake(void);
++/* It decides how solid a window is, and which part of the row is shown */
++void undora_focus_changed(void);
 +/* Moves everything on by a frame. Returns true if there is more to come. */
 +bool undora_animate(void);
 +/* Puts a window where it belongs, or on its way there */
@@ -188,7 +195,7 @@ diff labwc-0.20.3.orig/include/undora.h labwc-0.20.3/include/undora.h
 diff labwc-0.20.3.orig/include/view.h labwc-0.20.3/include/view.h
 --- labwc-0.20.3.orig/include/view.h
 +++ labwc-0.20.3/include/view.h
-@@ -259,6 +259,19 @@
+@@ -259,6 +259,20 @@
  		struct lab_scene_rect *rect;
  	} resize_outlines;
  
@@ -196,6 +203,7 @@ diff labwc-0.20.3.orig/include/view.h labwc-0.20.3/include/view.h
 +	struct {
 +		uint64_t place; /* among the arranged windows */
 +		bool arranged, loose, stashed;
++		bool waits; /* unseen, beside the part of the row that is shown */
 +		struct workspace *left; /* on a screen that is gone */
 +		struct wlr_box before; /* it was arranged */
 +		struct wlr_box tile; /* including the frame */
@@ -339,13 +347,15 @@ diff labwc-0.20.3.orig/src/action.c labwc-0.20.3/src/action.c
 diff labwc-0.20.3.orig/src/config/rcxml.c labwc-0.20.3/src/config/rcxml.c
 --- labwc-0.20.3.orig/src/config/rcxml.c
 +++ labwc-0.20.3/src/config/rcxml.c
-@@ -1191,6 +1191,18 @@
+@@ -1191,6 +1191,22 @@
  		} else {
  			rc.xdg_shell_server_side_deco = true;
  		}
 +	} else if (!strcasecmp(nodename, "tiling.undora")) {
 +		rc.undora_tiling = !strcasecmp(content, "halves") ? UNDORA_TILING_HALVES
 +			: !strcasecmp(content, "main") ? UNDORA_TILING_MAIN
++			: !strcasecmp(content, "row") ? UNDORA_TILING_ROW
++			: !strcasecmp(content, "one") ? UNDORA_TILING_ONE
 +			: UNDORA_TILING_NONE;
 +	} else if (!strcasecmp(nodename, "animations.undora")) {
 +		set_bool(content, &rc.undora_animations);
@@ -353,12 +363,14 @@ diff labwc-0.20.3.orig/src/config/rcxml.c labwc-0.20.3/src/config/rcxml.c
 +		set_bool(content, &rc.undora_swipe);
 +	} else if (!strcasecmp(nodename, "screens.undora")) {
 +		set_bool(content, &rc.undora_screens);
++	} else if (!strcasecmp(nodename, "corner.undora")) {
++		set_bool(content, &rc.undora_corner);
 +	} else if (!strcasecmp(nodename, "solid.undora")) {
 +		rc.undora_solid = CLAMP(atoi(content), 20, 100);
  	} else if (!strcmp(nodename, "gap.core")) {
  		rc.gap = atoi(content);
  	} else if (!strcasecmp(nodename, "adaptiveSync.core")) {
-@@ -1646,6 +1658,12 @@
+@@ -1646,6 +1662,13 @@
  	rc.resize_corner_range = -1;
  	rc.resize_minimum_area = 8;
  
@@ -367,6 +379,7 @@ diff labwc-0.20.3.orig/src/config/rcxml.c labwc-0.20.3/src/config/rcxml.c
 +	rc.undora_swipe = false;
 +	rc.undora_screens = false;
 +	rc.undora_solid = 100;
++	rc.undora_corner = false;
 +
  	rc.workspace_config.popuptime = INT_MIN;
  	rc.workspace_config.min_nr_workspaces = 1;
@@ -795,7 +808,7 @@ diff labwc-0.20.3.orig/src/theme.c labwc-0.20.3/src/theme.c
 diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 --- labwc-0.20.3.orig/src/undora.c
 +++ labwc-0.20.3/src/undora.c
-@@ -0,0 +1,1412 @@
+@@ -0,0 +1,1546 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +#define _POSIX_C_SOURCE 200809L
 +#include "undora.h"
@@ -883,6 +896,15 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	}
 +}
 +
++void
++undora_focus_changed(void)
++{
++	undora_wake();
++	if (rc.undora_tiling != UNDORA_TILING_NONE) {
++		undora_arrange_soon();
++	}
++}
++
 +/* ---- Movement ---- */
 +
 +void
@@ -931,7 +953,9 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	}
 +
 +	float wanted = 1;
-+	if (view != server.active_view && !view->fullscreen) {
++	if (view->undora.waits) {
++		wanted = 0;
++	} else if (view != server.active_view && !view->fullscreen) {
 +		wanted = rc.undora_solid / 100.0f;
 +	}
 +	float *shown = &view->undora.opacity;
@@ -1314,6 +1338,17 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	}
 +}
 +
++/* In the first corner of a screen, unless something else needs the pointer */
++static bool
++is_in_corner(struct output *output)
++{
++	struct view *active = server.active_view;
++	return rc.undora_corner && output->undora_x < 1 && output->undora_y < 1
++		&& server.input_mode == LAB_INPUT_STATE_PASSTHROUGH
++		&& !server.seat.wlr_seat->pointer_state.button_count
++		&& !(active && active->fullscreen && active->output == output);
++}
++
 +/* Another screen has the pointer, or it shows another workspace */
 +static void
 +set_current(struct output *output)
@@ -1351,6 +1386,12 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +		/* So a program that a key starts can open on this screen */
 +		setenv("UNDORA_SCREEN", output->wlr_output->name, 1);
 +	}
++	static bool was_in_corner;
++	bool in_corner = output && is_in_corner(output);
++	if (in_corner && !was_in_corner) {
++		spawn_async_no_shell("undora-desktop overview");
++	}
++	was_in_corner = in_corner;
 +}
 +
 +static void
@@ -1881,6 +1922,75 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	return workspace->undora_part > 0 ? workspace->undora_part : 0.5;
 +}
 +
++static bool
++is_row(void)
++{
++	return rc.undora_tiling == UNDORA_TILING_ROW
++		|| rc.undora_tiling == UNDORA_TILING_ONE;
++}
++
++/* How many windows of a row have room side by side */
++static int
++seats(int width)
++{
++	if (rc.undora_tiling == UNDORA_TILING_ONE) {
++		return 1;
++	}
++	return width >= 2400 ? 3 : width >= 1100 ? 2 : 1;
++}
++
++/* The one with the focus, or that to which it belongs */
++static int
++index_of_active(struct view **views, int count)
++{
++	struct view *view = server.active_view, *parent;
++	while (view && (parent = view->impl->get_parent(view)) && parent != view) {
++		view = parent;
++	}
++	for (int i = 0; i < count; i++) {
++		if (views[i] == view) {
++			return i;
++		}
++	}
++	return -1;
++}
++
++/*
++ * Shows the part of the row with the focus. It moves no more than it has to.
++ * What waits is below the window next to it and not seen, so it never appears
++ * on a screen beside this one.
++ */
++static void
++arrange_row(struct view **views, int count, struct wlr_box room,
++		struct workspace *workspace)
++{
++	int shown = MIN(seats(room.width), count);
++	int first = 0, active = index_of_active(views, count);
++	while (first < count && views[first]->undora.waits) {
++		first++;
++	}
++	if (active >= 0) {
++		first = CLAMP(first, active - shown + 1, active);
++	}
++	first = CLAMP(first, 0, count - shown);
++
++	for (int i = first; i < first + shown; i++) {
++		int left = first + shown - i;
++		double part = shown == 2 ? first_part(workspace) : 1.0 / left;
++		views[i]->undora.waits = false;
++		put(views[i], left > 1 ? cut(&room, true, part) : room);
++	}
++	for (int i = 0; i < count; i++) {
++		if (i < first || i >= first + shown) {
++			struct view *next = views[i < first ? first : first + shown - 1];
++			views[i]->undora.waits = true;
++			put(views[i], next->undora.tile);
++			wlr_scene_node_lower_to_bottom(&views[i]->scene_tree->node);
++		}
++	}
++	undora_wake();
++}
++
 +static void
 +arrange(struct output *output, struct workspace *workspace)
 +{
@@ -1899,6 +2009,10 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	qsort(views, count, sizeof(*views), compare_places);
 +
 +	struct wlr_box room = free_room(output);
++	if (is_row() && count > 0) {
++		arrange_row(views, count, room, workspace);
++		count = 0;
++	}
 +	for (int i = 0; i < count && room.width > 0 && room.height > 0; i++) {
 +		if (i == count - 1) {
 +			put(views[i], room);
@@ -1926,6 +2040,10 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	}
 +	struct view *view;
 +	wl_list_for_each(view, &server.views, link) {
++		if (view->undora.waits && !(is_row() && can_be_arranged(view))) {
++			view->undora.waits = false;
++			undora_wake();
++		}
 +		bool ends = rc.undora_tiling == UNDORA_TILING_NONE
 +			|| view->undora.loose || view->undora.stashed;
 +		if (view->undora.arranged && ends) {
@@ -1996,7 +2114,7 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	struct view *other;
 +	wl_list_for_each(other, &server.views, link) {
 +		if (other != view && can_be_seen(other)
-+				&& is_arranged(other)
++				&& is_arranged(other) && !other->undora.waits
 +				&& wlr_box_contains_point(&other->undora.tile,
 +					cursor->x, cursor->y)) {
 +			swap_places(view, other);
@@ -2048,16 +2166,45 @@ diff labwc-0.20.3.orig/src/undora.c labwc-0.20.3/src/undora.c
 +	}
 +}
 +
++/* The one before or after a window in its row */
++static struct view *
++neighbor_in_row(struct view *view, bool after)
++{
++	struct view *best = NULL, *other;
++	uint64_t place = view->undora.place;
++	wl_list_for_each(other, &server.views, link) {
++		uint64_t its = other->undora.place;
++		if (other->output == view->output
++				&& other->workspace == view->workspace
++				&& is_arranged(other)
++				&& (after ? its > place : its < place)
++				&& (!best || (after ? its < best->undora.place
++					: its > best->undora.place))) {
++			best = other;
++		}
++	}
++	return best;
++}
++
 +/* The next window in this direction, of those that can be seen */
 +static struct view *
 +neighbor(struct view *view, enum lab_edge edge, bool only_arranged)
 +{
 +	struct view *best = NULL, *other;
++	if (is_row() && is_arranged(view)
++			&& (edge == LAB_EDGE_LEFT || edge == LAB_EDGE_RIGHT)) {
++		best = neighbor_in_row(view, edge == LAB_EDGE_RIGHT);
++		/* At its end, another window or screen may be next */
++		if (best || only_arranged) {
++			return best;
++		}
++	}
 +	double least = 0;
 +	double x = view->pending.x + view->pending.width / 2.0;
 +	double y = view->pending.y + view->pending.height / 2.0;
 +	wl_list_for_each(other, &server.views, link) {
 +		if (other == view || !other->mapped || other->minimized
++				|| other->undora.waits
 +				|| !can_be_seen(other)
 +				|| !view_is_focusable(other)
 +				|| (only_arranged && !is_arranged(other))) {
@@ -2241,7 +2388,7 @@ diff labwc-0.20.3.orig/src/view.c labwc-0.20.3/src/view.c
  	}
  
  	wl_signal_emit_mutable(&view->events.activated, &activated);
-+	undora_wake();
++	undora_focus_changed();
  
  	if (rc.kb_layout_per_window) {
  		if (!activated) {

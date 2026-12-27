@@ -6,6 +6,7 @@
 
 mod apps;
 mod dates;
+mod door;
 mod find;
 mod keys;
 mod lock;
@@ -35,7 +36,10 @@ fn main() -> ExitCode {
             system::restore_screens();
             wayland::run(shell::Shell::new())
         }
-        Some("login") => login::run(),
+        Some("login") => {
+            system::restore_screens();
+            login::run()
+        }
         Some("lock-look") if words.len() == 2 => {
             lock::write_look(std::path::Path::new(&words[1])).map(|settings| println!("{settings}"))
         }
@@ -43,6 +47,8 @@ fn main() -> ExitCode {
         Some("lock-words") if words.len() == 2 => {
             lock::write_words(std::path::Path::new(&words[1])).map_err(Into::into)
         }
+        // For `undora contain`.
+        Some("door") if words.len() == 2 => door::keep(std::path::Path::new(&words[1])),
         // For the tools of an AI.
         Some("apps") if words.len() == 1 => {
             for app in apps::installed(&Language::of_session()) {
@@ -87,13 +93,16 @@ fn ask(words: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         _ = send(&answer);
         return Ok(());
     }
+    if let Some(done) = shell::media::change(words) {
+        return done;
+    }
     let known = matches!(
         words.iter().map(String::as_str).collect::<Vec<_>>()[..],
         ["menu" | "panel" | "overview" | "rebirth" | "settings" | "tiling" | "languages" | "fix-typing"]
-            | ["usual"]
+            | ["usual" | "emoji" | "shortcuts" | "keyboard"]
             | ["card", _, _]
             | ["wallpaper" | "start", _]
-            | ["arrange", "none" | "halves" | "main"]
+            | ["arrange", "none" | "halves" | "main" | "row" | "one"]
             | ["dark", "on" | "off"]
             | ["timer", _]
             | ["start" | "open", _, _]
@@ -107,10 +116,10 @@ fn ask(words: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     if !known {
         return Err(
             "it can be: menu, panel, overview, rebirth, settings, tiling, languages, fix-typing, louder, quieter, mute, \
-                    brighter, darker, usual, lock-look <folder>, \
+                    brighter, darker, play, pause, next, previous, emoji, shortcuts, keyboard, usual, lock-look <folder>, \
                     card <picture> <text>, wallpaper <picture>, start <program> [<action>], \
                     open <program> <file>, volume | brightness <percent>, \
-                    arrange none | halves | main, dark on | off, timer <seconds>, \
+                    arrange none | halves | main | row | one, dark on | off, timer <seconds>, \
                     window show | hide | close | maximize | fullscreen | restore <number>, workspace <number>, setting [<name> <value>], \
                     apps, actions <program>, windows, find <name>, ai"
                 .into(),

@@ -100,10 +100,12 @@ impl Shell {
     pub(super) fn choose_color(&mut self, ui: &mut Ui, area: Rect, act: Act) {
         let before = self.settings.color;
         let now = to_hex(Color::from_hsv(before[0], before[1], before[2]));
-        let place = rect(area.min.x, area.min.y, area.width(), 110.0);
+        // Smaller where the rows below it need the room.
+        let high = (area.height() - 238.0).clamp(22.0, 110.0);
+        let place = rect(area.min.x, area.min.y, area.width(), high);
         ui.painter().fill(place, 14.0, Color::hex(now));
         let ink = Color::hex(now).contrasting();
-        let bold = TextStyle::new(26.0).weight(Weight::Bold);
+        let bold = TextStyle::new(26.0_f32.min(high * 0.7)).weight(Weight::Bold);
         write(ui, place, &write_color(now), bold, ink, 0.5);
         let mut top = place.max.y + 16.0;
         let card = rect(area.min.x, top - 4.0, area.width(), 3.0 * 58.0 + ROW + 8.0);

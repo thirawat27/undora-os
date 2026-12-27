@@ -23,6 +23,9 @@ impl Shell {
         let screen = ui.ctx.screen();
         let (all, ground) = look::overview(self.dark);
         ui.painter().fill(screen, 0.0, all);
+        if let Some(glass) = self.glass(View::Overview, screen.size()) {
+            glass.paint(ui, screen, 0.0);
+        }
         let color = ui.surface.text();
         let back = ui.name("back");
         let back = ui.interact(back, screen, Sense::Click);

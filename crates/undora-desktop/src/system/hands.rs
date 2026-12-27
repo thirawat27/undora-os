@@ -195,13 +195,13 @@ impl Hands {
         let buttons = if style.buttons_left { "close,iconify,max:icon" } else { "icon:iconify,max,close" };
         let range = if style.snap { 10 } else { 0 };
         format!(
-            "<?xml version=\"1.0\"?>\n{OURS}\n<labwc_config>\n  <core><gap>{}</gap><adaptiveSync>{}</adaptiveSync></core>\n  \
+            "<?xml version=\"1.0\"?>\n{OURS}\n<labwc_config>\n  <core><gap>{}</gap><adaptiveSync>{}</adaptiveSync><allowTearing>{}</allowTearing></core>\n  \
              <desktops number=\"{}\"/>\n  \
              <placement><policy>{}</policy></placement>\n  \
              <focus><followMouse>{}</followMouse></focus>\n  \
              <snapping><range>{range}</range></snapping>\n  \
              <mouse><doubleClickTime>{}</doubleClickTime></mouse>\n  <undora>\n    <tiling>{}</tiling>\n    \
-             <animations>{}</animations>\n    <solid>{}</solid>\n    <screens>{}</screens>\n    <swipe>{}</swipe>\n  </undora>\n  \
+             <animations>{}</animations>\n    <solid>{}</solid>\n    <screens>{}</screens>\n    <swipe>{}</swipe>\n    <corner>{}</corner>\n  </undora>\n  \
              <keyboard>\n    \
              <repeatRate>{}</repeatRate>\n    <repeatDelay>{}</repeatDelay>\n{numbers}{keys}  </keyboard>\n  \
              <theme>\n    <titlebar><layout>{buttons}</layout></titlebar>\n    \
@@ -209,6 +209,7 @@ impl Hands {
              <font><name>{}</name><size>10</size></font>\n  </theme>\n  <libinput>\n{}{}  </libinput>\n</labwc_config>\n",
             style.gap,
             yes(style.variable_rate),
+            if style.games { "fullscreen" } else { "no" },
             style.spaces,
             PLACES[style.place],
             yes(style.follow),
@@ -218,6 +219,7 @@ impl Hands {
             style.others,
             yes(style.screens),
             yes(style.swipe),
+            yes(style.hot_corner),
             self.rate,
             self.delay,
             yes(style.shadows),

@@ -490,6 +490,18 @@ fn tools(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let languages = machine.run("tesseract --list-langs | wc -l")?;
     expect(languages.parse::<u32>().is_ok_and(|count| count >= 15), || format!("{languages} languages"))?;
 
+    // A program in the closed room sees neither the files of the person nor the network.
+    machine.run(&user(
+        "cd; echo hidden > ~/hidden; test $(undora contain echo inside) = inside && ! undora contain cat ~/hidden",
+    ))?;
+    let cards = machine.run(&user("undora contain ls /sys/class/net; undora contain cat /proc/net/dev"))?;
+    expect(!cards.contains("eth") && !cards.contains("enp"), || format!("the room has a network: {cards}"))?;
+
+    // The disk is read once, and not again before a month is over.
+    machine.run("undora scrub due && systemctl start undora-scrub.service && ! undora scrub due")?;
+    let health = machine.run(&user("LANG=en_US.UTF-8 undora doctor"))?;
+    expect(health.contains("no damage found"), || format!("the health says: {health}"))?;
+
     // A phone gets the file once.
     machine.run("echo hello > /home/user/a.txt; chown user /home/user/a.txt")?;
     machine.run("ip link add dummy0 type dummy; ip addr add 10.9.8.7/24 dev dummy0; ip link set dummy0 up; ip route add default dev dummy0")?;
@@ -794,7 +806,11 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(lines.trim() == "1", || format!("{lines} lines for one language"))?;
     machine.run("dpkg -s firefox-esr-l10n-he hunspell-he > /dev/null; locale -a | grep he_IL")?;
 
-    // Hebrew has no words on the desktop, but its programs, its dates and its keyboard are there.
+    // Its words come from a file, and those of every other language that has one.
+    let said = machine.run("LANG=he_IL.UTF-8 undora doctor; LANG=en_US.UTF-8 undora doctor")?;
+    expect(said.chars().any(|letter| ('א'..='ת').contains(&letter)), || format!("in Hebrew: {said}"))?;
+
+    // Its programs, its dates and its keyboard are there.
     machine.run(
         "su user -c 'mkdir -p ~/.config/undora; echo he_IL.UTF-8 > ~/.config/undora/language'; \
          pkill -u user -x undora-desktop; systemctl restart undora-session",
@@ -842,6 +858,11 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     )?;
     // It starts again after a crash, and does not outlive its session.
     machine.run(&format!("pkill -SEGV -x xfdesktop; sleep 0.5; {wait}"))?;
+    // Nobody logs in here: after logging out, the desktop comes back by itself.
+    machine.run(&format!(
+        "before=$(pgrep -ox undora-desktop); LABWC_PID=$(pgrep -u user -x labwc) runuser -u user -- labwc --exit; \
+         timeout 30 sh -c \"while pgrep -x undora-desktop | grep -qx $before; do sleep 0.2; done\" && {wait} && pgrep -x undora-desktop"
+    ))?;
     machine.run("systemctl stop undora-session; sleep 3; ! pgrep -x xfdesktop")?;
     vm.take().unwrap().power_off()
 }
@@ -855,13 +876,14 @@ fn desktop(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
                   WAYLAND_DISPLAY=wayland-0";
     let before = machine.run("pgrep -x undora-desktop")?;
     let answers = format!(
-        "for view in menu panel overview settings languages menu; do \
+        "for view in menu panel overview settings shortcuts emoji languages menu; do \
          {person} sh -c 'cp /usr/share/undora/logo/undora-64.png $XDG_RUNTIME_DIR/card.png; \
          undora-desktop card $XDG_RUNTIME_DIR/card.png Card; sleep 1; \
          test -e $XDG_RUNTIME_DIR/card.png && undora-desktop '$view'; sleep 1; \
          ! test -e $XDG_RUNTIME_DIR/card.png' || {{ echo $view does not open; exit 1; }}; done"
     );
     machine.run(&format!("({answers})"))?;
+    machine.run(&format!("{person} sh -c 'undora-desktop keyboard; sleep 1; undora-desktop keyboard'"))?;
     machine.run(&format!("{person} sh -c 'foot --maximized >/dev/null 2>&1 </dev/null &'; sleep 3"))?;
     machine.run(&format!("({answers})"))?;
     machine.run(&format!("{person} sh -c 'wlr-randr --output $(wlr-randr | sed \"s/ .*//;q\") --scale 1.25'; sleep 3; ({answers})"))?;

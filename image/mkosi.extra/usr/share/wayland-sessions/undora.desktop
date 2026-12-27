@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Undora
+Name=Plumora
 Comment=The desktop of Undora OS
 Exec=/usr/bin/undora-session
 TryExec=/usr/bin/undora-session

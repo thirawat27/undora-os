@@ -5,8 +5,6 @@ use super::*;
 /// Puts rows that stand together on a page, with what there is to say about them.
 type Add<'a> = &'a mut dyn FnMut(Vec<Row>, Option<Word>);
 
-const MAGNIFIER: &str = "Super  +   /   Super  \u{2212}";
-
 /// Monday, Saturday and Sunday: somewhere in the world weeks start on them.
 pub(super) const WEEK_STARTS: [usize; 3] = [0, 5, 6];
 
@@ -62,12 +60,14 @@ impl Shell {
         let act = match row {
             Row::Switch(_, _, act) | Row::Pick(_, _, act) | Row::Slide(_, _, _, act) => *act,
             Row::List(_, _, act) | Row::Ask(_, _, act) => *act,
-            Row::Fact(..) => return self.settings.page == Page::Windows,
+            Row::Fact(..) | Row::Keys(_) => return self.settings.page == Page::Windows,
             _ => return false,
         };
         match self.settings.page {
             _ if matches!(act, Act::FormPart(_)) => true,
-            Page::Look => matches!(act, Act::Corners | Act::Solid | Act::Animations | Act::Reset),
+            Page::Look => {
+                matches!(act, Act::Corners | Act::Solid | Act::Frosted | Act::Animations | Act::Reset)
+            }
             Page::Desk => matches!(act, Act::Dim | Act::Change | Act::Outline),
             Page::Bar => {
                 matches!(act, Act::Solid | Act::BarNames | Act::BarPercent | Act::Seconds | Act::BarForm)
@@ -142,6 +142,7 @@ impl Shell {
         card(
             vec![
                 Row::Colors(Word::Accent, ACCENTS, self.style.accent, Act::Accent),
+                Row::Switch(Word::AccentOfPicture, self.style.accent_of_picture, Act::AccentOfPicture),
                 Row::List(self.name(Word::Font), self.style.font.clone(), Act::Font),
             ],
             None,
@@ -151,8 +152,9 @@ impl Shell {
             vec![
                 self.slider(Word::Corners, self.style.corners, corners, Act::Corners),
                 self.slider(Word::Solid, self.style.solid, percent(self.style.solid), Act::Solid),
+                Row::Switch(Word::Frosted, self.style.frosted, Act::Frosted),
             ],
-            None,
+            Some(Word::FrostedNote),
         );
         card(vec![Row::Switch(Word::Animations, !self.still, Act::Animations)], None);
         let evening = Row::Switch(Word::DarkEvening, self.style.dark_evening, Act::DarkEvening);
@@ -231,19 +233,9 @@ impl Shell {
             Row::List(format!("Super+F{}", index + 1), name, Act::Key(index))
         };
         card(own.hands.keys.iter().enumerate().map(key).collect(), Some(Word::KeysNote));
-        let known = [
-            (Word::Settings, "Super+I"),
-            (Word::Files, "Super+E"),
-            (Word::Lock, "Super+L"),
-            (Word::ClipboardKept, "Super+V"),
-            (Word::Arranged, "Super+T"),
-            (Word::JustClosed, "Super+Z"),
-            (Word::Close, "Alt+F4"),
-            (Word::Magnifier, MAGNIFIER),
-            (Word::WindowsPage, "Super+1 \u{2013} 9"),
-        ];
-        let known = known.map(|(word, key)| Row::Fact(self.name(word), key.to_string()));
-        card(known.into(), None);
+        for (_, parts) in &sheet::GROUPS {
+            card(parts.iter().flat_map(|part| part.iter()).map(Row::Keys).collect(), None);
+        }
     }
 
     fn notifications_page(&self, card: Add) {
@@ -269,8 +261,8 @@ impl Shell {
 
     fn windows_page(&self, card: Add) {
         let style = &self.style;
-        let names = [Word::Free, Word::Halves, Word::MainAndSide].into_iter().enumerate();
-        let ways = names.map(|(index, word)| (self.name(word), index == style.tiling)).collect();
+        let ways = [Word::Free, Word::Halves, Word::MainAndSide, Word::InRow, Word::OneAtATime];
+        let ways = self.words(&ways, style.tiling);
         card(
             vec![
                 Row::Pick(Word::Arranged, ways, Act::Tiling),
@@ -307,10 +299,9 @@ impl Shell {
             Some(Word::StashNote),
         );
         card(vec![Row::Switch(Word::EachScreen, style.screens, Act::EachScreen)], Some(Word::EachScreenNote));
-        let keys =
-            [(Word::SwapScreens, "Super+Shift+O"), (Word::Stage, "Super+P"), (Word::Frozen, "Super+Shift+P")];
-        let keys = keys.map(|(word, key)| Row::Fact(self.name(word), key.to_string()));
-        card(keys.into(), Some(Word::StageNote));
+        card(vec![Row::Switch(Word::HotCorner, style.hot_corner, Act::HotCorner)], Some(Word::HotCornerNote));
+        card(vec![Row::Switch(Word::Games, style.games, Act::Games)], Some(Word::GamesNote));
+        card(sheet::STAGE.iter().map(Row::Keys).collect(), Some(Word::StageNote));
     }
 
     fn accessibility_page(&self, card: Add) {
@@ -321,12 +312,15 @@ impl Shell {
         card(
             vec![
                 self.slider(Word::PointerSize, own.hands.pointer, size, Act::PointerSize),
-                Row::Fact(self.name(Word::Magnifier), MAGNIFIER.to_string()),
+                Row::Keys(&sheet::MAGNIFIER),
                 Row::Switch(Word::Contrast, own.contrast, Act::Contrast),
                 Row::Switch(Word::Animations, !self.still, Act::Animations),
             ],
             None,
         );
+        if self.can_type {
+            card(vec![Row::Switch(Word::ScreenKeys, self.board.is_some(), Act::Board)], None);
+        }
     }
 
     fn display_page(&self, card: Add) {
@@ -555,7 +549,14 @@ impl Shell {
         });
         card(rows.collect(), None);
         let count = own.startup.len().to_string();
-        card(vec![Row::List(self.name(Word::AtLogin), count, Act::Startup), Row::Door(5)], None);
+        card(
+            vec![
+                Row::List(self.name(Word::AtLogin), count, Act::Startup),
+                Row::Switch(Word::Reopen, self.style.reopen, Act::Reopen),
+                Row::Door(5),
+            ],
+            None,
+        );
     }
 
     fn storage_page(&self, card: Add) {
@@ -739,6 +740,7 @@ mod tests {
         let mut shell = Shell { language: Language::new(0), whole, ..Default::default() };
         shell.settings.phones = Some(true);
         shell.settings.ai = true;
+        shell.can_type = true;
         shell.style.picture = Some("/a.png".into());
         shell.style.whole = true;
         let pages = SECTIONS.iter().flat_map(|(_, pages)| pages.iter());

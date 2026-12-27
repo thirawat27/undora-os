@@ -21,7 +21,8 @@ UtmpMode=user
 WorkingDirectory=~
 ExecStartPre=+/usr/bin/busctl call org.freedesktop.login1 /org/freedesktop/login1/seat/seat0 org.freedesktop.login1.Seat SwitchTo u 7
 ExecStart=/usr/bin/undora-session
-Restart=on-failure
+# There is no login screen here: without this, only a black screen is left after logging out.
+Restart=always
 RestartSec=1
 
 [Install]

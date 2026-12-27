@@ -14,8 +14,9 @@ impl Shell {
             View::Wallpaper | View::Clock | View::Login => (1.0, 0.0),
             View::Bar => (1.0, 40.0),
             View::Overview => (1.0, 0.0),
-            View::Card | View::Settings => (0.94, 0.0),
+            View::Card | View::Settings | View::Emoji | View::Sheet => (0.94, 0.0),
             View::Start | View::Quick | View::Choices | View::Peek | View::Level => (0.95, 12.0),
+            View::Board => (1.0, 40.0),
         };
         let is_still = self.still || matches!(view, View::Wallpaper | View::Clock | View::Login);
         let there = presence(ui, Id::new("presence"), !leaving, is_still);

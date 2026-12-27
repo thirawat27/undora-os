@@ -77,6 +77,11 @@ pub(super) enum Act {
     Warmth,
     WarmEvening,
     DarkEvening,
+    AccentOfPicture,
+    Frosted,
+    HotCorner,
+    Games,
+    Reopen,
     BarPlace,
     BarApps,
     BarHides,
@@ -167,6 +172,7 @@ pub(super) enum Act {
     Firewall,
     Recent,
     Clipboard,
+    Board,
 }
 
 enum Row {
@@ -198,6 +204,8 @@ enum Row {
     /// Shows the rest of the page, or hides it again.
     More,
     Fact(String, String),
+    /// What some keys do.
+    Keys(&'static sheet::Shortcut),
     /// How full something is.
     Level(Word, f32, String),
     /// A question that waits for an answer.
@@ -400,7 +408,7 @@ impl Shell {
     }
 
     /// The name of a program by that of its file.
-    fn app_name(&self, file: &str) -> String {
+    pub(super) fn app_name(&self, file: &str) -> String {
         let id = file.trim_end_matches(".desktop");
         self.apps.iter().find(|app| app.id == id).map_or(id, |app| &app.name).to_string()
     }
@@ -452,7 +460,9 @@ impl Shell {
         }
         _ = std::fs::write(mark, session);
         let ids = startup();
-        self.apps.iter().filter(|app| ids.contains(&app.id)).for_each(App::start);
+        let before = self.last_programs();
+        let is_wanted = |app: &&App| ids.contains(&app.id) || before.contains(&app.id);
+        self.apps.iter().filter(is_wanted).for_each(App::start);
         if kept("phones").is_some_and(|text| text.trim() == "on") {
             run(&["kdeconnectd"]);
         }

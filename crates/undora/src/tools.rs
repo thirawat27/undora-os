@@ -152,6 +152,41 @@ pub fn picture(everything: bool) -> Result<String, String> {
     Ok(String::new())
 }
 
+/// Copies the color of a point on the screen, such as `#8576ea`.
+pub fn color() -> Result<String, String> {
+    // Without a veil over the screen, which would hide what the color really is.
+    let Ok(point) = output("slurp", &["-p", "-b", "#00000000"]) else { return Ok(String::new()) };
+    if point.is_empty() {
+        return Ok(String::new());
+    }
+    let picture = filter("grim", &["-g", &point, "-t", "ppm", "-"], b"")?;
+    let [red, green, blue] = first_point(&picture).ok_or("grim gave no picture")?;
+    let code = format!("#{red:02x}{green:02x}{blue:02x}");
+    copy("text/plain;charset=utf-8", code.as_bytes())?;
+    dialog::notify(Word::ColorCopied.say(), &code);
+    Ok(String::new())
+}
+
+/// The first point of a picture in the format PPM: `P6`, the width, the height and the brightest value
+/// as text, and then three bytes for each point. A screen with small points gives more than one.
+fn first_point(picture: &[u8]) -> Option<[u8; 3]> {
+    let mut parts = picture.splitn(5, u8::is_ascii_whitespace);
+    let (kind, _, _, most) = (parts.next()?, parts.next()?, parts.next()?, parts.next()?);
+    let points = parts.next().filter(|_| kind == b"P6" && most == b"255")?;
+    points.first_chunk().copied()
+}
+
+/// Opens a picture of a part of the screen in Swappy, to draw and write on it. Swappy saves and copies.
+pub fn draw() -> Result<String, String> {
+    run::need("swappy", "swappy")?;
+    let Some(area) = area() else { return Ok(String::new()) };
+    let picture = filter("grim", &["-t", "png", "-g", &area, "-"], b"")?;
+    // It saves into this folder, unless the person has chosen another one in its settings.
+    let folder = format!("XDG_DESKTOP_DIR={}", output("xdg-user-dir", &["PICTURES"])?);
+    filter("env", &[&folder, "swappy", "-f", "-"], &picture)?;
+    Ok(String::new())
+}
+
 /// `~/Pictures/2026-12-26 10.00.05.png`, wherever that folder is in the language of the person.
 fn new_file(folder: &str, end: &str) -> Result<PathBuf, String> {
     let folder = PathBuf::from(output("xdg-user-dir", &[folder])?);
@@ -549,11 +584,16 @@ pub fn center() -> Result<String, String> {
             row("guest", "guest", Word::Guest, state(guest)),
             row("store", "flathub", Word::Flathub, state(flathub)),
             row("program", "non-free", Word::NonFree, state(apart)),
+            row("palette", "color", Word::PickColor, String::new()),
+            row("editor", "draw", Word::DrawOnPicture, String::new()),
         ];
         let Some(chosen) = dialog::menu(title, Word::Show.say(), &rows) else {
             return Ok(String::new());
         };
         let result = match chosen.as_str() {
+            // These need the screen, so the window does not come back after them.
+            "color" => return color(),
+            "draw" => return draw(),
             "health" => {
                 doctor::window();
                 Ok(())
@@ -684,6 +724,16 @@ mod tests {
     fn spaces_between_thai_letters_go() {
         assert_eq!(tidy("ส วั ส ดี  ครับ hello world\n\n\n\n 你 好 \n"), "สวัสดี  ครับ hello world\n\n你好");
         assert_eq!(tidy(" \n \n"), "");
+    }
+
+    #[test]
+    fn a_color_is_the_first_point_of_a_picture() {
+        assert_eq!(first_point(b"P6\n1 1\n255\n\x85\x76\xea"), Some([0x85, 0x76, 0xea]));
+        // The bytes of a color can look like the end of a line.
+        assert_eq!(first_point(b"P6\n2 2\n255\n\n\x20\t123456789"), Some([10, 32, 9]));
+        for wrong in [&b""[..], b"P6\n1 1\n255\n\x85", b"P5\n1 1\n255\nabc", b"P6\n1 1\n65535\nabcdef"] {
+            assert_eq!(first_point(wrong), None);
+        }
     }
 
     #[test]

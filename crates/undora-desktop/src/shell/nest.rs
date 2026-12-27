@@ -25,7 +25,7 @@ impl Shell {
     }
 
     /// The programs that are open, once each.
-    fn open_programs(&self) -> Vec<String> {
+    pub(super) fn open_programs(&self) -> Vec<String> {
         let mut found: Vec<String> = Vec::new();
         for window in &self.windows {
             let app = self.app_of(window);

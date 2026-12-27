@@ -1,6 +1,9 @@
 //! What the tools say in windows and messages, in the languages of the desktop. The terminal
 //! speaks English.
 
+use std::sync::OnceLock;
+use undora_words::Words;
+
 /// In the order of the columns below.
 const LANGUAGES: [&str; 14] =
     ["en", "th", "ar", "de", "es", "fr", "id", "it", "ja", "ko", "pt", "ru", "vi", "zh"];
@@ -60,6 +63,10 @@ pub enum Word {
     MakeRoom,
     DiskErrors,
     SaveFiles,
+    DiskWhole,
+    DiskDamaged,
+    DiskChecking,
+    DiskNotChecked,
     NoNetwork,
     OpenNetwork,
     ClockWrong,
@@ -79,6 +86,9 @@ pub enum Word {
     TextCopied,
     NoText,
     NothingCopied,
+    PickColor,
+    ColorCopied,
+    DrawOnPicture,
     PictureSaved,
     RecordingSaved,
     Send,
@@ -293,6 +303,10 @@ impl Word {
             Self::MakeRoom => ["Delete files, or old restore points: undora restore-point list", "ลบไฟล์ที่ไม่ใช้ หรือจุดย้อนกลับเก่า: undora restore-point list", "احذف ملفات أو نقاط استعادة قديمة: undora restore-point list", "Dateien oder alte Wiederherstellungspunkte löschen: undora restore-point list", "Borre archivos o puntos antiguos: undora restore-point list", "Supprimez des fichiers ou d’anciens points : undora restore-point list", "Hapus berkas atau titik pemulihan lama: undora restore-point list", "Elimina file o vecchi punti di ripristino: undora restore-point list", "ファイルか古い復元ポイントを削除: undora restore-point list", "파일이나 오래된 복원 지점을 지우세요: undora restore-point list", "Apague arquivos ou pontos antigos: undora restore-point list", "Удалите файлы или старые точки: undora restore-point list", "Xóa tệp hoặc điểm khôi phục cũ: undora restore-point list", "删除文件或旧的还原点：undora restore-point list"],
             Self::DiskErrors => ["The disk has made {} errors", "ดิสก์มีข้อผิดพลาด {} ครั้ง", "سجل القرص {} من الأخطاء", "Die Festplatte hat {} Fehler gemacht", "El disco ha dado {} errores", "Le disque a produit {} erreurs", "Disk membuat {} kesalahan", "Il disco ha dato {} errori", "ディスクのエラー: {} 件", "디스크 오류 {}건", "O disco teve {} erros", "Ошибок диска: {}", "Ổ đĩa có {} lỗi", "磁盘出现 {} 个错误"],
             Self::SaveFiles => ["Copy your files to another disk now", "สำรองไฟล์ไปดิสก์อื่นทันที", "انسخ ملفاتك إلى قرص آخر الآن", "Dateien jetzt auf eine andere Festplatte kopieren", "Copie ya sus archivos a otro disco", "Copiez vos fichiers sur un autre disque maintenant", "Salin berkas Anda ke disk lain sekarang", "Copia subito i tuoi file su un altro disco", "今すぐ別のディスクにコピーしてください", "지금 파일을 다른 디스크로 복사하세요", "Copie já seus arquivos para outro disco", "Скопируйте файлы на другой диск", "Hãy chép tệp sang ổ khác ngay", "请立即把文件复制到其他磁盘"],
+            Self::DiskWhole => ["Last check of the disk, {}: no damage found", "ตรวจดิสก์ครั้งล่าสุด {}: ไม่พบความเสียหาย", "آخر فحص للقرص، {}: لم يُعثر على تلف", "Letzte Prüfung der Festplatte, {}: kein Schaden gefunden", "Última revisión del disco, {}: sin daños", "Dernière vérification du disque, {} : aucun dommage trouvé", "Pemeriksaan disk terakhir, {}: tidak ada kerusakan", "Ultimo controllo del disco, {}: nessun danno trovato", "最後のディスク検査 {}: 破損はありません", "마지막 디스크 검사 {}: 손상 없음", "Última verificação do disco, {}: nenhum dano encontrado", "Последняя проверка диска, {}: повреждений нет", "Lần kiểm tra ổ đĩa gần nhất, {}: không có hư hỏng", "上次检查磁盘 {}：未发现损坏"],
+            Self::DiskDamaged => ["Last check of the disk, {}: damage found", "ตรวจดิสก์ครั้งล่าสุด {}: พบความเสียหาย", "آخر فحص للقرص، {}: عُثر على تلف", "Letzte Prüfung der Festplatte, {}: Schaden gefunden", "Última revisión del disco, {}: se encontraron daños", "Dernière vérification du disque, {} : dommages trouvés", "Pemeriksaan disk terakhir, {}: ada kerusakan", "Ultimo controllo del disco, {}: trovati danni", "最後のディスク検査 {}: 破損が見つかりました", "마지막 디스크 검사 {}: 손상 발견", "Última verificação do disco, {}: danos encontrados", "Последняя проверка диска, {}: найдены повреждения", "Lần kiểm tra ổ đĩa gần nhất, {}: phát hiện hư hỏng", "上次检查磁盘 {}：发现损坏"],
+            Self::DiskChecking => ["The disk is being checked for damage right now", "กำลังตรวจหาความเสียหายในดิสก์", "يجري الآن فحص القرص بحثًا عن تلف", "Die Festplatte wird gerade auf Schäden geprüft", "Se está revisando si el disco tiene daños", "Le disque est en cours de vérification", "Disk sedang diperiksa", "Il disco è in fase di controllo", "ディスクを検査しています", "디스크를 검사하고 있습니다", "O disco está sendo verificado agora", "Диск сейчас проверяется", "Đang kiểm tra ổ đĩa", "正在检查磁盘"],
+            Self::DiskNotChecked => ["The disk was not fully checked for damage yet. This happens by itself every month.", "ยังไม่เคยตรวจหาความเสียหายในดิสก์จนครบ เครื่องจะตรวจเองทุกเดือน", "لم يُفحص القرص كاملًا بحثًا عن تلف بعد. يحدث ذلك تلقائيًا كل شهر.", "Die Festplatte wurde noch nicht vollständig auf Schäden geprüft. Das geschieht jeden Monat von selbst.", "Aún no se ha revisado todo el disco en busca de daños. Se hace solo cada mes.", "Le disque n’a pas encore été entièrement vérifié. Cela se fait tout seul chaque mois.", "Disk belum diperiksa sepenuhnya. Ini berjalan sendiri setiap bulan.", "Il disco non è ancora stato controllato per intero. Avviene da solo ogni mese.", "ディスク全体の検査はまだ済んでいません。毎月自動で行われます。", "아직 디스크 전체를 검사하지 않았습니다. 매달 자동으로 검사합니다.", "O disco ainda não foi verificado por inteiro. Isso acontece sozinho todo mês.", "Диск ещё не проверен полностью. Это происходит само каждый месяц.", "Ổ đĩa chưa được kiểm tra hết. Việc này tự diễn ra mỗi tháng.", "尚未完整检查磁盘是否损坏。系统每月会自动检查。"],
             Self::NoNetwork => ["There is no network", "ไม่ได้ต่อเครือข่าย", "لا توجد شبكة", "Kein Netzwerk", "No hay red", "Pas de réseau", "Tidak ada jaringan", "Nessuna rete", "ネットワークに接続していません", "네트워크가 없습니다", "Sem rede", "Нет сети", "Không có mạng", "没有网络"],
             Self::OpenNetwork => ["Choose a network in the panel at the clock", "เลือกเครือข่ายจากแผงที่นาฬิกา", "اختر شبكة من اللوحة عند الساعة", "Im Feld bei der Uhr ein Netzwerk wählen", "Elija una red en el panel del reloj", "Choisissez un réseau dans le panneau de l’horloge", "Pilih jaringan di panel jam", "Scegli una rete nel pannello dell’orologio", "時計のパネルでネットワークを選んでください", "시계 옆 패널에서 네트워크를 고르세요", "Escolha uma rede no painel do relógio", "Выберите сеть в панели у часов", "Chọn mạng trong bảng cạnh đồng hồ", "在时钟旁的面板中选择网络"],
             Self::ClockWrong => ["The clock is not checked against the network", "นาฬิกายังไม่ได้เทียบกับเครือข่าย", "لم تتم مزامنة الساعة مع الشبكة", "Die Uhr ist nicht mit dem Netz abgeglichen", "El reloj no está sincronizado", "L’horloge n’est pas synchronisée", "Jam belum disinkronkan", "L’orologio non è sincronizzato", "時計が同期されていません", "시계가 동기화되지 않았습니다", "O relógio não está sincronizado", "Часы не сверены с сетью", "Đồng hồ chưa đồng bộ", "时钟未与网络同步"],
@@ -312,6 +326,9 @@ impl Word {
             Self::TextCopied => ["Text copied", "คัดลอกข้อความแล้ว", "تم نسخ النص", "Text kopiert", "Texto copiado", "Texte copié", "Teks disalin", "Testo copiato", "文字をコピーしました", "글자를 복사했습니다", "Texto copiado", "Текст скопирован", "Đã chép văn bản", "文字已复制"],
             Self::NothingCopied => ["Nothing was copied yet", "ยังไม่มีอะไรถูกคัดลอก", "لم يُنسخ شيء بعد", "Es wurde noch nichts kopiert", "Aún no se ha copiado nada", "Rien n’a encore été copié", "Belum ada yang disalin", "Non è stato ancora copiato nulla", "まだ何もコピーされていません", "아직 복사한 것이 없습니다", "Nada foi copiado ainda", "Пока ничего не скопировано", "Chưa có gì được sao chép", "还没有复制任何内容"],
             Self::NoText => ["No text was found there", "ไม่พบข้อความในส่วนนั้น", "لم يُعثر على نص هناك", "Dort war kein Text zu finden", "No se encontró texto ahí", "Aucun texte trouvé à cet endroit", "Tidak ada teks di sana", "Nessun testo trovato lì", "文字が見つかりませんでした", "글자를 찾지 못했습니다", "Nenhum texto encontrado ali", "Текст там не найден", "Không tìm thấy văn bản ở đó", "该处未找到文字"],
+            Self::PickColor => ["Pick a color from the screen", "ดูดสีจากหน้าจอ", "التقاط لون من الشاشة", "Farbe vom Bildschirm nehmen", "Tomar un color de la pantalla", "Prélever une couleur à l'écran", "Ambil warna dari layar", "Preleva un colore dallo schermo", "画面から色を取る", "화면에서 색 가져오기", "Pegar uma cor da tela", "Взять цвет с экрана", "Lấy màu trên màn hình", "从屏幕取色"],
+            Self::ColorCopied => ["Color copied", "คัดลอกสีแล้ว", "تم نسخ اللون", "Farbe kopiert", "Color copiado", "Couleur copiée", "Warna disalin", "Colore copiato", "色をコピーしました", "색을 복사했습니다", "Cor copiada", "Цвет скопирован", "Đã chép màu", "颜色已复制"],
+            Self::DrawOnPicture => ["Draw on a screenshot", "วาดบนภาพหน้าจอ", "الرسم على لقطة شاشة", "Auf Bildschirmfoto zeichnen", "Dibujar en una captura", "Dessiner sur une capture", "Gambar di tangkapan layar", "Disegna su una schermata", "スクリーンショットに描く", "스크린샷에 그리기", "Desenhar em uma captura", "Рисовать на снимке экрана", "Vẽ lên ảnh chụp màn hình", "在截图上绘制"],
             Self::PictureSaved => ["Picture saved and copied", "บันทึกและคัดลอกภาพแล้ว", "تم حفظ الصورة ونسخها", "Bild gespeichert und kopiert", "Imagen guardada y copiada", "Image enregistrée et copiée", "Gambar disimpan dan disalin", "Immagine salvata e copiata", "画像を保存してコピーしました", "그림을 저장하고 복사했습니다", "Imagem salva e copiada", "Снимок сохранён и скопирован", "Đã lưu và chép ảnh", "图片已保存并复制"],
             Self::RecordingSaved => ["Recording saved", "บันทึกวิดีโอแล้ว", "تم حفظ التسجيل", "Aufnahme gespeichert", "Grabación guardada", "Enregistrement sauvegardé", "Rekaman disimpan", "Registrazione salvata", "録画を保存しました", "녹화를 저장했습니다", "Gravação salva", "Запись сохранена", "Đã lưu bản ghi", "录像已保存"],
             Self::Send => ["Send to a phone", "ส่งเข้ามือถือ", "إرسال إلى هاتف", "An ein Handy senden", "Enviar a un teléfono", "Envoyer vers un téléphone", "Kirim ke ponsel", "Invia a un telefono", "スマホに送る", "휴대폰으로 보내기", "Enviar para um telefone", "Отправить на телефон", "Gửi sang điện thoại", "发送到手机"],
@@ -477,7 +494,15 @@ impl Word {
 
     /// In the language of the session, or English.
     pub fn say(self) -> &'static str {
-        self.all()[language()]
+        self.of(language())
+    }
+
+    /// A file with words for the language of the session comes before those that are built in.
+    fn of(self, language: usize) -> &'static str {
+        static MORE: OnceLock<Option<&Words>> = OnceLock::new();
+        let words = self.all();
+        let more = MORE.get_or_init(|| undora_words::of(&locale()));
+        more.and_then(|more| more.get(words[0])).unwrap_or(words[language])
     }
 
     /// With a name or a number at its place.
@@ -498,14 +523,18 @@ fn translate(line: &str, language: usize) -> String {
             Some((before, after)) => line.strip_prefix(before)?.strip_suffix(after)?,
             None => (line == words[0]).then_some("")?,
         };
-        Some(words[language].replacen("{}", value, 1))
+        Some(word.of(language).replacen("{}", value, 1))
     });
     found.unwrap_or_else(|| line.to_string())
 }
 
-fn language() -> usize {
+fn locale() -> String {
     let set = |name: &&str| std::env::var(name).ok().filter(|value| !value.is_empty());
-    index(&["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(set).unwrap_or_default())
+    ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(set).unwrap_or_default()
+}
+
+fn language() -> usize {
+    index(&locale())
 }
 
 fn index(locale: &str) -> usize {
@@ -551,6 +580,8 @@ mod tests {
             SeeLog,
             DiskFull,
             DiskErrors,
+            DiskWhole,
+            DiskDamaged,
             OldSystem,
             KeepOld,
             BatteryWorn,
@@ -630,6 +661,11 @@ mod tests {
             DoLight,
             Languages,
             AllWell,
+            DiskChecking,
+            DiskNotChecked,
+            PickColor,
+            ColorCopied,
+            DrawOnPicture,
             OnlyOnce,
             FlathubAsk,
             NonFreeAsk,

@@ -1,0 +1,1578 @@
+# Copy this file to image/mkosi.extra/usr/share/undora/words under the name of your language, such as sw.po,
+# or pt_PT.po for one country. A text without a translation is shown in English. {} stands for a name or a number.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: \n"
+
+msgid "In a row"
+msgstr ""
+
+msgid "One at a time"
+msgstr ""
+
+msgid "Corner of the screen opens all windows"
+msgstr ""
+
+msgid "Move the pointer into the upper left corner."
+msgstr ""
+
+msgid "Faster pictures in games"
+msgstr ""
+
+msgid "A game that fills the screen no longer waits for it. The picture can tear."
+msgstr ""
+
+msgid "Frosted glass"
+msgstr ""
+
+msgid "The less solid the bar and the panels are, the more of the wallpaper shines through them."
+msgstr ""
+
+msgid "Accent color from the wallpaper"
+msgstr ""
+
+msgid "Open the apps of the last time again"
+msgstr ""
+
+msgid "Start menu"
+msgstr ""
+
+msgid "Panel with switches and calendar"
+msgstr ""
+
+msgid "All windows"
+msgstr ""
+
+msgid "Next window"
+msgstr ""
+
+msgid "Fill a half or a quarter"
+msgstr ""
+
+msgid "Let a window float"
+msgstr ""
+
+msgid "Put a window aside, show it again"
+msgstr ""
+
+msgid "Terminal"
+msgstr ""
+
+msgid "Draw on a screenshot"
+msgstr ""
+
+msgid "Pick a color from the screen"
+msgstr ""
+
+msgid "Emoji"
+msgstr ""
+
+msgid "On-screen keyboard"
+msgstr ""
+
+msgid "Repair the wrong keyboard language"
+msgstr ""
+
+msgid "Open window"
+msgstr ""
+
+msgid "Used last"
+msgstr ""
+
+msgid "Search apps, files and settings"
+msgstr ""
+
+msgid "Nothing found"
+msgstr ""
+
+msgid "Favorites"
+msgstr ""
+
+msgid "All apps"
+msgstr ""
+
+msgid "Office"
+msgstr ""
+
+msgid "Media"
+msgstr ""
+
+msgid "Tools"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
+msgid "Sleep"
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "Shut down"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Not connected"
+msgstr ""
+
+msgid "Personal"
+msgstr ""
+
+msgid "Personalize"
+msgstr ""
+
+msgid "Light mode"
+msgstr ""
+
+msgid "Devices"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Connections"
+msgstr ""
+
+msgid "Care and tools"
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Processor"
+msgstr ""
+
+msgid "Memory"
+msgstr ""
+
+msgid "Free on the disk"
+msgstr ""
+
+msgid "Battery"
+msgstr ""
+
+msgid "Accessibility"
+msgstr ""
+
+msgid "Mouse and touchpad"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Phones and devices"
+msgstr ""
+
+msgid "Apps"
+msgstr ""
+
+msgid "Storage"
+msgstr ""
+
+msgid "Resources"
+msgstr ""
+
+msgid "Date and time"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Privacy"
+msgstr ""
+
+msgid "Accent color"
+msgstr ""
+
+msgid "Messages wait in the panel. Urgent ones still appear."
+msgstr ""
+
+msgid "Show messages for"
+msgstr ""
+
+msgid "System sounds"
+msgstr ""
+
+msgid "Text size"
+msgstr ""
+
+msgid "For the text in programs. To make everything larger, use Display."
+msgstr ""
+
+msgid "Pointer size"
+msgstr ""
+
+msgid "High contrast"
+msgstr ""
+
+msgid "Click a screen to change it."
+msgstr ""
+
+msgid "Use this screen"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Rotation"
+msgstr ""
+
+msgid "Position"
+msgstr ""
+
+msgid "To the left"
+msgstr ""
+
+msgid "To the right"
+msgstr ""
+
+msgid "Mirror on every screen"
+msgstr ""
+
+msgid "Keep these screens as they are?"
+msgstr ""
+
+msgid "Keep"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Play on"
+msgstr ""
+
+msgid "Listen with"
+msgstr ""
+
+msgid "Microphone"
+msgstr ""
+
+msgid "Volume of each app"
+msgstr ""
+
+msgid "Pointer speed"
+msgstr ""
+
+msgid "Left-handed"
+msgstr ""
+
+msgid "Natural scrolling"
+msgstr ""
+
+msgid "With natural scrolling the page follows your fingers, as on a phone."
+msgstr ""
+
+msgid "Tap the touchpad to click"
+msgstr ""
+
+msgid "Languages of the keyboard"
+msgstr ""
+
+msgid "Super+Space changes between them."
+msgstr ""
+
+msgid "Speed of a held key"
+msgstr ""
+
+msgid "Time until a held key repeats"
+msgstr ""
+
+msgid "Connect my devices"
+msgstr ""
+
+msgid "Pair, send files, find a phone"
+msgstr ""
+
+msgid "Install KDE Connect on the phone or the other computer, in the same network. Messages, files and copied text then go between them, encrypted."
+msgstr ""
+
+msgid "Turn the screen off after"
+msgstr ""
+
+msgid "Lock after"
+msgstr ""
+
+msgid "Sleep after"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "min"
+msgstr ""
+
+msgid "Web pages"
+msgstr ""
+
+msgid "E-mail"
+msgstr ""
+
+msgid "Pictures"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Text files"
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "Open at login"
+msgstr ""
+
+msgid "Trash"
+msgstr ""
+
+msgid "Share resources by itself"
+msgstr ""
+
+msgid "The app in front goes first, hidden ones step back and give memory back when it is short. A low battery saves energy."
+msgstr ""
+
+msgid "All running programs"
+msgstr ""
+
+msgid "Set the clock from the internet"
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgid "Change the password"
+msgstr ""
+
+msgid "Remember recent files"
+msgstr ""
+
+msgid "Remember what was copied"
+msgstr ""
+
+msgid "Only on this computer. Turning it off also deletes what is there."
+msgstr ""
+
+msgid "Firewall"
+msgstr ""
+
+msgid "Nobody in the network reaches a program on this computer, unless you open its port."
+msgstr ""
+
+msgid "Computer"
+msgstr ""
+
+msgid "Find a setting"
+msgstr ""
+
+msgid "Wallpaper"
+msgstr ""
+
+msgid "Undora"
+msgstr ""
+
+msgid "Choose a picture"
+msgstr ""
+
+msgid "Font"
+msgstr ""
+
+msgid "Round corners"
+msgstr ""
+
+msgid "Solid bar and panels"
+msgstr ""
+
+msgid "Outline of the clock"
+msgstr ""
+
+msgid "Clock on the desktop"
+msgstr ""
+
+msgid "12-hour clock"
+msgstr ""
+
+msgid "Date on the desktop"
+msgstr ""
+
+msgid "Date on the bar"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "More options"
+msgstr ""
+
+msgid "Make your own form"
+msgstr ""
+
+msgid "Weekday"
+msgstr ""
+
+msgid "Month"
+msgstr ""
+
+msgid "Year"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Between them"
+msgstr ""
+
+msgid "Two digits for days and months"
+msgstr ""
+
+msgid "Seconds on the bar"
+msgstr ""
+
+msgid "The week starts on"
+msgstr ""
+
+msgid "Numbers of the weeks"
+msgstr ""
+
+msgid "Years"
+msgstr ""
+
+msgid "When the lid closes"
+msgstr ""
+
+msgid "The power button"
+msgstr ""
+
+msgid "Magnifier"
+msgstr ""
+
+msgid "Delete trash after 30 days"
+msgstr ""
+
+msgid "Variable refresh rate"
+msgstr ""
+
+msgid "Log me in without a password"
+msgstr ""
+
+msgid "Only after the start of the computer. Whoever starts it can read your files."
+msgstr ""
+
+msgid "Other people"
+msgstr ""
+
+msgid "My picture"
+msgstr ""
+
+msgid "Back to the usual look"
+msgstr ""
+
+msgid "The colors, the wallpaper, the bar, the clock and the windows become as they were on the first day."
+msgstr ""
+
+msgid "Pointer color"
+msgstr ""
+
+msgid "Hue"
+msgstr ""
+
+msgid "Saturation"
+msgstr ""
+
+msgid "Lightness"
+msgstr ""
+
+msgid "Color code"
+msgstr ""
+
+msgid "Multitasking"
+msgstr ""
+
+msgid "Arrange windows"
+msgstr ""
+
+msgid "Freely"
+msgstr ""
+
+msgid "In halves"
+msgstr ""
+
+msgid "One large"
+msgstr ""
+
+msgid "Gap between windows"
+msgstr ""
+
+msgid "Solidity of other windows"
+msgstr ""
+
+msgid "Colored frame"
+msgstr ""
+
+msgid "Number of workspaces"
+msgstr ""
+
+msgid "Swipe with three fingers"
+msgstr ""
+
+msgid "Super+T changes this. Super+arrow keys move an arranged window, Super+F lets it float."
+msgstr ""
+
+msgid "Super+Alt+S puts a window aside, Super+S brings it to any workspace and hides it again."
+msgstr ""
+
+msgid "Each screen has its own workspaces"
+msgstr ""
+
+msgid "Only the screen with the pointer changes. Super+` goes to the next screen, Super+O sends a window there."
+msgstr ""
+
+msgid "Made by"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "One color"
+msgstr ""
+
+msgid "Background color"
+msgstr ""
+
+msgid "How the picture fits"
+msgstr ""
+
+msgid "Fills the screen"
+msgstr ""
+
+msgid "Seen as a whole"
+msgstr ""
+
+msgid "Darker"
+msgstr ""
+
+msgid "Next picture after"
+msgstr ""
+
+msgid "The pictures come from the folder of your own picture."
+msgstr ""
+
+msgid "Icons on the desktop"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
+msgid "Small"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Large"
+msgstr ""
+
+msgid "Bar"
+msgstr ""
+
+msgid "Edge of the screen"
+msgstr ""
+
+msgid "Below"
+msgstr ""
+
+msgid "Above"
+msgstr ""
+
+msgid "Apps on the bar"
+msgstr ""
+
+msgid "At the start"
+msgstr ""
+
+msgid "In the middle"
+msgstr ""
+
+msgid "Hide it while it is not used"
+msgstr ""
+
+msgid "Move the pointer to the edge of the screen, and it comes back."
+msgstr ""
+
+msgid "Names of the windows"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Battery in percent"
+msgstr ""
+
+msgid "Buttons of the windows"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Shadows"
+msgstr ""
+
+msgid "Fill a half when dragged to an edge"
+msgstr ""
+
+msgid "The keyboard follows the pointer"
+msgstr ""
+
+msgid "A new window opens"
+msgstr ""
+
+msgid "In steps"
+msgstr ""
+
+msgid "Where there is room"
+msgstr ""
+
+msgid "At the pointer"
+msgstr ""
+
+msgid "Corner for messages"
+msgstr ""
+
+msgid "Speed of the wheel"
+msgstr ""
+
+msgid "Faster when moved quickly"
+msgstr ""
+
+msgid "Time for a double click"
+msgstr ""
+
+msgid "Touchpad rests while typing"
+msgstr ""
+
+msgid "Both buttons are the middle one"
+msgstr ""
+
+msgid "Number keys on after login"
+msgstr ""
+
+msgid "Caps Lock is"
+msgstr ""
+
+msgid "Change the language with"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr ""
+
+msgid "Choose a program for each of these keys."
+msgstr ""
+
+msgid "Windows"
+msgstr ""
+
+msgid "Workspaces and screens"
+msgstr ""
+
+msgid "Fill the screen, or hide"
+msgstr ""
+
+msgid "Go to the window beside"
+msgstr ""
+
+msgid "Go to a workspace"
+msgstr ""
+
+msgid "Take the window to a workspace"
+msgstr ""
+
+msgid "Go to the next screen"
+msgstr ""
+
+msgid "Send the window to the next screen"
+msgstr ""
+
+msgid "Nothing"
+msgstr ""
+
+msgid "Warmth"
+msgstr ""
+
+msgid "Night light in the evening"
+msgstr ""
+
+msgid "Dark mode in the evening"
+msgstr ""
+
+msgid "The evening is from 18:00 to 6:00."
+msgstr ""
+
+msgid "Name of this computer"
+msgstr ""
+
+msgid "Stage"
+msgstr ""
+
+msgid "Picture held"
+msgstr ""
+
+msgid "Swap two screens"
+msgstr ""
+
+msgid "The stage is the screen that others look at. The bar, icons and messages stay off it, and its picture can stand still."
+msgstr ""
+
+msgid "Dark mode"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Screenshot"
+msgstr ""
+
+msgid "Volume"
+msgstr ""
+
+msgid "Lock"
+msgstr ""
+
+msgid "Brightness"
+msgstr ""
+
+msgid "Bluetooth"
+msgstr ""
+
+msgid "Not available"
+msgstr ""
+
+msgid "Power"
+msgstr ""
+
+msgid "Saving"
+msgstr ""
+
+msgid "Balanced"
+msgstr ""
+
+msgid "Fast"
+msgstr ""
+
+msgid "Just closed"
+msgstr ""
+
+msgid "Timer"
+msgstr ""
+
+msgid "Focus"
+msgstr ""
+
+msgid "It counts down on the bar"
+msgstr ""
+
+msgid "Time is up"
+msgstr ""
+
+msgid "Keep these programs as a nest"
+msgstr ""
+
+msgid "Try it out without installing it"
+msgstr ""
+
+msgid "Animations"
+msgstr ""
+
+msgid "Night light"
+msgstr ""
+
+msgid "Health"
+msgstr ""
+
+msgid "Record"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Copy text"
+msgstr ""
+
+msgid "The battery is almost empty"
+msgstr ""
+
+msgid "Plug the computer in soon."
+msgstr ""
+
+msgid "Guest"
+msgstr ""
+
+msgid "No password needed"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Unlock"
+msgstr ""
+
+msgid "Log in"
+msgstr ""
+
+msgid "Good morning"
+msgstr ""
+
+msgid "Good afternoon"
+msgstr ""
+
+msgid "Good evening"
+msgstr ""
+
+msgid "AI programs"
+msgstr ""
+
+msgid "Let AI programs control this computer"
+msgstr ""
+
+msgid "They connect with MCP. Without your yes, they cannot change anything."
+msgstr ""
+
+msgid "Copy the connection"
+msgstr ""
+
+msgid "Paste it into the MCP settings of your AI program."
+msgstr ""
+
+msgid "What it may do by itself"
+msgstr ""
+
+msgid "Stop it now"
+msgstr ""
+
+msgid "Ask first"
+msgstr ""
+
+msgid "It asks you before everything that it does."
+msgstr ""
+
+msgid "Helper"
+msgstr ""
+
+msgid "It uses the desktop by itself, and asks before it installs something."
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "It also installs and updates by itself. It always asks before it removes something."
+msgstr ""
+
+msgid "Until {}."
+msgstr ""
+
+msgid "Caps Lock is on"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid "Airplane mode"
+msgstr ""
+
+msgid "Do not disturb"
+msgstr ""
+
+msgid "No notifications"
+msgstr ""
+
+msgid "Checking…"
+msgstr ""
+
+msgid "The password is wrong. Try again."
+msgstr ""
+
+msgid "Apps change after you log in again"
+msgstr ""
+
+msgid "New window"
+msgstr ""
+
+msgid "Keep on the bar"
+msgstr ""
+
+msgid "Remove from the bar"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "No open windows"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Size of everything on the screen"
+msgstr ""
+
+msgid "Printers"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Updates"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Earlier versions"
+msgstr ""
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr ""
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Bring back a copy"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "It is back as “{}”"
+msgstr ""
+
+msgid "It did not work: {}"
+msgstr ""
+
+msgid "This needs the whole Undora OS, the package “undora”. Only its desktop is installed here."
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "Not now"
+msgstr ""
+
+msgid "Installing {} …"
+msgstr ""
+
+msgid "{} is ready"
+msgstr ""
+
+msgid "Computer health"
+msgstr ""
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr ""
+
+msgid "Connections are not safe from future quantum computers"
+msgstr ""
+
+msgid "The disk is encrypted"
+msgstr ""
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr ""
+
+msgid "Backups are on and encrypted with your password"
+msgstr ""
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr ""
+
+msgid "There is no backup on another disk"
+msgstr ""
+
+msgid "Secure Boot is on"
+msgstr ""
+
+msgid "Secure Boot is off"
+msgstr ""
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr ""
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr ""
+
+msgid "Everything is fine"
+msgstr ""
+
+msgid "A part of the system has stopped: {}"
+msgstr ""
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr ""
+
+msgid "Only {} are free"
+msgstr ""
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr ""
+
+msgid "The disk has made {} errors"
+msgstr ""
+
+msgid "Copy your files to another disk now"
+msgstr ""
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr ""
+
+msgid "Last check of the disk, {}: damage found"
+msgstr ""
+
+msgid "The disk is being checked for damage right now"
+msgstr ""
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr ""
+
+msgid "There is no network"
+msgstr ""
+
+msgid "Choose a network in the panel at the clock"
+msgstr ""
+
+msgid "The clock is not checked against the network"
+msgstr ""
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr ""
+
+msgid "A program is only half installed"
+msgstr ""
+
+msgid "The system of {} is running"
+msgstr ""
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr ""
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr ""
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr ""
+
+msgid "No earlier versions of your files are kept"
+msgstr ""
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr ""
+
+msgid "Keep it"
+msgstr ""
+
+msgid "This system is used from the next start on"
+msgstr ""
+
+msgid "Select the text first, then press the keys again"
+msgstr ""
+
+msgid "Text copied"
+msgstr ""
+
+msgid "Nothing was copied yet"
+msgstr ""
+
+msgid "No text was found there"
+msgstr ""
+
+msgid "Color copied"
+msgstr ""
+
+msgid "Picture saved and copied"
+msgstr ""
+
+msgid "Recording saved"
+msgstr ""
+
+msgid "Send to a phone"
+msgstr ""
+
+msgid "Scan this with the camera of the phone"
+msgstr ""
+
+msgid "Both must be in the same network. It works once, for 10 minutes."
+msgstr ""
+
+msgid "“{}” was sent"
+msgstr ""
+
+msgid "“{}” is a program for Windows. Undora can open many of them with Wine, which needs about 1 GB.\n\nOnly open programs from people you trust."
+msgstr ""
+
+msgid "To type in {}, one more program is needed. Install it?"
+msgstr ""
+
+msgid "Move to another computer"
+msgstr ""
+
+msgid "Write down my programs and settings"
+msgstr ""
+
+msgid "Make this computer like a folder says"
+msgstr ""
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr ""
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr ""
+
+msgid "This will change:"
+msgstr ""
+
+msgid "This computer has everything already"
+msgstr ""
+
+msgid "Undora tools"
+msgstr ""
+
+msgid "Keep earlier versions of files"
+msgstr ""
+
+msgid "More programs from Flathub"
+msgstr ""
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr ""
+
+msgid "Programs that are not free, from Debian"
+msgstr ""
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr ""
+
+msgid "Turn on"
+msgstr ""
+
+msgid "Turn off"
+msgstr ""
+
+msgid "Backup to another disk"
+msgstr ""
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr ""
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr ""
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr ""
+
+msgid "Choose a new password. After that the system asks for the old one."
+msgstr ""
+
+msgid "The password is changed"
+msgstr ""
+
+msgid "People"
+msgstr ""
+
+msgid "Add a person"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr ""
+
+msgid "Rights"
+msgstr ""
+
+msgid "Uses the computer"
+msgstr ""
+
+msgid "Also manages it"
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+msgid "That is you. Somebody else has to remove you."
+msgstr ""
+
+msgid "Remove {} from this computer?"
+msgstr ""
+
+msgid "The files stay in {}."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr ""
+
+msgid "{} can log in now"
+msgstr ""
+
+msgid "The same again"
+msgstr ""
+
+msgid "The two passwords are not the same"
+msgstr ""
+
+msgid "This password does not open the backup"
+msgstr ""
+
+msgid "Plug the disk in, then try again"
+msgstr ""
+
+msgid "More languages"
+msgstr ""
+
+msgid "{} is ready. It is used after you log in again."
+msgstr ""
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr ""
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr ""
+
+msgid "Your files are backed up"
+msgstr ""
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr ""
+
+msgid "Back up now"
+msgstr ""
+
+msgid "Bring files back from the backup"
+msgstr ""
+
+msgid "Stop backing up to this disk"
+msgstr ""
+
+msgid "Backup"
+msgstr ""
+
+msgid "Everything"
+msgstr ""
+
+msgid "Bring files from Windows"
+msgstr ""
+
+msgid "From Windows"
+msgstr ""
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr ""
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr ""
+
+msgid "Whose files?"
+msgstr ""
+
+msgid "What should be copied? Windows stays as it is."
+msgstr ""
+
+msgid "Bookmarks"
+msgstr ""
+
+msgid "Copying to {} …"
+msgstr ""
+
+msgid "There is not enough free space for {}"
+msgstr ""
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr ""
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr ""
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr ""
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr ""
+
+msgid "Guest login"
+msgstr ""
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr ""
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr ""
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr ""
+
+msgid "Its reason: {}"
+msgstr ""
+
+msgid "What will happen:\n{}"
+msgstr ""
+
+msgid "Allow"
+msgstr ""
+
+msgid "Done: {}"
+msgstr ""
+
+msgid "install {}"
+msgstr ""
+
+msgid "remove {}"
+msgstr ""
+
+msgid "make a restore point: {}"
+msgstr ""
+
+msgid "go back to restore point {}"
+msgstr ""
+
+msgid "install all updates"
+msgstr ""
+
+msgid "open {}"
+msgstr ""
+
+msgid "see which windows are open"
+msgstr ""
+
+msgid "bring {} to the front"
+msgstr ""
+
+msgid "put {} away"
+msgstr ""
+
+msgid "arrange the windows"
+msgstr ""
+
+msgid "set the volume to {}"
+msgstr ""
+
+msgid "set the brightness to {}"
+msgstr ""
+
+msgid "change to the dark look"
+msgstr ""
+
+msgid "change to the light look"
+msgstr ""
+
+msgid "start a timer: {}"
+msgstr ""
+
+msgid "look for files named {}"
+msgstr ""
+
+msgid "close {}"
+msgstr ""
+
+msgid "look at {}"
+msgstr ""
+
+msgid "change this setting: {}"
+msgstr ""
+
+msgid "connect to {}"
+msgstr ""
+
+msgid "put this on the clipboard: {}"
+msgstr ""
+
+msgid "end the program {}"
+msgstr ""
+
+msgid "move {} to the trash"
+msgstr ""
+
+msgid "move or rename {}"
+msgstr ""
+
+msgid "make the folder {}"
+msgstr ""
+
+msgid "save a picture of the screen"
+msgstr ""
+
+msgid "lock the screen"
+msgstr ""
+
+msgid "put the computer to sleep"
+msgstr ""
+
+msgid "restart the computer"
+msgstr ""
+
+msgid "turn off the computer"
+msgstr ""
+
+msgid "back up your files now"
+msgstr ""
+
+msgid "delete restore point {}"
+msgstr ""
+
+msgid "load the new lists of programs"
+msgstr ""
+
+msgid "finish an interrupted installation"
+msgstr ""
+
+msgid "clean up what no program needs any more"
+msgstr ""
+
+msgid "change the service {}"
+msgstr ""
+
+msgid "name this computer {}"
+msgstr ""
+
+msgid "change the firewall: {}"
+msgstr ""
+
+msgid "add the language {}"
+msgstr ""
+
+msgid "Nobody can go back to it afterwards."
+msgstr ""
+
+msgid "write {}"
+msgstr ""
+
+msgid "control what plays: {}"
+msgstr ""
+
+msgid "work on: {}"
+msgstr ""
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr ""
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr ""
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr ""
+
+msgid "The AI has finished"
+msgstr ""
+
+msgid "set the time zone to {}"
+msgstr ""
+
+msgid "Installs or upgrades {}"
+msgstr ""
+
+msgid "Removes {}"
+msgstr ""
+
+msgid "The present system is kept. Nothing changes."
+msgstr ""
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr ""
+
+msgid "Try a program out"
+msgstr ""
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr ""
+
+msgid "Try it"
+msgstr ""
+
+msgid "Nothing was found for: {}"
+msgstr ""
+
+msgid "Getting a trial of {} ready…"
+msgstr ""
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr ""
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr ""
+
+msgid "Leave nothing"
+msgstr ""
+
+msgid "{} is already installed."
+msgstr ""
+
+msgid "Diary of this computer"
+msgstr ""
+
+msgid "Nothing has changed yet."
+msgstr ""
+
+msgid "Installed {}"
+msgstr ""
+
+msgid "Removed {}"
+msgstr ""
+
+msgid "Updated {}"
+msgstr ""
+
+msgid "Went back to: {}"
+msgstr ""
+
+msgid "What"
+msgstr ""
+
+msgid "Who"
+msgstr ""
+
+msgid "Go back to before this"
+msgstr ""
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr ""
+
+msgid "This takes a moment…"
+msgstr ""
+
+msgid "Restart the computer to go back."
+msgstr ""
+
+msgid "The restore point from before this no longer exists."
+msgstr ""
+
+msgid "The time zone is now {}."
+msgstr ""

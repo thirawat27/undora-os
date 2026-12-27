@@ -6,6 +6,7 @@ mod ai;
 mod apt;
 mod backup;
 mod boot;
+mod contain;
 mod daemon;
 mod dialog;
 mod diary;
@@ -24,6 +25,7 @@ mod reader;
 mod requests;
 mod restore;
 mod run;
+mod scrub;
 mod security;
 mod share;
 mod state;
@@ -67,6 +69,8 @@ Usage: undora <command>
   password                        changes your own password
   guest on | off                  lets anyone in without a password; nothing they save stays
   try <package>                   runs a program in a copy of the system, before you install it
+  contain [--net] [--folder <path>] <program> [argument...]
+                                  runs a program that does not see your files, and no network
   diary                           what has changed, when, by whom, and the way back
   doctor                          says what is wrong with this computer, and what helps
   security                        what protects this computer, and what does not
@@ -85,6 +89,8 @@ Usage: undora <command>
   copy-text                       copies the text in a part of the screen
   copy-text <picture>             prints the text in a picture
   picture [all]                   a picture of a part of the screen, or of everything
+  color                           copies the color of a point on the screen
+  draw                            opens a picture of a part of the screen, to draw on it
   record                          records a part of the screen; the second time ends it
   flathub on | off                shows the programs of Flathub in the store
   non-free on | off               lets apt install what Debian keeps apart, such as Steam
@@ -95,7 +101,7 @@ const SYSTEM: &str = "/usr/share/undora/system";
 
 /// Whether a command works on the whole system, of which the desktop alone has nothing.
 fn needs_system(arguments: &[&str]) -> bool {
-    const VERBS: [&str; 21] = [
+    const VERBS: [&str; 22] = [
         "restore-point",
         "state",
         "ai",
@@ -117,6 +123,7 @@ fn needs_system(arguments: &[&str]) -> bool {
         "flathub",
         "non-free",
         "tools",
+        "scrub",
     ];
     match arguments {
         // Everybody has a picture.
@@ -270,9 +277,12 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["guest", "hello"] => tools::guest_hello(),
         ["try", "--serve", name, wayland, display, lang] => trial::serve(name, wayland, display, lang),
         ["try", text @ ..] => tools::or_tell(trial::window(&text.join(" "))),
+        ["contain", words @ ..] => tools::or_tell(contain::start(words)),
         ["diary"] => diary::list(),
         ["diary", "--window"] => tools::or_tell(diary::window()),
         ["doctor"] => Ok(doctor::report()),
+        ["scrub", "note"] => scrub::note(),
+        ["scrub", "due"] => scrub::due(),
         ["language"] => language::list(),
         ["language", "use", name] => tools::or_tell(language::choose(name)),
         ["language", "add", name] => language::add(name),
@@ -310,6 +320,8 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["copy-text", picture] => tools::read_file(picture),
         ["picture"] => tools::or_tell(tools::picture(false)),
         ["picture", "all"] => tools::or_tell(tools::picture(true)),
+        ["color"] => tools::or_tell(tools::color()),
+        ["draw"] => tools::or_tell(tools::draw()),
         ["record"] => tools::or_tell(tools::record()),
         ["clipboard"] => tools::or_tell(tools::clipboard()),
         ["windows-program", file] => tools::or_tell(tools::windows_program(file)),
@@ -419,6 +431,8 @@ mod tests {
             "language --window",
             "try gimp",
             "tools",
+            "scrub note",
+            "scrub due",
         ] {
             assert!(needs(line), "{line}");
         }
@@ -429,6 +443,9 @@ mod tests {
             "send a.txt",
             "picture all",
             "copy-text",
+            "color",
+            "draw",
+            "contain --net firefox",
             "record",
             "clipboard",
             "sound bell",

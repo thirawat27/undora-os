@@ -94,6 +94,10 @@ impl Shell {
                 let end = self.name_of(ui, place, &name);
                 self.state_of(ui, end, &fact);
             }
+            Row::Keys(shortcut) => {
+                let end = self.name_of(ui, place, self.say(shortcut.word));
+                self.show_caps(ui, end, &shortcut.caps());
+            }
             Row::Level(word, part, text) => self.how_full(ui, place, word, part, &text),
             Row::Keep(seconds) => self.ask_to_keep(ui, place, number, seconds),
         }
@@ -120,9 +124,16 @@ impl Shell {
         if let Some(picture) = picture(ui, Path::new("/usr/share/undora/logo/undora-128.png")) {
             ui.painter().image(logo, 0.0, picture);
         }
-        let name = self.turn(row, rect(row.min.x + 80.0, row.min.y, row.width() - 80.0, 64.0));
+        // On another Debian there is only the desktop of Undora OS.
+        let names = if self.whole { ["Undora OS", "Plumora"] } else { ["Plumora", "Undora OS"] };
+        let line = |top: f32, height: f32| {
+            self.turn(row, rect(row.min.x + 80.0, row.min.y + top, row.width() - 80.0, height))
+        };
         let bold = TextStyle::new(20.0).weight(Weight::Bold).max_lines(1);
-        self.write(ui, name, concat!("Undora OS ", env!("CARGO_PKG_VERSION")), bold, color);
+        let first = format!("{} {}", names[0], env!("CARGO_PKG_VERSION"));
+        self.write(ui, line(6.0, 28.0), &first, bold, color);
+        let quiet = ui.surface.secondary();
+        self.write(ui, line(36.0, 22.0), names[1], TextStyle::new(14.0).max_lines(1), quiet);
     }
 
     /// How far something is, with a text that says what that means. Returns where the hand has put it.

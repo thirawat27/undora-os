@@ -112,6 +112,8 @@ const INSIDE: [(Page, &[Word]); 22] = [
             Word::SnapEdge,
             Word::FollowMouse,
             Word::NewPlace,
+            Word::HotCorner,
+            Word::Games,
         ],
     ),
     (
@@ -149,6 +151,8 @@ const INSIDE: [(Page, &[Word]); 22] = [
             Word::Font,
             Word::Corners,
             Word::Solid,
+            Word::Frosted,
+            Word::AccentOfPicture,
             Word::LightMode,
             Word::DarkMode,
             Word::Accent,
@@ -160,7 +164,15 @@ const INSIDE: [(Page, &[Word]); 22] = [
     (Page::Notifications, &[Word::DoNotDisturb, Word::MessageTime, Word::MessageCorner]),
     (
         Page::Accessibility,
-        &[Word::TextSize, Word::PointerSize, Word::Magnifier, Word::Contrast, Word::Scale, Word::Animations],
+        &[
+            Word::TextSize,
+            Word::PointerSize,
+            Word::Magnifier,
+            Word::Contrast,
+            Word::Scale,
+            Word::Animations,
+            Word::ScreenKeys,
+        ],
     ),
     (
         Page::Display,
@@ -217,7 +229,10 @@ const INSIDE: [(Page, &[Word]); 22] = [
             Word::PowerButton,
         ],
     ),
-    (Page::Apps, &[Word::Browser, Word::Mail, Word::Pictures, Word::Video, Word::Music, Word::AtLogin]),
+    (
+        Page::Apps,
+        &[Word::Browser, Word::Mail, Word::Pictures, Word::Video, Word::Music, Word::AtLogin, Word::Reopen],
+    ),
     (Page::Storage, &[Word::Disk, Word::Trash, Word::OldTrash]),
     (Page::Resources, &[Word::Smart, Word::Memory, Word::TaskManager]),
     (

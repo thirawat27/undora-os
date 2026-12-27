@@ -16,16 +16,22 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+mod again;
 mod ai;
 mod bar;
+mod board;
 mod calendar;
 mod card;
 pub mod changes;
 mod choices;
 mod clock;
 mod computer;
+mod deeds;
+mod emoji;
+mod frost;
 mod kept;
 pub mod level;
+pub mod media;
 mod messages;
 mod motion;
 mod nest;
@@ -35,6 +41,7 @@ mod parts;
 mod peek;
 mod quick;
 pub mod settings;
+mod sheet;
 mod sky;
 mod stage;
 mod start;
@@ -42,6 +49,7 @@ mod timer;
 
 pub use bar::show_battery;
 use bar::{middle_of, name_of};
+pub use board::{Board, Layout, POINTER, Typed};
 pub use clock::{Face, Now};
 use computer::*;
 pub use kept::{keep, kept};
@@ -83,6 +91,12 @@ pub enum View {
     Level,
     /// A picture that a tool shows, such as a QR code.
     Card,
+    /// Emoji to type.
+    Emoji,
+    /// All shortcuts.
+    Sheet,
+    /// The keyboard on the screen. It stays while others open.
+    Board,
     Login,
 }
 
@@ -129,10 +143,10 @@ pub enum Wish {
 #[derive(Clone, Debug, PartialEq)]
 pub struct State {
     open: Option<View>,
-    language: usize,
+    language: String,
     style: Style,
     network: Option<Network>,
-    switches: [bool; 5],
+    switches: [bool; 6],
     pins: Vec<String>,
 }
 
@@ -168,6 +182,8 @@ pub struct Shell {
     ashes: Vec<App>,
     /// Programs that belong together, by their identifiers.
     nests: Vec<Vec<String>>,
+    /// The programs that the next session opens again.
+    again: again::Again,
     timer: Option<timer::Timer>,
     /// When a timer has ended, for a moment of joy.
     cheer: Option<std::time::Instant>,
@@ -204,6 +220,7 @@ pub struct Shell {
     turned: i64,
     volume: f32,
     muted: bool,
+    pub media: media::Media,
     /// What connects the computer, if anything does.
     network: Option<Network>,
     battery: Option<(u32, bool)>,
@@ -231,6 +248,14 @@ pub struct Shell {
     changed: Option<SystemTime>,
     /// How often the picture of the wallpaper has changed.
     turn_of_paper: u32,
+    /// The wallpapers of the screens, made soft, and how many of them there were.
+    frosts: HashMap<u32, Rc<frost::Frost>>,
+    turn_of_frost: u64,
+    /// The keyboard on the screen, while it is there.
+    pub board: Option<Board>,
+    /// Whether the compositor lets it type, and whether there is a touchscreen, which needs it most.
+    pub can_type: bool,
+    pub has_touch: bool,
     /// The wallpapers that were drawn and are not on their screens yet.
     pub papers: Vec<Painted>,
     /// Whether the wallpaper is bright where the large clock stands.
@@ -287,7 +312,7 @@ impl Shell {
     pub fn state(&self) -> State {
         State {
             open: self.open,
-            language: self.language.index,
+            language: self.language.locale().to_string(),
             style: self.style.clone(),
             network: self.network,
             switches: [
@@ -296,6 +321,7 @@ impl Shell {
                 self.contrast,
                 self.muted || self.volume == 0.0,
                 self.timer.is_some(),
+                self.board.is_some(),
             ],
             pins: self.pins.clone(),
         }
@@ -303,22 +329,33 @@ impl Shell {
 
     /// The size of a view on a screen, with its margin. 0 is as large as the screen.
     pub fn size(&self, view: View) -> (u32, u32) {
+        // The keyboard on the screen covers nothing that opens.
+        let below = if view == View::Board { 0.0 } else { self.board_height() };
+        self.size_in(view, self.screen.1 as f32 - BAR_ZONE - below)
+    }
+
+    /// The same where there is so much room from above to below.
+    fn size_in(&self, view: View, high: f32) -> (u32, u32) {
         let (width, height) = match view {
             View::Wallpaper | View::Login | View::Overview => return (0, 0),
             // It is there before the size of the screen is known, and fits on every one.
             View::Clock => return ((400.0 + 2.0 * MARGIN) as u32, (112.0 + 2.0 * MARGIN) as u32),
             View::Bar => return (0, (BAR_HEIGHT + 2.0 * MARGIN) as u32),
             View::Start => (620.0, 500.0),
-            View::Quick => (372.0, if self.brightness.is_some() { 670.0 } else { 626.0 }),
+            View::Quick => {
+                (372.0, if self.brightness.is_some() { 670.0 } else { 626.0 } + self.media_height())
+            }
             View::Card => (420.0, 520.0),
             View::Choices => self.choices_size(),
             View::Peek => (Self::PEEK.0 + 20.0, Self::PEEK.1 + 20.0),
             View::Settings => (920.0, 620.0),
             View::Level => (300.0, 52.0),
+            View::Emoji => (430.0, 440.0),
+            View::Sheet => (900.0, 600.0),
+            View::Board => self.board_size(),
         };
         let fit = |wanted: f32, most: f32| (wanted + 2.0 * MARGIN).min(most.max(200.0)) as u32;
-        let (most, high) = self.screen;
-        (fit(width, most as f32), fit(height, high as f32 - BAR_ZONE))
+        (fit(width, self.screen.0 as f32), fit(height, high))
     }
 
     /// Whether every screen has workspaces of its own, and there is more than one.
@@ -393,27 +430,47 @@ impl Shell {
 
     /// `there` is 1 when the view has fully come.
     fn view(&mut self, view: View, ui: &mut Ui, there: f32) {
+        type Draw = fn(&mut Shell, &mut Ui);
+        let (name, padding, draw): (&str, Insets, Draw) = match view {
+            // The compositor draws it from memory.
+            View::Wallpaper => return,
+            View::Clock if self.style.clock => return self.clock(ui),
+            View::Clock => return,
+            View::Login => return self.log_in(ui),
+            View::Overview => return self.overview(ui, there),
+            View::Bar => ("bar", (8.0, 6.0).into(), Self::bar),
+            View::Start => ("start", 16.0.into(), Self::start),
+            View::Quick => ("quick", 16.0.into(), Self::quick),
+            View::Card => ("card", 24.0.into(), Self::card),
+            View::Choices => ("choices", 8.0.into(), Self::show_choices),
+            View::Peek => ("peek", 10.0.into(), Self::show_peek),
+            View::Settings => ("settings", 20.0.into(), Self::settings),
+            View::Level => ("level", (18.0, 8.0).into(), Self::level),
+            View::Emoji => ("emoji", 16.0.into(), Self::show_emoji),
+            View::Sheet => ("sheet", 24.0.into(), Self::show_sheet),
+            View::Board => ("board", 10.0.into(), Self::show_board),
+        };
         let screen = ui.ctx.screen();
         let place = screen.shrink(MARGIN);
         // A little rounder than the windows, which are smaller at their edge.
         let corners = self.style.corners as f32 * 4.0 / 3.0;
-        let panel = |name: &str| Panel::new(name, place).corners(corners);
-        match view {
-            // The compositor draws it from memory.
-            View::Wallpaper => {}
-            View::Clock if self.style.clock => self.clock(ui),
-            View::Clock => {}
-            View::Bar => _ = panel("bar").padding((8.0, 6.0)).show(ui, |ui| self.bar(ui)),
-            View::Start => _ = panel("start").padding(16.0).show(ui, |ui| self.start(ui)),
-            View::Quick => _ = panel("quick").padding(16.0).show(ui, |ui| self.quick(ui)),
-            View::Card => _ = panel("card").padding(24.0).show(ui, |ui| self.card(ui)),
-            View::Login => self.log_in(ui),
-            View::Choices => _ = panel("choices").padding(8.0).show(ui, |ui| self.show_choices(ui)),
-            View::Peek => _ = panel("peek").padding(10.0).show(ui, |ui| self.show_peek(ui)),
-            View::Overview => self.overview(ui, there),
-            View::Settings => _ = panel("settings").padding(20.0).show(ui, |ui| self.settings(ui)),
-            View::Level => _ = panel("level").padding((18.0, 8.0)).show(ui, |ui| self.level(ui)),
-        }
+        let glass = self.glass(view, screen.size());
+        Panel::new(name, place).corners(corners).padding(padding).show(ui, |ui| {
+            if let Some(glass) = &glass {
+                glass.paint(ui, place, corners);
+            }
+            let area = ui.area();
+            // Its switches do not move together, so that it is rolled where the keyboard on the screen
+            // leaves too little room for them.
+            let whole = self.size_in(view, f32::MAX).1 as f32 - screen.height() + area.height();
+            if view != View::Quick || self.board.is_none() || whole <= area.height() {
+                return draw(self, ui);
+            }
+            Scroll::vertical().height(area.height()).show(ui, |ui| {
+                let all = ui.allocate(vec2(area.width(), whole));
+                ui.at(Id::new("all of it"), all, |ui| draw(self, ui));
+            });
+        });
     }
 
     /// What the person has chosen for the calendar, over what is usual in the language.
@@ -431,7 +488,7 @@ impl Shell {
             // Programs may have come or gone since the last time.
             self.read_apps();
         } else if self.open == Some(View::Quick) {
-            (self.reading, self.turned) = (false, 0);
+            (self.reading, self.turned, self.media.due) = (false, 0, None);
             self.worker.ask("messages", messages, |shell, messages| shell.messages = messages);
             self.ask_quiet();
             self.listen();

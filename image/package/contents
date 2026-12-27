@@ -34,6 +34,7 @@ undora-desktop usr/share/undora/message-icons
 undora-desktop usr/share/undora/notices
 undora-desktop usr/share/undora/papers
 undora-desktop usr/share/undora/pictures
+undora-desktop usr/share/undora/words
 undora-desktop usr/share/wayland-sessions
 undora-desktop usr/share/xdg-desktop-portal
 

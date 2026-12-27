@@ -3,7 +3,7 @@
 use super::*;
 
 /// How windows can stand, in the words of the desktop.
-pub(super) const WAYS: [&str; 3] = ["none", "halves", "main"];
+pub(super) const WAYS: [&str; 5] = ["none", "halves", "main", "row", "one"];
 /// How big a window can be, in the words of the desktop.
 pub(super) const SIZES: [&str; 3] = ["maximize", "fullscreen", "restore"];
 /// What a player can do, and how MPRIS calls it.
@@ -426,6 +426,10 @@ mod tests {
         assert_eq!(words(read("set_volume", json!({"percent": 40}))), "undora-desktop volume 40");
         assert_eq!(words(read("set_brightness", json!({"percent": 0}))), "undora-desktop brightness 5");
         assert_eq!(words(read("arrange_windows", json!({"way": "halves"}))), "undora-desktop arrange halves");
+        for way in ["row", "one"] {
+            let deed = read("arrange_windows", json!({ "way": way }));
+            assert_eq!(words(deed), format!("undora-desktop arrange {way}"));
+        }
         assert_eq!(words(read("find_files", json!({"words": "a\u{202e}b\n"}))), "undora-desktop find a b");
         assert_eq!(words(read("set_wifi", json!({"on": false}))), "nmcli radio wifi off");
         assert_eq!(words(read("power", json!({"action": "off"}))), "systemctl poweroff");

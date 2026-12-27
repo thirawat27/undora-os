@@ -32,6 +32,7 @@ use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_device_v1::
     Shape as Pointer, WpCursorShapeDeviceV1,
 };
 use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_manager_v1::WpCursorShapeManagerV1;
+use wayland_protocols_misc::zwp_virtual_keyboard_v1::client::zwp_virtual_keyboard_manager_v1::ZwpVirtualKeyboardManagerV1;
 use wayland_protocols_wlr::foreign_toplevel::v1::client::{
     zwlr_foreign_toplevel_handle_v1 as toplevel, zwlr_foreign_toplevel_manager_v1 as toplevels,
 };
@@ -43,12 +44,14 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
 mod input;
 mod panes;
 mod repeat;
+mod typist;
 mod wake;
 mod windows;
 mod words;
 
 use panes::{Pane, Spot};
 use repeat::{Held, Rhythm};
+use typist::Typist;
 use wake::Wake;
 use windows::SpaceGroup;
 use words::wishes;
@@ -98,6 +101,13 @@ pub struct Desktop {
     keys: Option<Keys>,
     held: Option<Held>,
     rhythm: Rhythm,
+    /// Makes keyboards such as the one on the screen, and types for that one while it is there.
+    typing: Option<ZwpVirtualKeyboardManagerV1>,
+    typist: Option<Typist>,
+    /// The number of the layout that is on for the real keyboard, and what it was when the one on the
+    /// screen has typed last, with the layout of that.
+    real_layout: u32,
+    last_layout: Option<(u32, u32)>,
     instance: wgpu::Instance,
     gpu: Option<Gpu>,
     panes: Vec<Pane>,
@@ -129,6 +139,8 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
     if !is_login {
         desktop.pictures = Pictures::new(&globals, &handle);
         desktop.shell.has_pictures = desktop.pictures.is_some();
+        desktop.typing = globals.bind(&handle, 1..=1, ()).ok();
+        desktop.shell.can_type = desktop.typing.is_some();
     }
     for global in globals.contents().clone_list() {
         if global.interface == wl_output::WlOutput::interface().name {
@@ -169,6 +181,7 @@ pub fn run(shell: Shell) -> Result<(), Box<dyn Error>> {
             return Ok(());
         }
         desktop.tidy_up();
+        desktop.shell.keep_programs();
         connection.flush()?;
         let Some(guard) = queue.prepare_read() else { continue };
         let wait = desktop.time_to_rest();
@@ -257,6 +270,10 @@ impl Desktop {
             keys: None,
             held: None,
             rhythm: Rhythm::default(),
+            typing: None,
+            typist: None,
+            real_layout: 0,
+            last_layout: None,
             instance: Gpu::quick_instance(),
             gpu: None,
             panes: Vec::new(),
@@ -293,7 +310,7 @@ impl Desktop {
     /// How long nothing has to be done, if nothing happens. Without an answer that is for ever.
     fn time_to_rest(&self) -> Option<Timespec> {
         let panes = self.panes.iter().filter(|pane| pane.canvas.is_some()).filter_map(Pane::next);
-        let others = [self.pictures.as_ref().and_then(Pictures::due), self.tidy];
+        let others = [self.pictures.as_ref().and_then(Pictures::due), self.tidy, self.shell.programs_due()];
         let wait = panes.chain(others.into_iter().flatten()).chain(self.held.map(|held| held.due)).min();
         let wait = wait.map(|due| due.saturating_duration_since(Instant::now()));
         wait.map(|wait| Timespec { tv_sec: wait.as_secs() as _, tv_nsec: wait.subsec_nanos() as _ })
@@ -381,7 +398,9 @@ impl Desktop {
         if std::mem::take(&mut self.shell.moved) {
             self.close(View::Choices.into());
         }
+        self.follow_board(handle);
         self.follow_views(handle);
+        self.fit_panel();
         self.follow_pointer();
         self.follow_clock();
         self.place_bars(handle);
@@ -412,12 +431,16 @@ impl Desktop {
             View::Choices,
             View::Overview,
             View::Settings,
+            View::Emoji,
+            View::Sheet,
+            View::Board,
             View::Level,
             View::Peek,
         ] {
             let leaving = self.panes.iter().find(|pane| pane.spot.view == view).map(|pane| pane.leaving);
             let wanted = match view {
                 View::Level => self.shell.level.is_some(),
+                View::Board => self.shell.board.is_some(),
                 View::Peek => self.shell.peek.as_ref().is_some_and(|peek| peek.shown),
                 _ => self.shell.open == Some(view),
             };
@@ -427,6 +450,19 @@ impl Desktop {
                 (false, Some(false)) => self.leave(view, true, handle),
                 _ => {}
             }
+        }
+    }
+
+    /// The open panel becomes higher when something plays, and lower when that has ended.
+    fn fit_panel(&mut self) {
+        if !std::mem::take(&mut self.shell.media.resized) {
+            return;
+        }
+        if let Some(pane) = self.panes.iter().find(|pane| pane.spot.view == View::Quick) {
+            let size = self.shell.size(View::Quick);
+            // The compositor answers with it, and then the panel is drawn again.
+            pane.layer.set_size(size.0, size.1);
+            pane.surface.commit();
         }
     }
 

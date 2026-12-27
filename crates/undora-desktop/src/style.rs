@@ -23,6 +23,11 @@ pub struct Style {
     pub corners: u32,
     /// How solid the bar and the panels are, in percent.
     pub solid: u32,
+    /// Whether the wallpaper shines through them like through frosted glass, or everything behind
+    /// them as it is.
+    pub frosted: bool,
+    /// Whether the accent follows the picture of the wallpaper.
+    pub accent_of_picture: bool,
     pub font: String,
     /// Whether the large clock stands on the desktop.
     pub clock: bool,
@@ -85,15 +90,21 @@ pub struct Style {
     pub spaces: u32,
     /// Whether every screen has workspaces of its own.
     pub screens: bool,
+    /// Whether the pointer in the first corner of a screen opens the overview.
+    pub hot_corner: bool,
+    /// Whether a program that fills the screen may show a picture before the last one is over.
+    pub games: bool,
+    /// Whether the programs of the last session come back after the login.
+    pub reopen: bool,
     /// Whether three fingers on the touchpad change the workspace.
     pub swipe: bool,
     /// Whether the screens may draw as often as a game or a video has pictures.
     pub variable_rate: bool,
 }
 
-/// The names that labwc has for them: as the person puts them, each in half of what is left, and
-/// a large one with the others beside it.
-pub const TILINGS: [&str; 3] = ["none", "halves", "main"];
+/// The names that our labwc has for them: as the person puts them, each in half of what is left, a
+/// large one with the others beside it, a row of which the screen shows a part, and one at a time.
+pub const TILINGS: [&str; 5] = ["none", "halves", "main", "row", "one"];
 
 /// The names that labwc has for the places of new windows.
 pub const PLACES: [&str; 4] = ["cascade", "center", "automatic", "cursor"];
@@ -104,7 +115,9 @@ impl Default for Style {
             accent: ACCENTS[0],
             pointer: POINTERS[0],
             corners: 12,
-            solid: 100,
+            solid: 72,
+            frosted: true,
+            accent_of_picture: false,
             font: FONT.to_string(),
             clock: true,
             outline: true,
@@ -140,6 +153,9 @@ impl Default for Style {
             frame: 0,
             spaces: 4,
             screens: true,
+            hot_corner: false,
+            games: false,
+            reopen: false,
             swipe: true,
             variable_rate: false,
         }
@@ -181,6 +197,11 @@ impl Style {
                 "pointer" => style.pointer = read_color(value).unwrap_or(style.pointer),
                 "corners" => style.corners = number(24, 12),
                 "solid" => style.solid = number(100, 100).max(40),
+                "frosted" => style.frosted = value != "no",
+                "accent-of-picture" => style.accent_of_picture = value == "yes",
+                "hot-corner" => style.hot_corner = value == "yes",
+                "games" => style.games = value == "yes",
+                "reopen" => style.reopen = value == "yes",
                 "font" if is_font(value) => style.font = value.to_string(),
                 "clock" => style.clock = value != "no",
                 "outline" => style.outline = value != "no",
@@ -234,10 +255,16 @@ impl Style {
         let yes = |on: bool| if on { "yes" } else { "no" };
         let ground = self.ground.map(write_color).unwrap_or_default();
         let rest = format!(
-            "ground={ground}\ndim={}\nwhole={}\nchange={}\nwarmth={}\nwarm-evening={}\ndark-evening={}\n\
+            "frosted={}\naccent-of-picture={}\nhot-corner={}\ngames={}\nreopen={}\n\
+             ground={ground}\ndim={}\nwhole={}\nchange={}\nwarmth={}\nwarm-evening={}\ndark-evening={}\n\
              bar-above={}\nbar-middle={}\nbar-hides={}\nbar-names={}\nbar-date={}\nbar-percent={}\n\
              buttons-left={}\nshadows={}\nsnap={}\nfollow={}\nplace={}\n\
              date={}\nbar-form={}\nseconds={}\nweeks={}\nweek-start={}\nsince-christ={}\n",
+            yes(self.frosted),
+            yes(self.accent_of_picture),
+            yes(self.hot_corner),
+            yes(self.games),
+            yes(self.reopen),
             self.dim,
             yes(self.whole),
             self.change,
@@ -509,6 +536,8 @@ mod tests {
             pointer: 0x000001,
             corners: 0,
             solid: 55,
+            frosted: false,
+            accent_of_picture: true,
             font: "Loma".to_string(),
             clock: false,
             outline: false,
@@ -538,12 +567,15 @@ mod tests {
             snap: false,
             follow: true,
             place: 3,
-            tiling: 2,
+            tiling: 4,
             gap: 0,
             others: 70,
             frame: 3,
             spaces: 9,
             screens: false,
+            hot_corner: true,
+            games: true,
+            reopen: true,
             swipe: false,
             variable_rate: true,
         };

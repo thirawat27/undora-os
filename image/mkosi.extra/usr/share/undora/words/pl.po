@@ -1,0 +1,1577 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl\n"
+
+msgid "In a row"
+msgstr "W rzędzie"
+
+msgid "One at a time"
+msgstr "Pojedynczo"
+
+msgid "Corner of the screen opens all windows"
+msgstr "Róg ekranu otwiera wszystkie okna"
+
+msgid "Move the pointer into the upper left corner."
+msgstr "Przesuń wskaźnik do lewego górnego rogu."
+
+msgid "Faster pictures in games"
+msgstr "Szybszy obraz w grach"
+
+msgid "A game that fills the screen no longer waits for it. The picture can tear."
+msgstr "Gra na pełnym ekranie nie czeka już na ekran. Obraz może się rozrywać."
+
+msgid "Frosted glass"
+msgstr "Matowe szkło"
+
+msgid "The less solid the bar and the panels are, the more of the wallpaper shines through them."
+msgstr "Im mniejsze krycie paska zadań i paneli, tym lepiej widać przez nie tapetę."
+
+msgid "Accent color from the wallpaper"
+msgstr "Kolor akcentu z tapety"
+
+msgid "Open the apps of the last time again"
+msgstr "Otwieraj ponownie ostatnie aplikacje"
+
+msgid "Start menu"
+msgstr "Menu Start"
+
+msgid "Panel with switches and calendar"
+msgstr "Panel z przełącznikami i kalendarzem"
+
+msgid "All windows"
+msgstr "Wszystkie okna"
+
+msgid "Next window"
+msgstr "Następne okno"
+
+msgid "Fill a half or a quarter"
+msgstr "Wypełnij połowę lub ćwiartkę"
+
+msgid "Let a window float"
+msgstr "Uczyń okno swobodnym"
+
+msgid "Put a window aside, show it again"
+msgstr "Odłóż okno, pokaż je znowu"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Draw on a screenshot"
+msgstr "Rysuj na zrzucie ekranu"
+
+msgid "Pick a color from the screen"
+msgstr "Pobierz kolor z ekranu"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "On-screen keyboard"
+msgstr "Klawiatura ekranowa"
+
+msgid "Repair the wrong keyboard language"
+msgstr "Popraw tekst ze złego układu klawiatury"
+
+msgid "Open window"
+msgstr "Otwarte okno"
+
+msgid "Used last"
+msgstr "Ostatnio używane"
+
+msgid "Search apps, files and settings"
+msgstr "Szukaj aplikacji, plików i ustawień"
+
+msgid "Nothing found"
+msgstr "Nic nie znaleziono"
+
+msgid "Favorites"
+msgstr "Ulubione"
+
+msgid "All apps"
+msgstr "Wszystkie aplikacje"
+
+msgid "Office"
+msgstr "Biuro"
+
+msgid "Media"
+msgstr "Multimedia"
+
+msgid "Tools"
+msgstr "Narzędzia"
+
+msgid "System"
+msgstr "System"
+
+msgid "Log out"
+msgstr "Wyloguj"
+
+msgid "Sleep"
+msgstr "Uśpij"
+
+msgid "Restart"
+msgstr "Uruchom ponownie"
+
+msgid "Shut down"
+msgstr "Wyłącz"
+
+msgid "Network"
+msgstr "Sieć"
+
+msgid "Connected"
+msgstr "Połączono"
+
+msgid "Not connected"
+msgstr "Nie połączono"
+
+msgid "Personal"
+msgstr "Osobiste"
+
+msgid "Personalize"
+msgstr "Personalizacja"
+
+msgid "Light mode"
+msgstr "Tryb jasny"
+
+msgid "Devices"
+msgstr "Urządzenia"
+
+msgid "Display"
+msgstr "Ekran"
+
+msgid "Connections"
+msgstr "Połączenia"
+
+msgid "Care and tools"
+msgstr "Konserwacja i narzędzia"
+
+msgid "About"
+msgstr "Informacje"
+
+msgid "Security"
+msgstr "Bezpieczeństwo"
+
+msgid "Processor"
+msgstr "Procesor"
+
+msgid "Memory"
+msgstr "Pamięć"
+
+msgid "Free on the disk"
+msgstr "Wolne na dysku"
+
+msgid "Battery"
+msgstr "Bateria"
+
+msgid "Accessibility"
+msgstr "Dostępność"
+
+msgid "Mouse and touchpad"
+msgstr "Mysz i touchpad"
+
+msgid "Keyboard"
+msgstr "Klawiatura"
+
+msgid "Phones and devices"
+msgstr "Telefony i urządzenia"
+
+msgid "Apps"
+msgstr "Aplikacje"
+
+msgid "Storage"
+msgstr "Miejsce na dysku"
+
+msgid "Resources"
+msgstr "Zasoby"
+
+msgid "Date and time"
+msgstr "Data i godzina"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Privacy"
+msgstr "Prywatność"
+
+msgid "Accent color"
+msgstr "Kolor akcentu"
+
+msgid "Messages wait in the panel. Urgent ones still appear."
+msgstr "Powiadomienia czekają w panelu. Pilne nadal się pojawiają."
+
+msgid "Show messages for"
+msgstr "Pokazuj powiadomienia przez"
+
+msgid "System sounds"
+msgstr "Dźwięki systemowe"
+
+msgid "Text size"
+msgstr "Rozmiar tekstu"
+
+msgid "For the text in programs. To make everything larger, use Display."
+msgstr "Dotyczy tekstu w programach. Aby powiększyć wszystko, użyj sekcji „Ekran”."
+
+msgid "Pointer size"
+msgstr "Rozmiar wskaźnika"
+
+msgid "High contrast"
+msgstr "Wysoki kontrast"
+
+msgid "Click a screen to change it."
+msgstr "Kliknij ekran, aby go zmienić."
+
+msgid "Use this screen"
+msgstr "Używaj tego ekranu"
+
+msgid "Resolution"
+msgstr "Rozdzielczość"
+
+msgid "Rotation"
+msgstr "Obrót"
+
+msgid "Position"
+msgstr "Położenie"
+
+msgid "To the left"
+msgstr "W lewo"
+
+msgid "To the right"
+msgstr "W prawo"
+
+msgid "Mirror on every screen"
+msgstr "Ten sam obraz na każdym ekranie"
+
+msgid "Keep these screens as they are?"
+msgstr "Zachować takie ustawienie ekranów?"
+
+msgid "Keep"
+msgstr "Zachowaj"
+
+msgid "Undo"
+msgstr "Cofnij"
+
+msgid "Play on"
+msgstr "Odtwarzaj przez"
+
+msgid "Listen with"
+msgstr "Nagrywaj przez"
+
+msgid "Microphone"
+msgstr "Mikrofon"
+
+msgid "Volume of each app"
+msgstr "Głośność aplikacji"
+
+msgid "Pointer speed"
+msgstr "Szybkość wskaźnika"
+
+msgid "Left-handed"
+msgstr "Dla leworęcznych"
+
+msgid "Natural scrolling"
+msgstr "Naturalne przewijanie"
+
+msgid "With natural scrolling the page follows your fingers, as on a phone."
+msgstr "Przy naturalnym przewijaniu strona podąża za palcami, jak w telefonie."
+
+msgid "Tap the touchpad to click"
+msgstr "Dotknij touchpada, aby kliknąć"
+
+msgid "Languages of the keyboard"
+msgstr "Języki klawiatury"
+
+msgid "Super+Space changes between them."
+msgstr "Super+Spacja przełącza między nimi."
+
+msgid "Speed of a held key"
+msgstr "Szybkość powtarzania klawisza"
+
+msgid "Time until a held key repeats"
+msgstr "Opóźnienie powtarzania klawisza"
+
+msgid "Connect my devices"
+msgstr "Połącz moje urządzenia"
+
+msgid "Pair, send files, find a phone"
+msgstr "Paruj, wysyłaj pliki, znajdź telefon"
+
+msgid "Install KDE Connect on the phone or the other computer, in the same network. Messages, files and copied text then go between them, encrypted."
+msgstr "Zainstaluj KDE Connect na telefonie lub drugim komputerze w tej samej sieci. Wiadomości, pliki i skopiowany tekst będą wtedy przesyłane między nimi w postaci zaszyfrowanej."
+
+msgid "Turn the screen off after"
+msgstr "Wyłącz ekran po"
+
+msgid "Lock after"
+msgstr "Zablokuj po"
+
+msgid "Sleep after"
+msgstr "Uśpij po"
+
+msgid "Never"
+msgstr "Nigdy"
+
+msgid "min"
+msgstr "min"
+
+msgid "Web pages"
+msgstr "Strony internetowe"
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Pictures"
+msgstr "Obrazy"
+
+msgid "Video"
+msgstr "Wideo"
+
+msgid "Music"
+msgstr "Muzyka"
+
+msgid "Text files"
+msgstr "Pliki tekstowe"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Open at login"
+msgstr "Otwieraj po zalogowaniu"
+
+msgid "Trash"
+msgstr "Kosz"
+
+msgid "Share resources by itself"
+msgstr "Rozdzielaj zasoby automatycznie"
+
+msgid "The app in front goes first, hidden ones step back and give memory back when it is short. A low battery saves energy."
+msgstr "Aplikacja na wierzchu ma pierwszeństwo, a ukryte ustępują jej i oddają pamięć, gdy jej brakuje. Przy słabej baterii system oszczędza energię."
+
+msgid "All running programs"
+msgstr "Wszystkie działające programy"
+
+msgid "Set the clock from the internet"
+msgstr "Ustawiaj zegar z internetu"
+
+msgid "Time zone"
+msgstr "Strefa czasowa"
+
+msgid "Change the password"
+msgstr "Zmień hasło"
+
+msgid "Remember recent files"
+msgstr "Pamiętaj ostatnie pliki"
+
+msgid "Remember what was copied"
+msgstr "Pamiętaj skopiowane rzeczy"
+
+msgid "Only on this computer. Turning it off also deletes what is there."
+msgstr "Tylko na tym komputerze. Wyłączenie usuwa też to, co już zapisano."
+
+msgid "Firewall"
+msgstr "Zapora sieciowa"
+
+msgid "Nobody in the network reaches a program on this computer, unless you open its port."
+msgstr "Nikt w sieci nie dostanie się do programu na tym komputerze, chyba że otworzysz jego port."
+
+msgid "Computer"
+msgstr "Komputer"
+
+msgid "Find a setting"
+msgstr "Znajdź ustawienie"
+
+msgid "Wallpaper"
+msgstr "Tapeta"
+
+msgid "Undora"
+msgstr "Undora"
+
+msgid "Choose a picture"
+msgstr "Wybierz obraz"
+
+msgid "Font"
+msgstr "Czcionka"
+
+msgid "Round corners"
+msgstr "Zaokrąglone rogi"
+
+msgid "Solid bar and panels"
+msgstr "Krycie paska zadań i paneli"
+
+msgid "Outline of the clock"
+msgstr "Obrys zegara"
+
+msgid "Clock on the desktop"
+msgstr "Zegar na pulpicie"
+
+msgid "12-hour clock"
+msgstr "Zegar 12-godzinny"
+
+msgid "Date on the desktop"
+msgstr "Data na pulpicie"
+
+msgid "Date on the bar"
+msgstr "Data na pasku zadań"
+
+msgid "Search"
+msgstr "Szukaj"
+
+msgid "More options"
+msgstr "Więcej opcji"
+
+msgid "Make your own form"
+msgstr "Ułóż własny format"
+
+msgid "Weekday"
+msgstr "Dzień tygodnia"
+
+msgid "Month"
+msgstr "Miesiąc"
+
+msgid "Year"
+msgstr "Rok"
+
+msgid "Order"
+msgstr "Kolejność"
+
+msgid "Between them"
+msgstr "Separator"
+
+msgid "Two digits for days and months"
+msgstr "Dni i miesiące dwiema cyframi"
+
+msgid "Seconds on the bar"
+msgstr "Sekundy na pasku zadań"
+
+msgid "The week starts on"
+msgstr "Pierwszy dzień tygodnia"
+
+msgid "Numbers of the weeks"
+msgstr "Numery tygodni"
+
+msgid "Years"
+msgstr "Liczenie lat"
+
+msgid "When the lid closes"
+msgstr "Po zamknięciu pokrywy"
+
+msgid "The power button"
+msgstr "Przycisk zasilania"
+
+msgid "Magnifier"
+msgstr "Lupa"
+
+msgid "Delete trash after 30 days"
+msgstr "Usuwaj z kosza po 30 dniach"
+
+msgid "Variable refresh rate"
+msgstr "Zmienna częstotliwość odświeżania"
+
+msgid "Log me in without a password"
+msgstr "Loguj mnie bez hasła"
+
+msgid "Only after the start of the computer. Whoever starts it can read your files."
+msgstr "Tylko po uruchomieniu komputera. Każdy, kto go włączy, może czytać Twoje pliki."
+
+msgid "Other people"
+msgstr "Inni użytkownicy"
+
+msgid "My picture"
+msgstr "Moje zdjęcie"
+
+msgid "Back to the usual look"
+msgstr "Przywróć zwykły wygląd"
+
+msgid "The colors, the wallpaper, the bar, the clock and the windows become as they were on the first day."
+msgstr "Kolory, tapeta, pasek zadań, zegar i okna będą takie jak pierwszego dnia."
+
+msgid "Pointer color"
+msgstr "Kolor wskaźnika"
+
+msgid "Hue"
+msgstr "Odcień"
+
+msgid "Saturation"
+msgstr "Nasycenie"
+
+msgid "Lightness"
+msgstr "Jasność"
+
+msgid "Color code"
+msgstr "Kod koloru"
+
+msgid "Multitasking"
+msgstr "Wielozadaniowość"
+
+msgid "Arrange windows"
+msgstr "Układ okien"
+
+msgid "Freely"
+msgstr "Swobodnie"
+
+msgid "In halves"
+msgstr "Na pół"
+
+msgid "One large"
+msgstr "Jedno duże"
+
+msgid "Gap between windows"
+msgstr "Odstęp między oknami"
+
+msgid "Solidity of other windows"
+msgstr "Krycie innych okien"
+
+msgid "Colored frame"
+msgstr "Kolorowa ramka"
+
+msgid "Number of workspaces"
+msgstr "Liczba obszarów roboczych"
+
+msgid "Swipe with three fingers"
+msgstr "Przesuwanie trzema palcami"
+
+msgid "Super+T changes this. Super+arrow keys move an arranged window, Super+F lets it float."
+msgstr "Super+T to zmienia. Super+strzałki przesuwają ułożone okno, Super+F robi z niego okno swobodne."
+
+msgid "Super+Alt+S puts a window aside, Super+S brings it to any workspace and hides it again."
+msgstr "Super+Alt+S odkłada okno, Super+S pokazuje je na dowolnym obszarze roboczym i znowu ukrywa."
+
+msgid "Each screen has its own workspaces"
+msgstr "Każdy ekran ma własne obszary robocze"
+
+msgid "Only the screen with the pointer changes. Super+` goes to the next screen, Super+O sends a window there."
+msgstr "Zmienia się tylko ekran ze wskaźnikiem. Super+` przechodzi do następnego ekranu, Super+O wysyła tam okno."
+
+msgid "Made by"
+msgstr "Twórca"
+
+msgid "Desktop"
+msgstr "Pulpit"
+
+msgid "One color"
+msgstr "Jeden kolor"
+
+msgid "Background color"
+msgstr "Kolor tła"
+
+msgid "How the picture fits"
+msgstr "Dopasowanie obrazu"
+
+msgid "Fills the screen"
+msgstr "Wypełnia ekran"
+
+msgid "Seen as a whole"
+msgstr "Widoczny w całości"
+
+msgid "Darker"
+msgstr "Ciemniej"
+
+msgid "Next picture after"
+msgstr "Następny obraz po"
+
+msgid "The pictures come from the folder of your own picture."
+msgstr "Obrazy pochodzą z folderu, w którym jest Twój obraz."
+
+msgid "Icons on the desktop"
+msgstr "Ikony na pulpicie"
+
+msgid "Hidden"
+msgstr "Ukryte"
+
+msgid "Small"
+msgstr "Małe"
+
+msgid "Medium"
+msgstr "Średnie"
+
+msgid "Large"
+msgstr "Duże"
+
+msgid "Bar"
+msgstr "Pasek zadań"
+
+msgid "Edge of the screen"
+msgstr "Krawędź ekranu"
+
+msgid "Below"
+msgstr "Na dole"
+
+msgid "Above"
+msgstr "U góry"
+
+msgid "Apps on the bar"
+msgstr "Aplikacje na pasku zadań"
+
+msgid "At the start"
+msgstr "Na początku"
+
+msgid "In the middle"
+msgstr "Pośrodku"
+
+msgid "Hide it while it is not used"
+msgstr "Ukrywaj, gdy nie jest używany"
+
+msgid "Move the pointer to the edge of the screen, and it comes back."
+msgstr "Przesuń wskaźnik do krawędzi ekranu, a pasek wróci."
+
+msgid "Names of the windows"
+msgstr "Nazwy okien"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Battery in percent"
+msgstr "Bateria w procentach"
+
+msgid "Buttons of the windows"
+msgstr "Przyciski okien"
+
+msgid "Left"
+msgstr "Po lewej"
+
+msgid "Right"
+msgstr "Po prawej"
+
+msgid "Shadows"
+msgstr "Cienie"
+
+msgid "Fill a half when dragged to an edge"
+msgstr "Wypełniaj połowę po przeciągnięciu do krawędzi"
+
+msgid "The keyboard follows the pointer"
+msgstr "Klawiatura podąża za wskaźnikiem"
+
+msgid "A new window opens"
+msgstr "Nowe okno otwiera się"
+
+msgid "In steps"
+msgstr "Kaskadowo"
+
+msgid "Where there is room"
+msgstr "Tam, gdzie jest miejsce"
+
+msgid "At the pointer"
+msgstr "Przy wskaźniku"
+
+msgid "Corner for messages"
+msgstr "Róg powiadomień"
+
+msgid "Speed of the wheel"
+msgstr "Szybkość kółka"
+
+msgid "Faster when moved quickly"
+msgstr "Przyspieszaj przy szybkim ruchu"
+
+msgid "Time for a double click"
+msgstr "Czas dwukrotnego kliknięcia"
+
+msgid "Touchpad rests while typing"
+msgstr "Touchpad wyłączony podczas pisania"
+
+msgid "Both buttons are the middle one"
+msgstr "Oba przyciski naraz jak środkowy"
+
+msgid "Number keys on after login"
+msgstr "Klawiatura numeryczna włączona po zalogowaniu"
+
+msgid "Caps Lock is"
+msgstr "Caps Lock działa jako"
+
+msgid "Change the language with"
+msgstr "Zmieniaj język klawiszami"
+
+msgid "Shortcuts"
+msgstr "Skróty"
+
+msgid "Choose a program for each of these keys."
+msgstr "Wybierz program dla każdego z tych klawiszy."
+
+msgid "Windows"
+msgstr "Okna"
+
+msgid "Workspaces and screens"
+msgstr "Obszary robocze i ekrany"
+
+msgid "Fill the screen, or hide"
+msgstr "Wypełnij ekran lub ukryj"
+
+msgid "Go to the window beside"
+msgstr "Przejdź do okna obok"
+
+msgid "Go to a workspace"
+msgstr "Przejdź do obszaru roboczego"
+
+msgid "Take the window to a workspace"
+msgstr "Zabierz okno do obszaru roboczego"
+
+msgid "Go to the next screen"
+msgstr "Przejdź do następnego ekranu"
+
+msgid "Send the window to the next screen"
+msgstr "Wyślij okno na następny ekran"
+
+msgid "Nothing"
+msgstr "Nic"
+
+msgid "Warmth"
+msgstr "Ciepło"
+
+msgid "Night light in the evening"
+msgstr "Światło nocne wieczorem"
+
+msgid "Dark mode in the evening"
+msgstr "Tryb ciemny wieczorem"
+
+msgid "The evening is from 18:00 to 6:00."
+msgstr "Wieczór trwa od 18:00 do 6:00."
+
+msgid "Name of this computer"
+msgstr "Nazwa tego komputera"
+
+msgid "Stage"
+msgstr "Scena"
+
+msgid "Picture held"
+msgstr "Obraz zatrzymany"
+
+msgid "Swap two screens"
+msgstr "Zamień dwa ekrany"
+
+msgid "The stage is the screen that others look at. The bar, icons and messages stay off it, and its picture can stand still."
+msgstr "Scena to ekran, na który patrzą inni. Nie ma na nim paska zadań, ikon ani powiadomień, a jego obraz można zatrzymać."
+
+msgid "Dark mode"
+msgstr "Tryb ciemny"
+
+msgid "On"
+msgstr "Włączone"
+
+msgid "Off"
+msgstr "Wyłączone"
+
+msgid "Language"
+msgstr "Język"
+
+msgid "Screenshot"
+msgstr "Zrzut ekranu"
+
+msgid "Volume"
+msgstr "Głośność"
+
+msgid "Lock"
+msgstr "Zablokuj"
+
+msgid "Brightness"
+msgstr "Jasność"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Not available"
+msgstr "Niedostępne"
+
+msgid "Power"
+msgstr "Zasilanie"
+
+msgid "Saving"
+msgstr "Oszczędne"
+
+msgid "Balanced"
+msgstr "Zrównoważone"
+
+msgid "Fast"
+msgstr "Szybkie"
+
+msgid "Just closed"
+msgstr "Właśnie zamknięte"
+
+msgid "Timer"
+msgstr "Minutnik"
+
+msgid "Focus"
+msgstr "Skupienie"
+
+msgid "It counts down on the bar"
+msgstr "Odlicza na pasku zadań"
+
+msgid "Time is up"
+msgstr "Czas minął"
+
+msgid "Keep these programs as a nest"
+msgstr "Zapamiętaj te programy jako zestaw"
+
+msgid "Try it out without installing it"
+msgstr "Wypróbuj bez instalowania"
+
+msgid "Animations"
+msgstr "Animacje"
+
+msgid "Night light"
+msgstr "Światło nocne"
+
+msgid "Health"
+msgstr "Stan"
+
+msgid "Record"
+msgstr "Nagraj"
+
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+msgid "Copy text"
+msgstr "Kopiuj tekst"
+
+msgid "The battery is almost empty"
+msgstr "Bateria jest prawie pusta"
+
+msgid "Plug the computer in soon."
+msgstr "Podłącz wkrótce zasilanie."
+
+msgid "Guest"
+msgstr "Gość"
+
+msgid "No password needed"
+msgstr "Hasło nie jest potrzebne"
+
+msgid "Password"
+msgstr "Hasło"
+
+msgid "Unlock"
+msgstr "Odblokuj"
+
+msgid "Log in"
+msgstr "Zaloguj"
+
+msgid "Good morning"
+msgstr "Dzień dobry"
+
+msgid "Good afternoon"
+msgstr "Dzień dobry"
+
+msgid "Good evening"
+msgstr "Dobry wieczór"
+
+msgid "AI programs"
+msgstr "Programy AI"
+
+msgid "Let AI programs control this computer"
+msgstr "Pozwól programom AI sterować tym komputerem"
+
+msgid "They connect with MCP. Without your yes, they cannot change anything."
+msgstr "Łączą się przez MCP. Bez Twojej zgody nie mogą niczego zmienić."
+
+msgid "Copy the connection"
+msgstr "Kopiuj połączenie"
+
+msgid "Paste it into the MCP settings of your AI program."
+msgstr "Wklej je do ustawień MCP w swoim programie AI."
+
+msgid "What it may do by itself"
+msgstr "Co może robić samodzielnie"
+
+msgid "Stop it now"
+msgstr "Zatrzymaj teraz"
+
+msgid "Ask first"
+msgstr "Najpierw pytaj"
+
+msgid "It asks you before everything that it does."
+msgstr "Pyta przed każdą czynnością."
+
+msgid "Helper"
+msgstr "Pomocnik"
+
+msgid "It uses the desktop by itself, and asks before it installs something."
+msgstr "Samodzielnie korzysta z pulpitu, ale pyta, zanim coś zainstaluje."
+
+msgid "Automatic"
+msgstr "Automatycznie"
+
+msgid "It also installs and updates by itself. It always asks before it removes something."
+msgstr "Samodzielnie także instaluje i aktualizuje. Zawsze pyta, zanim coś usunie."
+
+msgid "Until {}."
+msgstr "Do {}."
+
+msgid "Caps Lock is on"
+msgstr "Caps Lock jest włączony"
+
+msgid "Notifications"
+msgstr "Powiadomienia"
+
+msgid "Airplane mode"
+msgstr "Tryb samolotowy"
+
+msgid "Do not disturb"
+msgstr "Nie przeszkadzać"
+
+msgid "No notifications"
+msgstr "Brak powiadomień"
+
+msgid "Checking…"
+msgstr "Sprawdzanie…"
+
+msgid "The password is wrong. Try again."
+msgstr "Hasło jest nieprawidłowe. Spróbuj ponownie."
+
+msgid "Apps change after you log in again"
+msgstr "Aplikacje zmienią język po ponownym zalogowaniu"
+
+msgid "New window"
+msgstr "Nowe okno"
+
+msgid "Keep on the bar"
+msgstr "Przypnij do paska zadań"
+
+msgid "Remove from the bar"
+msgstr "Odepnij od paska zadań"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "No open windows"
+msgstr "Brak otwartych okien"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Size of everything on the screen"
+msgstr "Rozmiar wszystkiego na ekranie"
+
+msgid "Printers"
+msgstr "Drukarki"
+
+msgid "Files"
+msgstr "Pliki"
+
+msgid "Updates"
+msgstr "Aktualizacje"
+
+msgid "Copy"
+msgstr "Kopiuj"
+
+msgid "Earlier versions"
+msgstr "Wcześniejsze wersje"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Wybierz, co przywrócić. To, co masz teraz, pozostanie bez zmian."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Nie ma jeszcze innej wersji „{}”. Komputer zapisuje ją co godzinę."
+
+msgid "Time"
+msgstr "Czas"
+
+msgid "Size"
+msgstr "Rozmiar"
+
+msgid "Bring back a copy"
+msgstr "Przywróć kopię"
+
+msgid "Show"
+msgstr "Pokaż"
+
+msgid "It is back as “{}”"
+msgstr "Przywrócono jako „{}”"
+
+msgid "It did not work: {}"
+msgstr "Nie udało się: {}"
+
+msgid "This needs the whole Undora OS, the package “undora”. Only its desktop is installed here."
+msgstr "To wymaga całego Undora OS, czyli pakietu „undora”. Tutaj zainstalowany jest tylko jego pulpit."
+
+msgid "Install"
+msgstr "Zainstaluj"
+
+msgid "Not now"
+msgstr "Nie teraz"
+
+msgid "Installing {} …"
+msgstr "Instalowanie {} …"
+
+msgid "{} is ready"
+msgstr "{}: gotowe"
+
+msgid "Computer health"
+msgstr "Stan komputera"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "System może łączyć się w sposób, którego nie złamią komputery kwantowe"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Połączenia nie są odporne na przyszłe komputery kwantowe"
+
+msgid "The disk is encrypted"
+msgstr "Dysk jest zaszyfrowany"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Dysk nie jest zaszyfrowany: odczyta go każdy, kto ma ten komputer"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Kopie zapasowe są włączone i zaszyfrowane Twoim hasłem"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Kopie zapasowe są włączone, ale bez hasła: odczyta je każdy, kto ma dysk"
+
+msgid "There is no backup on another disk"
+msgstr "Nie ma kopii zapasowej na innym dysku"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot jest włączony"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot jest wyłączony"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Zapora sieciowa jest włączona: z sieci można dotrzeć tylko do programów, którym na to pozwolisz"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Zapora sieciowa jest wyłączona: z sieci można dotrzeć do programów, które na to czekają"
+
+msgid "Everything is fine"
+msgstr "Wszystko w porządku"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Część systemu przestała działać: {}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "Uruchom ponownie. Jeśli problem wróci: journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "Zostało tylko {} wolnego miejsca"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "Usuń pliki lub stare punkty przywracania: undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "Liczba błędów dysku: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Skopiuj teraz swoje pliki na inny dysk"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Ostatnie sprawdzenie dysku, {}: nie znaleziono uszkodzeń"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Ostatnie sprawdzenie dysku, {}: znaleziono uszkodzenia"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Trwa sprawdzanie dysku pod kątem uszkodzeń"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Dysk nie został jeszcze w pełni sprawdzony pod kątem uszkodzeń. Dzieje się to automatycznie co miesiąc."
+
+msgid "There is no network"
+msgstr "Brak sieci"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Wybierz sieć w panelu przy zegarze"
+
+msgid "The clock is not checked against the network"
+msgstr "Zegar nie jest sprawdzany z siecią"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "Poczekaj kilka minut albo: timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "Program jest zainstalowany tylko częściowo"
+
+msgid "The system of {} is running"
+msgstr "Działa system z {}"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "Zachowaj go na stałe: sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Bateria mieści {} % tego, co mieściła jako nowa"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Miej ładowarkę pod ręką albo wymień baterię"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Wcześniejsze wersje Twoich plików nie są przechowywane"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Po ostatniej zmianie komputer nie mógł się uruchomić, więc uruchomił system sprzed tej zmiany.\n\n{}\n\nZachować ten system?"
+
+msgid "Keep it"
+msgstr "Zachowaj"
+
+msgid "This system is used from the next start on"
+msgstr "Ten system będzie używany od następnego uruchomienia"
+
+msgid "Select the text first, then press the keys again"
+msgstr "Najpierw zaznacz tekst, a potem naciśnij klawisze ponownie"
+
+msgid "Text copied"
+msgstr "Skopiowano tekst"
+
+msgid "Nothing was copied yet"
+msgstr "Nic jeszcze nie skopiowano"
+
+msgid "No text was found there"
+msgstr "Nie znaleziono tam tekstu"
+
+msgid "Color copied"
+msgstr "Skopiowano kolor"
+
+msgid "Picture saved and copied"
+msgstr "Obraz zapisano i skopiowano"
+
+msgid "Recording saved"
+msgstr "Zapisano nagranie"
+
+msgid "Send to a phone"
+msgstr "Wyślij na telefon"
+
+msgid "Scan this with the camera of the phone"
+msgstr "Zeskanuj to aparatem telefonu"
+
+msgid "Both must be in the same network. It works once, for 10 minutes."
+msgstr "Oba urządzenia muszą być w tej samej sieci. Działa jeden raz, przez 10 minut."
+
+msgid "“{}” was sent"
+msgstr "Wysłano „{}”"
+
+msgid "“{}” is a program for Windows. Undora can open many of them with Wine, which needs about 1 GB.\n\nOnly open programs from people you trust."
+msgstr "„{}” to program dla Windows. Undora może otworzyć wiele z nich za pomocą Wine, które wymaga około 1 GB.\n\nOtwieraj tylko programy od osób, którym ufasz."
+
+msgid "To type in {}, one more program is needed. Install it?"
+msgstr "Aby pisać w języku {}, potrzebny jest jeszcze jeden program. Zainstalować go?"
+
+msgid "Move to another computer"
+msgstr "Przenieś się na inny komputer"
+
+msgid "Write down my programs and settings"
+msgstr "Zapisz moje programy i ustawienia"
+
+msgid "Make this computer like a folder says"
+msgstr "Skonfiguruj ten komputer według folderu"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Zapisano w {}. Skopiuj ten folder na drugi komputer."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Masz folder, który Undora zapisała na poprzednim komputerze? Nowy system może dostać te same programy i ustawienia. Zobaczysz, co się zmieni, zanim to nastąpi."
+
+msgid "This will change:"
+msgstr "Zmieni się:"
+
+msgid "This computer has everything already"
+msgstr "Ten komputer ma już wszystko"
+
+msgid "Undora tools"
+msgstr "Narzędzia Undora"
+
+msgid "Keep earlier versions of files"
+msgstr "Przechowuj wcześniejsze wersje plików"
+
+msgid "More programs from Flathub"
+msgstr "Więcej programów z Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub to osobny sklep, niezależny od systemu Debian. Jego programy pochodzą od wielu twórców i zajmują więcej miejsca.\n\nPokazywać je w sklepie?"
+
+msgid "Programs that are not free, from Debian"
+msgstr "Programy niewolne z systemu Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian trzyma te programy osobno, na przykład Steam i sterownik NVIDIA. Nikt poza ich twórcami nie może ich sprawdzić ani naprawić.\n\nPozwolić temu komputerowi je instalować?"
+
+msgid "Turn on"
+msgstr "Włącz"
+
+msgid "Turn off"
+msgstr "Wyłącz"
+
+msgid "Backup to another disk"
+msgstr "Kopia zapasowa na innym dysku"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Użyć „{}” do tworzenia kopii zapasowych Twoich plików? Kopia będzie wtedy powstawać po każdym podłączeniu tego dysku. Nic na dysku nie zostanie usunięte."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Wybierz hasło do kopii zapasowej. Chroni ono Twoje pliki, jeśli dysk zginie, i nikt nie otworzy bez niego kopii, nawet Ty. Zostaw oba pola puste, aby obejść się bez hasła."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Na tym dysku jest już kopia zapasowa. Wpisz jej hasło albo zostaw puste, jeśli go nie ma."
+
+msgid "Choose a new password. After that the system asks for the old one."
+msgstr "Wybierz nowe hasło. Potem system zapyta o stare."
+
+msgid "The password is changed"
+msgstr "Hasło zostało zmienione"
+
+msgid "People"
+msgstr "Użytkownicy"
+
+msgid "Add a person"
+msgstr "Dodaj użytkownika"
+
+msgid "Name"
+msgstr "Imię"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Nazwa logowania (a-z, może zostać pusta)"
+
+msgid "Rights"
+msgstr "Uprawnienia"
+
+msgid "Uses the computer"
+msgstr "Korzysta z komputera"
+
+msgid "Also manages it"
+msgstr "Także nim zarządza"
+
+msgid "Choose"
+msgstr "Wybierz"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "To Ty. Usunąć Cię musi ktoś inny."
+
+msgid "Remove {} from this computer?"
+msgstr "Usunąć {} z tego komputera?"
+
+msgid "The files stay in {}."
+msgstr "Pliki pozostaną w {}."
+
+msgid "Remove"
+msgstr "Usuń"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Tej nazwy nie można użyć albo ktoś już ją ma"
+
+msgid "{} can log in now"
+msgstr "{} może się już zalogować"
+
+msgid "The same again"
+msgstr "Jeszcze raz to samo"
+
+msgid "The two passwords are not the same"
+msgstr "Hasła nie są takie same"
+
+msgid "This password does not open the backup"
+msgstr "To hasło nie otwiera kopii zapasowej"
+
+msgid "Plug the disk in, then try again"
+msgstr "Podłącz dysk i spróbuj ponownie"
+
+msgid "More languages"
+msgstr "Więcej języków"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{}: gotowe. Język zmieni się po ponownym zalogowaniu."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Na którym dysku przechowywać kopię zapasową? Nic na nim nie zostanie usunięte."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Trwa tworzenie kopii zapasowej plików. Nie odłączaj dysku."
+
+msgid "Your files are backed up"
+msgstr "Kopia zapasowa Twoich plików jest gotowa"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Kopia zapasowa jest gotowa, ale niektórych plików nie udało się odczytać i nie ma ich w niej"
+
+msgid "Back up now"
+msgstr "Utwórz kopię zapasową teraz"
+
+msgid "Bring files back from the backup"
+msgstr "Przywróć pliki z kopii zapasowej"
+
+msgid "Stop backing up to this disk"
+msgstr "Nie twórz już kopii zapasowych na tym dysku"
+
+msgid "Backup"
+msgstr "Kopia zapasowa"
+
+msgid "Everything"
+msgstr "Wszystko"
+
+msgid "Bring files from Windows"
+msgstr "Przenieś pliki z Windows"
+
+msgid "From Windows"
+msgstr "Z Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Na tym komputerze nie znaleziono plików użytkownika Windows"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Dysk z Windows jest zaszyfrowany funkcją BitLocker. Wyłącz BitLocker w Windows i spróbuj ponownie."
+
+msgid "Whose files?"
+msgstr "Czyje pliki?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Co skopiować? Windows pozostanie bez zmian."
+
+msgid "Bookmarks"
+msgstr "Zakładki"
+
+msgid "Copying to {} …"
+msgstr "Kopiowanie do {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Za mało wolnego miejsca na {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Kopiowanie zakończone. Szukaj folderu „{}” w Dokumentach, Obrazach i tak dalej."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "Liczba plików, których nie udało się odczytać: {}. Mogą na przykład być tylko w OneDrive."
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Zakładki są w tym folderze w Dokumentach. W programie Firefox naciśnij Ctrl+Shift+O, a potem wybierz „Importowanie i kopie zapasowe”, „Importuj zakładki z pliku HTML”."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Te programy robią to samo, co programy w Twoim Windows. Zainstalować je?"
+
+msgid "Guest login"
+msgstr "Logowanie gościa"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Każdy może się wtedy zalogować jako gość bez hasła. Gość nie widzi Twoich plików, a wszystko, co zapisze, jest usuwane przy wylogowaniu."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Korzystasz z konta gościa. Wszystko, co zapiszesz na tym komputerze, zostanie usunięte po wylogowaniu."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI prosi o pozwolenie, aby na Twoim komputerze:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Podany powód: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Co się stanie:\n{}"
+
+msgid "Allow"
+msgstr "Pozwól"
+
+msgid "Done: {}"
+msgstr "Gotowe: {}"
+
+msgid "install {}"
+msgstr "zainstalować {}"
+
+msgid "remove {}"
+msgstr "usunąć {}"
+
+msgid "make a restore point: {}"
+msgstr "utworzyć punkt przywracania: {}"
+
+msgid "go back to restore point {}"
+msgstr "wrócić do punktu przywracania {}"
+
+msgid "install all updates"
+msgstr "zainstalować wszystkie aktualizacje"
+
+msgid "open {}"
+msgstr "otworzyć {}"
+
+msgid "see which windows are open"
+msgstr "zobaczyć, które okna są otwarte"
+
+msgid "bring {} to the front"
+msgstr "przenieść {} na wierzch"
+
+msgid "put {} away"
+msgstr "schować {}"
+
+msgid "arrange the windows"
+msgstr "ułożyć okna"
+
+msgid "set the volume to {}"
+msgstr "ustawić głośność na {}"
+
+msgid "set the brightness to {}"
+msgstr "ustawić jasność na {}"
+
+msgid "change to the dark look"
+msgstr "przełączyć na ciemny wygląd"
+
+msgid "change to the light look"
+msgstr "przełączyć na jasny wygląd"
+
+msgid "start a timer: {}"
+msgstr "uruchomić minutnik: {}"
+
+msgid "look for files named {}"
+msgstr "poszukać plików o nazwie {}"
+
+msgid "close {}"
+msgstr "zamknąć {}"
+
+msgid "look at {}"
+msgstr "obejrzeć {}"
+
+msgid "change this setting: {}"
+msgstr "zmienić to ustawienie: {}"
+
+msgid "connect to {}"
+msgstr "połączyć się z {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "umieścić to w schowku: {}"
+
+msgid "end the program {}"
+msgstr "zakończyć program {}"
+
+msgid "move {} to the trash"
+msgstr "przenieść {} do kosza"
+
+msgid "move or rename {}"
+msgstr "przenieść {} lub zmienić nazwę"
+
+msgid "make the folder {}"
+msgstr "utworzyć folder {}"
+
+msgid "save a picture of the screen"
+msgstr "zapisać obraz ekranu"
+
+msgid "lock the screen"
+msgstr "zablokować ekran"
+
+msgid "put the computer to sleep"
+msgstr "uśpić komputer"
+
+msgid "restart the computer"
+msgstr "uruchomić komputer ponownie"
+
+msgid "turn off the computer"
+msgstr "wyłączyć komputer"
+
+msgid "back up your files now"
+msgstr "utworzyć teraz kopię zapasową Twoich plików"
+
+msgid "delete restore point {}"
+msgstr "usunąć punkt przywracania {}"
+
+msgid "load the new lists of programs"
+msgstr "pobrać nowe listy programów"
+
+msgid "finish an interrupted installation"
+msgstr "dokończyć przerwaną instalację"
+
+msgid "clean up what no program needs any more"
+msgstr "usunąć to, czego nie potrzebuje już żaden program"
+
+msgid "change the service {}"
+msgstr "zmienić usługę {}"
+
+msgid "name this computer {}"
+msgstr "nazwać ten komputer {}"
+
+msgid "change the firewall: {}"
+msgstr "zmienić zaporę sieciową: {}"
+
+msgid "add the language {}"
+msgstr "dodać język {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Potem nikt nie będzie mógł do niego wrócić."
+
+msgid "write {}"
+msgstr "zapisać {}"
+
+msgid "control what plays: {}"
+msgstr "sterować odtwarzaniem: {}"
+
+msgid "work on: {}"
+msgstr "pracować nad: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "zrobić to na pulpicie bez pytania za każdym razem: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Może odczytywać, zmieniać i przenosić do kosza pliki w {} oraz przekazywać je swojej firmie."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Najwyżej przez {} min. Pasek zadań pokazuje, co się dzieje, i pozwala to zatrzymać."
+
+msgid "The AI has finished"
+msgstr "Praca AI zakończona"
+
+msgid "set the time zone to {}"
+msgstr "ustawić strefę czasową na {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Zainstaluje lub zaktualizuje: {}"
+
+msgid "Removes {}"
+msgstr "Usunie: {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Obecny system zostanie zachowany. Nic się nie zmieni."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "System wróci do stanu z {}. Pliki w /home pozostaną bez zmian."
+
+msgid "Try a program out"
+msgstr "Wypróbuj program"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Który program? Działa w kopii systemu, a Ty potem decydujesz, czy zostanie."
+
+msgid "Try it"
+msgstr "Wypróbuj"
+
+msgid "Nothing was found for: {}"
+msgstr "Nic nie znaleziono dla: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Przygotowywanie {} do wypróbowania…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "To jest wersja na próbę. {} zaczyna z własnym pustym folderem, więc nie zapisuj tam nic ważnego."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Zachować {}?\n\nProgram zostanie zainstalowany na stałe albo nic po próbie nie zostanie."
+
+msgid "Leave nothing"
+msgstr "Nic nie zostawiaj"
+
+msgid "{} is already installed."
+msgstr "{}: program jest już zainstalowany."
+
+msgid "Diary of this computer"
+msgstr "Dziennik tego komputera"
+
+msgid "Nothing has changed yet."
+msgstr "Nic się jeszcze nie zmieniło."
+
+msgid "Installed {}"
+msgstr "Zainstalowano {}"
+
+msgid "Removed {}"
+msgstr "Usunięto {}"
+
+msgid "Updated {}"
+msgstr "Zaktualizowano {}"
+
+msgid "Went back to: {}"
+msgstr "Przywrócono: {}"
+
+msgid "What"
+msgstr "Co"
+
+msgid "Who"
+msgstr "Kto"
+
+msgid "Go back to before this"
+msgstr "Wróć do stanu sprzed tej zmiany"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Wrócić do stanu sprzed {}?\n\nProgramy i system się cofną, a Twoje pliki pozostaną bez zmian. Można to cofnąć."
+
+msgid "This takes a moment…"
+msgstr "To chwilę potrwa…"
+
+msgid "Restart the computer to go back."
+msgstr "Uruchom komputer ponownie, aby wrócić."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Punkt przywracania sprzed tej zmiany już nie istnieje."
+
+msgid "The time zone is now {}."
+msgstr "Strefa czasowa to teraz {}."

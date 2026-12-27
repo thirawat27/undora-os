@@ -72,9 +72,10 @@ Undora, and without it nobody can update them any more.
 1. Set `version` in `Cargo.toml`, and describe the version in `CHANGELOG.md` under the same number.
    Write the newest 6.12 of `trixie-security` into `image/package/spare-kernel`, as `apt-cache policy` shows it in the name
    of `linux-image-6.12…`: installed systems get their spare kernel through this.
-2. Push, and wait until CI is green.
+2. Run all checks on your own computer, and push. If you could not run them there, wait until CI is green: a tag whose
+   checks fail makes no draft, but it has to be taken back.
 3. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
-4. GitHub runs all checks again, builds the images for amd64 and arm64 and leaves a **draft** with the images, the
+4. GitHub runs all checks again and builds the images for amd64 and arm64 beside them. If both succeed, it leaves a **draft** with the images, the
    ISO for amd64, the packages and `SHA256SUMS`. Only the image for amd64 was started and checked there; try the other one on a computer with
    ARM64, or at least run `cargo undora test system arm64`, which emulates one.
 5. Try the ISO and the image. Then publish the draft. Only now do installed systems get the update.

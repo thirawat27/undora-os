@@ -3,6 +3,7 @@
 use crate::files::{self, readable};
 use crate::kernels::ROOM_FOR_NEXT;
 use crate::run::output;
+use crate::scrub::{self, Check};
 use crate::words::Word;
 use crate::{dialog, restore};
 use std::fs;
@@ -11,7 +12,7 @@ use std::path::Path;
 /// What was found, and what helps.
 type Finding = (String, String);
 
-pub fn examine() -> Vec<Finding> {
+fn examine(check: &Check) -> Vec<Finding> {
     let mut found = Vec::new();
     for user in [false, true] {
         let mut words = vec!["--failed", "--no-legend", "--plain", "--no-pager"];
@@ -32,7 +33,9 @@ pub fn examine() -> Vec<Finding> {
             found.push((what, Word::MakeRoom.say().to_string()));
         }
     }
-    let errors = output("btrfs", &["device", "stats", "/"]).map_or(0, |text| disk_errors(&text));
+    let counted = disk_errors(&error_counts());
+    // The same damage can be in both numbers.
+    let errors = if let Check::Done { errors, .. } = check { counted.max(*errors) } else { counted };
     if errors > 0 {
         found.push((Word::DiskErrors.with(&errors.to_string()), Word::SaveFiles.say().to_string()));
     }
@@ -60,20 +63,37 @@ pub fn examine() -> Vec<Finding> {
 }
 
 pub fn report() -> String {
-    let found = examine();
-    if found.is_empty() {
-        return Word::AllWell.say().to_string();
+    let check = scrub::last();
+    let found = examine(&check);
+    let mut lines: Vec<String> = found.iter().map(|(what, help)| format!("! {what}\n  {help}")).collect();
+    if lines.is_empty() {
+        lines.push(Word::AllWell.say().to_string());
     }
-    found.iter().map(|(what, help)| format!("! {what}\n  {help}")).collect::<Vec<_>>().join("\n")
+    lines.push(about_disk(&check));
+    lines.join("\n")
+}
+
+/// When the disk was read for the last time, and whether it was whole.
+fn about_disk(check: &Check) -> String {
+    match check {
+        Check::Never => Word::DiskNotChecked.say().to_string(),
+        Check::Running => Word::DiskChecking.say().to_string(),
+        Check::Done { time, errors } => {
+            let word = if *errors == 0 { Word::DiskWhole } else { Word::DiskDamaged };
+            word.with(&files::local_time(time))
+        }
+    }
 }
 
 pub fn window() {
     let title = Word::Health.say();
-    let found = examine();
-    if found.is_empty() {
-        return dialog::tell(title, Word::AllWell.say());
+    let check = scrub::last();
+    let found = examine(&check);
+    let mut text: Vec<String> = found.iter().map(|(what, help)| format!("• {what}\n    {help}")).collect();
+    if text.is_empty() {
+        text.push(Word::AllWell.say().to_string());
     }
-    let text: Vec<String> = found.iter().map(|(what, help)| format!("• {what}\n    {help}")).collect();
+    text.push(about_disk(&check));
     dialog::tell(title, &text.join("\n\n"));
 }
 
@@ -84,7 +104,15 @@ pub fn space(place: &str) -> Option<(u64, u64)> {
     Some((numbers.next()??, numbers.next()??))
 }
 
-/// The sum of lines such as `[/dev/vda2].write_io_errs    0`.
+/// What the kernel has counted for the disks of the system. `btrfs device stats` says the same, but only
+/// to root.
+fn error_counts() -> String {
+    let Ok(id) = output("findmnt", &["--noheadings", "--output", "UUID", "/"]) else { return String::new() };
+    let disks = fs::read_dir(format!("/sys/fs/btrfs/{id}/devinfo")).into_iter().flatten().flatten();
+    disks.filter_map(|disk| fs::read_to_string(disk.path().join("error_stats")).ok()).collect()
+}
+
+/// The sum of lines such as `write_errs 0`.
 fn disk_errors(text: &str) -> u64 {
     text.lines().filter_map(|line| line.split_whitespace().last()?.parse::<u64>().ok()).sum()
 }
@@ -123,7 +151,7 @@ mod tests {
 
     #[test]
     fn errors_of_the_disk_are_added_up() {
-        let text = "[/dev/vda2].write_io_errs    0\n[/dev/vda2].read_io_errs     2\n[/dev/vda2].corruption_errs  1\n";
+        let text = "write_errs 0\nread_errs 2\nflush_errs 0\ncorruption_errs 1\ngeneration_errs 0\n";
         assert_eq!([disk_errors(text), disk_errors("")], [3, 0]);
     }
 }

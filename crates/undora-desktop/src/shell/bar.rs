@@ -93,7 +93,9 @@ impl Shell {
         let staging = if self.stage.is_some() { stage::WIDTH } else { 0.0 };
         let task = ai::task();
         let trusting = ai::width(task.as_ref(), area.width());
-        let free = area.width() - 114.0 - status - counting - staging - trusting;
+        // Whoever has a touchscreen may have no other keyboard.
+        let keys = if self.has_touch && self.can_type { BUTTON + 4.0 } else { 0.0 };
+        let free = area.width() - 114.0 - status - keys - counting - staging - trusting;
         shown.truncate((free / 48.0).max(1.0) as usize);
         let style = bar_text();
         let names: Vec<f32> = shown
@@ -125,7 +127,7 @@ impl Shell {
         self.places.insert(self.here, places);
         self.point_at(ui, pointed);
 
-        let timer = rect(area.max.x - status - counting, area.min.y, counting - 4.0, BUTTON);
+        let timer = rect(area.max.x - status - keys - counting, area.min.y, counting - 4.0, BUTTON);
         self.show_timer(ui, self.turn(area, timer));
         if self.stage.is_some() {
             let place = rect(timer.min.x - staging, area.min.y, staging - 4.0, BUTTON);
@@ -134,6 +136,15 @@ impl Shell {
         if trusting > 0.0 {
             let place = rect(timer.min.x - staging - trusting, area.min.y, trusting - 4.0, BUTTON);
             self.show_ai(ui, self.turn(area, place), task.as_ref());
+        }
+        if keys > 0.0 {
+            let place = self.turn(area, rect(timer.max.x + 4.0, area.min.y, BUTTON, BUTTON));
+            let r = spot(ui, "board", place, self.board.is_some());
+            let color = ui.surface.text();
+            ui.painter().icon(place.center(), 19.0, icons::KEYBOARD, color);
+            if r.clicked {
+                self.toggle_board();
+            }
         }
         let status = self.turn(area, rect(area.max.x - status, area.min.y, status, BUTTON));
         let r = spot(ui, "quick", status, self.open == Some(View::Quick));
