@@ -1159,6 +1159,30 @@ msgstr "將會變更："
 msgid "This computer has everything already"
 msgstr "這台電腦已具備所有項目"
 
+msgid "Now"
+msgstr "現在"
+
+msgid "After"
+msgstr "之後"
+
+msgid "Usual"
+msgstr "預設"
+
+msgid "Your own"
+msgstr "您的設定"
+
+msgid "From the folder"
+msgstr "來自資料夾"
+
+msgid "A copy of what is replaced is kept."
+msgstr "被取代的內容會保留副本。"
+
+msgid "Make these changes"
+msgstr "套用這些變更"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "完成。這台電腦現在已有資料夾中的程式和設定。"
+
 msgid "Undora tools"
 msgstr "Undora 工具"
 

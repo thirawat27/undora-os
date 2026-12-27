@@ -36,6 +36,7 @@ impl Desktop {
             ["keyboard"] => self.shell.toggle_board(),
             ["rebirth"] => self.shell.rebirth(),
             ["usual"] => self.shell.usual_look(),
+            ["read-again"] => self.shell.read_again(),
             ["languages"] => self.shell.show_languages(),
             ["level", kind, value, muted] => self.shell.show_level(kind, value, muted),
             ["fix-typing"] => {

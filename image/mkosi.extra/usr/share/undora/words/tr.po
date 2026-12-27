@@ -1159,6 +1159,30 @@ msgstr "Şunlar değişecek:"
 msgid "This computer has everything already"
 msgstr "Bu bilgisayarda zaten her şey var"
 
+msgid "Now"
+msgstr "Şimdi"
+
+msgid "After"
+msgstr "Sonra"
+
+msgid "Usual"
+msgstr "Varsayılan"
+
+msgid "Your own"
+msgstr "Sizin ayarınız"
+
+msgid "From the folder"
+msgstr "Klasörden"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Değiştirilenlerin bir kopyası saklanır."
+
+msgid "Make these changes"
+msgstr "Bu değişiklikleri yap"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Tamam. Bu bilgisayarda artık klasördeki programlar ve ayarlar var."
+
 msgid "Undora tools"
 msgstr "Undora araçları"
 

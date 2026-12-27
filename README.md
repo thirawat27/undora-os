@@ -32,7 +32,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 - **Backup by plugging a disk in:** the home folder is kept encrypted on any USB disk, which keeps its own files.
 - **Come from Windows with your files:** copy folders and bookmarks from the Windows on the same computer.
 - **A guest login:** anyone can use the computer without a password, and nothing they save stays.
-- **Move with one file:** `undora.toml` lists your programs, your settings and the dotfiles you choose.
+- **Move with one file:** `undora.toml` lists your programs, the look of your desktop and the dotfiles you choose.
 - **Repair text typed in the wrong layout:** select `l;ylfu`, press Super+Backspace and get `สวัสดี`.
 - **One theme for all apps:** switch between light and dark once. GTK, Qt and window frames follow.
 - **Ready for quantum computers:** `apt` and other programs with OpenSSL agree on keys with ML-KEM where the other side

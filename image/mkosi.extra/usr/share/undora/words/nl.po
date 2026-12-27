@@ -1159,6 +1159,30 @@ msgstr "Dit verandert:"
 msgid "This computer has everything already"
 msgstr "Deze computer heeft alles al"
 
+msgid "Now"
+msgstr "Nu"
+
+msgid "After"
+msgstr "Daarna"
+
+msgid "Usual"
+msgstr "Standaard"
+
+msgid "Your own"
+msgstr "Eigen instellingen"
+
+msgid "From the folder"
+msgstr "Uit de map"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Van wat wordt vervangen, blijft een kopie bewaard."
+
+msgid "Make these changes"
+msgstr "Deze wijzigingen uitvoeren"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Klaar. Deze computer heeft nu de programma's en instellingen uit de map."
+
 msgid "Undora tools"
 msgstr "Undora-tools"
 

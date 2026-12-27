@@ -18,6 +18,8 @@ use std::path::{Component, Path, PathBuf};
 const FILE: &str = "undora.toml";
 /// The packages that every Undora has; the image writes this list.
 const BASE: &str = "/usr/share/undora/base-packages";
+/// Where the desktop keeps whether it is dark.
+const INTERFACE: &str = "org.gnome.desktop.interface";
 const LARGEST_DOTFILE: u64 = 1 << 20;
 
 #[derive(Debug, Default, Deserialize, PartialEq, Serialize)]
@@ -43,6 +45,8 @@ struct Packages {
 #[serde(deny_unknown_fields)]
 struct System {
     timezone: Option<String>,
+    /// Only written if it is so: Undora 0.1.0 does not know this line and refuses the file.
+    dark: Option<bool>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -58,6 +62,7 @@ struct Dotfile {
 enum Change {
     Install(Vec<String>),
     Timezone(String),
+    Dark(bool),
     Create(Dotfile),
     /// The file is there and has other contents.
     Replace(Dotfile),
@@ -73,7 +78,10 @@ pub fn export<T: AsRef<str>>(folder: &Path, dotfiles: &[T]) -> Result<String, St
         packages: Packages {
             install: chosen.lines().filter(|name| !base.contains(name)).map(str::to_string).collect(),
         },
-        system: System { timezone: Some(output("timedatectl", &["show", "-P", "Timezone"])?) },
+        system: System {
+            timezone: Some(output("timedatectl", &["show", "-P", "Timezone"])?),
+            dark: is_dark().then_some(true),
+        },
         dotfiles: Vec::new(),
     };
     let file = folder.join(FILE);
@@ -115,6 +123,14 @@ pub fn changes_as_text(folder: &Path) -> Result<Option<String>, String> {
     Ok((!changes.is_empty()).then(|| describe(&changes)))
 }
 
+/// The same for a window: a picture, what it is, how it is now, and how it will be. Also whether something
+/// is replaced.
+pub fn changes_as_rows(folder: &Path) -> Result<(Vec<[String; 4]>, bool), String> {
+    let changes = changes(folder, &read(folder)?)?;
+    let zone = output("timedatectl", &["show", "-P", "Timezone"])?;
+    Ok((rows(&changes, &zone), changes.iter().any(is_replaced)))
+}
+
 pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     let changes = changes(folder, &read(folder)?)?;
     if changes.is_empty() {
@@ -131,6 +147,10 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
         match change {
             Change::Install(packages) => install(packages, Word::MoveComputer.say(), &packages.join(", "))?,
             Change::Timezone(zone) => as_root(&["timedatectl", "set-timezone", zone])?,
+            Change::Dark(dark) => {
+                let scheme = if *dark { "prefer-dark" } else { "prefer-light" };
+                show("gsettings", &["set", INTERFACE, "color-scheme", scheme])?;
+            }
             Change::Create(dotfile) | Change::Replace(dotfile) => {
                 let target = target(&home, dotfile)?;
                 if target.exists() {
@@ -140,8 +160,11 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
             }
         }
     }
-    let kept = changes.iter().any(|change| matches!(change, Change::Replace(_)));
-    Ok(if kept {
+    if changes.iter().any(is_of_desktop) {
+        // Without a session there is no desktop, and the next one reads the files when it starts.
+        let _ = output("undora-desktop", &["read-again"]);
+    }
+    Ok(if changes.iter().any(is_replaced) {
         format!("done; the files from before are in {}", replaced.display())
     } else {
         "done".to_string()
@@ -284,6 +307,11 @@ fn changes(folder: &Path, state: &State) -> Result<Vec<Change>, String> {
     {
         changes.push(Change::Timezone(zone.clone()));
     }
+    if let Some(dark) = state.system.dark
+        && dark != is_dark()
+    {
+        changes.push(Change::Dark(dark));
+    }
     let home = home()?;
     for dotfile in &state.dotfiles {
         let target = target(&home, dotfile)?;
@@ -297,10 +325,83 @@ fn changes(folder: &Path, state: &State) -> Result<Vec<Change>, String> {
     Ok(changes)
 }
 
+fn is_dark() -> bool {
+    output("gsettings", &["get", INTERFACE, "color-scheme"]).is_ok_and(|scheme| scheme.contains("dark"))
+}
+
+/// Whether the desktop has to know of it at once.
+fn is_of_desktop(change: &Change) -> bool {
+    match change {
+        Change::Dark(_) => true,
+        Change::Create(dotfile) | Change::Replace(dotfile) => dotfile.target.starts_with("~/.config/undora/"),
+        Change::Install(_) | Change::Timezone(_) => false,
+    }
+}
+
+fn is_replaced(change: &Change) -> bool {
+    matches!(change, Change::Replace(_))
+}
+
+/// The picture of the settings in a file, and what a person calls them.
+fn name_of(target: &str) -> Option<(&'static str, Word)> {
+    Some(match target.strip_prefix("~/.config/")? {
+        "undora/style" => ("palette", Word::Desktop),
+        "undora/bar" => ("bar", Word::Bar),
+        "undora/hands" => ("mouse", Word::Mouse),
+        "undora/animations" => ("windows-arranged", Word::Animations),
+        "undora/message-corner" | "undora/message-time" => ("message", Word::Notifications),
+        "undora/language" => ("language", Word::Language),
+        "labwc/environment" => ("keyboard", Word::Keyboard),
+        "labwc/rc.xml" => ("shortcuts", Word::Shortcuts),
+        "foot/foot.ini" => ("terminal", Word::Terminal),
+        "mimeapps.list" => ("program", Word::Programs),
+        "gtk-3.0/bookmarks" => ("files", Word::Files),
+        _ => return None,
+    })
+}
+
+/// The end of a long path says the most, and the columns after it keep their place.
+fn end_of(path: &str) -> String {
+    const LONGEST: usize = 28;
+    let length = path.chars().count();
+    if length <= LONGEST {
+        return path.to_string();
+    }
+    format!("…{}", path.chars().skip(length + 1 - LONGEST).collect::<String>())
+}
+
+fn rows(changes: &[Change], zone: &str) -> Vec<[String; 4]> {
+    let mut rows: Vec<[String; 4]> = Vec::new();
+    for change in changes {
+        let row =
+            |icon: &str, name: &str, now: &str, after: &str| [icon, name, now, after].map(str::to_string);
+        let of_file = |dotfile: &Dotfile, now: Word| match name_of(&dotfile.target) {
+            Some((icon, name)) => row(icon, name.say(), now.say(), Word::FromFolder.say()),
+            None => row("file-text", &end_of(&dotfile.target), now.say(), Word::FromFolder.say()),
+        };
+        let switch = |on: bool| if on { Word::On } else { Word::Off }.say();
+        match change {
+            Change::Install(packages) => {
+                rows.extend(packages.iter().map(|name| row("file-package", name, "–", Word::Install.say())));
+            }
+            Change::Timezone(new) => rows.push(row("clock", Word::TimeZone.say(), zone, new)),
+            Change::Dark(dark) => {
+                rows.push(row("display", Word::DarkMode.say(), switch(!dark), switch(*dark)));
+            }
+            Change::Create(dotfile) => rows.push(of_file(dotfile, Word::Usual)),
+            Change::Replace(dotfile) => rows.push(of_file(dotfile, Word::YourOwn)),
+        }
+    }
+    // The place and the time of messages are in two files.
+    rows.dedup_by(|next, before| next[1] == before[1]);
+    rows
+}
+
 fn describe(changes: &[Change]) -> String {
     let lines = changes.iter().map(|change| match change {
         Change::Install(packages) => format!("  install   {}", packages.join(" ")),
         Change::Timezone(zone) => format!("  time zone {zone}"),
+        Change::Dark(dark) => format!("  look      {}", if *dark { "dark" } else { "light" }),
         Change::Create(dotfile) => format!("  create    {}", dotfile.target),
         Change::Replace(dotfile) => format!("  replace   {} (it differs; a copy is kept)", dotfile.target),
     });
@@ -402,11 +503,57 @@ mod tests {
         let state = State {
             version: 1,
             packages: Packages { install: vec!["git".into()] },
-            system: System { timezone: Some("Asia/Bangkok".into()) },
+            system: System { timezone: Some("Asia/Bangkok".into()), dark: Some(true) },
             dotfiles: vec![Dotfile { source: "dotfiles/.gitconfig".into(), target: "~/.gitconfig".into() }],
         };
         assert_eq!(parse(&toml::to_string(&state).unwrap()), Ok(state));
         assert!(parse("version = 1").is_ok());
+    }
+
+    #[test]
+    fn a_light_look_stays_readable_for_an_older_undora() {
+        let text = toml::to_string(&State { version: 1, ..State::default() }).unwrap();
+        assert!(!text.contains("dark"), "{text}");
+    }
+
+    #[test]
+    fn a_window_compares_what_is_now_with_what_will_be() {
+        let dotfile = |target: &str| Dotfile { source: "dotfiles/a".into(), target: target.into() };
+        let changes = [
+            Change::Install(vec!["git".into(), "vlc".into()]),
+            Change::Timezone("Asia/Bangkok".into()),
+            Change::Dark(true),
+            Change::Create(dotfile("~/.config/undora/style")),
+            Change::Replace(dotfile("~/.config/undora/bar")),
+            Change::Create(dotfile("~/.config/undora/message-corner")),
+            Change::Replace(dotfile("~/.config/undora/message-time")),
+            Change::Replace(dotfile("~/.bashrc")),
+            Change::Replace(dotfile("~/.config/some-program/profiles/default.conf")),
+        ];
+        let folder = Word::FromFolder.say();
+        let expected = [
+            ["file-package", "git", "–", Word::Install.say()],
+            ["file-package", "vlc", "–", Word::Install.say()],
+            ["clock", Word::TimeZone.say(), "Etc/UTC", "Asia/Bangkok"],
+            ["display", Word::DarkMode.say(), Word::Off.say(), Word::On.say()],
+            ["palette", Word::Desktop.say(), Word::Usual.say(), folder],
+            ["bar", Word::Bar.say(), Word::YourOwn.say(), folder],
+            ["message", Word::Notifications.say(), Word::Usual.say(), folder],
+            ["file-text", "~/.bashrc", Word::YourOwn.say(), folder],
+            ["file-text", "…ogram/profiles/default.conf", Word::YourOwn.say(), folder],
+        ];
+        assert_eq!(rows(&changes, "Etc/UTC"), expected.map(|row| row.map(str::to_string)));
+    }
+
+    #[test]
+    fn the_desktop_hears_only_of_what_is_its_own() {
+        let dotfile = |target: &str| Dotfile { source: "dotfiles/a".into(), target: target.into() };
+        for own in [Change::Dark(false), Change::Replace(dotfile("~/.config/undora/style"))] {
+            assert!(is_of_desktop(&own), "{own:?}");
+        }
+        for other in [Change::Timezone("UTC".into()), Change::Create(dotfile("~/.bashrc"))] {
+            assert!(!is_of_desktop(&other), "{other:?}");
+        }
     }
 
     #[test]

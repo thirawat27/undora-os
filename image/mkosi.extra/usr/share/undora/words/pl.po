@@ -1159,6 +1159,30 @@ msgstr "Zmieni się:"
 msgid "This computer has everything already"
 msgstr "Ten komputer ma już wszystko"
 
+msgid "Now"
+msgstr "Teraz"
+
+msgid "After"
+msgstr "Potem"
+
+msgid "Usual"
+msgstr "Domyślne"
+
+msgid "Your own"
+msgstr "Własne ustawienia"
+
+msgid "From the folder"
+msgstr "Z folderu"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Kopia tego, co zostanie zastąpione, zostaje zachowana."
+
+msgid "Make these changes"
+msgstr "Wprowadź te zmiany"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Gotowe. Ten komputer ma teraz programy i ustawienia z folderu."
+
 msgid "Undora tools"
 msgstr "Narzędzia Undora"
 

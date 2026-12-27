@@ -96,6 +96,29 @@ pub fn choose(title: &str, text: &str, yes: &str, columns: &[&str], rows: &[Vec<
     zenity(title, &words).filter(|answer| !answer.is_empty())
 }
 
+/// Shows a table and asks whether it shall become so: each row has the name of its icon and three words.
+pub fn compare(title: &str, text: &str, yes: &str, columns: &[&str; 3], rows: &[[String; 4]]) -> bool {
+    // With `--multiple` no row is marked at first, as if only that one were meant.
+    let mut words = ["--list", "--imagelist", "--multiple", "--print-column=2"].map(str::to_string).to_vec();
+    let height = (220 + 48 * rows.len()).clamp(300, 560);
+    words.extend(["--width=800".to_string(), format!("--height={height}")]);
+    words.extend([format!("--text={}", no_markup(text)), format!("--ok-label={yes}")]);
+    words.push(format!("--cancel-label={}", Word::NotNow.say()));
+    words.push("--column=".to_string());
+    words.extend(columns.iter().map(|column| format!("--column={column}")));
+    words.extend(after_all_options(with_pictures(rows)));
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    // For Zenity a double click on a row is a yes. Somebody who only looks at the table must not start it.
+    zenity(title, &words)
+        .is_some_and(|row| row.is_empty() || ask(title, Word::TakeOver.say(), yes, Word::NotNow.say()))
+}
+
+/// The cells of rows that begin with the name of an icon.
+fn with_pictures(rows: &[[String; 4]]) -> impl Iterator<Item = String> {
+    let picture = |icon: &str| format!("/usr/share/undora/icons/{icon}.svg");
+    rows.iter().flat_map(move |[icon, rest @ ..]| [&[picture(icon)], &rest[..]].concat())
+}
+
 /// Shows what can be opened: each row has the name of its icon, the word for the answer, what the
 /// person reads, and its state.
 pub fn menu(title: &str, yes: &str, rows: &[[String; 4]]) -> Option<String> {
@@ -106,9 +129,7 @@ pub fn menu(title: &str, yes: &str, rows: &[[String; 4]]) -> Option<String> {
     words.push(format!("--ok-label={yes}"));
     words.push(format!("--cancel-label={}", Word::Close.say()));
     words.extend(rows[0].iter().map(|_| "--column=".to_string()));
-    let picture = |icon: &str| format!("/usr/share/undora/icons/{icon}.svg");
-    let cells = rows.iter().flat_map(|[icon, rest @ ..]| [&[picture(icon)], &rest[..]].concat());
-    words.extend(after_all_options(cells));
+    words.extend(after_all_options(with_pictures(rows)));
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     zenity(title, &words).filter(|answer| !answer.is_empty())
 }

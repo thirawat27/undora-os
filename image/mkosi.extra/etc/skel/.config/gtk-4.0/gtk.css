@@ -29,6 +29,7 @@
 .messagedialog columnview image { -gtk-icon-size: 30px; }
 /* Zenity shares the width equally: the words, not the picture before them, get what is left. */
 .messagedialog columnview listview > row > cell:nth-child(2):not(:last-child) > * { margin-right: 180px; }
+.messagedialog columnview listview > row > cell:nth-child(2):not(:last-child) > *:dir(rtl) { margin: 0 0 0 180px; }
 
 /* A form is a question, not a box within a box. */
 .messagedialog frame { border: none; }

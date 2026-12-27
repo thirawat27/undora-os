@@ -1160,6 +1160,30 @@ msgstr ""
 msgid "This computer has everything already"
 msgstr ""
 
+msgid "Now"
+msgstr ""
+
+msgid "After"
+msgstr ""
+
+msgid "Usual"
+msgstr ""
+
+msgid "Your own"
+msgstr ""
+
+msgid "From the folder"
+msgstr ""
+
+msgid "A copy of what is replaced is kept."
+msgstr ""
+
+msgid "Make these changes"
+msgstr ""
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr ""
+
 msgid "Undora tools"
 msgstr ""
 

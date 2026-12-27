@@ -467,14 +467,19 @@ fn inside(folder: &str) -> PathBuf {
 
 fn take_over(folder: &Path) -> Result<(), String> {
     let title = Word::MoveComputer.say();
-    let Some(changes) = state::changes_as_text(folder)? else {
+    let (rows, is_replaced) = state::changes_as_rows(folder)?;
+    if rows.is_empty() {
         dialog::tell(title, Word::Same.say());
         return Ok(());
-    };
-    let text = format!("{}\n\n{changes}", Word::WillChange.say());
-    if dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
+    }
+    let mut text = Word::WillChange.say().to_string();
+    if is_replaced {
+        text = format!("{text}\n{}", Word::CopyKept.say());
+    }
+    let columns = [Word::What, Word::Now, Word::Afterwards].map(Word::say);
+    if dialog::compare(title, &text, Word::MakeChanges.say(), &columns, &rows) {
         state::apply(folder, true)?;
-        dialog::tell(title, Word::Same.say());
+        dialog::tell(title, Word::ChangesMade.say());
     }
     Ok(())
 }
@@ -507,7 +512,7 @@ pub fn first_session() -> Result<String, String> {
 
 /// The settings that people change most often, as far as they are there.
 fn usual_dotfiles() -> Vec<String> {
-    const FILES: [&str; 9] = [
+    const FILES: [&str; 15] = [
         ".bashrc",
         ".profile",
         ".gitconfig",
@@ -515,6 +520,12 @@ fn usual_dotfiles() -> Vec<String> {
         ".config/labwc/rc.xml",
         ".config/labwc/environment",
         ".config/undora/language",
+        ".config/undora/style",
+        ".config/undora/bar",
+        ".config/undora/hands",
+        ".config/undora/animations",
+        ".config/undora/message-corner",
+        ".config/undora/message-time",
         ".config/mimeapps.list",
         ".config/gtk-3.0/bookmarks",
     ];

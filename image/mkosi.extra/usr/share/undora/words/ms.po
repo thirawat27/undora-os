@@ -1159,6 +1159,30 @@ msgstr "Ini akan berubah:"
 msgid "This computer has everything already"
 msgstr "Komputer ini sudah ada semuanya"
 
+msgid "Now"
+msgstr "Sekarang"
+
+msgid "After"
+msgstr "Selepas itu"
+
+msgid "Usual"
+msgstr "Lalai"
+
+msgid "Your own"
+msgstr "Tetapan anda"
+
+msgid "From the folder"
+msgstr "Dari folder"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Salinan bagi yang diganti akan disimpan."
+
+msgid "Make these changes"
+msgstr "Buat perubahan ini"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Selesai. Komputer ini kini mempunyai program dan tetapan daripada folder."
+
 msgid "Undora tools"
 msgstr "Alat Undora"
 

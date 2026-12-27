@@ -1159,6 +1159,30 @@ msgstr "Зміниться:"
 msgid "This computer has everything already"
 msgstr "На цьому комп’ютері вже все є"
 
+msgid "Now"
+msgstr "Зараз"
+
+msgid "After"
+msgstr "Після"
+
+msgid "Usual"
+msgstr "Типово"
+
+msgid "Your own"
+msgstr "Ваші налаштування"
+
+msgid "From the folder"
+msgstr "З папки"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Копія заміненого зберігається."
+
+msgid "Make these changes"
+msgstr "Застосувати ці зміни"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Готово. Тепер на цьому комп’ютері є програми й налаштування з папки."
+
 msgid "Undora tools"
 msgstr "Інструменти Undora"
 

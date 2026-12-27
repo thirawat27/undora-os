@@ -482,6 +482,19 @@ impl Shell {
         self.take_style(Style::default());
     }
 
+    /// What another program has put into the files of the person. Without this, the next change
+    /// here would write the old choices over them.
+    pub fn read_again(&mut self) {
+        self.pins = choices::pins();
+        let still = is_still();
+        if still != self.still {
+            self.set_still(still);
+        }
+        self.dark = look::is_dark();
+        self.take_style(Style::read());
+        self.set_dark(self.dark);
+    }
+
     /// Everything that it says, at once.
     pub(super) fn take_style(&mut self, style: Style) {
         let was_warm = std::mem::replace(&mut self.style, style).warmth;

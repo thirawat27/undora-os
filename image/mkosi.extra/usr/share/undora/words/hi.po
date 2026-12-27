@@ -1159,6 +1159,30 @@ msgstr "यह बदलेगा:"
 msgid "This computer has everything already"
 msgstr "इस कंप्यूटर में सब कुछ पहले से है"
 
+msgid "Now"
+msgstr "अभी"
+
+msgid "After"
+msgstr "बाद में"
+
+msgid "Usual"
+msgstr "डिफ़ॉल्ट"
+
+msgid "Your own"
+msgstr "आपकी सेटिंग"
+
+msgid "From the folder"
+msgstr "फ़ोल्डर से"
+
+msgid "A copy of what is replaced is kept."
+msgstr "जो बदला जाता है उसकी एक प्रति रखी जाती है।"
+
+msgid "Make these changes"
+msgstr "ये बदलाव करें"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "हो गया। इस कंप्यूटर में अब फ़ोल्डर के प्रोग्राम और सेटिंग हैं।"
+
 msgid "Undora tools"
 msgstr "Undora टूल"
 

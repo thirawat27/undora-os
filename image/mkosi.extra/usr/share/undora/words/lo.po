@@ -1159,6 +1159,30 @@ msgstr "ສິ່ງນີ້ຈະປ່ຽນ:"
 msgid "This computer has everything already"
 msgstr "ຄອມພິວເຕີເຄື່ອງນີ້ມີຄົບທຸກຢ່າງແລ້ວ"
 
+msgid "Now"
+msgstr "ຕອນນີ້"
+
+msgid "After"
+msgstr "ຫຼັງຈາກນັ້ນ"
+
+msgid "Usual"
+msgstr "ຄ່າເລີ່ມຕົ້ນ"
+
+msgid "Your own"
+msgstr "ທີ່ທ່ານຕັ້ງໄວ້"
+
+msgid "From the folder"
+msgstr "ຈາກໂຟນເດີ"
+
+msgid "A copy of what is replaced is kept."
+msgstr "ລະບົບຈະເກັບສຳເນົາຂອງສິ່ງທີ່ຖືກແທນທີ່ໄວ້"
+
+msgid "Make these changes"
+msgstr "ປັບຕາມນີ້"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "ສຳເລັດແລ້ວ ຕອນນີ້ຄອມພິວເຕີເຄື່ອງນີ້ມີໂປຣແກຣມ ແລະ ການຕັ້ງຄ່າຈາກໂຟນເດີແລ້ວ"
+
 msgid "Undora tools"
 msgstr "ເຄື່ອງມື Undora"
 

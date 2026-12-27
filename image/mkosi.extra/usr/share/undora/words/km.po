@@ -1159,6 +1159,30 @@ msgstr "អ្វីដែលនឹងប្ដូរ៖"
 msgid "This computer has everything already"
 msgstr "កុំព្យូទ័រ​នេះ​មាន​គ្រប់យ៉ាង​រួច​ហើយ"
 
+msgid "Now"
+msgstr "ឥឡូវនេះ"
+
+msgid "After"
+msgstr "ក្រោយមក"
+
+msgid "Usual"
+msgstr "លំនាំដើម"
+
+msgid "Your own"
+msgstr "ការកំណត់របស់អ្នក"
+
+msgid "From the folder"
+msgstr "ពីថត"
+
+msgid "A copy of what is replaced is kept."
+msgstr "ច្បាប់ចម្លងនៃអ្វីដែលត្រូវបានជំនួសនឹងត្រូវរក្សាទុក។"
+
+msgid "Make these changes"
+msgstr "ធ្វើការផ្លាស់ប្ដូរទាំងនេះ"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "រួចរាល់។ ឥឡូវកុំព្យូទ័រនេះមានកម្មវិធី និងការកំណត់ពីថតហើយ។"
+
 msgid "Undora tools"
 msgstr "ឧបករណ៍ប្រើ Undora"
 

@@ -1159,6 +1159,30 @@ msgstr "זה ישתנה:"
 msgid "This computer has everything already"
 msgstr "במחשב הזה כבר יש הכול"
 
+msgid "Now"
+msgstr "עכשיו"
+
+msgid "After"
+msgstr "אחרי"
+
+msgid "Usual"
+msgstr "ברירת מחדל"
+
+msgid "Your own"
+msgstr "ההגדרות שלך"
+
+msgid "From the folder"
+msgstr "מהתיקייה"
+
+msgid "A copy of what is replaced is kept."
+msgstr "נשמר עותק של מה שמוחלף."
+
+msgid "Make these changes"
+msgstr "ביצוע השינויים האלה"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "בוצע. במחשב הזה יש עכשיו את התוכניות וההגדרות מהתיקייה."
+
 msgid "Undora tools"
 msgstr "הכלים של Undora"
 

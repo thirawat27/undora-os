@@ -1159,6 +1159,30 @@ msgstr "این‌ها تغییر می‌کنند:"
 msgid "This computer has everything already"
 msgstr "این رایانه از قبل همه‌چیز را دارد"
 
+msgid "Now"
+msgstr "اکنون"
+
+msgid "After"
+msgstr "پس از آن"
+
+msgid "Usual"
+msgstr "پیش‌فرض"
+
+msgid "Your own"
+msgstr "تنظیمات شما"
+
+msgid "From the folder"
+msgstr "از پوشه"
+
+msgid "A copy of what is replaced is kept."
+msgstr "از آنچه جایگزین می‌شود یک کپی نگه داشته می‌شود."
+
+msgid "Make these changes"
+msgstr "اعمال این تغییرات"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "انجام شد. این رایانه اکنون برنامه‌ها و تنظیمات پوشه را دارد."
+
 msgid "Undora tools"
 msgstr "ابزارهای Undora"
 

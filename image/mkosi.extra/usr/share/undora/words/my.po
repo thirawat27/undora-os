@@ -1159,6 +1159,30 @@ msgstr "ပြောင်းလဲမည့်အရာများ-"
 msgid "This computer has everything already"
 msgstr "ဤကွန်ပျူတာတွင် အားလုံး ရှိပြီးသားပါ"
 
+msgid "Now"
+msgstr "ယခု"
+
+msgid "After"
+msgstr "ပြီးနောက်"
+
+msgid "Usual"
+msgstr "မူလ"
+
+msgid "Your own"
+msgstr "သင့်ဆက်တင်"
+
+msgid "From the folder"
+msgstr "ဖိုင်တွဲမှ"
+
+msgid "A copy of what is replaced is kept."
+msgstr "အစားထိုးခံရသည့်အရာ၏ မိတ္တူကို သိမ်းထားသည်။"
+
+msgid "Make these changes"
+msgstr "ဤပြောင်းလဲမှုများ ပြုလုပ်ရန်"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "ပြီးပါပြီ။ ဤကွန်ပျူတာတွင် ဖိုင်တွဲမှ ပရိုဂရမ်များနှင့် ဆက်တင်များ ရှိနေပါပြီ။"
+
 msgid "Undora tools"
 msgstr "Undora ကိရိယာများ"
 
