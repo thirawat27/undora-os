@@ -15,6 +15,22 @@ const HARD_LIMIT: u32 = 1800;
 /// How much longer everything may take in a machine without KVM.
 const EMULATED: u32 = 10;
 const PROMPT: &str = "root@undora:~#";
+/// Gives one order to QEMU through its socket. News about other things come between the answers.
+const TELL: &str = "\
+import json, socket, sys
+line = socket.socket(socket.AF_UNIX)
+line.settimeout(30)
+line.connect(sys.argv[1])
+both = line.makefile('rw')
+both.readline()
+for order in '{\"execute\":\"qmp_capabilities\"}', sys.argv[2]:
+    print(order, file=both, flush=True)
+    answer = {}
+    while not answer.keys() & {'return', 'error'}:
+        answer = json.loads(both.readline())
+    if 'error' in answer:
+        sys.exit(answer['error']['desc'])
+";
 
 pub struct Vm {
     child: Child,
@@ -56,10 +72,12 @@ impl Vm {
             "set -e; mkdir -p {dir} {packages}/lists {packages}/archives; cd {dir}
 qemu-img create -q -f qcow2 -b {image} -F raw disk.qcow2
 cp {memory} vars.fd
+truncate -s 64M stick.img
 exec timeout -k 5 {limit} qemu-system-{processor} {machine} -name {name} -nic {network} \
 -drive if=pflash,format=raw,file=vars.fd -drive if=virtio,format=qcow2,file=disk.qcow2 \
 -virtfs local,path={packages},mount_tag=packages,security_model=none \
--display none -monitor none -serial stdio",
+-device qemu-xhci,id=plug -blockdev driver=raw,node-name=stick,file.driver=file,file.filename=stick.img \
+-qmp unix:qmp,server=on,wait=off -display none -monitor none -serial stdio",
             packages = quote(&format!("{}/test-packages", paths.cache)),
             dir = quote(&directory),
             image = quote(&paths.image),
@@ -184,6 +202,36 @@ exec timeout -k 5 {limit} qemu-system-{processor} {machine} -name {name} -nic {n
         self.log_in_within(BOOT_LIMIT)
     }
 
+    /// Types on the keyboard of the machine: letters, digits, spaces and Enter.
+    pub fn type_text(&self, text: &str) -> Result<(), String> {
+        let keys: Option<Vec<String>> = text.chars().map(key_of).collect();
+        keys.ok_or_else(|| format!("{text:?} cannot be typed"))?.iter().try_for_each(|key| self.press(key))
+    }
+
+    /// Presses keys together, such as `meta_l-alt-r`, by the names of QEMU.
+    pub fn press(&self, keys: &str) -> Result<(), String> {
+        self.tell_qemu(&pressing(keys))
+    }
+
+    /// Plugs in a USB stick. It is the same one every time, with what was written on it.
+    pub fn plug_stick(&self) -> Result<(), String> {
+        self.tell_qemu(
+            r#"{"execute":"device_add","arguments":{"driver":"usb-storage","id":"stick","drive":"stick","bus":"plug.0","serial":"undora","removable":true}}"#,
+        )
+    }
+
+    pub fn pull_stick(&self) -> Result<(), String> {
+        self.tell_qemu(r#"{"execute":"device_del","arguments":{"id":"stick"}}"#)
+    }
+
+    /// Gives an order to QEMU itself, as somebody who sits in front of the machine.
+    fn tell_qemu(&self, order: &str) -> Result<(), String> {
+        let socket = quote(&format!("{}/qmp", self.directory));
+        linux::script(&format!("python3 -c {} {socket} {}", quote(TELL), quote(order)))
+            .map(|_| ())
+            .map_err(|error| format!("QEMU did not do {order}: {error}"))
+    }
+
     /// Shuts the machine down properly and waits until QEMU has ended.
     pub fn power_off(mut self) -> Result<(), String> {
         self.send("systemctl poweroff")?;
@@ -269,6 +317,23 @@ TMPDIR=\"$dir\" qemu-system-{} {} -nic user,model=virtio-net-pci \
     if status.success() { Ok(()) } else { Err("QEMU failed; its messages are above".to_string()) }
 }
 
+/// The key for a letter on an American keyboard.
+fn key_of(letter: char) -> Option<String> {
+    Some(match letter {
+        'a'..='z' | '0'..='9' => letter.to_string(),
+        'A'..='Z' => format!("shift-{}", letter.to_ascii_lowercase()),
+        ' ' => "spc".to_string(),
+        '\n' => "ret".to_string(),
+        _ => return None,
+    })
+}
+
+/// The order to press these keys together.
+fn pressing(keys: &str) -> String {
+    let keys: Vec<_> = keys.split('-').map(|key| format!(r#"{{"type":"qcode","data":"{key}"}}"#)).collect();
+    format!(r#"{{"execute":"send-key","arguments":{{"keys":[{}]}}}}"#, keys.join(","))
+}
+
 fn take_until(pending: &mut String, text: &str) -> Option<String> {
     let start = pending.find(text)?;
     let before = pending[..start].to_string();
@@ -286,5 +351,43 @@ mod tests {
         assert_eq!(take_until(&mut pending, "<<2>>"), None);
         assert_eq!(take_until(&mut pending, "<<1>>").as_deref(), Some("one"));
         assert_eq!(pending, "two");
+    }
+
+    #[test]
+    fn a_text_becomes_keys() {
+        let keys = |text: &str| text.chars().map(key_of).collect::<Option<Vec<_>>>();
+        assert_eq!(keys("aZ 9\n").unwrap(), ["a", "shift-z", "spc", "9", "ret"]);
+        assert_eq!(keys("a'"), None);
+        assert_eq!(keys("ก"), None);
+        assert_eq!(
+            pressing("shift-z"),
+            r#"{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"shift"},{"type":"qcode","data":"z"}]}}"#
+        );
+    }
+
+    /// Something answers as QEMU does, with news before the answer, on a socket that is no file.
+    #[test]
+    fn qemu_is_told_and_its_answer_is_heard() {
+        const QEMU: &str = r#"
+import os, socket, sys, threading
+name = '\0undora-qmp-%d' % os.getpid()
+place = socket.socket(socket.AF_UNIX); place.bind(name); place.listen()
+def answer():
+    both = place.accept()[0].makefile('rw')
+    for words in ['{"QMP":{}}'], ['{"return":{}}'], ['{"event":"RESET"}', last]:
+        for word in words: print(word, file=both, flush=True)
+        heard.append(both.readline())
+heard, last = [], sys.argv[2]
+threading.Thread(target=answer, daemon=True).start()
+sys.argv = ['', name, '{"order":1}', sys.argv[1]]
+exec(sys.argv.pop())
+print(heard[1].strip())
+"#;
+        let answer = |last: &str| {
+            let words = [QEMU, TELL, last].map(quote).join(" ");
+            linux::script(&format!("timeout 30 python3 -c {words}"))
+        };
+        assert_eq!(answer(r#"{"return":{}}"#).unwrap(), r#"{"order":1}"#);
+        assert!(answer(r#"{"error":{"desc":"no such key"}}"#).unwrap_err().ends_with("no such key"));
     }
 }

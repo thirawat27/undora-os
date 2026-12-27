@@ -1,4 +1,4 @@
-//! The checks an image has to pass, as listed in the design of stage 1.
+//! The checks an image has to pass.
 
 use crate::image::Paths;
 use crate::linux::{self, quote};
@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 type Check = fn(&Paths, &mut Option<Vm>) -> Result<(), String>;
 
 /// Checks do not share a machine, so they run at the same time.
-const CHECKS: [(&str, Check); 23] = [
+const CHECKS: [(&str, Check); 30] = [
     ("system", system),
     ("kernel", kernel),
     ("rollback", rollback),
@@ -30,6 +30,13 @@ const CHECKS: [(&str, Check); 23] = [
     ("desktop", desktop),
     ("trial", trial),
     ("security", security),
+    ("lock", lock),
+    ("reader", reader),
+    ("messages", messages),
+    ("tray", tray),
+    ("extensions", extensions),
+    ("devices", devices),
+    ("power", power),
     ("updates", updates),
     ("accidents", accidents),
 ];
@@ -478,13 +485,7 @@ fn tools(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
     machine.run("systemctl is-system-running --wait")?;
     machine.run("until pgrep -x plumora; do sleep 0.2; done; sleep 2")?;
-    let user = |command: &str| {
-        format!(
-            "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 \
-             DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus LANG=th_TH.UTF-8 sh -c '{command}'"
-        )
-    };
-    for program in ["mako", "swayidle", "wl-paste"] {
+    for program in ["swayidle", "wl-paste"] {
         machine.run(&format!("pgrep -x {program}"))?;
     }
     // On a new computer nothing was copied yet, which is no failure.
@@ -1040,6 +1041,394 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     vm.take().unwrap().power_off()
 }
 
+/// The screen is locked before the computer sleeps, by our own lock or by the simple one behind it, and only
+/// the password opens it.
+fn lock(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run("echo user:orange | chpasswd")?;
+    machine.run(&soon("systemd-inhibit --list --no-legend | grep -q swayidle"))?;
+    // Longer than our own lock needs to give up and to call the other one.
+    let time = machine.run(
+        "busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager \
+         InhibitDelayMaxUSec",
+    )?;
+    expect(time == "t 15000000", || format!("the computer waits {time} microseconds before it sleeps"))?;
+
+    prepare_sleep(machine)?;
+    let stood = sleep_once(machine, "systemctl suspend")?;
+    expect(stood == "plumora-locked", || format!("these locks stood when it slept: {stood}"))?;
+    machine.run("pgrep -x plumora-locked")?;
+    machine.type_text("apple\n")?;
+    machine.run(&soon("journalctl -b --no-pager | grep -q 'authentication failure.* user=user'"))?;
+    machine.run("pgrep -x plumora-locked")?;
+    unlock(machine)?;
+
+    // Our own lock hangs as soon as it starts.
+    machine.run(
+        "systemd-run --quiet --unit=hang sh -c 'while sleep 0.02; do pkill -STOP -x \"plumora-guard|plumora-locked\"; done'",
+    )?;
+    let stood = sleep_once(machine, "systemctl suspend")?;
+    expect(stood.contains("gtklock"), || {
+        format!("with our lock stopped, these stood when it slept: {stood}")
+    })?;
+    machine.run("systemctl stop hang; pkill -KILL -x 'plumora-guard|plumora-locked'; pgrep -x gtklock")?;
+    unlock(machine)?;
+    expect(machine.run("journalctl -b -u systemd-logind | grep 'inhibitor timeout'").is_err(), || {
+        "the computer did not wait for the lock".to_string()
+    })?;
+
+    // The simple one alone, for whoever wants it.
+    set(machine, "old-lock", "yes")?;
+    machine.run("loginctl lock-sessions")?;
+    machine.run(&soon("pgrep -x gtklock"))?;
+    machine.run("! pgrep -x 'plumora-guard|plumora-locked'")?;
+    unlock(machine)?;
+    set(machine, "old-lock", "no")?;
+    machine.run("loginctl lock-sessions")?;
+    machine.run(&soon("pgrep -x plumora-locked"))?;
+    unlock(machine)?;
+    vm.take().unwrap().power_off()
+}
+
+/// The screen reader starts with every session, and with its keys also before anybody has logged in. There,
+/// no key opens a program.
+fn reader(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    let is_enabled = "busctl --user get-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled";
+    machine.run(&soon("test -S /run/user/1000/plumora"))?;
+    set(machine, "screen-reader", "yes")?;
+    machine.run(&soon("pgrep -u user -x orca"))?;
+    // It has a voice, and the programs know that somebody listens.
+    machine.run(&soon("pgrep -u user -x speech-dispatch"))?;
+    machine.run(&soon(&format!("{} | grep -q true", user(is_enabled))))?;
+    machine.run("systemctl stop undora-session; pkill -u user -x orca; systemctl start undora-session")?;
+    machine.run(&soon("pgrep -u user -x orca"))?;
+    set(machine, "screen-reader", "no")?;
+    machine.run(&soon("! pgrep -u user -x orca"))?;
+    machine.run(&soon(&format!("{} | grep -q false", user(is_enabled))))?;
+
+    machine.run("systemctl disable undora-session; systemctl enable greetd")?;
+    machine.reboot()?;
+    machine.run(&soon("test -S /run/user/$(id -u _greetd)/plumora"))?;
+    // What labwc does by itself, if nobody has told it anything about keys.
+    for keys in ["meta_l-ret", "alt-f3", "meta_l-e"] {
+        machine.press(keys)?;
+    }
+    machine.press("meta_l-alt-r")?;
+    machine.run(&soon("pgrep -u _greetd -x orca"))?;
+    machine.run(&soon("pgrep -u _greetd -x speech-dispatch"))?;
+    let opened = machine.run("pgrep -u _greetd -l 'foot|term|thunar|fuzzel' || true")?;
+    expect(opened.is_empty(), || format!("before the login, keys open {opened}"))?;
+    machine.press("meta_l-alt-r")?;
+    machine.run(&soon("! pgrep -u _greetd -x orca"))?;
+    vm.take().unwrap().power_off()
+}
+
+/// Messages of programs reach the desktop. While it is gone, and for whoever wants it, mako shows them. An
+/// appointment brings one too.
+fn messages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run(&shown_by("plumora"))?;
+    let number = machine.run(&user("notify-send -p Hello World"))?;
+    expect(number.parse::<u32>().is_ok_and(|number| number > 0), || format!("the number is {number}"))?;
+    // The program hears that its message was closed.
+    machine.run(&user(
+        "notify-send -p -w Hello World > /tmp/number & until test -s /tmp/number; do sleep 0.1; done; \
+         busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
+         org.freedesktop.Notifications CloseNotification u $(cat /tmp/number) && timeout 20 tail --pid=$! -f /dev/null",
+    ))?;
+
+    // The bus starts mako when a message comes and nobody is there. The desktop takes its place back.
+    machine.run("chmod a-x /usr/bin/plumora && pkill -KILL -u user -x plumora")?;
+    machine.run(&user("notify-send Nobody-here Text; makoctl list | grep -q Nobody-here"))?;
+    machine.run("chmod a+x /usr/bin/plumora")?;
+    machine.run(&shown_by("plumora"))?;
+    machine.run(&soon("! pgrep -x mako"))?;
+
+    set(machine, "old-messages", "yes")?;
+    machine.run(&shown_by("mako"))?;
+    // The files are read when the desktop starts, and a look at the clock comes with every minute.
+    machine.run(
+        "at=$(date -d '+8 minutes' +%Y%m%dT%H%M%S); folder=/home/user/.local/share/calendars; \
+         runuser -u user -- mkdir -p $folder; printf 'BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nBEGIN:VEVENT\\r\\nUID:a\\r\\n\
+         DTSTART:%s\\r\\nDURATION:PT30M\\r\\nSUMMARY:Dentist\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR\\r\\n' $at > $folder/a.ics; \
+         pkill -u user -x plumora",
+    )?;
+    machine.run_for(&within(200, &user("makoctl list | grep -q Dentist")), Duration::from_secs(210))?;
+    set(machine, "old-messages", "no")?;
+    machine.run(&shown_by("plumora"))?;
+    vm.take().unwrap().power_off()
+}
+
+/// A program that runs in the background has its sign, also after the desktop has started again.
+fn tray(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    // The names on the bus of all that have one, and the programs behind them.
+    let sign = "for name in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
+                org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems | grep -o '\"[^\"/]*' | tr -d '\"'); do \
+                busctl --user status $name; done | grep -q ^Comm=kdeconnect";
+    let sign = user(sign);
+    machine.run(&soon("test -S /run/user/1000/plumora"))?;
+    machine.run(&user("systemd-run --user --quiet --unit=sign kdeconnect-indicator"))?;
+    machine.run(&soon(&sign))?;
+    let before = machine.run("pgrep -ou user -x plumora")?;
+    machine.run("pkill -KILL -u user -x plumora")?;
+    machine.run(&soon(&sign))?;
+    let after = machine.run("pgrep -ou user -x plumora")?;
+    expect(before != after, || "the desktop did not start again".to_string())?;
+    machine.run(&user("systemctl --user stop sign"))?;
+    machine.run(&soon(&format!("! {sign}")))?;
+    vm.take().unwrap().power_off()
+}
+
+/// An extension runs in a closed room, and systemd gives it no more than its share.
+fn extensions(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run(&soon("test -S /run/user/1000/plumora"))?;
+    machine
+        .run("ip link add dummy0 type dummy; echo treasure > /home/user/secret; mkdir /home/user/hello")?;
+    let name = "org.example.hello";
+    let about = format!(
+        r#"{{"plumora":1,"id":"{name}","version":"1","name":"Hello","run":["sh","hello.sh"],"shows":["bar"]}}"#
+    );
+    let program = r#"echo '{"plumora": 1}'
+echo '{"type": "bar", "icon": "smile", "text": "1"}'
+{ ls /sys/class/net; cat /proc/net/dev /home/user/secret; touch /extension/x; echo end; } > /data/seen 2>&1
+while read -r line; do :; done
+"#;
+    // At a place without a file, as the X11 programs have it.
+    let knock = "import socket
+try:
+    socket.socket(socket.AF_UNIX).connect(chr(0) + 'undora-check')
+    print('open')
+except OSError as error:
+    print(type(error).__name__)
+";
+    for (file, text) in [("extension.json", about.as_str()), ("hello.sh", program), ("knock.py", knock)] {
+        machine.run(&format!("printf %s {} > /home/user/hello/{file}", quote(text)))?;
+    }
+    machine.run(&format!(
+        "mv /home/user/hello /home/user/{name} && chown -R user /home/user/{name} /home/user/secret"
+    ))?;
+    machine.run(&user(&format!("plumora extension install ~/{name}")))?;
+    let is_on = format!("plumora extension on {name}; plumora extension list | grep -q '^{name}.*on$'");
+    machine.run(&soon(&user(&is_on)))?;
+    let places = "/home/user/.local/share/plumora";
+    machine.run(&soon(&format!("grep -qx end {places}/extension-data/{name}/seen")))?;
+    let seen = machine.run(&format!("cat {places}/extension-data/{name}/seen"))?;
+    for hidden in ["dummy0", "treasure"] {
+        expect(!seen.contains(hidden), || format!("the extension got at the {hidden}: {seen}"))?;
+    }
+    machine.run(&format!("test ! -e {places}/extensions/{name}/x"))?;
+    // For everything in the room together.
+    let limits = machine.run(
+        "cd /sys/fs/cgroup$(cut -d : -f 3 /proc/$(pgrep -u user -nxf 'sh hello.sh')/cgroup) && \
+         cat memory.max memory.swap.max pids.max cpu.max",
+    )?;
+    expect(limits.lines().eq(["314572800", "0", "64", "50000 100000"]), || format!("the limits: {limits}"))?;
+
+    // A program of the person listens there. The kernel keeps a room with the network away from it; one
+    // without the network has no such places at all.
+    machine.run(&user(
+        "systemd-run --user --quiet --unit=ear python3 -c \"import socket, time; s = socket.socket(socket.AF_UNIX); \
+         s.bind(chr(0) + 'undora-check'); s.listen(); time.sleep(900)\"",
+    ))?;
+    let knock = format!("python3 ~/{name}/knock.py");
+    machine.run(&soon(&format!("test \"$({})\" = open", user(&knock))))?;
+    for (net, wanted) in [("--net", "PermissionError"), ("", "ConnectionRefusedError")] {
+        let said = machine.run(&user(&format!(
+            "undora contain --extension {name} {places}/extensions/{name} {places}/extension-data/{name} {net} -- \
+             python3 knock.py"
+        )))?;
+        expect(said.ends_with(wanted), || format!("a room with {net:?} knocks and gets: {said}"))?;
+    }
+    machine.run(&user(&format!("plumora extension off {name}")))?;
+    machine.run(&soon("! pgrep -u user -xf 'sh hello.sh'"))?;
+    vm.take().unwrap().power_off()
+}
+
+/// A stick that comes and goes, and a network that asks for a password.
+fn devices(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run("echo user:orange | chpasswd")?;
+    machine.run(&soon("test -S /run/user/1000/plumora"))?;
+    // Mako can tell what it shows.
+    set(machine, "old-messages", "yes")?;
+    machine.run(&shown_by("mako"))?;
+    machine.plug_stick()?;
+    machine.run(&soon("test -b /dev/disk/by-id/usb-*undora*"))?;
+    machine.run(
+        "mkfs.vfat -I -n STICK /dev/disk/by-id/usb-*undora* && mount /dev/disk/by-id/usb-*undora* /mnt && \
+         echo hello > /mnt/letter.txt && umount /mnt",
+    )?;
+    machine.pull_stick()?;
+    machine.run(&soon("! ls /dev/disk/by-id/usb-*undora*"))?;
+
+    // At first there is only a question.
+    let place = "findmnt -no TARGET -S LABEL=STICK";
+    let asks = soon(&user("makoctl list | grep -q STICK"));
+    machine.plug_stick()?;
+    machine.run(&asks)?;
+    machine.run(&format!("! {place}"))?;
+    machine.pull_stick()?;
+    machine.run(&soon(&user("! makoctl list | grep -q STICK")))?;
+    // Then it opens by itself, but not behind the lock.
+    machine.run(&user("echo stick=open > ~/.config/plumora/plugged-in"))?;
+    machine.run("loginctl lock-sessions")?;
+    machine.run(&soon("pgrep -x plumora-locked"))?;
+    machine.plug_stick()?;
+    machine.run(&asks)?;
+    machine.run(&format!("! {place}"))?;
+    machine.pull_stick()?;
+    machine.run(&soon("! ls /dev/disk/by-id/usb-*undora*"))?;
+    unlock(machine)?;
+    machine.plug_stick()?;
+    machine.run(&soon(place))?;
+    let read = machine.run(&user(&format!("cat \"$({place})/letter.txt\"")))?;
+    expect(read == "hello", || format!("the stick says: {read}"))?;
+    // Somebody pulls it out without a word.
+    machine.pull_stick()?;
+    machine.run(&soon(&format!("! {place}")))?;
+
+    // A network of a company, on a cable whose other end says nothing: NetworkManager asks for the password,
+    // and goes on when it has got one.
+    machine.run(
+        "ip link add near type veth peer name far && ip link set far up && nmcli device set near managed yes && \
+         nmcli connection add type ethernet ifname near con-name company autoconnect no 802-1x.eap peap \
+         802-1x.phase2-auth mschapv2 802-1x.identity mali 802-1x.password-flags 2 ipv4.method manual \
+         ipv4.addresses 10.8.7.1/24 ipv6.method disabled",
+    )?;
+    machine.run(&soon("nmcli -g GENERAL.STATE device show near | grep -q '^30'"))?;
+    machine.run(&user(
+        "systemd-run --user --quiet --wait --pipe busctl call org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
+         org.freedesktop.NetworkManager ActivateConnection ooo \
+         $(nmcli -g DBUS-PATH,NAME connection show | grep :company | cut -d : -f 1) \
+         $(nmcli -g GENERAL.DBUS-PATH device show near) /",
+    ))?;
+    let changed =
+        |change: &str| format!("journalctl -b -u NetworkManager | grep -q '(near): state change: {change}'");
+    machine.run(&soon(&changed("[a-z]* -> need-auth")))?;
+    // The question takes the keyboard when it stands on the screen, which nobody can see from here.
+    for _ in 0..10 {
+        machine.type_text("secret\n")?;
+        if machine.run(&within(3, &changed("need-auth -> prepare"))).is_ok() {
+            break;
+        }
+    }
+    machine.run(&changed("need-auth -> prepare"))?;
+    vm.take().unwrap().power_off()
+}
+
+/// The computer sleeps when nobody needs it, and not while a program works.
+fn power(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
+    let machine = start(paths, vm, false)?;
+    machine.run(&soon("systemd-inhibit --list --no-legend | grep -q swayidle"))?;
+    machine.run(
+        "busctl call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices",
+    )?;
+    prepare_sleep(machine)?;
+    // This is what happens when nobody has touched the computer for a while.
+    let idle = user("plumora idle sleep");
+    sleep_once(machine, &idle)?;
+
+    // A film, as a browser says it. When it ends, the computer sleeps after all.
+    let asks = "busctl --user call org.freedesktop.PowerManagement /org/freedesktop/PowerManagement/Inhibit \
+                org.freedesktop.PowerManagement.Inhibit HasInhibit";
+    machine.run(&user(
+        "systemd-run --user --quiet --unit=film python3 -c \"import time; from gi.repository import Gio, GLib; \
+         Gio.bus_get_sync(Gio.BusType.SESSION).call_sync('org.freedesktop.ScreenSaver', '/org/freedesktop/ScreenSaver', \
+         'org.freedesktop.ScreenSaver', 'Inhibit', GLib.Variant('(ss)', ('Film', 'It plays')), None, 0, -1, None); \
+         time.sleep(900)\"",
+    ))?;
+    machine.run(&soon(&user(&format!("{asks} | grep -q true"))))?;
+    machine.run(&format!("rm /run/slept; {idle}"))?;
+    // The desktop has read this order when it answers the next one. What it slept is counted below.
+    machine.run(&user("plumora windows"))?;
+    sleep_once(machine, &user("systemctl --user stop film"))?;
+
+    // A program that must not be interrupted, such as an update.
+    machine.run(
+        "systemd-run --quiet --unit=work systemd-inhibit --what=sleep --who=Work --why=Work sleep 900",
+    )?;
+    machine.run(&soon("systemd-inhibit --list --no-legend | grep -q Work"))?;
+    machine.run(&format!("rm /run/slept; {idle}"))?;
+    machine.run(&user("plumora windows"))?;
+    machine.run("systemctl stop work")?;
+    sleep_once(machine, &idle)?;
+    let times = machine.run("wc -l < /run/sleeps")?;
+    expect(times == "3", || format!("it slept {times} times instead of 3"))?;
+    vm.take().unwrap().power_off()
+}
+
+/// A command of the person at the screen, whose session it finds.
+fn user(command: &str) -> String {
+    format!(
+        "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 \
+         DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus LANG=th_TH.UTF-8 sh -c {}",
+        quote(command)
+    )
+}
+
+/// Waits until a command succeeds, but ends before the machine loses its patience.
+fn soon(command: &str) -> String {
+    within(50, command)
+}
+
+fn within(seconds: u32, command: &str) -> String {
+    format!("timeout {seconds} sh -c {}", quote(&format!("until {command}; do sleep 0.2; done")))
+}
+
+/// Waits until this program shows the messages of others.
+fn shown_by(program: &str) -> String {
+    let owner = user(
+        "busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus \
+         GetConnectionUnixProcessID s org.freedesktop.Notifications",
+    );
+    soon(&format!("grep -qx {program} /proc/$({owner} | cut -d \" \" -f 2)/comm"))
+}
+
+/// Changes a setting of the desktop, which writes it down a moment later.
+fn set(machine: &mut Vm, name: &str, value: &str) -> Result<(), String> {
+    machine.run(&user(&format!("plumora setting {name} {value}")))?;
+    machine.run(&soon(&format!("{} | grep -qx {name}={value}", user("plumora setting")))).map(|_| ())
+}
+
+/// Lets the kernel come back five seconds after everything stands still, instead of turning the computer off. All
+/// that comes before is real. The last program to run writes down which locks are there.
+fn prepare_sleep(machine: &mut Vm) -> Result<(), String> {
+    machine
+        .run(
+            "echo freezer > /sys/power/pm_test && mkdir -p /usr/lib/systemd/system-sleep && \
+             cd /usr/lib/systemd/system-sleep && \
+             printf '#!/bin/sh\\ntest $1 != pre || pgrep -lx \"plumora-locked|gtklock\" | cut -d \" \" -f 2 | sort -u > /run/slept; test $1 != pre || echo >> /run/sleeps\\n' > check && \
+             chmod 755 check",
+        )
+        .map(|_| ())
+}
+
+/// Does what makes the computer sleep, waits until it is awake again, and tells which locks stood.
+fn sleep_once(machine: &mut Vm, command: &str) -> Result<String, String> {
+    machine.run(&format!("rm -f /run/slept; {command}"))?;
+    machine.run(&soon(
+        "test -e /run/slept && test $(systemctl show -P ActiveState systemd-suspend) = inactive",
+    ))?;
+    machine.run("cat /run/slept")
+}
+
+/// Types the password. The lock takes a moment to stand, and another one after a wrong password.
+fn unlock(machine: &mut Vm) -> Result<(), String> {
+    let gone =
+        "timeout 8 sh -c 'while pgrep -x \"plumora-guard|plumora-locked|gtklock\"; do sleep 0.2; done'";
+    for _ in 0..5 {
+        machine.press("esc")?;
+        machine.type_text("orange\n")?;
+        if machine.run(gone).is_ok() {
+            return Ok(());
+        }
+    }
+    Err("the password does not open the lock".to_string())
+}
+
 /// A program is tried out in a copy of the system: nothing of it is left, unless it is kept, and the
 /// diary knows about it.
 fn trial(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
@@ -1403,4 +1792,33 @@ fn install_other_kernel(machine: &mut Vm, debian: &str) -> Result<String, String
     )?;
     machine.save_packages()?;
     Ok(version)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn github_runs_every_check() {
+        let workflow = include_str!("../../../.github/workflows/ci.yml");
+        let list = workflow.split_once("for check in ").unwrap().1.split_once(';').unwrap().0;
+        let list: Vec<_> = list.split_whitespace().filter(|word| *word != "\\").collect();
+        assert_eq!(list, CHECKS.map(|(name, _)| name));
+        // Each of them alone, though a part of a name is enough.
+        for name in list {
+            assert_eq!(CHECKS.iter().filter(|(check, _)| check.contains(name)).count(), 1, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_command_goes_whole_through_the_shells() {
+        // Without `runuser`, which needs the person.
+        let run = |command: &str| linux::script(&command.replace("runuser -u user -- ", ""));
+        let said = user("printf '%s ' \"it's\" \"$HOME\" \"$(echo \"a  b\")\"");
+        assert_eq!(run(&said).unwrap(), "it's /home/user a  b");
+        assert_eq!(run(&user(&user("echo '$HOME' $XDG_RUNTIME_DIR"))).unwrap(), "$HOME /run/user/1000");
+        run(&soon(&user("test \"$HOME\" = '/home/user'"))).unwrap();
+        run(&soon(&format!("! {}", user("false")))).unwrap();
+        assert!(run(&within(1, "false")).is_err());
+    }
 }
