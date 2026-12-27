@@ -56,16 +56,12 @@ jobs:
       - name: Build the image for a USB stick, with the packages in it
         run: cargo undora release ${{ matrix.architecture }}
       # The ISO for ARM64 has never been started, so there is none.
-      - name: Make the ISO, in a ZIP that every system opens
+      - name: Make the ISO
         if: matrix.architecture == 'amd64'
         run: |
-          apt-get install -y --no-install-recommends dosfstools mtools squashfs-tools xorriso zip
+          apt-get install -y --no-install-recommends dosfstools mtools squashfs-tools xorriso
           mkdir out
-          cd out
-          iso=undora-$VERSION-amd64.iso
-          sh ../tools/make-iso.sh ~/.cache/undora/release/undora.raw "$iso"
-          zip "$iso.zip" "$iso" "$iso.sha256"
-          rm "$iso" "$iso.sha256"
+          sh tools/make-iso.sh ~/.cache/undora/release/undora.raw "out/undora-$VERSION-amd64.iso"
       - name: Collect the files
         run: |
           mkdir -p out
