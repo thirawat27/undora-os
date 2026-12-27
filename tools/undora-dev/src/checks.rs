@@ -1323,6 +1323,8 @@ fn devices(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
 fn power(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let machine = start(paths, vm, false)?;
     machine.run(&soon("systemd-inhibit --list --no-legend | grep -q swayidle"))?;
+    // The desktop answers a moment after its helpers have started.
+    machine.run(&soon(&user("plumora windows")))?;
     machine.run(
         "busctl call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices",
     )?;
@@ -1332,11 +1334,12 @@ fn power(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     sleep_once(machine, &idle)?;
 
     // A film, as a browser says it. When it ends, the computer sleeps after all.
+    // Without a name the connection would end at once, and the wish with it.
     let asks = "busctl --user call org.freedesktop.PowerManagement /org/freedesktop/PowerManagement/Inhibit \
                 org.freedesktop.PowerManagement.Inhibit HasInhibit";
     machine.run(&user(
         "systemd-run --user --quiet --unit=film python3 -c \"import time; from gi.repository import Gio, GLib; \
-         Gio.bus_get_sync(Gio.BusType.SESSION).call_sync('org.freedesktop.ScreenSaver', '/org/freedesktop/ScreenSaver', \
+         bus = Gio.bus_get_sync(Gio.BusType.SESSION); bus.call_sync('org.freedesktop.ScreenSaver', '/org/freedesktop/ScreenSaver', \
          'org.freedesktop.ScreenSaver', 'Inhibit', GLib.Variant('(ss)', ('Film', 'It plays')), None, 0, -1, None); \
          time.sleep(900)\"",
     ))?;
