@@ -13,11 +13,17 @@ name() { (. /etc/os-release && echo "$ID $VERSION_ID"); }
 [ -z "$(dpkg --audit)" ] || fail "a package is only half installed"
 echo "ok: it is Undora OS $version"
 
-apt-get update -qq --error-on=any
+candidate() { apt-cache policy "$1" | sed -n 's/^ *Candidate: //p'; }
+# What was there before a release stays in the caches of GitHub for ten minutes.
+for try in $(seq 15); do
+    apt-get update -qq --error-on=any
+    [ "$(candidate undora)" != "$version" ] || break
+    sleep 60
+done
+[ "$(candidate undora)" = "$version" ] || fail "apt does not offer Undora $version"
 apt-cache policy undora-desktop | grep -F "https://thirawat27.github.io/undora-os" > /dev/null || fail "apt does not know the packages of Undora"
-[ "$(apt-cache policy undora-desktop | sed -n 's/^ *Candidate: //p')" = "$version" ] || fail "apt does not offer the desktop $version"
 apt-get install -s undora-desktop > /dev/null || fail "the desktop could not be installed"
-echo "ok: apt offers the desktop $version, and all that it needs"
+echo "ok: apt offers Undora $version, the desktop $(candidate undora-desktop), and all that it needs"
 
 apt-get install -qq -y --no-install-recommends hello > /dev/null 2>&1 || fail "a program of Debian could not be installed"
 [ "$(hello --greeting='สวัสดี')" = "สวัสดี" ] || fail "a program of Debian does not run, or loses text"

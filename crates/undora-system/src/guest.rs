@@ -12,6 +12,8 @@ pub const NAME: &str = "undora-guest";
 /// The last number for people: programs that look for a free one go on from 1000 as before.
 const NUMBER: &str = "60000";
 const HOME: &str = "/var/lib/undora/guest";
+/// The earlier versions of the files of all people.
+const COPIES: &str = "/.snapshots/home";
 /// Where everybody may write.
 const OPEN: [&str; 5] = ["/tmp", "/var/tmp", "/dev/shm", "/dev/mqueue", "/run/lock"];
 
@@ -25,6 +27,7 @@ pub fn turn(on: bool) -> Result<String, String> {
         if is_on() {
             clean()?;
             output("userdel", &[NAME])?;
+            hide_copies(false)?;
         }
         return Ok("guests cannot log in".to_string());
     }
@@ -44,6 +47,7 @@ pub fn turn(on: bool) -> Result<String, String> {
             return Err(error);
         }
     }
+    hide_copies(true)?;
     Ok("anyone can log in as a guest; the files of a guest are deleted at the logout".to_string())
 }
 
@@ -55,9 +59,23 @@ fn open_homes(folder: &Path) -> Vec<String> {
     open.map(|home| home.path().display().to_string()).collect()
 }
 
+/// A home folder that is closed now can have been open when a version of it was kept, and that one
+/// cannot be changed. So the guest does not get there: its group has less than all others.
+fn hide_copies(hide: bool) -> Result<(), String> {
+    let copies = Path::new(COPIES);
+    if copies.parent().is_none_or(|folder| !folder.exists()) {
+        return Ok(());
+    }
+    let fail = |error| format!("{COPIES}: {error}");
+    fs::create_dir_all(copies).map_err(fail)?;
+    output("chgrp", &[if hide { NAME } else { "root" }, COPIES])?;
+    fs::set_permissions(copies, fs::Permissions::from_mode(if hide { 0o705 } else { 0o755 })).map_err(fail)
+}
+
 /// Before the session of a guest: an empty home folder, whatever happened to the last one.
 pub fn prepare() -> Result<String, String> {
     clean()?;
+    hide_copies(true)?;
     fs::create_dir_all("/var/lib/undora").map_err(|error| format!("/var/lib/undora: {error}"))?;
     if output("btrfs", &["subvolume", "create", HOME]).is_err() {
         fs::create_dir(HOME).map_err(|error| format!("{HOME}: {error}"))?;

@@ -362,6 +362,13 @@ fn state(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(contents == "one\ntwo", || format!("the file and its copy have: {contents}"))?;
     let again = machine.run("undora state apply /tmp/state --yes")?;
     expect(again == "this computer has everything", || again.clone())?;
+
+    // A program that came from elsewhere does not keep the rest away.
+    machine.run("apt-get purge -y hello; timedatectl set-timezone UTC; sed -i 's/\"hello\"/\"from-elsewhere\", \"hello\"/' /tmp/state/undora.toml")?;
+    let error =
+        machine.run_for("undora state apply /tmp/state --yes 2>&1", DOWNLOAD).err().unwrap_or_default();
+    expect(error.contains("from-elsewhere"), || format!("it is not said what is missing: {error}"))?;
+    machine.run("hello && test \"$(timedatectl show -P Timezone)\" = Asia/Bangkok")?;
     vm.take().unwrap().power_off()
 }
 
@@ -391,6 +398,16 @@ fn files(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(contents == "two\none\none", || format!("the files have: {contents}"))?;
     let owner = machine.run(&format!("stat -c %U '{back}'"))?;
     expect(owner == "user", || format!("the file belongs to {owner}"))?;
+    // A swap file lets nobody make another copy. That is no reason to delete the old ones.
+    machine.run(
+        "for one in 1 2 3 4 5 6; do echo $one > /home/user/a/more; sync; undora files keep; sleep 1; done",
+    )?;
+    let count = "ls /.snapshots/home | wc -l";
+    let before = machine.run(count)?;
+    machine.run("btrfs filesystem mkswapfile --size 16m /home/swap && swapon /home/swap && echo new > /home/user/a/more && sync")?;
+    expect(machine.run(keep).is_err(), || "a copy with a swap file".to_string())?;
+    let after = machine.run(&format!("swapoff /home/swap; rm /home/swap; {count}"))?;
+    expect(before == after, || format!("there were {before} copies, now {after}"))?;
     // A stranger may not read there either.
     machine.run("useradd -m stranger")?;
     let folder = format!("/.snapshots/home/{first}/user/a");
@@ -430,6 +447,8 @@ fn fallback(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("undora restore-point create before a bad update && undora restore-point after-apt")?;
     // As bad as it can be: the first program of the system is gone.
     machine.run("mv /usr/lib/systemd/systemd /usr/lib/systemd/gone")?;
+    // Another change before the computer starts again: the point from before it is just as bad.
+    machine.run("undora restore-point before-apt && undora restore-point after-apt")?;
     machine.reboot_for(Duration::from_secs(280))?;
     let root = machine.run("findmnt -no FSROOT /")?;
     expect(root.starts_with("/@snapshots/"), || format!("the root is {root}"))?;
@@ -666,7 +685,7 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(machine.run("su user -c 'undora guest on'").is_err(), || {
         "a person without rights did it".to_string()
     })?;
-    machine.run("chmod 755 /home/user")?;
+    machine.run("chmod 755 /home/user; echo secret > /home/user/secret; undora files keep")?;
     expect(machine.run("undora guest on").is_err(), || {
         "a home that others can read was accepted".to_string()
     })?;
@@ -685,6 +704,10 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(machine.run(&session("cat /home/user/secret")).is_err(), || {
         "a guest reads the files of others".to_string()
     })?;
+    // Its folder was open when this version was kept.
+    let old = "cat /.snapshots/home/*/user/secret";
+    machine.run(&format!("su user -c '{old}'"))?;
+    expect(machine.run(&session(old)).is_err(), || "a guest reads earlier versions".to_string())?;
     expect(machine.run(&session("sudo -n true")).is_err(), || "a guest has the rights of root".to_string())?;
     expect(machine.run(&session("loginctl enable-linger")).is_err(), || {
         "a guest can stay after the logout".to_string()

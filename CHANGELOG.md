@@ -19,6 +19,9 @@ machines so far, never on a real computer.
 - An AI that asks for a change shows what is installed, removed or changed, and why it wants that. The question goes away
   when somebody has answered it in the terminal
 - An error says what can be done about it. When the disk for backups was pulled out, it says so in your language
+- Two changes of packages without a restart between them no longer lead the way back by itself to a system that does not start
+- Earlier versions of files stay when a new one cannot be made, and a guest cannot read those of others
+- A program that this computer cannot get no longer keeps the rest away when you move from another one
 - After a way back that failed, the computer has one entry for it at the start, not two
 - `undora` has the commands of the desktop, and hands those of the system over to `undora-system`
 

@@ -145,15 +145,13 @@ fn read_disks(text: &str) -> Result<Vec<Disk>, String> {
         if !loose || !usable || id.is_empty() {
             return None;
         }
-        let places = disk["mountpoints"].as_array().into_iter().flatten();
-        let place = places.filter_map(Value::as_str).map(PathBuf::from).next();
-        // A disk that holds this system can be on USB too.
-        if place
-            .as_ref()
-            .is_some_and(|place| ["/", "/efi", "/home"].iter().any(|own| place == Path::new(own)))
-        {
+        let places = disk["mountpoints"].as_array().into_iter().flatten().filter_map(Value::as_str);
+        let places: Vec<&str> = places.collect();
+        // A disk that holds this system can be on USB too. Its parts are in no order.
+        if places.iter().any(|place| ["/", "/efi", "/home"].contains(place)) {
             return None;
         }
+        let place = places.first().map(PathBuf::from);
         let size = disk["size"].as_u64().unwrap_or(0);
         let label = word(disk, "label");
         let name = if label.is_empty() { readable(size) } else { format!("{label} ({})", readable(size)) };

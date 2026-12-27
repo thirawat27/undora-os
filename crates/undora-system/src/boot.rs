@@ -62,9 +62,22 @@ fn parse(name: &str) -> Option<(String, Option<u32>)> {
     })
 }
 
+/// Whether the system has changed since its last good start, so that nobody knows yet if it starts.
+pub fn is_on_trial() -> Result<bool, String> {
+    Ok(is_counted(&entries()?, &output("uname", &["-r"])?))
+}
+
+/// The other kernels keep their count after a good start.
+fn is_counted(entries: &[Entry], running: &str) -> bool {
+    let has_own = entries.iter().any(|entry| entry.kernel == running);
+    entries.iter().any(|entry| entry.left.is_some() && (!has_own || entry.kernel == running))
+}
+
 /// After a change of packages: the next starts are on trial, if there is something to go back to.
 pub fn after_change() -> Result<(), String> {
-    if restore::running()?.is_some() || !restore::list()?.iter().any(|point| point.automatic) {
+    if restore::running()?.is_some()
+        || !restore::list()?.iter().any(|point| point.automatic && point.is_proven)
+    {
         return Ok(());
     }
     let entries = entries()?;
@@ -177,7 +190,24 @@ pub fn tell_fallback() -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_somebody_there, parse};
+    use super::{Entry, is_counted, is_somebody_there, parse};
+
+    #[test]
+    fn only_the_kernel_that_runs_says_whether_the_start_was_good() {
+        let all = |counts: [Option<u32>; 2]| {
+            ["6.12", "7.3"].iter().zip(counts).map(|(kernel, left)| Entry {
+                file: "".into(),
+                kernel: kernel.to_string(),
+                left,
+            })
+        };
+        let is = |counts, running| is_counted(&all(counts).collect::<Vec<_>>(), running);
+        assert!(!is([None, None], "7.3"));
+        assert!(!is([Some(1), None], "7.3"), "the spare one keeps its count");
+        assert!(is([Some(1), Some(2)], "7.3"));
+        assert!(!is([None, Some(0)], "6.12"), "the newest one does not start, but this one did");
+        assert!(is([None, Some(2)], "5.10"), "one without an entry");
+    }
 
     #[test]
     fn the_login_screen_is_nobody() {

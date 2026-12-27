@@ -28,6 +28,9 @@ pub struct Info {
     pub reason: String,
     pub kernel: String,
     pub automatic: bool,
+    /// Whether the system in it had started well before it was made. One from between two changes can
+    /// already hold what does not start.
+    pub is_proven: bool,
     /// The folder in `/efi/undora-restore`.
     copy: String,
 }
@@ -35,8 +38,8 @@ pub struct Info {
 impl Info {
     fn to_text(&self) -> String {
         format!(
-            "created={}\nreason={}\nkernel={}\nautomatic={}\ncopy={}\n",
-            self.created, self.reason, self.kernel, self.automatic, self.copy
+            "created={}\nreason={}\nkernel={}\nautomatic={}\nproven={}\ncopy={}\n",
+            self.created, self.reason, self.kernel, self.automatic, self.is_proven, self.copy
         )
     }
 
@@ -50,6 +53,8 @@ impl Info {
             reason: field("reason")?,
             kernel: field("kernel")?,
             automatic: field("automatic")? == "true",
+            // Undora 0.1 did not write it.
+            is_proven: field("proven").is_none_or(|proven| proven == "true"),
             copy: field("copy")?,
         })
     }
@@ -82,11 +87,12 @@ pub fn create(reason: &str, automatic: bool) -> Result<Info, String> {
         let root = folder(number).join("root");
         output("btrfs", &["subvolume", "snapshot", "/", &root.to_string_lossy()]).map(|_| ())
     };
-    let mut made = add("/", reason, automatic, snapshot);
+    let kind = Kind { automatic, is_proven: !boot::is_on_trial()? };
+    let mut made = add("/", reason, kind, snapshot);
     if automatic {
         // The kernels of old ones can fill the EFI partition. One stays until there is a new one.
         while made.is_err() && !kernels::has_room("/", &kernel_of("/")?) && remove_oldest(1)? {
-            made = add("/", reason, automatic, snapshot);
+            made = add("/", reason, kind, snapshot);
         }
         while made.is_ok() && remove_oldest(KEEP_AUTOMATIC)? {}
     }
@@ -100,10 +106,13 @@ fn remove_oldest(keep: usize) -> Result<bool, String> {
     oldest.map_or(Ok(false), |number| remove(number).map(|()| true))
 }
 
+/// The last one with a system that starts stays, however many were made after it.
 fn oldest_beyond(points: &[Info], keep: usize) -> Option<u32> {
-    let automatic: Vec<u32> =
-        points.iter().filter(|point| point.automatic).map(|point| point.number).collect();
-    automatic.first().copied().filter(|_| automatic.len() > keep)
+    let automatic: Vec<&Info> = points.iter().filter(|point| point.automatic).collect();
+    let safe = automatic.iter().rfind(|point| point.is_proven).map(|point| point.number);
+    let oldest = automatic.iter().map(|point| point.number).find(|number| Some(*number) != safe);
+    // Where none is safe, the oldest one may go as well.
+    oldest.filter(|_| automatic.len() > keep)
 }
 
 /// Whether a crash has left this before it was a restore point; its info can also be there and empty.
@@ -150,7 +159,9 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
     let ready = install_kernels(&new, &kernels).and_then(|()| {
         // The new restore point holds a copy of the chosen one until the two change places.
         let reason = format!("{WENT_BACK}{}", info.reason.trim_start_matches(WENT_BACK));
-        let before = add(&system, &reason, false, |number| {
+        // Often one goes back because this system does not start.
+        let kind = Kind { automatic: false, is_proven: false };
+        let before = add(&system, &reason, kind, |number| {
             fs::rename(&new, inside(number)).map_err(|error| format!("cannot put {new} there: {error}"))
         })?;
         output("sync", &[])?;
@@ -168,15 +179,18 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
         Err(error) => {
             // The menu already has the kernels of the other system. It gets back those of this one.
             let back = kernels::list(Path::new(&system)).and_then(|own| {
-                install_kernels(&system, &own)?;
-                for other in kernels.iter().filter(|kernel| !own.contains(kernel)) {
-                    output("kernel-install", &["remove", other])?;
-                }
-                // One whose starts are counted got a second entry, which does not count.
+                let own_ones = install_kernels(&system, &own);
+                let others = kernels
+                    .iter()
+                    .filter(|kernel| !own.contains(kernel))
+                    .try_for_each(|other| output("kernel-install", &["remove", other]).map(|_| ()));
+                // One whose starts are counted got a second entry, which does not count. That one goes
+                // whatever has failed before: it would start this system without a way back.
                 boot::entries()?
                     .iter()
                     .filter(|entry| is_second(entry, &entries))
-                    .try_for_each(|entry| remove_if_there(fs::remove_file(&entry.file)))
+                    .try_for_each(|entry| remove_if_there(fs::remove_file(&entry.file)))?;
+                own_ones.and(others)
             });
             // Else what was taken away here would be there again if the power went out now.
             let _ = output("sync", &[]);
@@ -273,11 +287,17 @@ fn kernel_of(system: &str) -> Result<String, String> {
     Ok(running.or(kernels.last()).ok_or("there is no kernel in /boot")?.clone())
 }
 
+#[derive(Clone, Copy)]
+struct Kind {
+    automatic: bool,
+    is_proven: bool,
+}
+
 /// Adds a restore point of the system in `system`; `keep` puts its files into the folder with the number.
 fn add(
     system: &str,
     reason: &str,
-    automatic: bool,
+    kind: Kind,
     keep: impl FnOnce(u32) -> Result<(), String>,
 ) -> Result<Info, String> {
     let kernel = kernel_of(system)?;
@@ -291,7 +311,8 @@ fn add(
             reason: reason.split_whitespace().collect::<Vec<_>>().join(" "),
             copy: kernels::copy(system, &kernel)?,
             kernel,
-            automatic,
+            automatic: kind.automatic,
+            is_proven: kind.is_proven,
         };
         let options = fs::read_to_string("/etc/kernel/cmdline")
             .map_err(|error| format!("/etc/kernel/cmdline: {error}"))?;
@@ -307,6 +328,7 @@ fn add(
     made
 }
 
+/// The boot menu takes the first entry of which no count has run out: by the key, then the highest version.
 fn entry_text(info: &Info, options: &str) -> Result<String, String> {
     let system = "rootflags=subvol=@";
     if !options.split(' ').any(|option| option == system) {
@@ -324,19 +346,29 @@ fn entry_text(info: &Info, options: &str) -> Result<String, String> {
         .collect::<Vec<_>>()
         .join(" ");
     Ok(format!(
-        "title Go back to {}: {}\nversion {}\nsort-key zz-undora\nlinux /undora-restore/{copy}/linux\ninitrd /undora-restore/{copy}/initrd\noptions {options}\n",
+        "title Go back to {}: {}\nversion {}\nsort-key {key}\nlinux /undora-restore/{copy}/linux\ninitrd /undora-restore/{copy}/initrd\noptions {options}\n",
         info.created,
         info.reason,
         info.number,
         copy = info.copy,
+        key = if info.is_proven { "zz-undora" } else { "zz-undora-later" },
     ))
 }
 
 /// Removes a restore point: first from the boot menu, so that no entry leads nowhere.
 fn remove(number: u32) -> Result<(), String> {
-    remove_if_there(fs::remove_file(entry(number)))?;
     let folder = folder(number);
     let root = folder.join("root");
+    if root.exists() {
+        // Only one that was the system has any, such as the machines of systemd-nspawn. They are nowhere else.
+        let inside = output("btrfs", &["subvolume", "list", "-o", &root.to_string_lossy()])?;
+        let inside: Vec<&str> =
+            inside.lines().filter_map(|line| line.split_once(" path ")).map(|line| line.1).collect();
+        if !inside.is_empty() {
+            return Err(format!("restore point {number} holds other subvolumes: {}", inside.join(", ")));
+        }
+    }
+    remove_if_there(fs::remove_file(entry(number)))?;
     if root.exists() {
         output("btrfs", &["subvolume", "delete", &root.to_string_lossy()])?;
     }
@@ -418,6 +450,7 @@ mod tests {
             reason: "apt install gimp=2".into(),
             kernel: "6.12.1-amd64".into(),
             automatic: true,
+            is_proven: true,
             copy: "k3".into(),
         }
     }
@@ -425,6 +458,13 @@ mod tests {
     #[test]
     fn info_survives_the_file() {
         assert_eq!(Info::from_text(7, &info().to_text()), Some(info()));
+        let later = Info { is_proven: false, ..info() };
+        assert_eq!(Info::from_text(7, &later.to_text()), Some(later));
+        assert_eq!(
+            Info::from_text(7, &info().to_text().replace("proven=true\n", "")),
+            Some(info()),
+            "of 0.1"
+        );
         assert_eq!(Info::from_text(7, "created=now\n"), None);
     }
 
@@ -434,6 +474,10 @@ mod tests {
         assert!(text.contains("options root=LABEL=undora rootflags=subvol=@snapshots/7/root rw\n"));
         assert!(text.contains("linux /undora-restore/k3/linux\n"));
         assert!(entry_text(&info(), "root=LABEL=undora rw").is_err());
+        // The menu compares the keys as texts, and only then the numbers.
+        let key = |text: &str| text.lines().find(|line| line.starts_with("sort-key ")).unwrap().to_string();
+        let later = Info { number: 8, is_proven: false, ..info() };
+        assert!(key(&text) < key(&entry_text(&later, "rootflags=subvol=@").unwrap()));
     }
 
     #[test]
@@ -442,6 +486,17 @@ mod tests {
         let points = [point(1, false), point(2, true), point(3, false), point(5, true)];
         assert_eq!([0, 1, 2].map(|keep| oldest_beyond(&points, keep)), [Some(2), Some(2), None]);
         assert_eq!(oldest_beyond(&points[..1], 0), None);
+    }
+
+    #[test]
+    fn the_last_one_that_starts_stays() {
+        let point = |number, is_proven| Info { number, is_proven, ..info() };
+        let points: Vec<Info> = (1..9).map(|number| point(number, number < 3)).collect();
+        assert_eq!(oldest_beyond(&points, 5), Some(1));
+        assert_eq!(oldest_beyond(&points[1..], 5), Some(3), "2 is the last one before the changes");
+        assert_eq!(oldest_beyond(&points[1..3], 1), Some(3));
+        assert_eq!(oldest_beyond(&points[1..2], 1), None);
+        assert_eq!(oldest_beyond(&points[2..], 5), Some(3), "none of them has started");
     }
 
     #[test]

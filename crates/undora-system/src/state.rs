@@ -153,9 +153,11 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     let home = home()?;
     let stamp = output("date", &["+%Y-%m-%d-%H%M%S"])?;
     let replaced = home.join(".local/state/undora/replaced").join(stamp);
+    let mut packages: &[String] = &[];
     for change in &changes {
         match change {
-            Change::Install(packages) => install(packages, Word::MoveComputer.say(), &packages.join(", "))?,
+            // They come last: one that cannot be had here must not keep the rest away.
+            Change::Install(missing) => packages = missing,
             Change::Timezone(zone) => as_root(&["timedatectl", "set-timezone", zone])?,
             Change::Dark(dark) => {
                 let scheme = if *dark { "prefer-dark" } else { "prefer-light" };
@@ -173,6 +175,9 @@ pub fn apply(folder: &Path, sure: bool) -> Result<String, String> {
     if changes.iter().any(is_of_desktop) {
         // Without a session there is no desktop, and the next one reads the files when it starts.
         let _ = output("undora-desktop", &["read-again"]);
+    }
+    if !packages.is_empty() {
+        install(packages, Word::MoveComputer.say(), &packages.join(", "))?;
     }
     Ok(if changes.iter().any(is_replaced) {
         format!("done; the files from before are in {}", replaced.display())
@@ -202,6 +207,10 @@ pub fn install_checked(packages: &[&str]) -> Result<String, String> {
     Ok(String::new())
 }
 
+/// Whether apt can get `$one`. A package from elsewhere has a name here at most.
+const KNOWN: &str = "LC_ALL=C apt-cache policy \"$one\" | grep -q '^  Candidate: [^(]'";
+
+/// Installs what this computer can get. If something is left, apt says at the end what that is.
 /// The hook of apt makes a restore point.
 fn install_here(packages: &[String]) -> Result<(), String> {
     // A new computer has no lists of packages yet. Both steps are one command, so that the
@@ -210,7 +219,10 @@ fn install_here(packages: &[String]) -> Result<(), String> {
     let get = if std::io::stdin().is_terminal() { "apt-get -y" } else { apt::GET };
     let script = format!(
         "for kind in $1; do dpkg --add-architecture \"$kind\" || exit; done; shift; \
-         {get} update && exec {get} install -- \"$@\""
+         {get} update || exit; all=\"$*\"; \
+         for one; do shift; ! {KNOWN} || set -- \"$@\" \"$one\"; done; \
+         [ $# -eq 0 ] || {get} install -- \"$@\" || exit; \
+         [ \"$*\" = \"$all\" ] || exec {get} install -- $all"
     );
     let own = output("dpkg", &["--print-architecture"])?;
     let kinds = foreign(packages, &own).into_iter().collect::<Vec<_>>().join(" ");

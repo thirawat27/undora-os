@@ -281,7 +281,8 @@ impl Drop for Clean {
 fn clean() -> Result<(), String> {
     let root = format!("{FOLDER}/root");
     if Path::new(&root).exists() {
-        output("btrfs", &["subvolume", "delete", &root])?;
+        // A program can have made others in it, such as systemd-container.
+        output("btrfs", &["subvolume", "delete", "--recursive", &root])?;
     }
     if Path::new(FOLDER).exists() {
         output("rm", &["-rf", "--one-file-system", "--", FOLDER])?;

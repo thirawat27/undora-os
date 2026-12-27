@@ -67,7 +67,8 @@ turns something on, keeps a restore point, or shows the files or the log. Below 
 **Updates that cannot break the computer:** after `apt` has changed packages, the next start gets two tries,
 and one more with the older kernel that is there as a spare. If the login screen or the desktop is not reached, the computer starts the restore point from before
 that change by itself. That covers a kernel that stops, a missing systemd, a systemd that fails, and the
-emergency mode, where a computer usually waits for a person.
+emergency mode, where a computer usually waits for a person. After several changes without a restart it is the point from
+before the first of them, because only that system is known to start.
 The new system is not deleted until a person has answered. Files in `/home` are not taken back.
 
 **Try a program out:** `apt` puts the program into a copy of the system, which takes hardly any space, and it runs there
@@ -103,7 +104,7 @@ Btrfs repairs what it has twice, which on one disk is usually only its own lists
 pictures, and Ctrl+C copies.
 
 **Diary of the computer** reads what `apt` has written down this month and the month before, and the restore points. "Go
-back to before this" needs the restore point from right before the change; only the five newest automatic ones are kept.
+back to before this" needs the restore point from right before the change; only the five newest automatic ones are kept, and the last one from before a change that has not yet started well.
 
 **The wallpaper** changes the colours of its sky from morning to night. The switch "Animations" in the settings stops
 that together with all other motion.

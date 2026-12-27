@@ -43,8 +43,12 @@ pub fn keep() -> Result<String, String> {
     let changed = changed && !before.contains(&now);
     if changed {
         let copy = || output("btrfs", &["subvolume", "snapshot", "-r", HOME, &format!("{COPIES}/{now}")]);
-        // A full disk has no room for another one before the old ones have gone.
-        if copy().is_err() {
+        if let Err(error) = copy() {
+            // A full disk has no room for another one before the old ones have gone. They stay when
+            // it is anything else, such as a swap file in /home.
+            if !error.contains("No space left on device") && !is_almost_full()? {
+                return Err(error);
+            }
             remove_old(&now, &LITTLE_SPACE)?;
             copy()?;
         }

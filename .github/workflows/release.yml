@@ -28,6 +28,9 @@ jobs:
           # The crates of Plumora have its version.
           desktop=$(sed -n '/^name = "undora-shared"$/{n;s/^version = "\(.*\)"$/\1/p}' Cargo.lock)
           case $GITHUB_REF_TYPE:$desktop in tag: | tag:*-dev) echo "::error::Plumora is not released yet, its version is '$desktop'"; exit 1 ;; esac
+          # Two packages with one version must not be different.
+          rev=$(sed -n 's/^undora-shared = .* rev = "\(.*\)".*/\1/p' Cargo.toml)
+          [ "$GITHUB_REF_TYPE" != tag ] || git ls-remote https://github.com/thirawat27/plumora "refs/tags/v$desktop" "refs/tags/v$desktop^{}" | grep "^$rev" || { echo "::error::Cargo.toml has another commit of Plumora than its tag v$desktop"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   checks:
