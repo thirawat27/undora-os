@@ -110,3 +110,12 @@ jobs:
           done
           echo "::error::apt does not see undora and undora-desktop $version"
           exit 1
+
+  # Its check installs from the repository, so it comes after it.
+  container:
+    needs: verify
+    if: github.event_name == 'release'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/container.yml

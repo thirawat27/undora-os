@@ -205,3 +205,24 @@ sudo apt autoremove --purge -o APT::AutoRemove::SuggestsImportant=false
 If you have installed LightDM for it, add `lightdm` to the first line. The computer then starts with the terminal again.
 
 What you have set in the desktop stays in your home folder, for example in `~/.config/undora`.
+
+## In a container
+
+For scripts, tests and a quick look at a terminal, with Docker, on amd64 and arm64:
+
+```sh
+docker run --rm -it ghcr.io/thirawat27/undora-os
+```
+
+It is the smallest Undora OS: `apt` with everything in Debian, and the packages of Undora. Use it as the base of an image of
+your own:
+
+```dockerfile
+FROM ghcr.io/thirawat27/undora-os:0.1.0
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+```
+
+- **Names:** `0.1.0` stays with that version, `0.1` follows its repairs, and `latest` is the newest version.
+- **What is not in it:** the desktop, the `undora` command, a kernel and restore points. A container uses the kernel of the
+  computer it runs on, so it cannot start or repair a computer. For that, use the ISO.
+- You are `root` in it, as in the images of other distributions.

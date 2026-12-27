@@ -1,0 +1,118 @@
+# The image for containers, ghcr.io/thirawat27/undora-os, as other distributions have one.
+# A change of its files builds and checks it. publish.yml publishes it after a release; started by hand,
+# it publishes the newest release again, with the updates that Debian has made since.
+name: Container
+
+on:
+  push:
+    branches: [main]
+    paths: [docker/**, tools/make-setup-package.sh, .github/workflows/container.yml]
+  pull_request:
+    paths: [docker/**, tools/make-setup-package.sh, .github/workflows/container.yml]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  # Each on a computer of its own kind, so nothing is emulated.
+  image:
+    strategy:
+      matrix:
+        include:
+          - { architecture: amd64, runner: ubuntu-24.04 }
+          - { architecture: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        name: Find the newest release
+        run: |
+          version=$(gh release view --json tagName --jq '.tagName | ltrimstr("v")')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case $GITHUB_EVENT_NAME in push | pull_request) publish=false ;; *) publish=true ;; esac
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+      - name: Build it
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sh docker/context.sh "$VERSION" "$RUNNER_TEMP/context"
+          docker buildx create --use
+          docker buildx build --pull --load --tag undora-os "$RUNNER_TEMP/context"
+          docker image ls undora-os
+      - name: Check it
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: docker run --rm --volume "$PWD/docker/check.sh:/check.sh:ro" undora-os sh /check.sh "$VERSION"
+      # Without a name yet: it gets one together with that of the other architecture.
+      - name: Send what was checked
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx build --provenance=false --metadata-file sent.json \
+            --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true" "$RUNNER_TEMP/context"
+          jq --raw-output '."containerimage.digest"' sent.json > "${{ matrix.architecture }}"
+      - uses: actions/upload-artifact@v7
+        if: steps.version.outputs.publish == 'true'
+        with:
+          name: container-${{ matrix.architecture }}
+          path: ${{ matrix.architecture }}
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: image
+    if: needs.image.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    env:
+      VERSION: ${{ needs.image.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: container-*
+          merge-multiple: true
+      - name: Give both one name
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          note() { echo "index:org.opencontainers.image.$1"; }
+          docker buildx imagetools create \
+            --tag "$IMAGE:$VERSION" --tag "$IMAGE:${VERSION%.*}" --tag "$IMAGE:latest" \
+            --annotation "$(note title)=Undora OS" \
+            --annotation "$(note description)=The base of Undora OS for containers: apt with everything in Debian, and the packages of Undora" \
+            --annotation "$(note source)=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --annotation "$(note version)=$VERSION" \
+            --annotation "$(note licenses)=GPL-3.0-only" \
+            "$IMAGE@$(cat amd64)" "$IMAGE@$(cat arm64)"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+
+  # Does what everybody does, without an account.
+  verify:
+    needs: [image, publish]
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.image.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm --volume "$PWD/docker/check.sh:/check.sh:ro" "$IMAGE:$VERSION" sh /check.sh "$VERSION"
