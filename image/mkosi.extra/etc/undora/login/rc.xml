@@ -1,2 +1,12 @@
 <?xml version="1.0"?>
-<labwc_config><keyboard/></labwc_config>
+<!-- Without a key and a button here, labwc takes its own: they open a terminal before anybody has logged in. -->
+<labwc_config>
+  <keyboard>
+    <keybind key="W-A-r" overrideInhibition="yes"><action name="Execute" command="plumora screen-reader"/></keybind>
+  </keyboard>
+  <mouse>
+    <context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/></mousebind></context>
+  </mouse>
+  <!-- A screen reader gets the keys, and only it. -->
+  <plumora><reader>yes</reader></plumora>
+</labwc_config>
