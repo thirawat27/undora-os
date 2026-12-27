@@ -194,6 +194,15 @@ start the computer from it. You can try the system first, and install it on the 
 install it, and then install the package `undora-desktop`. Your files and your other desktops stay as they are.
 [The steps](docs/installing.md#install-only-the-desktop-on-debian-13)
 
+**In a container,** for scripts and tests, on amd64 and arm64:
+
+```sh
+docker run --rm -it ghcr.io/thirawat27/undora-os
+```
+
+This is a terminal with `apt`, everything in Debian and the packages of Undora. There is no desktop in it, and no restore points:
+a container has the kernel of the computer it runs on. [More about it](docs/installing.md#in-a-container)
+
 ## Build it and try it
 
 You can build it on Windows through WSL2 with Debian, or directly on Debian. Tested: Windows 11 with WSL2.
@@ -292,6 +301,7 @@ For that, plug a USB disk in or see [Backup to another disk](docs/tools.md).
 | `tools/undora-dev` | `cargo undora`, which builds and checks the image |
 | `tools` | The scripts that make the ISO and the `apt` repository |
 | `image` | The settings of `mkosi` and the files that go into the system |
+| `docker` | The image for containers |
 | `assets` | The logo |
 | `web` | The web page |
 | `docs` | The documents |

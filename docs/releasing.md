@@ -89,6 +89,9 @@ Undora, and without it nobody can update them any more.
    the repository, signs it, and then asks `apt` on both architectures for the new version. If it fails, repair the cause and
    start it again with *Run workflow*.
 
+"Publish updates" then also makes the [image for containers](installing.md#in-a-container), `ghcr.io/thirawat27/undora-os`, for both
+architectures and checks what anybody can download. To give it the updates that Debian has made since, start "Container" by hand.
+
 To rehearse a release, start "Release" under *Actions* with *Run workflow*. It checks and builds everything, and makes no draft.
 
 A pre-release can be downloaded, but it does not go into the `apt` repository.
