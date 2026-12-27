@@ -5,11 +5,11 @@
 use crate::disk::Place;
 use crate::run::{home, output};
 use crate::words::Word;
-use crate::{apt, dialog, doctor, state};
+use crate::{apt, asked, dialog, doctor, state};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
-use undora_shared::page::{Page, Row};
+use undora_shared::page::{Mark, Page, Row};
 use undora_shared::readable;
 
 /// The folder in Windows, and its name for `xdg-user-dir`.
@@ -63,6 +63,8 @@ const PROGRAMS: [(&str, &str, &[&str]); 12] = [
 
 /// So much stays free for the system.
 const ROOM: u64 = 1_000_000_000;
+/// So many of the files that could not be read are named.
+const NAMES_OF_LOST: usize = 12;
 
 enum Found {
     Nothing,
@@ -147,8 +149,8 @@ fn size(paths: &[(PathBuf, bool)]) -> u64 {
 }
 
 /// Copies one kind of files and returns how many could not be read. What is there stays.
-fn copy(from: &[(PathBuf, bool)], kind: &str) -> Result<usize, String> {
-    let mut lost = 0;
+fn copy(from: &[(PathBuf, bool)], kind: &str) -> Result<Vec<String>, String> {
+    let mut lost = Vec::new();
     for (source, one_drive) in from {
         let mut target = PathBuf::from(output("xdg-user-dir", &[kind])?).join(Word::WindowsFolder.say());
         if *one_drive {
@@ -164,7 +166,7 @@ fn copy(from: &[(PathBuf, bool)], kind: &str) -> Result<usize, String> {
             .output()
             .map_err(|error| format!("cannot run rsync: {error}"))?;
         let errors = String::from_utf8_lossy(&answer.stderr).into_owned();
-        lost += unread(&(String::from_utf8_lossy(&answer.stdout).into_owned() + &errors));
+        lost.extend(unread(&(String::from_utf8_lossy(&answer.stdout).into_owned() + &errors)));
         // 23 and 24: some files could not be read. Anything else ended the copy.
         if !matches!(answer.status.code(), Some(0 | 23 | 24)) {
             return Err(errors.trim().lines().last().unwrap_or("rsync failed").to_string());
@@ -174,10 +176,16 @@ fn copy(from: &[(PathBuf, bool)], kind: &str) -> Result<usize, String> {
 }
 
 /// The files that rsync has left out: links of Windows, and files that are only in OneDrive.
-fn unread(text: &str) -> usize {
+fn unread(text: &str) -> Vec<String> {
     let starts =
         ["skipping non-regular file", "rsync: [sender] send_files failed", "rsync: [sender] read errors"];
-    text.lines().filter(|line| starts.iter().any(|start| line.starts_with(start))).count()
+    let lines = text.lines().filter(|line| starts.iter().any(|start| line.starts_with(start)));
+    // The name stands in quotation marks, sometimes with the folders before it.
+    let name = |line: &str| {
+        let path = line.split_once('"').and_then(|(_, rest)| Some(rest.rsplit_once('"')?.0)).unwrap_or(line);
+        path.rsplit('/').next().unwrap_or(path).to_string()
+    };
+    lines.map(name).collect()
 }
 
 /// The bookmarks of one browser as a page that every browser can read, or nothing.
@@ -314,7 +322,8 @@ pub fn window() -> Result<String, String> {
         dialog::tell(title, Word::NoWindows.say());
         return Ok(String::new());
     }
-    let Some(chosen) = dialog::check(title, Word::WhichFolders.say(), Word::CopyFiles.say(), rows) else {
+    let Some(chosen) = dialog::check(title, Word::WhichFolders.say(), Word::CopyFiles.say(), rows.clone())
+    else {
         return Ok(String::new());
     };
     let wanted: u64 = kinds
@@ -327,13 +336,14 @@ pub fn window() -> Result<String, String> {
     if wanted.saturating_add(ROOM) > free {
         return Err(Word::NoSpace.with(&readable(wanted)));
     }
-    let mut lost = 0;
+    let done: Vec<Row> = rows.iter().filter(|row| chosen.contains(&row.id)).cloned().collect();
+    let mut lost = Vec::new();
     for (_, kind, from) in kinds.iter().filter(|(_, kind, _)| chosen.iter().any(|one| one == kind)) {
         let here = output("xdg-user-dir", &[kind])?;
         let mut wait = dialog::wait(title, &Word::Copying.with(&here));
         let result = copy(from, kind);
         dialog::done(&mut wait);
-        lost += result?;
+        lost.extend(result?);
     }
     let mut text = vec![Word::CopiedAll.with(Word::WindowsFolder.say())];
     if chosen.iter().any(|one| one == "bookmarks") {
@@ -345,13 +355,38 @@ pub fn window() -> Result<String, String> {
         }
         text.push(Word::ImportHint.say().to_string());
     }
-    if lost > 0 {
-        text.push(Word::SomeLeft.with(&lost.to_string()));
+    if !lost.is_empty() {
+        text.push(format!(
+            "{}\n{}",
+            Word::SomeLeft.with(&lost.len().to_string()),
+            asked::few(&lost, NAMES_OF_LOST)
+        ));
     }
-    dialog::tell(title, &text.join("\n\n"));
+    if dialog::show(&result(&done, &lost)).is_none() {
+        dialog::tell(title, &text.join("\n\n"));
+    }
 
     offer(&programs(windows, &person))?;
     Ok(String::new())
+}
+
+/// What was copied, what could not be read, and what is left to do.
+fn result(done: &[Row], lost: &[String]) -> Page {
+    // The first sentence says that it is done, and the rest where the files are.
+    let said = Word::CopiedAll.with(Word::WindowsFolder.say());
+    let (head, text) = said.split_once(['.', '。', '।', '။', '។']).unwrap_or((&said, ""));
+    let (head, text) = (head.to_string(), text.trim().to_string());
+    let mut rows = Vec::new();
+    if !lost.is_empty() {
+        let name = Word::SomeLeft.with(&lost.len().to_string());
+        let text = asked::few(lost, NAMES_OF_LOST);
+        rows.push(Row { mark: Mark::Care, text, ..Row::new("", "file-text", &name) });
+    }
+    rows.extend(done.iter().map(|row| match row.id.as_str() {
+        "bookmarks" => Row { text: Word::ImportHint.say().to_string(), ..row.clone() },
+        _ => row.clone(),
+    }));
+    Page { mark: Mark::Good, head, text, rows, ..dialog::page(Word::FromWindows.say(), "") }
 }
 
 /// Asks whose files to bring, unless there is only one person, and returns the disk with the name.
@@ -379,10 +414,7 @@ fn offer(programs: &[(&str, &[&str])]) -> Result<(), String> {
     if programs.is_empty() {
         return Ok(());
     }
-    let row = |(name, packages): &(&str, &[&str])| Row {
-        value: packages[0].to_string(),
-        ..Row::new(name, "program", name)
-    };
+    let row = |(name, _): &(&str, &[&str])| Row::new(name, "program", name);
     let rows = programs.iter().map(row).collect();
     let Some(chosen) = dialog::check(title, Word::SimilarPrograms.say(), Word::Install.say(), rows) else {
         return Ok(());
@@ -428,6 +460,7 @@ mod tests {
     #[test]
     fn files_that_were_left_out_are_counted() {
         let text = "skipping non-regular file \"a\"\nrsync: [sender] send_files failed to open \"/b\": x\nrsync error: some files\n";
-        assert_eq!(unread(text), 2);
+        assert_eq!(unread(text), ["a", "b"]);
+        assert_eq!(unread("skipping non-regular file \"My \"own\" file.txt\""), ["My \"own\" file.txt"]);
     }
 }

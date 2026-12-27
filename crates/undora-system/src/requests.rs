@@ -6,7 +6,7 @@
 use crate::diary::BY_AI;
 use crate::words::Word;
 use crate::{apt, firewall, language, restore, run::output};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::time::Duration;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -40,11 +40,14 @@ pub struct Effect {
     pub text: String,
     /// Whether somebody could miss something afterwards: a program goes, or a service that works stops.
     pub takes: bool,
+    /// The packages that come, and those that go.
+    pub new: Vec<String>,
+    pub gone: Vec<String>,
 }
 
 impl Effect {
     fn of(text: String) -> Self {
-        Self { text, takes: false }
+        Self { text, ..Self::default() }
     }
 }
 
@@ -117,6 +120,43 @@ impl Action {
         }
     }
 
+    /// The words from which `from_json` makes the same again.
+    pub fn to_json(&self) -> Value {
+        match self {
+            Action::Install(names) => json!({ "action": "install", "packages": names }),
+            Action::Remove(names) => json!({ "action": "remove", "packages": names }),
+            Action::Update => json!({ "action": "update" }),
+            Action::CreateRestorePoint(reason) => {
+                json!({ "action": "create_restore_point", "reason": reason })
+            }
+            Action::Restore(number) => json!({ "action": "restore", "number": number }),
+            Action::DeleteRestorePoint(number) => {
+                json!({ "action": "delete_restore_point", "number": number })
+            }
+            Action::SetTimezone(zone) => json!({ "action": "set_timezone", "timezone": zone }),
+            Action::Refresh => json!({ "action": "refresh_packages" }),
+            Action::Repair => json!({ "action": "repair_packages" }),
+            Action::CleanUp => json!({ "action": "clean_up" }),
+            Action::Service(name, way) => json!({ "action": "service", "service": name, "way": way }),
+            Action::SetHostname(name) => json!({ "action": "set_hostname", "hostname": name }),
+            Action::Firewall(on) => json!({ "action": "firewall", "on": on }),
+            Action::Port(port, open) => json!({ "action": "port", "port": port, "open": open }),
+            Action::AddLanguage(name) => json!({ "action": "add_language", "language": name }),
+            Action::SetNetworkTime(on) => json!({ "action": "set_network_time", "on": on }),
+        }
+    }
+
+    /// What is done with a service, for one of `WAYS`.
+    pub fn service_word(way: &str) -> Word {
+        match way {
+            "start" => Word::DoStart,
+            "stop" => Word::DoStop,
+            "enable" => Word::DoStartAlways,
+            "disable" => Word::DoStartNever,
+            _ => Word::DoStartAgain,
+        }
+    }
+
     /// What a person reads before the decision.
     pub fn title(&self) -> String {
         match self {
@@ -130,14 +170,15 @@ impl Action {
             Action::Refresh => Word::DoRefresh.english(""),
             Action::Repair => Word::DoRepair.english(""),
             Action::CleanUp => Word::DoCleanUp.english(""),
-            Action::Service(name, way) => Word::DoService.english(&format!("{name}: {way}")),
+            Action::Service(name, way) => Self::service_word(way).english(name),
             Action::SetHostname(name) => Word::DoName.english(name),
-            Action::Firewall(on) => Word::DoFirewall.english(on_or_off(*on)),
-            Action::Port(port, open) => {
-                Word::DoFirewall.english(&format!("{port} {}", if *open { "open" } else { "closed" }))
-            }
+            Action::Firewall(true) => Word::DoFirewallOn.english(""),
+            Action::Firewall(false) => Word::DoFirewallOff.english(""),
+            Action::Port(port, true) => Word::DoPortOpen.english(port),
+            Action::Port(port, false) => Word::DoPortClose.english(port),
             Action::AddLanguage(name) => Word::DoLanguage.english(name),
-            Action::SetNetworkTime(on) => Word::DoSetting.english(&format!("NTP: {}", on_or_off(*on))),
+            Action::SetNetworkTime(true) => Word::DoNetworkTime.english(""),
+            Action::SetNetworkTime(false) => Word::DoOwnTime.english(""),
         }
     }
 
@@ -169,7 +210,7 @@ impl Action {
                     return Err(format!("there is no service {name}"));
                 }
                 let takes = !is("ActiveState=failed");
-                return Ok(Effect { text, takes });
+                return Ok(Effect { text, takes, ..Effect::default() });
             }
             Action::SetHostname(_) => output("uname", &["-n"]),
             Action::Firewall(_) | Action::Port(..) => Ok(firewall::report()),
@@ -329,16 +370,21 @@ fn effect(text: &str) -> Option<Effect> {
         text.lines().filter_map(|line| line.strip_prefix(start)?.split(' ').next()).collect()
     };
     let (new, gone) = (list("Inst "), list("Remv "));
-    let line = |word: Word, names: Vec<&str>| {
+    let line = |word: Word, names: &[&str]| {
         if names.is_empty() {
             String::new()
         } else {
             word.english(&format!("({}): {}", names.len(), names.join(" "))) + "\n"
         }
     };
-    let takes = !gone.is_empty();
-    let text = line(Word::WillInstall, new) + &line(Word::WillRemove, gone);
-    (!text.is_empty()).then(|| Effect { text: text.trim_end().to_string(), takes })
+    let text = line(Word::WillInstall, &new) + &line(Word::WillRemove, &gone);
+    let all = |names: Vec<&str>| names.into_iter().map(str::to_string).collect();
+    (!text.is_empty()).then(|| Effect {
+        text: text.trim_end().to_string(),
+        takes: !gone.is_empty(),
+        new: all(new),
+        gone: all(gone),
+    })
 }
 
 fn packages(value: &Value) -> Result<Vec<String>, String> {
@@ -385,7 +431,6 @@ pub fn plain(text: &str, limit: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn actions_are_read() {
@@ -393,6 +438,33 @@ mod tests {
         assert_eq!(action.title(), "install g++ libc6");
         let action = Action::from_json(&json!({"action": "restore", "number": 3})).unwrap();
         assert_eq!(action, Action::Restore(3));
+    }
+
+    #[test]
+    fn the_window_reads_the_same_action() {
+        let words = ["gimp".to_string(), "vlc".to_string()].to_vec();
+        let mut all = vec![
+            Action::Install(words.clone()),
+            Action::Remove(words),
+            Action::Update,
+            Action::CreateRestorePoint("before the test".to_string()),
+            Action::Restore(3),
+            Action::DeleteRestorePoint(4),
+            Action::SetTimezone("Asia/Bangkok".to_string()),
+            Action::Refresh,
+            Action::Repair,
+            Action::CleanUp,
+            Action::SetHostname("desk".to_string()),
+            Action::Firewall(true),
+            Action::Firewall(false),
+            Action::Port("22/tcp".to_string(), true),
+            Action::AddLanguage("he_IL.UTF-8".to_string()),
+            Action::SetNetworkTime(false),
+        ];
+        all.extend(WAYS.map(|way| Action::Service("cups.service".to_string(), way)));
+        for action in all {
+            assert_eq!(Action::from_json(&action.to_json()), Ok(action));
+        }
     }
 
     #[test]

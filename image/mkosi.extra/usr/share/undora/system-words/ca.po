@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ca\n"
+
+msgid "Earlier versions"
+msgstr "Versions anteriors"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Trieu què voleu recuperar. El que teniu ara es queda tal com és."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Encara no hi ha cap altra versió de «{}». L’ordinador en desa una cada hora."
+
+msgid "Bring back a copy"
+msgstr "Recupera’n una còpia"
+
+msgid "Show"
+msgstr "Mostra"
+
+msgid "It is back as “{}”"
+msgstr "S’ha recuperat com a «{}»"
+
+msgid "Install"
+msgstr "Instal·la"
+
+msgid "Not now"
+msgstr "Ara no"
+
+msgid "Installing {} …"
+msgstr "S’està instal·lant {} …"
+
+msgid "{} is ready"
+msgstr "{} és a punt"
+
+msgid "Computer health"
+msgstr "Estat de l’ordinador"
+
+msgid "Security"
+msgstr "Seguretat"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "El sistema es pot connectar d’una manera que els ordinadors quàntics no poden trencar"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Les connexions no estan protegides dels futurs ordinadors quàntics"
+
+msgid "The disk is encrypted"
+msgstr "El disc està xifrat"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "El disc no està xifrat: qui tingui l’ordinador el pot llegir"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Les còpies de seguretat estan activades i xifrades amb la vostra contrasenya"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Les còpies de seguretat estan activades, però sense contrasenya: qui tingui el disc les pot llegir"
+
+msgid "There is no backup on another disk"
+msgstr "No hi ha cap còpia de seguretat en un altre disc"
+
+msgid "Secure Boot is on"
+msgstr "El Secure Boot està activat"
+
+msgid "Secure Boot is off"
+msgstr "El Secure Boot està desactivat"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "El tallafoc està activat: la xarxa no arriba a cap programa que no hàgiu obert"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "El tallafoc està desactivat: la xarxa pot arribar als programes que hi esperen connexions"
+
+msgid "Disk space"
+msgstr "Espai al disc"
+
+msgid "{} free"
+msgstr "{} lliures"
+
+msgid "Condition of the disk"
+msgstr "Estat del disc"
+
+msgid "Parts of the system"
+msgstr "Parts del sistema"
+
+msgid "All of them run"
+msgstr "Totes funcionen"
+
+msgid "Programs"
+msgstr "Programes"
+
+msgid "All are installed completely"
+msgstr "Tots estan instal·lats del tot"
+
+msgid "Network"
+msgstr "Xarxa"
+
+msgid "Connected"
+msgstr "Connectat"
+
+msgid "Clock"
+msgstr "Rellotge"
+
+msgid "Set by the network"
+msgstr "Ajustat per la xarxa"
+
+msgid "Battery"
+msgstr "Bateria"
+
+msgid "Memory"
+msgstr "Memòria"
+
+msgid "Restore points"
+msgstr "Punts de restauració"
+
+msgid "Newest: {}"
+msgstr "Més recent: {}"
+
+msgid "There are none yet"
+msgstr "Encara no n’hi ha cap"
+
+msgid "Needs attention: {}"
+msgstr "Cal atenció: {}"
+
+msgid "Needs attention"
+msgstr "Cal atenció"
+
+msgid "In order"
+msgstr "Correcte"
+
+msgid "Checked at {}"
+msgstr "Comprovat a les {}"
+
+msgid "Check again"
+msgstr "Torna a comprovar"
+
+msgid "Today"
+msgstr "Avui"
+
+msgid "Yesterday"
+msgstr "Ahir"
+
+msgid "Connections"
+msgstr "Connexions"
+
+msgid "Firewall"
+msgstr "Tallafoc"
+
+msgid "Encryption of the disk"
+msgstr "Xifratge del disc"
+
+msgid "Disk, battery, network and services"
+msgstr "Disc, bateria, xarxa i serveis"
+
+msgid "What protects this computer"
+msgstr "Què protegeix aquest ordinador"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "No en queda res si no voleu"
+
+msgid "What has changed, and the way back"
+msgstr "Què ha canviat i com tornar enrere"
+
+msgid "Take programs and settings along"
+msgstr "Emporteu-vos programes i paràmetres"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Documents, imatges i adreces d’interès"
+
+msgid "Each time the disk is plugged in"
+msgstr "Cada cop que es connecta el disc"
+
+msgid "One every hour, to go back to"
+msgstr "Una cada hora, per poder tornar-hi"
+
+msgid "Without a password, and nothing stays"
+msgstr "Sense contrasenya, i no queda res"
+
+msgid "A store of its own, from many makers"
+msgstr "Una botiga pròpia, de molts autors"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Com ara l’Steam i el controlador d’NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "Feu clic en un punt per copiar-ne el codi"
+
+msgid "Arrows, frames and text on it"
+msgstr "Fletxes, marcs i text a sobre"
+
+msgid "Everything is fine"
+msgstr "Tot va bé"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Una part del sistema s’ha aturat: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Reinicieu l’ordinador. Si torna a passar, el botó mostra què n’ha anotat el sistema."
+
+msgid "Only {} are free"
+msgstr "Només queden {} lliures"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Suprimiu fitxers que ja no necessiteu. El botó obre la vostra carpeta."
+
+msgid "The disk has made {} errors"
+msgstr "El disc ha tingut {} errors"
+
+msgid "Copy your files to another disk now"
+msgstr "Copieu ara els fitxers a un altre disc"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Última revisió del disc, {}: cap dany"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Última revisió del disc, {}: s’han trobat danys"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Ara mateix s’estan cercant danys al disc"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Encara no s’ha revisat tot el disc. Es fa automàticament cada mes."
+
+msgid "There is no network"
+msgstr "No hi ha xarxa"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Trieu una xarxa al plafó del rellotge"
+
+msgid "The clock is not checked against the network"
+msgstr "El rellotge no s’ha contrastat amb la xarxa"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Després d’engegar, això sol trigar uns minuts."
+
+msgid "A program is only half installed"
+msgstr "Un programa només està instal·lat a mitges"
+
+msgid "The system of {} is running"
+msgstr "S’està executant el sistema de {}"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Conserveu-lo si tot funciona. Si no, en reiniciar es tornarà a usar el sistema actual."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "La bateria aguanta el {} % del que aguantava quan era nova"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Tingueu el carregador a prop o canvieu la bateria"
+
+msgid "No earlier versions of your files are kept"
+msgstr "No es desen versions anteriors dels vostres fitxers"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "L’ordinador no s’ha pogut engegar després de l’últim canvi i ha engegat el sistema d’abans.\n\n{}\n\nVoleu conservar aquest sistema?"
+
+msgid "Keep it"
+msgstr "Conserva’l"
+
+msgid "This system is used from the next start on"
+msgstr "Aquest sistema s’usarà a partir de la pròxima engegada"
+
+msgid "Pick a color from the screen"
+msgstr "Tria un color de la pantalla"
+
+msgid "Draw on a screenshot"
+msgstr "Dibuixa en una captura"
+
+msgid "Move to another computer"
+msgstr "Canvi a un altre ordinador"
+
+msgid "Write down my programs and settings"
+msgstr "Anota els meus programes i paràmetres"
+
+msgid "Set up this computer from a folder"
+msgstr "Configura aquest ordinador segons una carpeta"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "S’ha desat a {}. Copieu aquesta carpeta a l’altre ordinador."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Teniu la carpeta que l’Undora va desar en un ordinador anterior? El sistema nou pot tenir els mateixos programes i paràmetres. Veureu què canvia abans que passi."
+
+msgid "This will change:"
+msgstr "Això canviarà:"
+
+msgid "This computer has everything already"
+msgstr "Aquest ordinador ja ho té tot"
+
+msgid "Undora tools"
+msgstr "Eines d’Undora"
+
+msgid "Keep earlier versions of files"
+msgstr "Desa versions anteriors dels fitxers"
+
+msgid "More programs from Flathub"
+msgstr "Més programes de Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub és una botiga pròpia, al marge del Debian. Els seus programes són de molts autors i ocupen més espai.\n\nVoleu mostrar-los a la botiga?"
+
+msgid "Non-free programs from Debian"
+msgstr "Programes no lliures del Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "El Debian manté a part aquests programes, com ara l’Steam i el controlador d’NVIDIA. Només els seus fabricants els poden revisar o reparar.\n\nVoleu permetre que aquest ordinador els instal·li?"
+
+msgid "Turn on"
+msgstr "Activa"
+
+msgid "Turn off"
+msgstr "Desactiva"
+
+msgid "On"
+msgstr "Activat"
+
+msgid "Off"
+msgstr "Desactivat"
+
+msgid "Backup to another disk"
+msgstr "Còpia de seguretat en un altre disc"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Voleu usar «{}» per fer còpies de seguretat dels fitxers? Es faran cada cop que connecteu aquest disc. No se n’esborrarà res."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Trieu una contrasenya per a la còpia de seguretat. Protegeix els fitxers si es perd el disc, i sense ella ningú no pot obrir la còpia, ni tan sols vós. Deixeu els dos camps buits per no posar-ne."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "En aquest disc ja hi ha una còpia de seguretat. Escriviu-ne la contrasenya o deixeu-ho buit si no en té."
+
+msgid "People"
+msgstr "Persones"
+
+msgid "Add a person"
+msgstr "Afegeix una persona"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Nom d’inici de sessió (a-z, pot quedar buit)"
+
+msgid "Rights"
+msgstr "Permisos"
+
+msgid "Uses the computer"
+msgstr "Fa servir l’ordinador"
+
+msgid "Also manages it"
+msgstr "També l’administra"
+
+msgid "Choose"
+msgstr "Tria"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Sou vós. Us ha d’eliminar una altra persona."
+
+msgid "Remove {} from this computer?"
+msgstr "Voleu eliminar {} d’aquest ordinador?"
+
+msgid "The files stay in {}."
+msgstr "Els fitxers es queden a {}."
+
+msgid "Remove"
+msgstr "Elimina"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Aquest nom no es pot usar o ja el té algú"
+
+msgid "{} can log in now"
+msgstr "{} ja pot iniciar la sessió"
+
+msgid "This password does not open the backup"
+msgstr "Aquesta contrasenya no obre la còpia de seguretat"
+
+msgid "Plug the disk in, then try again"
+msgstr "Connecteu el disc i torneu-ho a provar"
+
+msgid "More languages"
+msgstr "Més idiomes"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} és a punt. S’usarà quan torneu a iniciar la sessió."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "A quin disc voleu fer la còpia de seguretat? No se n’esborrarà res."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "S’està fent la còpia dels fitxers. No desconnecteu el disc."
+
+msgid "Your files are backed up"
+msgstr "S’ha fet la còpia de seguretat dels fitxers"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "La còpia s’ha fet, però alguns fitxers no s’han pogut llegir i no hi són"
+
+msgid "Back up now"
+msgstr "Fes la còpia ara"
+
+msgid "Bring files back from the backup"
+msgstr "Recupera fitxers de la còpia de seguretat"
+
+msgid "Stop backing up to this disk"
+msgstr "Deixa de fer còpies en aquest disc"
+
+msgid "Backup"
+msgstr "Còpia de seguretat"
+
+msgid "Everything"
+msgstr "Tot"
+
+msgid "Bring files from Windows"
+msgstr "Porta fitxers del Windows"
+
+msgid "From Windows"
+msgstr "Del Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "No s’han trobat fitxers de cap persona en un Windows d’aquest ordinador"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "El disc amb el Windows està xifrat amb BitLocker. Desactiveu el BitLocker al Windows i torneu-ho a provar."
+
+msgid "Whose files?"
+msgstr "Els fitxers de qui?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Què voleu copiar? El Windows es queda tal com és."
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Bookmarks"
+msgstr "Adreces d’interès"
+
+msgid "Copying to {} …"
+msgstr "S’està copiant a {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "No hi ha prou espai lliure per a {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "La còpia ha acabat. Cerqueu la carpeta «{}» a Documents, Imatges, etc."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} fitxers no s’han pogut llegir, per exemple perquè només són a l’OneDrive"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Les adreces d’interès són en aquella carpeta, a Documents. Al Firefox premeu Ctrl+Shift+O i trieu Importa i fes còpia, Importa les adreces d’interès des d’HTML."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Aquests programes fan el que feien els del vostre Windows. Voleu instal·lar-los?"
+
+msgid "Guest login"
+msgstr "Sessió de convidat"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Qualsevol podrà entrar com a convidat sense contrasenya. Un convidat no pot veure els vostres fitxers, i tot el que desi s’esborra en tancar la sessió."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Sou un convidat. Tot el que deseu en aquest ordinador s’esborrarà quan tanqueu la sessió."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "Una IA demana fer això al vostre ordinador:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "El motiu que dona: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Què passarà:\n{}"
+
+msgid "Allow"
+msgstr "Permet"
+
+msgid "Done: {}"
+msgstr "Fet: {}"
+
+msgid "install {}"
+msgstr "instal·lar {}"
+
+msgid "remove {}"
+msgstr "eliminar {}"
+
+msgid "make a restore point: {}"
+msgstr "crear un punt de restauració: {}"
+
+msgid "go back to restore point {}"
+msgstr "tornar al punt de restauració {}"
+
+msgid "install all updates"
+msgstr "instal·lar totes les actualitzacions"
+
+msgid "open {}"
+msgstr "obrir {}"
+
+msgid "see which windows are open"
+msgstr "veure quines finestres hi ha obertes"
+
+msgid "bring {} to the front"
+msgstr "portar {} al davant"
+
+msgid "put {} away"
+msgstr "minimitzar {}"
+
+msgid "arrange the windows"
+msgstr "disposar les finestres"
+
+msgid "set the volume to {}"
+msgstr "posar el volum a {}"
+
+msgid "set the brightness to {}"
+msgstr "posar la brillantor a {}"
+
+msgid "change to the dark look"
+msgstr "canviar a l’aspecte fosc"
+
+msgid "change to the light look"
+msgstr "canviar a l’aspecte clar"
+
+msgid "start a timer: {}"
+msgstr "engegar un temporitzador: {}"
+
+msgid "look for files named {}"
+msgstr "cercar fitxers anomenats {}"
+
+msgid "close {}"
+msgstr "tancar {}"
+
+msgid "look at {}"
+msgstr "mirar {}"
+
+msgid "change this setting: {}"
+msgstr "canviar aquest paràmetre: {}"
+
+msgid "connect to {}"
+msgstr "connectar amb {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "posar això al porta-retalls: {}"
+
+msgid "end the program {}"
+msgstr "finalitzar el programa {}"
+
+msgid "move {} to the trash"
+msgstr "moure {} a la paperera"
+
+msgid "move or rename {}"
+msgstr "moure o canviar el nom de {}"
+
+msgid "make the folder {}"
+msgstr "crear la carpeta {}"
+
+msgid "save a picture of the screen"
+msgstr "desar una captura de la pantalla"
+
+msgid "lock the screen"
+msgstr "bloquejar la pantalla"
+
+msgid "put the computer to sleep"
+msgstr "suspendre l’ordinador"
+
+msgid "restart the computer"
+msgstr "reiniciar l’ordinador"
+
+msgid "turn off the computer"
+msgstr "apagar l’ordinador"
+
+msgid "back up your files now"
+msgstr "fer ara una còpia de seguretat dels vostres fitxers"
+
+msgid "delete restore point {}"
+msgstr "suprimir el punt de restauració {}"
+
+msgid "load the new lists of programs"
+msgstr "carregar les noves llistes de programes"
+
+msgid "finish an interrupted installation"
+msgstr "acabar una instal·lació interrompuda"
+
+msgid "clean up what no program needs any more"
+msgstr "netejar el que cap programa ja no necessita"
+
+msgid "name this computer {}"
+msgstr "posar a aquest ordinador el nom {}"
+
+msgid "add the language {}"
+msgstr "afegir l’idioma {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Després ningú no hi podrà tornar."
+
+msgid "write {}"
+msgstr "escriure {}"
+
+msgid "control what plays: {}"
+msgstr "controlar la reproducció: {}"
+
+msgid "work on: {}"
+msgstr "treballar en: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "fer això a l’escriptori sense preguntar cada vegada: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Pot llegir, canviar i llençar els fitxers de {} i donar-los a la seva empresa."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Durant {} minuts com a màxim. La barra mostra què fa i permet aturar-la."
+
+msgid "The AI has finished"
+msgstr "La IA ha acabat"
+
+msgid "set the time zone to {}"
+msgstr "posar el fus horari a {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Instal·la o actualitza {}"
+
+msgid "Removes {}"
+msgstr "Elimina {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Es conserva el sistema actual. No canvia res."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "El sistema torna a ser com el {}. Els fitxers de /home es queden com estan."
+
+msgid "Try a program out"
+msgstr "Prova d’un programa"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Quin programa? S’executa en una còpia del sistema, i després decidiu si es queda."
+
+msgid "Try it"
+msgstr "Prova’l"
+
+msgid "Nothing was found for: {}"
+msgstr "No s’ha trobat res per a: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "S’està preparant una prova de {}…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Això és una prova. {} comença amb una carpeta pròpia buida, així que no hi deseu res d’important."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Voleu conservar {}?\n\nO s’instal·la definitivament o no queda res de la prova."
+
+msgid "Leave nothing"
+msgstr "No conservis res"
+
+msgid "{} is already installed."
+msgstr "{} ja està instal·lat."
+
+msgid "Diary of this computer"
+msgstr "Diari d’aquest ordinador"
+
+msgid "Nothing has changed yet."
+msgstr "Encara no ha canviat res."
+
+msgid "Installed {}"
+msgstr "S’ha instal·lat {}"
+
+msgid "Removed {}"
+msgstr "S’ha eliminat {}"
+
+msgid "Updated {}"
+msgstr "S’ha actualitzat {}"
+
+msgid "Went back to: {}"
+msgstr "S’ha tornat a: {}"
+
+msgid "Go back to before this"
+msgstr "Torna a abans d’això"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Voleu tornar a abans de {}?\n\nEls programes i el sistema tornen enrere; els vostres fitxers es queden com estan. Això es pot desfer."
+
+msgid "This takes a moment…"
+msgstr "Això trigarà un moment…"
+
+msgid "Restart the computer to go back."
+msgstr "Reinicieu l’ordinador per tornar enrere."
+
+msgid "The restore point from before this no longer exists."
+msgstr "El punt de restauració d’abans d’això ja no existeix."
+
+msgid "The time zone is now {}."
+msgstr "El fus horari ara és {}."
+
+msgid "What"
+msgstr "Què"
+
+msgid "Now"
+msgstr "Ara"
+
+msgid "After"
+msgstr "Després"
+
+msgid "Usual"
+msgstr "Habitual"
+
+msgid "Your own"
+msgstr "Els vostres"
+
+msgid "From the folder"
+msgstr "De la carpeta"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Es conserva una còpia del que se substitueix."
+
+msgid "Dark mode"
+msgstr "Mode fosc"
+
+msgid "Time zone"
+msgstr "Fus horari"
+
+msgid "Desktop"
+msgstr "Escriptori"
+
+msgid "Bar"
+msgstr "Barra"
+
+msgid "Mouse and touchpad"
+msgstr "Ratolí i ratolí tàctil"
+
+msgid "Keyboard"
+msgstr "Teclat"
+
+msgid "Shortcuts"
+msgstr "Dreceres"
+
+msgid "Animations"
+msgstr "Animacions"
+
+msgid "Notifications"
+msgstr "Notificacions"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Apps"
+msgstr "Aplicacions"
+
+msgid "Files"
+msgstr "Fitxers"
+
+msgid "turn the firewall on"
+msgstr "activar el tallafoc"
+
+msgid "turn the firewall off"
+msgstr "desactivar el tallafoc"
+
+msgid "let the network reach port {}"
+msgstr "obrir el port {} a la xarxa"
+
+msgid "close port {} to the network"
+msgstr "tancar el port {} a la xarxa"
+
+msgid "start {}"
+msgstr "iniciar {}"
+
+msgid "stop {}"
+msgstr "aturar {}"
+
+msgid "restart {}"
+msgstr "reiniciar {}"
+
+msgid "start {} with the computer"
+msgstr "iniciar {} en engegar l’ordinador"
+
+msgid "no longer start {} with the computer"
+msgstr "deixar d’iniciar {} en engegar l’ordinador"
+
+msgid "set the clock by the network"
+msgstr "posar el rellotge en hora per la xarxa"
+
+msgid "no longer set the clock by the network"
+msgstr "deixar de posar el rellotge en hora per la xarxa"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "El sistema es conserva tal com és ara, així que això es pot desfer al diari."
+
+msgid "Parts that come with it"
+msgstr "Parts que l’acompanyen"
+
+msgid "Make these changes"
+msgstr "Fes aquests canvis"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Fet. Aquest ordinador ja té els programes i paràmetres de la carpeta."
+
+msgid "Choose the folder"
+msgstr "Tria la carpeta"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "La botiga deixarà de mostrar els programes de Flathub. Els que teniu instal·lats es queden."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Aquest ordinador ja no instal·larà més programes d’aquests. Els que hi ha es queden, però no rebran actualitzacions."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "A partir d’ara no es desaran versions noves dels fitxers. Les que hi ha es queden."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Ja ningú no podrà entrar com a convidat. Els vostres fitxers es queden com estan."
+
+msgid "and {} more"
+msgstr "i {} més"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Si no, l’ordinador tornarà a preguntar després de la pròxima engegada."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Voleu deixar de fer còpies en aquest disc? Les còpies que hi ha es queden."
+
+msgid "Name of the program, such as gimp"
+msgstr "Nom del programa, p. ex. gimp"
+
+msgid "This computer"
+msgstr "Aquest ordinador"
+
+msgid "Screen"
+msgstr "Pantalla"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "El disc no està xifrat: qui tingui l’ordinador el pot llegir. Això es tria en instal·lar el sistema."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "El Secure Boot està desactivat, així que un sistema modificat podria engegar sense que es notés. S’activa als paràmetres que l’ordinador mostra abans d’engegar (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Llavors altres equips de la xarxa poden arribar als programes que esperen connexions."
+
+msgid "This is undone"
+msgstr "Això es desfà"

@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: mr\n"
+
+msgid "Earlier versions"
+msgstr "आधीच्या आवृत्त्या"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "काय परत आणायचे ते निवडा. आत्ता तुमच्याकडे जे आहे ते तसेच राहील."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "„{}“ ची दुसरी आवृत्ती अजून नाही. संगणक दर तासाला एक ठेवतो."
+
+msgid "Bring back a copy"
+msgstr "प्रत परत आणा"
+
+msgid "Show"
+msgstr "पाहा"
+
+msgid "It is back as “{}”"
+msgstr "ती „{}“ या नावाने परत आली आहे"
+
+msgid "Install"
+msgstr "इन्स्टॉल करा"
+
+msgid "Not now"
+msgstr "आत्ता नको"
+
+msgid "Installing {} …"
+msgstr "{} इन्स्टॉल होत आहे …"
+
+msgid "{} is ready"
+msgstr "{} तयार आहे"
+
+msgid "Computer health"
+msgstr "संगणकाचे आरोग्य"
+
+msgid "Security"
+msgstr "सुरक्षा"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "क्वांटम संगणक भेदू शकणार नाहीत अशा पद्धतीने सिस्टम जोडू शकते"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "जोडण्या भविष्यातील क्वांटम संगणकांपासून सुरक्षित नाहीत"
+
+msgid "The disk is encrypted"
+msgstr "डिस्क एन्क्रिप्ट केलेली आहे"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "डिस्क एन्क्रिप्ट केलेली नाही: संगणक ज्याच्याकडे असेल तो ती वाचू शकतो"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "बॅकअप सुरू आहेत आणि तुमच्या पासवर्डने एन्क्रिप्ट केलेले आहेत"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "बॅकअप सुरू आहेत, पण पासवर्डशिवाय: डिस्क ज्याच्याकडे असेल तो ते वाचू शकतो"
+
+msgid "There is no backup on another disk"
+msgstr "दुसऱ्या डिस्कवर बॅकअप नाही"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot सुरू आहे"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot बंद आहे"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "फायरवॉल सुरू आहे: तुम्ही न उघडलेल्या कोणत्याही प्रोग्रामपर्यंत नेटवर्क पोहोचत नाही"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "फायरवॉल बंद आहे: वाट पाहणाऱ्या प्रोग्रामपर्यंत नेटवर्क पोहोचू शकते"
+
+msgid "Disk space"
+msgstr "डिस्कवरील जागा"
+
+msgid "{} free"
+msgstr "{} मोकळी"
+
+msgid "Condition of the disk"
+msgstr "डिस्कची स्थिती"
+
+msgid "Parts of the system"
+msgstr "सिस्टमचे भाग"
+
+msgid "All of them run"
+msgstr "सर्व चालू आहेत"
+
+msgid "Programs"
+msgstr "प्रोग्राम"
+
+msgid "All are installed completely"
+msgstr "सर्व पूर्णपणे इन्स्टॉल आहेत"
+
+msgid "Network"
+msgstr "नेटवर्क"
+
+msgid "Connected"
+msgstr "जोडलेले"
+
+msgid "Clock"
+msgstr "घड्याळ"
+
+msgid "Set by the network"
+msgstr "नेटवर्कने लावलेले"
+
+msgid "Battery"
+msgstr "बॅटरी"
+
+msgid "Memory"
+msgstr "मेमरी"
+
+msgid "Restore points"
+msgstr "पुनर्स्थापना बिंदू"
+
+msgid "Newest: {}"
+msgstr "सर्वात नवा: {}"
+
+msgid "There are none yet"
+msgstr "अजून एकही नाही"
+
+msgid "Needs attention: {}"
+msgstr "लक्ष द्यायच्या गोष्टी: {}"
+
+msgid "Needs attention"
+msgstr "लक्ष हवे"
+
+msgid "In order"
+msgstr "सर्व ठीक"
+
+msgid "Checked at {}"
+msgstr "तपासणीची वेळ: {}"
+
+msgid "Check again"
+msgstr "पुन्हा तपासा"
+
+msgid "Today"
+msgstr "आज"
+
+msgid "Yesterday"
+msgstr "काल"
+
+msgid "Connections"
+msgstr "जोडण्या"
+
+msgid "Firewall"
+msgstr "फायरवॉल"
+
+msgid "Encryption of the disk"
+msgstr "डिस्कचे एन्क्रिप्शन"
+
+msgid "Disk, battery, network and services"
+msgstr "डिस्क, बॅटरी, नेटवर्क आणि सेवा"
+
+msgid "What protects this computer"
+msgstr "या संगणकाचे रक्षण काय करते"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "तुम्हाला नको असल्यास त्यातले काहीही राहत नाही"
+
+msgid "What has changed, and the way back"
+msgstr "काय बदलले आणि परत जाण्याचा मार्ग"
+
+msgid "Take programs and settings along"
+msgstr "प्रोग्राम आणि सेटिंग्ज सोबत न्या"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "दस्तऐवज, चित्रे आणि बुकमार्क"
+
+msgid "Each time the disk is plugged in"
+msgstr "प्रत्येक वेळी डिस्क लावल्यावर"
+
+msgid "One every hour, to go back to"
+msgstr "परत जाण्यासाठी दर तासाला एक"
+
+msgid "Without a password, and nothing stays"
+msgstr "पासवर्डशिवाय, आणि काहीही राहत नाही"
+
+msgid "A store of its own, from many makers"
+msgstr "अनेक निर्मात्यांचे स्वतंत्र स्टोअर"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "जसे Steam आणि NVIDIA चा ड्रायव्हर"
+
+msgid "Click a point to copy its code"
+msgstr "कोड कॉपी करण्यासाठी एखाद्या बिंदूवर क्लिक करा"
+
+msgid "Arrows, frames and text on it"
+msgstr "त्यावर बाण, चौकटी आणि मजकूर"
+
+msgid "Everything is fine"
+msgstr "सर्वकाही ठीक आहे"
+
+msgid "A part of the system has stopped: {}"
+msgstr "सिस्टमचा एक भाग बंद पडला आहे: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "संगणक पुन्हा सुरू करा. हे पुन्हा झाले तर सिस्टमने त्याबद्दल काय लिहिले ते बटण दाखवते."
+
+msgid "Only {} are free"
+msgstr "फक्त {} जागा मोकळी आहे"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "नको असलेल्या फाइल हटवा. बटण तुमचे फोल्डर उघडते."
+
+msgid "The disk has made {} errors"
+msgstr "डिस्कने {} चुका केल्या आहेत"
+
+msgid "Copy your files to another disk now"
+msgstr "तुमच्या फाइल आत्ताच दुसऱ्या डिस्कवर कॉपी करा"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "डिस्कची शेवटची तपासणी, {}: कोणताही बिघाड आढळला नाही"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "डिस्कची शेवटची तपासणी, {}: बिघाड आढळला"
+
+msgid "The disk is being checked for damage right now"
+msgstr "डिस्कमध्ये बिघाड आहे का हे आत्ता तपासले जात आहे"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "डिस्कची अजून पूर्ण तपासणी झालेली नाही. हे दर महिन्याला आपोआप होते."
+
+msgid "There is no network"
+msgstr "नेटवर्क नाही"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "घड्याळाजवळच्या पॅनेलमध्ये नेटवर्क निवडा"
+
+msgid "The clock is not checked against the network"
+msgstr "घड्याळ नेटवर्कशी जुळवलेले नाही"
+
+msgid "This usually takes some minutes after the start."
+msgstr "सुरू झाल्यानंतर याला सहसा काही मिनिटे लागतात."
+
+msgid "A program is only half installed"
+msgstr "एक प्रोग्राम अर्धवट इन्स्टॉल झाला आहे"
+
+msgid "The system of {} is running"
+msgstr "{} ची सिस्टम चालू आहे"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "सर्वकाही चालत असेल तर ती ठेवा. नाहीतर पुन्हा सुरू केल्यावर सध्याची सिस्टम वापरली जाईल."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "बॅटरीत नवी असतानाच्या तुलनेत {} % क्षमता उरली आहे"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "चार्जर जवळ ठेवा, किंवा बॅटरी बदलून घ्या"
+
+msgid "No earlier versions of your files are kept"
+msgstr "तुमच्या फाइलच्या आधीच्या आवृत्त्या ठेवल्या जात नाहीत"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "शेवटच्या बदलानंतर संगणक सुरू होऊ शकला नाही, म्हणून त्याने त्याआधीची सिस्टम सुरू केली.\n\n{}\n\nही सिस्टम ठेवायची?"
+
+msgid "Keep it"
+msgstr "ती ठेवा"
+
+msgid "This system is used from the next start on"
+msgstr "पुढच्या वेळी सुरू होताना हीच सिस्टम वापरली जाईल"
+
+msgid "Pick a color from the screen"
+msgstr "स्क्रीनवरून रंग निवडा"
+
+msgid "Draw on a screenshot"
+msgstr "स्क्रीनशॉटवर रेखाटा"
+
+msgid "Move to another computer"
+msgstr "दुसऱ्या संगणकावर हलवा"
+
+msgid "Write down my programs and settings"
+msgstr "माझे प्रोग्राम आणि सेटिंग्ज लिहून ठेवा"
+
+msgid "Set up this computer from a folder"
+msgstr "हा संगणक फोल्डरप्रमाणे तयार करा"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} मध्ये लिहिले. हे फोल्डर दुसऱ्या संगणकावर कॉपी करा."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Undora ने आधीच्या संगणकावर लिहिलेले फोल्डर तुमच्याकडे आहे का? नव्या सिस्टमला तेच प्रोग्राम आणि सेटिंग्ज मिळू शकतात. काही होण्याआधी काय बदलणार ते तुम्हाला दिसेल."
+
+msgid "This will change:"
+msgstr "हे बदलेल:"
+
+msgid "This computer has everything already"
+msgstr "या संगणकावर आधीच सर्वकाही आहे"
+
+msgid "Undora tools"
+msgstr "Undora साधने"
+
+msgid "Keep earlier versions of files"
+msgstr "फाइलच्या आधीच्या आवृत्त्या ठेवा"
+
+msgid "More programs from Flathub"
+msgstr "Flathub वरील अधिक प्रोग्राम"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub हे Debian पेक्षा वेगळे, स्वतंत्र स्टोअर आहे. त्यातील प्रोग्राम अनेक निर्मात्यांचे असतात आणि जास्त जागा घेतात.\n\nते स्टोअरमध्ये दाखवायचे?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian चे नॉन-फ्री प्रोग्राम"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian हे प्रोग्राम वेगळे ठेवते, जसे Steam आणि NVIDIA चा ड्रायव्हर. त्यांचे निर्मातेच त्यांना तपासू किंवा दुरुस्त करू शकतात.\n\nया संगणकाला ते इन्स्टॉल करू द्यायचे?"
+
+msgid "Turn on"
+msgstr "सुरू करा"
+
+msgid "Turn off"
+msgstr "बंद करा"
+
+msgid "On"
+msgstr "चालू"
+
+msgid "Off"
+msgstr "बंद"
+
+msgid "Backup to another disk"
+msgstr "दुसऱ्या डिस्कवर बॅकअप"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "तुमच्या फाइलच्या बॅकअपसाठी „{}“ वापरायची? मग ही डिस्क लावल्यावर दर वेळी बॅकअप होईल. डिस्कवरील काहीही हटवले जात नाही."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "बॅकअपसाठी पासवर्ड निवडा. डिस्क हरवल्यास तो तुमच्या फाइलचे रक्षण करतो आणि त्याशिवाय कोणीही बॅकअप उघडू शकत नाही, तुम्हीसुद्धा नाही. पासवर्ड नको असल्यास दोन्ही रकाने रिकामे ठेवा."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "या डिस्कवर आधीच एक बॅकअप आहे. त्याचा पासवर्ड टाइप करा, किंवा पासवर्ड नसेल तर रिकामे ठेवा."
+
+msgid "People"
+msgstr "वापरकर्ते"
+
+msgid "Add a person"
+msgstr "व्यक्ती जोडा"
+
+msgid "Name"
+msgstr "नाव"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "लॉग इनचे नाव (a-z, रिकामे चालेल)"
+
+msgid "Rights"
+msgstr "अधिकार"
+
+msgid "Uses the computer"
+msgstr "संगणक वापरतो"
+
+msgid "Also manages it"
+msgstr "व्यवस्थापनही करतो"
+
+msgid "Choose"
+msgstr "निवडा"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "हे तुम्ही आहात. तुम्हाला दुसऱ्या कोणीतरी काढावे लागेल."
+
+msgid "Remove {} from this computer?"
+msgstr "या संगणकावरून {} काढायचे?"
+
+msgid "The files stay in {}."
+msgstr "फाइल {} मध्येच राहतात."
+
+msgid "Remove"
+msgstr "काढा"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "हे नाव वापरता येत नाही, किंवा ते आधीच कोणाचे तरी आहे"
+
+msgid "{} can log in now"
+msgstr "{} आता लॉग इन करू शकते"
+
+msgid "This password does not open the backup"
+msgstr "हा पासवर्ड बॅकअप उघडत नाही"
+
+msgid "Plug the disk in, then try again"
+msgstr "डिस्क लावा, मग पुन्हा प्रयत्न करा"
+
+msgid "More languages"
+msgstr "अधिक भाषा"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} तयार आहे. पुन्हा लॉग इन केल्यावर वापरली जाईल."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "बॅकअप कोणत्या डिस्कवर ठेवायचा? तिच्यावरील काहीही हटवले जात नाही."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "तुमच्या फाइलचा बॅकअप होत आहे. डिस्क लावलेली राहू द्या."
+
+msgid "Your files are backed up"
+msgstr "तुमच्या फाइलचा बॅकअप झाला"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "बॅकअप झाला आहे, पण काही फाइल वाचता आल्या नाहीत आणि त्या त्यात नाहीत"
+
+msgid "Back up now"
+msgstr "आत्ता बॅकअप घ्या"
+
+msgid "Bring files back from the backup"
+msgstr "बॅकअपमधून फाइल परत आणा"
+
+msgid "Stop backing up to this disk"
+msgstr "या डिस्कवर बॅकअप थांबवा"
+
+msgid "Backup"
+msgstr "बॅकअप"
+
+msgid "Everything"
+msgstr "सर्वकाही"
+
+msgid "Bring files from Windows"
+msgstr "Windows मधून फाइल आणा"
+
+msgid "From Windows"
+msgstr "Windows मधून"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "या संगणकावरील Windows मध्ये कोणत्याही व्यक्तीच्या फाइल सापडल्या नाहीत"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows असलेली डिस्क BitLocker ने एन्क्रिप्ट केलेली आहे. Windows मध्ये BitLocker बंद करा आणि पुन्हा प्रयत्न करा."
+
+msgid "Whose files?"
+msgstr "कोणाच्या फाइल?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "काय कॉपी करायचे? Windows आहे तसेच राहते."
+
+msgid "Copy"
+msgstr "कॉपी करा"
+
+msgid "Bookmarks"
+msgstr "बुकमार्क"
+
+msgid "Copying to {} …"
+msgstr "{} मध्ये कॉपी होत आहे …"
+
+msgid "There is not enough free space for {}"
+msgstr "{} साठी पुरेशी मोकळी जागा नाही"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "कॉपी झाली. दस्तऐवज, चित्रे वगैरेंमध्ये „{}“ फोल्डर पाहा."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} फाइल वाचता आल्या नाहीत, उदाहरणार्थ त्या फक्त OneDrive मध्ये असल्यामुळे"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "बुकमार्क दस्तऐवजमधील त्या फोल्डरमध्ये आहेत. Firefox मध्ये Ctrl+Shift+O दाबा, मग Import and Backup निवडा, नंतर Import Bookmarks from HTML."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "हे प्रोग्राम तुमच्या Windows मधील प्रोग्रामचे काम करतात. इन्स्टॉल करायचे?"
+
+msgid "Guest login"
+msgstr "पाहुणा लॉग इन"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "मग कोणीही पासवर्डशिवाय पाहुणा म्हणून लॉग इन करू शकतो. पाहुणा तुमच्या फाइल पाहू शकत नाही, आणि पाहुण्याने जतन केलेले सर्वकाही लॉग आउट करताना हटवले जाते."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "तुम्ही पाहुणे आहात. या संगणकावर तुम्ही जतन केलेले सर्वकाही लॉग आउट करताना हटवले जाते."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "एका AI ला तुमच्या संगणकावर हे करायचे आहे:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "त्याचे कारण: {}"
+
+msgid "What will happen:\n{}"
+msgstr "काय होईल:\n{}"
+
+msgid "Allow"
+msgstr "परवानगी द्या"
+
+msgid "Done: {}"
+msgstr "झाले: {}"
+
+msgid "install {}"
+msgstr "{} इन्स्टॉल करणे"
+
+msgid "remove {}"
+msgstr "{} काढून टाकणे"
+
+msgid "make a restore point: {}"
+msgstr "पुनर्स्थापना बिंदू बनवणे: {}"
+
+msgid "go back to restore point {}"
+msgstr "पुनर्स्थापना बिंदू {} वर परत जाणे"
+
+msgid "install all updates"
+msgstr "सर्व अपडेट इन्स्टॉल करणे"
+
+msgid "open {}"
+msgstr "{} उघडणे"
+
+msgid "see which windows are open"
+msgstr "कोणत्या विंडो उघड्या आहेत ते पाहणे"
+
+msgid "bring {} to the front"
+msgstr "{} पुढे आणणे"
+
+msgid "put {} away"
+msgstr "{} बाजूला करणे"
+
+msgid "arrange the windows"
+msgstr "विंडो नीट मांडणे"
+
+msgid "set the volume to {}"
+msgstr "आवाज {} वर ठेवणे"
+
+msgid "set the brightness to {}"
+msgstr "प्रखरता {} वर ठेवणे"
+
+msgid "change to the dark look"
+msgstr "गडद स्वरूपावर जाणे"
+
+msgid "change to the light look"
+msgstr "फिकट स्वरूपावर जाणे"
+
+msgid "start a timer: {}"
+msgstr "टायमर सुरू करणे: {}"
+
+msgid "look for files named {}"
+msgstr "{} नावाच्या फाइल शोधणे"
+
+msgid "close {}"
+msgstr "{} बंद करणे"
+
+msgid "look at {}"
+msgstr "{} पाहणे"
+
+msgid "change this setting: {}"
+msgstr "ही सेटिंग बदलणे: {}"
+
+msgid "connect to {}"
+msgstr "{} शी जोडणी करणे"
+
+msgid "put this on the clipboard: {}"
+msgstr "हे क्लिपबोर्डवर ठेवणे: {}"
+
+msgid "end the program {}"
+msgstr "{} हा प्रोग्राम संपवणे"
+
+msgid "move {} to the trash"
+msgstr "{} कचरापेटीत टाकणे"
+
+msgid "move or rename {}"
+msgstr "{} हलवणे किंवा त्याचे नाव बदलणे"
+
+msgid "make the folder {}"
+msgstr "{} फोल्डर बनवणे"
+
+msgid "save a picture of the screen"
+msgstr "स्क्रीनचे चित्र जतन करणे"
+
+msgid "lock the screen"
+msgstr "स्क्रीन लॉक करणे"
+
+msgid "put the computer to sleep"
+msgstr "संगणक स्लीप करणे"
+
+msgid "restart the computer"
+msgstr "संगणक पुन्हा सुरू करणे"
+
+msgid "turn off the computer"
+msgstr "संगणक बंद करणे"
+
+msgid "back up your files now"
+msgstr "तुमच्या फाइलचा आत्ता बॅकअप घेणे"
+
+msgid "delete restore point {}"
+msgstr "पुनर्स्थापना बिंदू {} हटवणे"
+
+msgid "load the new lists of programs"
+msgstr "प्रोग्रामच्या नव्या याद्या आणणे"
+
+msgid "finish an interrupted installation"
+msgstr "अर्धवट राहिलेले इन्स्टॉलेशन पूर्ण करणे"
+
+msgid "clean up what no program needs any more"
+msgstr "कोणत्याही प्रोग्रामला आता नको असलेले साफ करणे"
+
+msgid "name this computer {}"
+msgstr "या संगणकाला {} हे नाव देणे"
+
+msgid "add the language {}"
+msgstr "{} ही भाषा जोडणे"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "त्यानंतर कोणीही त्यावर परत जाऊ शकत नाही."
+
+msgid "write {}"
+msgstr "{} लिहिणे"
+
+msgid "control what plays: {}"
+msgstr "वाजत असलेले नियंत्रित करणे: {}"
+
+msgid "work on: {}"
+msgstr "यावर काम करणे: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "दर वेळी न विचारता डेस्कटॉपवर हे करणे: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "ते {} मधील फाइल वाचू, बदलू आणि कचरापेटीत टाकू शकते, आणि त्या आपल्या कंपनीला देऊ शकते."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "जास्तीत जास्त {} मिनिटांसाठी. ते काय करते ते पट्टीवर दिसते, आणि तिथून थांबवता येते."
+
+msgid "The AI has finished"
+msgstr "AI चे काम झाले"
+
+msgid "set the time zone to {}"
+msgstr "वेळ क्षेत्र {} ठेवणे"
+
+msgid "Installs or upgrades {}"
+msgstr "{} इन्स्टॉल किंवा अपग्रेड करते"
+
+msgid "Removes {}"
+msgstr "{} काढून टाकते"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "सध्याची सिस्टम जपली जाते. काहीही बदलत नाही."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "सिस्टम {} रोजी होती तशी होते. /home मधील फाइल तशाच राहतात."
+
+msgid "Try a program out"
+msgstr "प्रोग्राम वापरून पाहा"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "कोणता प्रोग्राम? तो सिस्टमच्या प्रतीत चालतो, आणि तो ठेवायचा का ते तुम्ही नंतर ठरवता."
+
+msgid "Try it"
+msgstr "वापरून पाहा"
+
+msgid "Nothing was found for: {}"
+msgstr "यासाठी काहीही सापडले नाही: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} वापरून पाहण्यासाठी तयार होत आहे…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "ही चाचणी आहे. {} स्वतःच्या रिकाम्या फोल्डरने सुरू होतो, म्हणून तिथे महत्त्वाचे काही जतन करू नका."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} ठेवायचा?\n\nतो कायमचा इन्स्टॉल होतो, किंवा चाचणीतले काहीही उरत नाही."
+
+msgid "Leave nothing"
+msgstr "काहीही ठेवू नका"
+
+msgid "{} is already installed."
+msgstr "{} आधीच इन्स्टॉल आहे."
+
+msgid "Diary of this computer"
+msgstr "या संगणकाची नोंदवही"
+
+msgid "Nothing has changed yet."
+msgstr "अजून काहीही बदललेले नाही."
+
+msgid "Installed {}"
+msgstr "{} इन्स्टॉल केले"
+
+msgid "Removed {}"
+msgstr "{} काढून टाकले"
+
+msgid "Updated {}"
+msgstr "{} अपडेट केले"
+
+msgid "Went back to: {}"
+msgstr "येथे परत गेले: {}"
+
+msgid "Go back to before this"
+msgstr "याच्या आधीच्या स्थितीत परत जा"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} याच्या आधीच्या स्थितीत परत जायचे?\n\nप्रोग्राम आणि सिस्टम मागे जातात; तुमच्या फाइल तशाच राहतात. हे पूर्ववत करता येते."
+
+msgid "This takes a moment…"
+msgstr "याला थोडा वेळ लागतो…"
+
+msgid "Restart the computer to go back."
+msgstr "मागे जाण्यासाठी संगणक पुन्हा सुरू करा."
+
+msgid "The restore point from before this no longer exists."
+msgstr "याआधीचा पुनर्स्थापना बिंदू आता अस्तित्वात नाही."
+
+msgid "The time zone is now {}."
+msgstr "वेळ क्षेत्र आता {} आहे."
+
+msgid "What"
+msgstr "काय"
+
+msgid "Now"
+msgstr "आता"
+
+msgid "After"
+msgstr "नंतर"
+
+msgid "Usual"
+msgstr "नेहमीचे"
+
+msgid "Your own"
+msgstr "तुमचे स्वतःचे"
+
+msgid "From the folder"
+msgstr "फोल्डरमधून"
+
+msgid "A copy of what is replaced is kept."
+msgstr "जे बदलले जाते त्याची प्रत ठेवली जाते."
+
+msgid "Dark mode"
+msgstr "डार्क मोड"
+
+msgid "Time zone"
+msgstr "वेळ क्षेत्र"
+
+msgid "Desktop"
+msgstr "डेस्कटॉप"
+
+msgid "Bar"
+msgstr "पट्टी"
+
+msgid "Mouse and touchpad"
+msgstr "माउस आणि टचपॅड"
+
+msgid "Keyboard"
+msgstr "कीबोर्ड"
+
+msgid "Shortcuts"
+msgstr "शॉर्टकट"
+
+msgid "Animations"
+msgstr "ॲनिमेशन"
+
+msgid "Notifications"
+msgstr "सूचना"
+
+msgid "Language"
+msgstr "भाषा"
+
+msgid "Terminal"
+msgstr "टर्मिनल"
+
+msgid "Apps"
+msgstr "ॲप"
+
+msgid "Files"
+msgstr "फाइल"
+
+msgid "turn the firewall on"
+msgstr "फायरवॉल सुरू करणे"
+
+msgid "turn the firewall off"
+msgstr "फायरवॉल बंद करणे"
+
+msgid "let the network reach port {}"
+msgstr "पोर्ट {} नेटवर्कसाठी उघडणे"
+
+msgid "close port {} to the network"
+msgstr "पोर्ट {} नेटवर्कसाठी बंद करणे"
+
+msgid "start {}"
+msgstr "{} सुरू करणे"
+
+msgid "stop {}"
+msgstr "{} थांबवणे"
+
+msgid "restart {}"
+msgstr "{} पुन्हा सुरू करणे"
+
+msgid "start {} with the computer"
+msgstr "संगणकासोबत {} सुरू करणे"
+
+msgid "no longer start {} with the computer"
+msgstr "संगणकासोबत {} सुरू करणे बंद करणे"
+
+msgid "set the clock by the network"
+msgstr "घड्याळ नेटवर्कनुसार लावणे"
+
+msgid "no longer set the clock by the network"
+msgstr "घड्याळ नेटवर्कनुसार लावणे बंद करणे"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "सिस्टम आत्ता आहे तशी जपली जाते, त्यामुळे हे नोंदवहीतून पूर्ववत करता येते."
+
+msgid "Parts that come with it"
+msgstr "त्यासोबत येणारे भाग"
+
+msgid "Make these changes"
+msgstr "हे बदल करा"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "झाले. या संगणकात आता फोल्डरमधील प्रोग्राम आणि सेटिंग्ज आहेत."
+
+msgid "Choose the folder"
+msgstr "फोल्डर निवडा"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "मग स्टोअरमध्ये Flathub चे प्रोग्राम दिसणार नाहीत. तुम्ही इन्स्टॉल केलेले राहतात."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "मग हा संगणक असे आणखी प्रोग्राम इन्स्टॉल करत नाही. आधीचे राहतात, पण त्यांना अपडेट मिळत नाहीत."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "यापुढे तुमच्या फाइलच्या नव्या आवृत्त्या ठेवल्या जाणार नाहीत. आधीच्या राहतात."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "मग कोणीही पाहुणा म्हणून लॉग इन करू शकत नाही. तुमच्या फाइल तशाच राहतात."
+
+msgid "and {} more"
+msgstr "आणि आणखी {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "नाहीतर पुढच्या वेळी सुरू झाल्यावर संगणक पुन्हा विचारेल."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "या डिस्कवर बॅकअप थांबवायचा? तिच्यावरील बॅकअप राहतात."
+
+msgid "Name of the program, such as gimp"
+msgstr "प्रोग्रामचे नाव, जसे gimp"
+
+msgid "This computer"
+msgstr "हा संगणक"
+
+msgid "Screen"
+msgstr "स्क्रीन"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "डिस्क एन्क्रिप्ट केलेली नाही: संगणक ज्याच्याकडे असेल तो ती वाचू शकतो. हे सिस्टम इन्स्टॉल करताना निवडले जाते."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot बंद आहे, त्यामुळे बदललेली सिस्टम नकळत सुरू होऊ शकते. सुरू होण्यापूर्वी संगणक दाखवतो त्या सेटिंग्जमध्ये (UEFI) ते सुरू केले जाते."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "मग नेटवर्कमधील इतर लोक जोडणीची वाट पाहणाऱ्या प्रोग्रामपर्यंत पोहोचू शकतात."
+
+msgid "This is undone"
+msgstr "हे पूर्ववत केले जाते"

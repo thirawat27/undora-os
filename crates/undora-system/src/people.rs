@@ -228,28 +228,19 @@ pub fn window() -> Result<String, String> {
     let me = output("id", &["-un"])?;
     loop {
         let all = all()?;
-        let row = |person: &Person| {
-            let rights = if person.manages { Word::MayManage } else { Word::MayUse };
-            let icon = if person.manages { "contacts" } else { "guest" };
-            Row {
-                // Many people have only one name.
-                text: if person.name == person.full { String::new() } else { person.name.clone() },
-                value: rights.say().to_string(),
-                ..Row::new(&person.name, icon, &person.full)
-            }
+        let wish = match dialog::show(&page(&all, &me)) {
+            Some(answer) => answer.map(|answer| match answer.rows.into_iter().next() {
+                Some(name) if answer.button == "row" => name,
+                _ => NEW.to_string(),
+            }),
+            None => choose(&all),
         };
-        let mut rows: Vec<Row> = all.iter().map(row).collect();
-        rows.push(Row::new("+", "users", Word::AddPerson.say()));
-        let yes = Word::Choose.say().to_string();
-        let answer = dialog::choose(Page { rows, yes, ..dialog::page(title, "") });
-        let Some(chosen) = answer.and_then(|answer| answer.rows.into_iter().next()) else {
-            return Ok(String::new());
-        };
-        if chosen == "+" {
+        let Some(wish) = wish else { return Ok(String::new()) };
+        if wish == NEW {
             add_window(&all)?;
-        } else if chosen == me {
+        } else if wish == me {
             dialog::tell(title, Word::ThatIsYou.say());
-        } else if let Some(person) = all.iter().find(|person| person.name == chosen) {
+        } else if let Some(person) = all.iter().find(|person| person.name == wish) {
             let files = format!("{HOMES}/{}", person.name);
             let text =
                 format!("{}\n\n{}", Word::RemovePerson.with(&person.full), Word::FilesStay.with(&files));
@@ -260,20 +251,65 @@ pub fn window() -> Result<String, String> {
     }
 }
 
+/// In place of a person: a new one. No login has such a name.
+const NEW: &str = "+";
+
+fn rights(person: &Person) -> &'static str {
+    if person.manages { Word::MayManage } else { Word::MayUse }.say()
+}
+
+fn icon(person: &Person) -> &'static str {
+    if person.manages { "contacts" } else { "guest" }
+}
+
+/// Everybody, with a button that removes them. Nobody can remove themselves.
+fn page(all: &[Person], me: &str) -> Page {
+    let row = |person: &Person| {
+        // Many people have only one name.
+        let login = if person.name == person.full { "" } else { &person.name };
+        let parts: Vec<&str> = [login, rights(person)].into_iter().filter(|part| !part.is_empty()).collect();
+        let action = if person.name == me { "" } else { Word::Remove.say() };
+        Row {
+            text: parts.join(" · "),
+            action: action.to_string(),
+            ..Row::new(&person.name, icon(person), &person.full)
+        }
+    };
+    let yes = Word::AddPerson.say().to_string();
+    Page { rows: all.iter().map(row).collect(), yes, ..dialog::page(Word::People.say(), "") }
+}
+
+/// The same where the desktop cannot show it.
+fn choose(all: &[Person]) -> Option<String> {
+    let row = |person: &Person| Row {
+        text: if person.name == person.full { String::new() } else { person.name.clone() },
+        value: rights(person).to_string(),
+        ..Row::new(&person.name, icon(person), &person.full)
+    };
+    let mut rows: Vec<Row> = all.iter().map(row).collect();
+    rows.push(Row::new(NEW, "users", Word::AddPerson.say()));
+    let yes = Word::Choose.say().to_string();
+    dialog::choose(Page { rows, yes, ..dialog::page(Word::People.say(), "") })?.rows.into_iter().next()
+}
+
 fn add_window(there: &[Person]) -> Result<(), String> {
     let title = Word::AddPerson.say();
+    let entries = [Word::FullName, Word::LoginName].map(Word::say);
+    let choices = [Word::MayUse, Word::MayManage].map(Word::say);
+    // What was typed stays, with the reason why it was not taken.
+    let (mut answers, mut wrong) = (<[String; 5]>::default(), "");
     loop {
-        let entries = [Word::FullName, Word::LoginName].map(Word::say);
-        let choices = [Word::MayUse, Word::MayManage].map(Word::say);
-        let Some(answers) = dialog::person(title, &entries, Word::Rights.say(), &choices) else {
+        let rights = Word::Rights.say();
+        let Some(typed) = dialog::person(title, &entries, rights, &choices, &answers, wrong) else {
             return Ok(());
         };
+        answers = typed;
         let [full, name, password, again, rights] = &answers;
         let name = if name.trim().is_empty() { login_name(full) } else { name.trim().to_string() };
         if !is_full_name(full) || !is_name(&name) || there.iter().any(|person| person.name == name) {
-            dialog::tell(title, Word::BadName.say());
-        } else if password.is_empty() || password != again {
-            dialog::tell(title, Word::NotTheSame.say());
+            wrong = Word::BadName.say();
+        } else if let Some(why) = dialog::why_not(password, again) {
+            wrong = why.say();
         } else {
             let way = if rights == choices[1] { "add-administrator" } else { "add" };
             let done = with_rights(&["people", way, &name, full.trim()], format!("{password}\n").as_bytes())?;

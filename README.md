@@ -40,7 +40,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 - **AI on your terms:** connect any AI program through MCP. Its tools reach programs, windows, sound, network, settings,
   packages and services, and it asks before every change unless you allow it more for some hours. Say yes once to a whole
   task, and the bar shows each step and stops it. Off at first.
-- **At home in 26 languages:** the whole desktop speaks them, with the calendar, the first day of the week and the
+- **At home in 62 languages:** the whole desktop speaks them, with the calendar, the first day of the week and the
   direction of writing of each. Any other is one file that you can write yourself. The programs have all of Debian's.
 
 ## Everything it can do

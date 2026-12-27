@@ -86,9 +86,17 @@ pub fn export<T: AsRef<str>>(folder: &Path, dotfiles: &[T]) -> Result<String, St
         dotfiles: Vec::new(),
     };
     let file = folder.join(FILE);
-    if file.exists() {
-        // Dotfiles that were chosen before stay chosen; their contents are read again.
-        state.dotfiles = read(folder)?.dotfiles;
+    // Dotfiles that were chosen before stay chosen; their contents are read again. One that is no longer
+    // there leaves the list. A full disk may have left the list empty.
+    let mut gone = Vec::new();
+    if fs::metadata(&file).is_ok_and(|data| data.len() > 0) {
+        for dotfile in read(folder)?.dotfiles {
+            if target(&home, &dotfile)?.exists() {
+                state.dotfiles.push(dotfile);
+            } else {
+                gone.push(dotfile.target);
+            }
+        }
     }
     for name in dotfiles.iter().map(AsRef::as_ref) {
         let path = std::path::absolute(name).map_err(|error| format!("{name}: {error}"))?;
@@ -106,8 +114,10 @@ pub fn export<T: AsRef<str>>(folder: &Path, dotfiles: &[T]) -> Result<String, St
     }
     let text = toml::to_string(&state).map_err(|error| error.to_string())?;
     write(&file, text.as_bytes())?;
+    let gone =
+        if gone.is_empty() { String::new() } else { format!("; no longer there: {}", gone.join(", ")) };
     Ok(format!(
-        "{}: {} packages and {} dotfiles",
+        "{}: {} packages and {} dotfiles{gone}",
         file.display(),
         state.packages.install.len(),
         state.dotfiles.len()
@@ -464,7 +474,7 @@ fn read_any(path: &Path) -> Result<Vec<u8>, String> {
 fn write(path: &Path, contents: &[u8]) -> Result<(), String> {
     let folder = path.parent().unwrap_or(Path::new("."));
     fs::create_dir_all(folder)
-        .and_then(|()| fs::write(path, contents))
+        .and_then(|()| undora_shared::files::write_whole(path, contents))
         .map_err(|error| format!("{}: {error}", path.display()))
 }
 

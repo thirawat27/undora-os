@@ -22,9 +22,6 @@ msgstr "ပြရန်"
 msgid "It is back as “{}”"
 msgstr "“{}” အမည်ဖြင့် ပြန်ရောက်ပါပြီ"
 
-msgid "Close"
-msgstr "ပိတ်ရန်"
-
 msgid "Install"
 msgstr "ထည့်သွင်းရန်"
 
@@ -199,14 +196,14 @@ msgstr "အားလုံး ကောင်းမွန်သည်"
 msgid "A part of the system has stopped: {}"
 msgstr "စနစ်၏ အစိတ်အပိုင်း တစ်ခု ရပ်သွားသည်- {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "ပြန်စပါ။ ထပ်ဖြစ်လျှင်- journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "ကွန်ပျူတာကို ပြန်စပါ။ ထပ်ဖြစ်ပါက ခလုတ်က စနစ်၏ မှတ်တမ်းကို ပြပါမည်။"
 
 msgid "Only {} are free"
 msgstr "နေရာလွတ် {} သာ ကျန်သည်"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "ဖိုင်များ သို့မဟုတ် ပြန်လည်ရယူမှတ် အဟောင်းများကို ဖျက်ပါ- undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "မလိုတော့သော ဖိုင်များကို ဖျက်ပါ။ ခလုတ်က သင့်ဖိုင်တွဲကို ဖွင့်ပါမည်။"
 
 msgid "The disk has made {} errors"
 msgstr "ဒစ်ခ်တွင် အမှား {} ခု ဖြစ်ခဲ့သည်"
@@ -235,8 +232,8 @@ msgstr "နာရီရှိ အကန့်တွင် ကွန်ရက်�
 msgid "The clock is not checked against the network"
 msgstr "နာရီကို ကွန်ရက်နှင့် တိုက်မစစ်ထားပါ"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "မိနစ်အနည်းငယ် စောင့်ပါ သို့မဟုတ်- timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "ဖွင့်ပြီးနောက် မိနစ်အနည်းငယ် ကြာတတ်သည်။"
 
 msgid "A program is only half installed"
 msgstr "ပရိုဂရမ်တစ်ခု ထည့်သွင်းမှု တစ်ဝက်တစ်ပျက် ဖြစ်နေသည်"
@@ -244,8 +241,8 @@ msgstr "ပရိုဂရမ်တစ်ခု ထည့်သွင်းမ�
 msgid "The system of {} is running"
 msgstr "{} ၏ စနစ်ကို သုံးနေသည်"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "အမြဲတမ်း ထားရန်- sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "အားလုံးအဆင်ပြေပါက ဆက်သုံးပါ။ မဟုတ်ပါက ပြန်စပြီးနောက် လက်ရှိစနစ်ကို ပြန်သုံးမည်။"
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "ဘက်ထရီသည် အသစ်တုန်းက ပမာဏ၏ {} % ကို သိုလှောင်နိုင်သည်"
@@ -277,7 +274,7 @@ msgstr "အခြား ကွန်ပျူတာသို့ ပြောင�
 msgid "Write down my programs and settings"
 msgstr "ကျွန်ုပ်၏ ပရိုဂရမ်နှင့် ဆက်တင်များကို မှတ်သားရန်"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "ဤကွန်ပျူတာကို ဖိုင်တွဲတွင် မှတ်ထားသည့်အတိုင်း ပြုလုပ်ရန်"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "ဤအမည်ကို သုံး၍မရပါ သို့မဟ�
 
 msgid "{} can log in now"
 msgstr "{} ယခု ဝင်နိုင်ပါပြီ"
-
-msgid "The two passwords are not the same"
-msgstr "စကားဝှက်နှစ်ခု မတူပါ"
 
 msgid "This password does not open the backup"
 msgstr "ဤစကားဝှက်ဖြင့် အရန်သိမ်းမှုကို ဖွင့်၍ မရပါ"
@@ -589,14 +583,8 @@ msgstr "ရပ်တန့်သွားသော ထည့်သွင်း�
 msgid "clean up what no program needs any more"
 msgstr "မည်သည့် ပရိုဂရမ်မျှ မလိုတော့သည်များကို ရှင်းလင်းရန်"
 
-msgid "change the service {}"
-msgstr "{} ဝန်ဆောင်မှုကို ပြောင်းရန်"
-
 msgid "name this computer {}"
 msgstr "ဤကွန်ပျူတာကို {} ဟု အမည်ပေးရန်"
-
-msgid "change the firewall: {}"
-msgstr "ဖိုင်းယားဝေါကို ပြောင်းရန်- {}"
 
 msgid "add the language {}"
 msgstr "{} ဘာသာစကားကို ထည့်ရန်"
@@ -762,3 +750,93 @@ msgstr "အက်ပ်များ"
 
 msgid "Files"
 msgstr "ဖိုင်များ"
+
+msgid "turn the firewall on"
+msgstr "firewall ကို ဖွင့်ရန်"
+
+msgid "turn the firewall off"
+msgstr "firewall ကို ပိတ်ရန်"
+
+msgid "let the network reach port {}"
+msgstr "ကွန်ရက်အတွက် port {} ကို ဖွင့်ရန်"
+
+msgid "close port {} to the network"
+msgstr "ကွန်ရက်အတွက် port {} ကို ပိတ်ရန်"
+
+msgid "start {}"
+msgstr "{} ကို စတင်ရန်"
+
+msgid "stop {}"
+msgstr "{} ကို ရပ်ရန်"
+
+msgid "restart {}"
+msgstr "{} ကို ပြန်စရန်"
+
+msgid "start {} with the computer"
+msgstr "ကွန်ပျူတာနှင့်အတူ {} ကို စတင်ရန်"
+
+msgid "no longer start {} with the computer"
+msgstr "ကွန်ပျူတာနှင့်အတူ {} ကို မစတင်တော့ရန်"
+
+msgid "set the clock by the network"
+msgstr "နာရီကို ကွန်ရက်အတိုင်း ချိန်ရန်"
+
+msgid "no longer set the clock by the network"
+msgstr "နာရီကို ကွန်ရက်အတိုင်း မချိန်တော့ရန်"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "ယခုစနစ်ကို သိမ်းထားသဖြင့် မှတ်တမ်းမှ ပြန်ပြင်နိုင်သည်။"
+
+msgid "Parts that come with it"
+msgstr "အတူပါလာသော အစိတ်အပိုင်းများ"
+
+msgid "Make these changes"
+msgstr "ဤအတိုင်း ပြောင်းရန်"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "ပြီးပါပြီ။ ဤကွန်ပျူတာတွင် ဖိုင်တွဲမှ ပရိုဂရမ်နှင့် ဆက်တင်များ ရှိပါပြီ။"
+
+msgid "Choose the folder"
+msgstr "ဖိုင်တွဲ ရွေးရန်"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "စတိုးတွင် Flathub ပရိုဂရမ်များ မပြတော့ပါ။ ထည့်သွင်းပြီးသားများ ကျန်ရှိမည်။"
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "ဤကွန်ပျူတာသည် ဤပရိုဂရမ်များကို ထပ်မထည့်တော့ပါ။ ရှိပြီးသားများ ကျန်ရှိသော်လည်း အပ်ဒိတ်မရတော့ပါ။"
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "ထိုအချိန်မှစ၍ ဖိုင်ဗားရှင်းအသစ်များ မသိမ်းတော့ပါ။ ရှိပြီးသားများ ကျန်ရှိမည်။"
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "ဧည့်သည်အဖြစ် မည်သူမျှ ဝင်၍မရတော့ပါ။ သင့်ဖိုင်များ မပြောင်းလဲပါ။"
+
+msgid "and {} more"
+msgstr "နှင့် နောက်ထပ် {} ခု"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "မဟုတ်ပါက နောက်တစ်ကြိမ်ဖွင့်ပြီးနောက် ထပ်မေးပါမည်။"
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "ဤဒစ်သို့ အရန်သိမ်းခြင်း ရပ်မလား။ ဒစ်ပေါ်ရှိ အရန်များ ကျန်ရှိမည်။"
+
+msgid "Name of the program, such as gimp"
+msgstr "ပရိုဂရမ်အမည်၊ ဥပမာ gimp"
+
+msgid "This computer"
+msgstr "ဤကွန်ပျူတာ"
+
+msgid "Screen"
+msgstr "မျက်နှာပြင်"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "ဒစ်ကို လျှို့ဝှက်မထားပါ။ ကွန်ပျူတာရသူ ဖတ်နိုင်သည်။ စနစ်ထည့်သွင်းစဉ် ရွေးနိုင်သည်။"
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot ပိတ်ထားသဖြင့် ပြုပြင်ထားသောစနစ် မသိလိုက်ဘဲ စတင်နိုင်သည်။ မစတင်မီ ဆက်တင်များ (UEFI) တွင် ဖွင့်နိုင်သည်။"
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "ထို့နောက် ကွန်ရက်ရှိ အခြားသူများက ချိတ်ဆက်မှုစောင့်နေသော ပရိုဂရမ်များကို ရောက်နိုင်မည်။"
+
+msgid "This is undone"
+msgstr "ပြန်ရုပ်သိမ်းမည့်အရာများ"

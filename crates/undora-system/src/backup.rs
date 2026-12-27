@@ -238,6 +238,10 @@ fn take(folder: &str, password: &str) -> Result<String, Trouble> {
     if password.contains('\n') {
         return Err("a password is one line".to_string().into());
     }
+    // The choice is kept in lines.
+    if text.contains('\n') {
+        return Err(format!("{text:?}: the name of the folder is more than one line").into());
+    }
     let inside = place.strip_prefix(&target).map_err(|error| error.to_string())?.join(FOLDER);
     let folder = Path::new(&target).join(&inside);
     if folder.join("config").exists() {
@@ -406,16 +410,17 @@ fn set_up(disk: &Disk) -> Result<(), String> {
     let title = Word::Backup.say();
     let place = mount(disk)?;
     let there = place.path.join(FOLDER).join("config").exists();
+    let mut wrong = "";
     loop {
-        let text = if there { Word::BackupThere } else { Word::BackupPassword }.say();
-        let Some(password) = dialog::password(title, text, !there) else { return Ok(()) };
-        let Some(password) = password else {
-            dialog::tell(title, Word::NotTheSame.say());
-            continue;
+        let password = if there {
+            dialog::password(title, Word::BackupThere.say(), wrong)
+        } else {
+            dialog::new_password(title, Word::BackupPassword.say(), true)
         };
+        let Some(password) = password else { return Ok(()) };
         match take(&place.path.to_string_lossy(), &password) {
             Ok(_) => break,
-            Err(Trouble::Password) => dialog::tell(title, Word::WrongPassword.say()),
+            Err(Trouble::Password) if there => wrong = Word::WrongPassword.say(),
             Err(trouble) => return Err(trouble.into()),
         }
     }
@@ -423,20 +428,23 @@ fn set_up(disk: &Disk) -> Result<(), String> {
     Ok(())
 }
 
-/// The part of the tools window.
-pub fn window() -> Result<(), String> {
+/// The part of the tools window. Tells whether it opened the folder with the files that came back.
+pub fn window() -> Result<bool, String> {
     let title = Word::Backup.say();
     if !is_on() {
         let disks = disks()?;
         if disks.is_empty() {
             dialog::tell(title, Word::PlugIn.say());
-            return Ok(());
+            return Ok(false);
         }
         let rows = disks.iter().map(|disk| Row::new(&disk.id, "usb", &disk.name)).collect();
         let yes = Word::TurnOn.say().to_string();
         let page = Page { rows, yes, ..dialog::page(title, Word::WhichDisk.say()) };
-        let Some(answer) = dialog::choose(page) else { return Ok(()) };
-        return disks.iter().find(|disk| answer.rows.contains(&disk.id)).map_or(Ok(()), set_up);
+        let Some(answer) = dialog::choose(page) else { return Ok(false) };
+        if let Some(disk) = disks.iter().find(|disk| answer.rows.contains(&disk.id)) {
+            set_up(disk)?;
+        }
+        return Ok(false);
     }
     let row = |id: &str, icon: &str, word: Word| Row::new(id, icon, word.say());
     let rows = vec![
@@ -447,15 +455,17 @@ pub fn window() -> Result<(), String> {
     match dialog::menu(title, Word::Show.say(), rows).as_deref() {
         Some("now") => now_with_messages(),
         Some("restore") => return restore_window(),
-        Some("off") if dialog::ask(title, Word::StopBackup.say(), Word::TurnOff.say(), Word::Close.say()) => {
+        Some("off")
+            if dialog::ask(title, Word::StopBackupAsk.say(), Word::TurnOff.say(), Word::NotNow.say()) =>
+        {
             forget()?;
         }
         _ => {}
     }
-    Ok(())
+    Ok(false)
 }
 
-fn restore_window() -> Result<(), String> {
+fn restore_window() -> Result<bool, String> {
     let title = Word::FilesBack.say();
     let choice = choice().ok_or(Word::PlugIn.say())?;
     let place = find(&choice)?.ok_or(Word::PlugIn.say())?;
@@ -467,23 +477,29 @@ fn restore_window() -> Result<(), String> {
     });
     let page =
         |rows: Vec<Row>, yes: Word| Page { rows, yes: yes.say().to_string(), ..dialog::page(title, "") };
-    let Some(answer) = dialog::choose(page(rows.collect(), Word::Show)) else { return Ok(()) };
-    let Some(one) = all.iter().find(|one| answer.rows.contains(&one.id)) else { return Ok(()) };
-    let (text, _) =
-        restic(&place.path, &choice.password, &["ls", "--no-lock", "--json", &one.id, &one.path])?;
-    let mut rows = vec![Row::new("/", "home", Word::Everything.say())];
-    rows.extend(names(&text, &one.path).into_iter().map(|(name, is_folder)| {
-        Row::new(&name, if is_folder { "folder" } else { drawing_of(&name) }, &name)
-    }));
-    let Some(answer) = dialog::choose(page(rows, Word::BringBack)) else { return Ok(()) };
-    let Some(part) = answer.rows.into_iter().next() else { return Ok(()) };
+    let rows: Vec<Row> = rows.collect();
+    // Without a choice of what to bring back the list of all backups comes again.
+    let (one, part) = loop {
+        let Some(answer) = dialog::choose(page(rows.clone(), Word::Show)) else { return Ok(false) };
+        let Some(one) = all.iter().find(|one| answer.rows.contains(&one.id)) else { return Ok(false) };
+        let (text, _) =
+            restic(&place.path, &choice.password, &["ls", "--no-lock", "--json", &one.id, &one.path])?;
+        let mut files = vec![Row::new("/", "home", Word::Everything.say())];
+        files.extend(names(&text, &one.path).into_iter().map(|(name, is_folder)| {
+            Row::new(&name, if is_folder { "folder" } else { drawing_of(&name) }, &name)
+        }));
+        let answer = dialog::choose(page(files, Word::BringBack));
+        if let Some(part) = answer.and_then(|answer| answer.rows.into_iter().next()) {
+            break (one, part);
+        }
+    };
     let mut window = dialog::wait(title, &part);
     let result = bring_back(&place.path, &choice.password, &one.id, part.trim_start_matches('/'));
     dialog::done(&mut window);
     let target = result?;
     let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
     dialog::notify(title, &Word::BroughtBack.with(&name));
-    start_alone("thunar", &[&target.to_string_lossy()])
+    start_alone("thunar", &[&target.to_string_lossy()]).map(|()| true)
 }
 
 /// What is directly in a folder, and whether it is one, from the JSON lines of `restic ls`.

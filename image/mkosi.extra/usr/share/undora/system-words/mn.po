@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: mn\n"
+
+msgid "Earlier versions"
+msgstr "Өмнөх хувилбарууд"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Юуг буцааж авахаа сонгоно уу. Одоо байгаа нь хэвээр үлдэнэ."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "«{}»: өөр хувилбар одоогоор алга. Компьютер цаг тутам нэгийг хадгална."
+
+msgid "Bring back a copy"
+msgstr "Хуулбарыг буцааж авах"
+
+msgid "Show"
+msgstr "Харах"
+
+msgid "It is back as “{}”"
+msgstr "«{}» нэрээр буцааж авлаа"
+
+msgid "Install"
+msgstr "Суулгах"
+
+msgid "Not now"
+msgstr "Одоо биш"
+
+msgid "Installing {} …"
+msgstr "{} суулгаж байна …"
+
+msgid "{} is ready"
+msgstr "{} бэлэн боллоо"
+
+msgid "Computer health"
+msgstr "Компьютерын байдал"
+
+msgid "Security"
+msgstr "Аюулгүй байдал"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Систем квант компьютерт эвдэгдэхгүй байдлаар холбогдож чадна"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Холболт ирээдүйн квант компьютерээс хамгаалагдаагүй"
+
+msgid "The disk is encrypted"
+msgstr "Диск шифрлэгдсэн"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Диск шифрлэгдээгүй: компьютерыг авсан хэн ч уншиж чадна"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Нөөцлөлт асаалттай, таны нууц үгээр шифрлэгдсэн"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Нөөцлөлт асаалттай ч нууц үггүй: диск авсан хэн ч уншиж чадна"
+
+msgid "There is no backup on another disk"
+msgstr "Өөр диск дээр нөөц хуулбар алга"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot асаалттай"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot унтраалттай"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Галт хана асаалттай: таны нээгээгүй программд сүлжээнээс хүрэхгүй"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Галт хана унтраалттай: холболт хүлээж буй программд сүлжээнээс хүрч болно"
+
+msgid "Disk space"
+msgstr "Дискний зай"
+
+msgid "{} free"
+msgstr "Сул зай: {}"
+
+msgid "Condition of the disk"
+msgstr "Дискний байдал"
+
+msgid "Parts of the system"
+msgstr "Системийн хэсгүүд"
+
+msgid "All of them run"
+msgstr "Бүгд ажиллаж байна"
+
+msgid "Programs"
+msgstr "Программууд"
+
+msgid "All are installed completely"
+msgstr "Бүгд бүрэн суусан"
+
+msgid "Network"
+msgstr "Сүлжээ"
+
+msgid "Connected"
+msgstr "Холбогдсон"
+
+msgid "Clock"
+msgstr "Цаг"
+
+msgid "Set by the network"
+msgstr "Сүлжээгээр тохируулагдсан"
+
+msgid "Battery"
+msgstr "Батарей"
+
+msgid "Memory"
+msgstr "Санах ой"
+
+msgid "Restore points"
+msgstr "Сэргээх цэгүүд"
+
+msgid "Newest: {}"
+msgstr "Хамгийн сүүлийнх: {}"
+
+msgid "There are none yet"
+msgstr "Одоогоор алга"
+
+msgid "Needs attention: {}"
+msgstr "Анхаарах зүйл: {}"
+
+msgid "Needs attention"
+msgstr "Анхаарах хэрэгтэй"
+
+msgid "In order"
+msgstr "Хэвийн"
+
+msgid "Checked at {}"
+msgstr "Шалгасан: {}"
+
+msgid "Check again"
+msgstr "Дахин шалгах"
+
+msgid "Today"
+msgstr "Өнөөдөр"
+
+msgid "Yesterday"
+msgstr "Өчигдөр"
+
+msgid "Connections"
+msgstr "Холболтууд"
+
+msgid "Firewall"
+msgstr "Галт хана"
+
+msgid "Encryption of the disk"
+msgstr "Дискний шифрлэлт"
+
+msgid "Disk, battery, network and services"
+msgstr "Диск, батарей, сүлжээ, үйлчилгээ"
+
+msgid "What protects this computer"
+msgstr "Энэ компьютерыг юу хамгаалдаг"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Та хүсэхгүй бол юу ч үлдэхгүй"
+
+msgid "What has changed, and the way back"
+msgstr "Юу өөрчлөгдсөн, буцах зам"
+
+msgid "Take programs and settings along"
+msgstr "Программ, тохиргоогоо авч явах"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Баримт бичиг, зураг, хавчуурга"
+
+msgid "Each time the disk is plugged in"
+msgstr "Диск залгах бүрт"
+
+msgid "One every hour, to go back to"
+msgstr "Цаг тутам нэг, буцаж авахад зориулж"
+
+msgid "Without a password, and nothing stays"
+msgstr "Нууц үггүй, юу ч үлдэхгүй"
+
+msgid "A store of its own, from many makers"
+msgstr "Олон хөгжүүлэгчтэй тусдаа дэлгүүр"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Жишээ нь Steam, NVIDIA драйвер"
+
+msgid "Click a point to copy its code"
+msgstr "Кодыг хуулахын тулд цэг дээр дарна уу"
+
+msgid "Arrows, frames and text on it"
+msgstr "Дээр нь сум, хүрээ, бичвэр"
+
+msgid "Everything is fine"
+msgstr "Бүх зүйл хэвийн"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Системийн нэг хэсэг зогссон: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Компьютерыг дахин асаана уу. Дахин гарвал товч нь системийн тэмдэглэлийг харуулна."
+
+msgid "Only {} are free"
+msgstr "Ердөө {} сул байна"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Хэрэггүй файлаа устгана уу. Товч нь таны хавтсыг нээнэ."
+
+msgid "The disk has made {} errors"
+msgstr "Дискэнд {} алдаа гарсан"
+
+msgid "Copy your files to another disk now"
+msgstr "Файлаа одоо өөр диск рүү хуулна уу"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Дискний сүүлийн шалгалт, {}: эвдрэл олдоогүй"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Дискний сүүлийн шалгалт, {}: эвдрэл олдсон"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Дискийг эвдрэлд яг одоо шалгаж байна"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Диск одоогоор эвдрэлд бүрэн шалгагдаагүй. Энэ нь сар бүр өөрөө хийгддэг."
+
+msgid "There is no network"
+msgstr "Сүлжээ алга"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Цагийн хажуугийн самбараас сүлжээ сонгоно уу"
+
+msgid "The clock is not checked against the network"
+msgstr "Цагийг сүлжээтэй тулгаагүй байна"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Асаасны дараа ихэвчлэн хэдэн минут болно."
+
+msgid "A program is only half installed"
+msgstr "Нэг программ дутуу суусан байна"
+
+msgid "The system of {} is running"
+msgstr "Ажиллаж буй систем: {}"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Бүх зүйл ажиллавал үлдээнэ үү. Үгүй бол дахин асаахад одоогийн системийг ашиглана."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Батарей шинэ үеийнхээ багтаамжийн {} %-ийг барьж байна"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Цэнэглэгчээ ойр байлгах эсвэл батарей солиулна уу"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Файлуудын өмнөх хувилбар хадгалагдахгүй байна"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Сүүлийн өөрчлөлтийн дараа компьютер асаж чадаагүй тул өмнөх системээ эхлүүллээ.\n\n{}\n\nЭнэ системийг үлдээх үү?"
+
+msgid "Keep it"
+msgstr "Үлдээх"
+
+msgid "This system is used from the next start on"
+msgstr "Дараагийн асаалтаас энэ системийг ашиглана"
+
+msgid "Pick a color from the screen"
+msgstr "Дэлгэцээс өнгө авах"
+
+msgid "Draw on a screenshot"
+msgstr "Дэлгэцийн зураг дээр зурах"
+
+msgid "Move to another computer"
+msgstr "Өөр компьютерт шилжих"
+
+msgid "Write down my programs and settings"
+msgstr "Программ, тохиргоогоо бичиж авах"
+
+msgid "Set up this computer from a folder"
+msgstr "Компьютерыг хавтаст заасны дагуу бэлдэх"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} руу бичлээ. Энэ хавтсыг нөгөө компьютерт хуулна уу."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Undora өмнөх компьютерт бичсэн хавтас танд бий юу? Шинэ системд мөн ижил программ, тохиргоо орно. Өөрчлөлтийг урьдчилан харна."
+
+msgid "This will change:"
+msgstr "Өөрчлөгдөх зүйл:"
+
+msgid "This computer has everything already"
+msgstr "Энэ компьютерт бүгд бэлэн байна"
+
+msgid "Undora tools"
+msgstr "Undora хэрэгсэл"
+
+msgid "Keep earlier versions of files"
+msgstr "Файлын өмнөх хувилбар хадгалах"
+
+msgid "More programs from Flathub"
+msgstr "Flathub-ийн нэмэлт программ"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub бол Debian-аас тусдаа дэлгүүр. Программууд нь олон хөгжүүлэгчийнх бөгөөд илүү их зай эзэлнэ.\n\nДэлгүүрт харуулах уу?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian-ы чөлөөт бус программ"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian эдгээрийг тусад нь хадгалдаг, жишээ нь Steam, NVIDIA драйвер. Зөвхөн бүтээгчид нь л шалгаж, засаж чадна.\n\nСуулгахыг зөвшөөрөх үү?"
+
+msgid "Turn on"
+msgstr "Асаах"
+
+msgid "Turn off"
+msgstr "Унтраах"
+
+msgid "On"
+msgstr "Асаалттай"
+
+msgid "Off"
+msgstr "Унтраалттай"
+
+msgid "Backup to another disk"
+msgstr "Өөр диск рүү нөөцлөх"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "«{}» дискийг файлаа нөөцлөхөд ашиглах уу? Дараа нь диск залгах бүрт хийгдэнэ. Дискэн дээрх юу ч устахгүй."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Нөөц хуулбарын нууц үг сонгоно уу. Диск алдагдвал файлыг тань хамгаална. Нууц үггүйгээр хэн ч, та ч нээж чадахгүй. Нууц үггүй байх бол хоёуланг нь хоосон үлдээнэ үү."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Энэ дискэнд нөөц хуулбар аль хэдийн байна. Түүний нууц үгийг бичнэ үү, байхгүй бол хоосон үлдээнэ үү."
+
+msgid "People"
+msgstr "Хэрэглэгчид"
+
+msgid "Add a person"
+msgstr "Хэрэглэгч нэмэх"
+
+msgid "Name"
+msgstr "Нэр"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Нэвтрэх нэр (a-z, хоосон үлдэж болно)"
+
+msgid "Rights"
+msgstr "Эрх"
+
+msgid "Uses the computer"
+msgstr "Компьютерыг ашиглана"
+
+msgid "Also manages it"
+msgstr "Мөн удирдана"
+
+msgid "Choose"
+msgstr "Сонгох"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Энэ бол та. Таныг өөр хүн хасах ёстой."
+
+msgid "Remove {} from this computer?"
+msgstr "{} хэрэглэгчийг энэ компьютероос хасах уу?"
+
+msgid "The files stay in {}."
+msgstr "Файлууд {} дотор үлдэнэ."
+
+msgid "Remove"
+msgstr "Хасах"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Энэ нэрийг ашиглах боломжгүй эсвэл аль хэдийн авсан"
+
+msgid "{} can log in now"
+msgstr "{} одоо нэвтрэх боломжтой"
+
+msgid "This password does not open the backup"
+msgstr "Энэ нууц үг нөөц хуулбарыг нээхгүй"
+
+msgid "Plug the disk in, then try again"
+msgstr "Дискээ залгаад дахин оролдоно уу"
+
+msgid "More languages"
+msgstr "Бусад хэл"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} бэлэн боллоо. Дахин нэвтэрсний дараа ашиглана."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Нөөц хуулбарыг аль диск дээр хадгалах вэ? Дээрх юу ч устахгүй."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Файлуудыг нөөцөлж байна. Дискийг залгаатай үлдээнэ үү."
+
+msgid "Your files are backed up"
+msgstr "Таны файлууд нөөцлөгдлөө"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Нөөц хуулбар үүссэн ч зарим файлыг уншиж чадаагүй тул орсонгүй"
+
+msgid "Back up now"
+msgstr "Одоо нөөцлөх"
+
+msgid "Bring files back from the backup"
+msgstr "Нөөц хуулбараас файл буцааж авах"
+
+msgid "Stop backing up to this disk"
+msgstr "Энэ диск рүү нөөцлөхөө зогсоох"
+
+msgid "Backup"
+msgstr "Нөөц хуулбар"
+
+msgid "Everything"
+msgstr "Бүгд"
+
+msgid "Bring files from Windows"
+msgstr "Windows-оос файл авчрах"
+
+msgid "From Windows"
+msgstr "Windows-оос"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Энэ компьютерын Windows дээр хэрэглэгчийн файл олдсонгүй"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows-ийн диск BitLocker-ээр шифрлэгдсэн. Windows дээр BitLocker-ийг унтраагаад дахин оролдоно уу."
+
+msgid "Whose files?"
+msgstr "Хэний файл?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Юуг хуулах вэ? Windows хэвээр үлдэнэ."
+
+msgid "Copy"
+msgstr "Хуулах"
+
+msgid "Bookmarks"
+msgstr "Хавчуурга"
+
+msgid "Copying to {} …"
+msgstr "{} руу хуулж байна …"
+
+msgid "There is not enough free space for {}"
+msgstr "Сул зай хүрэлцэхгүй байна: {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Хуулж дууслаа. «{}» хавтсыг Баримт бичиг, Зураг зэргээс хайна уу."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} файлыг уншиж чадсангүй, жишээ нь зөвхөн OneDrive-д байгаа тул"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Хавчуурганууд Баримт бичгийн тэр хавтаст бий. Firefox дээр Ctrl+Shift+O дараад «Импорт ба нөөцлөлт», «HTML-ээс хавчуурга импортлох»-ыг сонгоно уу."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Эдгээр программ таны Windows дахь программуудын ажлыг хийнэ. Суулгах уу?"
+
+msgid "Guest login"
+msgstr "Зочноор нэвтрэх"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Дараа нь хэн ч нууц үггүйгээр зочноор нэвтэрч болно. Зочин таны файлыг харж чадахгүй, зочны хадгалсан бүхэн гарахад устана."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Та зочин байна. Энэ компьютерт хадгалсан бүхэн таныг гарахад устана."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI таны компьютерт үүнийг хийхийг хүсэж байна:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Түүний хэлсэн шалтгаан: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Юу болох вэ:\n{}"
+
+msgid "Allow"
+msgstr "Зөвшөөрөх"
+
+msgid "Done: {}"
+msgstr "Хийсэн: {}"
+
+msgid "install {}"
+msgstr "{} суулгах"
+
+msgid "remove {}"
+msgstr "{} устгах"
+
+msgid "make a restore point: {}"
+msgstr "сэргээх цэг үүсгэх: {}"
+
+msgid "go back to restore point {}"
+msgstr "{} сэргээх цэг рүү буцах"
+
+msgid "install all updates"
+msgstr "бүх шинэчлэлтийг суулгах"
+
+msgid "open {}"
+msgstr "{} нээх"
+
+msgid "see which windows are open"
+msgstr "аль цонх нээлттэй байгааг харах"
+
+msgid "bring {} to the front"
+msgstr "{} урд гаргах"
+
+msgid "put {} away"
+msgstr "{} хураах"
+
+msgid "arrange the windows"
+msgstr "цонхнуудыг байрлуулах"
+
+msgid "set the volume to {}"
+msgstr "дууны хэмжээг {} болгох"
+
+msgid "set the brightness to {}"
+msgstr "тодролыг {} болгох"
+
+msgid "change to the dark look"
+msgstr "бараан төрх рүү шилжих"
+
+msgid "change to the light look"
+msgstr "цайвар төрх рүү шилжих"
+
+msgid "start a timer: {}"
+msgstr "таймер эхлүүлэх: {}"
+
+msgid "look for files named {}"
+msgstr "{} нэртэй файл хайх"
+
+msgid "close {}"
+msgstr "{} хаах"
+
+msgid "look at {}"
+msgstr "{} үзэх"
+
+msgid "change this setting: {}"
+msgstr "энэ тохиргоог өөрчлөх: {}"
+
+msgid "connect to {}"
+msgstr "{} руу холбогдох"
+
+msgid "put this on the clipboard: {}"
+msgstr "үүнийг түр санах ойд хийх: {}"
+
+msgid "end the program {}"
+msgstr "{} программыг дуусгах"
+
+msgid "move {} to the trash"
+msgstr "{} хогийн сав руу зөөх"
+
+msgid "move or rename {}"
+msgstr "{} зөөх эсвэл нэр солих"
+
+msgid "make the folder {}"
+msgstr "{} хавтас үүсгэх"
+
+msgid "save a picture of the screen"
+msgstr "дэлгэцийн зураг хадгалах"
+
+msgid "lock the screen"
+msgstr "дэлгэцийг түгжих"
+
+msgid "put the computer to sleep"
+msgstr "компьютерыг унтуулах"
+
+msgid "restart the computer"
+msgstr "компьютерыг дахин асаах"
+
+msgid "turn off the computer"
+msgstr "компьютерыг унтраах"
+
+msgid "back up your files now"
+msgstr "файлуудыг одоо нөөцлөх"
+
+msgid "delete restore point {}"
+msgstr "{} сэргээх цэгийг устгах"
+
+msgid "load the new lists of programs"
+msgstr "программын шинэ жагсаалт татах"
+
+msgid "finish an interrupted installation"
+msgstr "тасарсан суулгалтыг гүйцээх"
+
+msgid "clean up what no program needs any more"
+msgstr "аль ч программд хэрэггүй болсныг цэвэрлэх"
+
+msgid "name this computer {}"
+msgstr "энэ компьютерыг {} гэж нэрлэх"
+
+msgid "add the language {}"
+msgstr "{} хэл нэмэх"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Үүний дараа хэн ч түүн рүү буцаж чадахгүй."
+
+msgid "write {}"
+msgstr "{} бичих"
+
+msgid "control what plays: {}"
+msgstr "тоглуулалтыг удирдах: {}"
+
+msgid "work on: {}"
+msgstr "үүн дээр ажиллах: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "үүнийг ажлын тавцан дээр тухай бүр асуулгүй хийх: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Тэр {} хавтасны файлыг уншиж, өөрчилж, хогийн саванд хийж, компанидаа дамжуулж чадна."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Ихдээ {} минут. Юу хийж буйг мөрөн дээр харуулж, тэндээс зогсооно."
+
+msgid "The AI has finished"
+msgstr "AI ажлаа дуусгалаа"
+
+msgid "set the time zone to {}"
+msgstr "цагийн бүсийг {} болгох"
+
+msgid "Installs or upgrades {}"
+msgstr "{} суулгах буюу шинэчлэх болно"
+
+msgid "Removes {}"
+msgstr "{} устгах болно"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Одоогийн систем хадгалагдана. Юу ч өөрчлөгдөхгүй."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Систем {} үеийн байдалдаа орно. /home дэх файлууд хэвээр үлдэнэ."
+
+msgid "Try a program out"
+msgstr "Программ туршиж үзэх"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Ямар программ? Системийн хуулбар дээр ажиллах бөгөөд дараа нь үлдээх эсэхээ шийднэ."
+
+msgid "Try it"
+msgstr "Турших"
+
+msgid "Nothing was found for: {}"
+msgstr "Юу ч олдсонгүй: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Туршихаар бэлдэж байна: {} …"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Энэ бол туршилт. {} өөрийн хоосон хавтастай эхэлдэг тул тэнд чухал зүйл бүү хадгал."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} программыг үлдээх үү?\n\nБүрмөсөн суулгана, эсвэл туршилтаас юу ч үлдэхгүй."
+
+msgid "Leave nothing"
+msgstr "Юу ч үлдээхгүй"
+
+msgid "{} is already installed."
+msgstr "{} аль хэдийн суусан."
+
+msgid "Diary of this computer"
+msgstr "Энэ компьютерын тэмдэглэл"
+
+msgid "Nothing has changed yet."
+msgstr "Одоогоор юу ч өөрчлөгдөөгүй."
+
+msgid "Installed {}"
+msgstr "{} суулгасан"
+
+msgid "Removed {}"
+msgstr "{} устгасан"
+
+msgid "Updated {}"
+msgstr "{} шинэчилсэн"
+
+msgid "Went back to: {}"
+msgstr "Буцсан байдал: {}"
+
+msgid "Go back to before this"
+msgstr "Үүнээс өмнөх рүү буцах"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} болохоос өмнөх рүү буцах уу?\n\nПрограмм, систем буцна; таны файл хэвээр үлдэнэ. Үүнийг болиулж болно."
+
+msgid "This takes a moment…"
+msgstr "Түр хүлээнэ үү…"
+
+msgid "Restart the computer to go back."
+msgstr "Буцахын тулд компьютерыг дахин асаана уу."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Үүнээс өмнөх сэргээх цэг байхгүй болсон."
+
+msgid "The time zone is now {}."
+msgstr "Цагийн бүс одоо {} байна."
+
+msgid "What"
+msgstr "Юу"
+
+msgid "Now"
+msgstr "Одоо"
+
+msgid "After"
+msgstr "Дараа нь"
+
+msgid "Usual"
+msgstr "Ердийн"
+
+msgid "Your own"
+msgstr "Таны өөрийн"
+
+msgid "From the folder"
+msgstr "Хавтаснаас"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Солигдох зүйлийн хуулбар хадгалагдана."
+
+msgid "Dark mode"
+msgstr "Бараан горим"
+
+msgid "Time zone"
+msgstr "Цагийн бүс"
+
+msgid "Desktop"
+msgstr "Ажлын тавцан"
+
+msgid "Bar"
+msgstr "Мөр"
+
+msgid "Mouse and touchpad"
+msgstr "Хулгана ба мэдрэгч самбар"
+
+msgid "Keyboard"
+msgstr "Гар"
+
+msgid "Shortcuts"
+msgstr "Товчлол"
+
+msgid "Animations"
+msgstr "Хөдөлгөөнт эффект"
+
+msgid "Notifications"
+msgstr "Мэдэгдэл"
+
+msgid "Language"
+msgstr "Хэл"
+
+msgid "Terminal"
+msgstr "Терминал"
+
+msgid "Apps"
+msgstr "Аппууд"
+
+msgid "Files"
+msgstr "Файлууд"
+
+msgid "turn the firewall on"
+msgstr "галт ханыг асаах"
+
+msgid "turn the firewall off"
+msgstr "галт ханыг унтраах"
+
+msgid "let the network reach port {}"
+msgstr "{} портыг сүлжээнд нээх"
+
+msgid "close port {} to the network"
+msgstr "{} портыг сүлжээнээс хаах"
+
+msgid "start {}"
+msgstr "{} эхлүүлэх"
+
+msgid "stop {}"
+msgstr "{} зогсоох"
+
+msgid "restart {}"
+msgstr "{} дахин эхлүүлэх"
+
+msgid "start {} with the computer"
+msgstr "{} компьютертэй хамт эхлүүлэх"
+
+msgid "no longer start {} with the computer"
+msgstr "{} компьютертэй хамт эхлүүлэхээ болих"
+
+msgid "set the clock by the network"
+msgstr "цагийг сүлжээгээр тохируулах"
+
+msgid "no longer set the clock by the network"
+msgstr "цагийг сүлжээгээр тохируулахаа болих"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Систем одоогийн байдлаараа хадгалагдах тул тэмдэглэлээс буцааж болно."
+
+msgid "Parts that come with it"
+msgstr "Дагалдах хэсгүүд"
+
+msgid "Make these changes"
+msgstr "Эдгээр өөрчлөлтийг хийх"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Боллоо. Энэ компьютерт одоо хавтасны программ, тохиргоо орсон."
+
+msgid "Choose the folder"
+msgstr "Хавтас сонгох"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Дэлгүүр Flathub-ийн программыг харуулахаа болино. Суулгасан нь үлдэнэ."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Компьютер ийм программыг цаашид суулгахгүй. Байгаа нь үлдэх ч шинэчлэлт авахгүй."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Түүнээс хойш файлын шинэ хувилбар хадгалагдахгүй. Байгаа нь үлдэнэ."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Дараа нь хэн ч зочноор нэвтэрч чадахгүй. Таны файл хэвээр үлдэнэ."
+
+msgid "and {} more"
+msgstr "бас {} зүйл"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Эс бол компьютер дараагийн асаалтын дараа дахин асууна."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Энэ диск рүү нөөцлөхөө зогсоох уу? Дээрх нөөц хуулбарууд үлдэнэ."
+
+msgid "Name of the program, such as gimp"
+msgstr "Программын нэр, жишээ нь gimp"
+
+msgid "This computer"
+msgstr "Энэ компьютер"
+
+msgid "Screen"
+msgstr "Дэлгэц"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Диск шифрлэгдээгүй: компьютерыг авсан хэн ч уншиж чадна. Үүнийг систем суулгахдаа сонгодог."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot унтраалттай тул өөрчлөгдсөн систем анзаарагдалгүй асаж болно. Үүнийг асахын өмнө гарах тохиргоонд (UEFI) асаана."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Сүлжээн дэх бусад хүмүүс холболт хүлээж буй программд хүрч чадна."
+
+msgid "This is undone"
+msgstr "Энэ буцаагдана"

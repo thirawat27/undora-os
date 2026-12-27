@@ -22,9 +22,6 @@ msgstr "Pokaż"
 msgid "It is back as “{}”"
 msgstr "Przywrócono jako „{}”"
 
-msgid "Close"
-msgstr "Zamknij"
-
 msgid "Install"
 msgstr "Zainstaluj"
 
@@ -199,14 +196,14 @@ msgstr "Wszystko w porządku"
 msgid "A part of the system has stopped: {}"
 msgstr "Część systemu przestała działać: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "Uruchom ponownie. Jeśli problem wróci: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Uruchom komputer ponownie. Jeśli to wróci, przycisk pokaże, co zapisał system."
 
 msgid "Only {} are free"
 msgstr "Zostało tylko {} wolnego miejsca"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "Usuń pliki lub stare punkty przywracania: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Usuń niepotrzebne pliki. Przycisk otwiera twój folder."
 
 msgid "The disk has made {} errors"
 msgstr "Liczba błędów dysku: {}"
@@ -235,8 +232,8 @@ msgstr "Wybierz sieć w panelu przy zegarze"
 msgid "The clock is not checked against the network"
 msgstr "Zegar nie jest sprawdzany z siecią"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "Poczekaj kilka minut albo: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "Po uruchomieniu trwa to zwykle kilka minut."
 
 msgid "A program is only half installed"
 msgstr "Program jest zainstalowany tylko częściowo"
@@ -244,8 +241,8 @@ msgstr "Program jest zainstalowany tylko częściowo"
 msgid "The system of {} is running"
 msgstr "Działa system z {}"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "Zachowaj go na stałe: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Zostaw go, jeśli wszystko działa. W przeciwnym razie po ponownym uruchomieniu wróci obecny system."
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "Bateria mieści {} % tego, co mieściła jako nowa"
@@ -277,7 +274,7 @@ msgstr "Przenieś się na inny komputer"
 msgid "Write down my programs and settings"
 msgstr "Zapisz moje programy i ustawienia"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "Skonfiguruj ten komputer według folderu"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "Tej nazwy nie można użyć albo ktoś już ją ma"
 
 msgid "{} can log in now"
 msgstr "{} może się już zalogować"
-
-msgid "The two passwords are not the same"
-msgstr "Hasła nie są takie same"
 
 msgid "This password does not open the backup"
 msgstr "To hasło nie otwiera kopii zapasowej"
@@ -589,14 +583,8 @@ msgstr "dokończyć przerwaną instalację"
 msgid "clean up what no program needs any more"
 msgstr "usunąć to, czego nie potrzebuje już żaden program"
 
-msgid "change the service {}"
-msgstr "zmienić usługę {}"
-
 msgid "name this computer {}"
 msgstr "nazwać ten komputer {}"
-
-msgid "change the firewall: {}"
-msgstr "zmienić zaporę sieciową: {}"
 
 msgid "add the language {}"
 msgstr "dodać język {}"
@@ -762,3 +750,93 @@ msgstr "Aplikacje"
 
 msgid "Files"
 msgstr "Pliki"
+
+msgid "turn the firewall on"
+msgstr "włączyć zaporę"
+
+msgid "turn the firewall off"
+msgstr "wyłączyć zaporę"
+
+msgid "let the network reach port {}"
+msgstr "otworzyć port {} dla sieci"
+
+msgid "close port {} to the network"
+msgstr "zamknąć port {} dla sieci"
+
+msgid "start {}"
+msgstr "uruchomić {}"
+
+msgid "stop {}"
+msgstr "zatrzymać {}"
+
+msgid "restart {}"
+msgstr "uruchomić {} ponownie"
+
+msgid "start {} with the computer"
+msgstr "uruchamiać {} razem z komputerem"
+
+msgid "no longer start {} with the computer"
+msgstr "nie uruchamiać już {} razem z komputerem"
+
+msgid "set the clock by the network"
+msgstr "ustawiać zegar według sieci"
+
+msgid "no longer set the clock by the network"
+msgstr "nie ustawiać już zegara według sieci"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Obecny system zostanie zachowany, więc można to cofnąć w dzienniku."
+
+msgid "Parts that come with it"
+msgstr "Części, które są potrzebne"
+
+msgid "Make these changes"
+msgstr "Wprowadź zmiany"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Gotowe. Ten komputer ma teraz programy i ustawienia z folderu."
+
+msgid "Choose the folder"
+msgstr "Wybierz folder"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Sklep nie będzie już pokazywać programów z Flathub. Zainstalowane zostaną."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Komputer nie zainstaluje już takich programów. Obecne zostaną, ale bez aktualizacji."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Nowe wersje plików nie będą już zachowywane. Obecne zostaną."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Nikt nie zaloguje się już jako gość. Twoje pliki zostaną bez zmian."
+
+msgid "and {} more"
+msgstr "i jeszcze {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "W przeciwnym razie komputer zapyta ponownie po następnym uruchomieniu."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Nie robić już kopii na tym dysku? Kopie, które na nim są, zostaną."
+
+msgid "Name of the program, such as gimp"
+msgstr "Nazwa programu, na przykład gimp"
+
+msgid "This computer"
+msgstr "Ten komputer"
+
+msgid "Screen"
+msgstr "Ekran"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Dysk nie jest zaszyfrowany: kto ma komputer, może go odczytać. Wybiera się to przy instalacji systemu."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot jest wyłączony, więc zmieniony system mógłby uruchomić się niezauważony. Włącza się go w ustawieniach przed startem (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Inni w sieci będą mogli wtedy dotrzeć do programów czekających na połączenia."
+
+msgid "This is undone"
+msgstr "To zostanie cofnięte"

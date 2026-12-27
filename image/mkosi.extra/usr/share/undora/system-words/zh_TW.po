@@ -22,9 +22,6 @@ msgstr "顯示"
 msgid "It is back as “{}”"
 msgstr "已還原為「{}」"
 
-msgid "Close"
-msgstr "關閉"
-
 msgid "Install"
 msgstr "安裝"
 
@@ -199,14 +196,14 @@ msgstr "一切正常"
 msgid "A part of the system has stopped: {}"
 msgstr "系統的一部分已停止：{}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "請重新啟動。若再次發生：journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "請重新啟動電腦。如果再次出現，可點按鈕查看系統記錄。"
 
 msgid "Only {} are free"
 msgstr "只剩 {} 可用"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "請刪除檔案或舊的還原點：undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "刪除不再需要的檔案。點按鈕可開啟您的資料夾。"
 
 msgid "The disk has made {} errors"
 msgstr "磁碟發生了 {} 個錯誤"
@@ -235,8 +232,8 @@ msgstr "請在時鐘旁的面板中選擇網路"
 msgid "The clock is not checked against the network"
 msgstr "時鐘尚未與網路校時"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "請稍候幾分鐘，或執行：timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "啟動後通常需要幾分鐘。"
 
 msgid "A program is only half installed"
 msgstr "有程式只安裝了一半"
@@ -244,8 +241,8 @@ msgstr "有程式只安裝了一半"
 msgid "The system of {} is running"
 msgstr "正在執行 {} 的系統"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "永久保留：sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "如果一切正常就保留它，否則重新啟動後會恢復使用目前的系統。"
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "電池容量只有全新時的 {} %"
@@ -277,7 +274,7 @@ msgstr "移到另一台電腦"
 msgid "Write down my programs and settings"
 msgstr "記下我的程式和設定"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "依照資料夾設定這台電腦"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "這個名稱無法使用，或已經有人使用"
 
 msgid "{} can log in now"
 msgstr "{} 現在可以登入了"
-
-msgid "The two passwords are not the same"
-msgstr "兩次輸入的密碼不同"
 
 msgid "This password does not open the backup"
 msgstr "這個密碼無法開啟備份"
@@ -589,14 +583,8 @@ msgstr "完成中斷的安裝"
 msgid "clean up what no program needs any more"
 msgstr "清理不再有程式需要的項目"
 
-msgid "change the service {}"
-msgstr "變更服務 {}"
-
 msgid "name this computer {}"
 msgstr "將這台電腦命名為 {}"
-
-msgid "change the firewall: {}"
-msgstr "變更防火牆：{}"
 
 msgid "add the language {}"
 msgstr "新增語言 {}"
@@ -762,3 +750,93 @@ msgstr "應用程式"
 
 msgid "Files"
 msgstr "檔案"
+
+msgid "turn the firewall on"
+msgstr "開啟防火牆"
+
+msgid "turn the firewall off"
+msgstr "關閉防火牆"
+
+msgid "let the network reach port {}"
+msgstr "對網路開放連接埠 {}"
+
+msgid "close port {} to the network"
+msgstr "對網路關閉連接埠 {}"
+
+msgid "start {}"
+msgstr "啟動 {}"
+
+msgid "stop {}"
+msgstr "停止 {}"
+
+msgid "restart {}"
+msgstr "重新啟動 {}"
+
+msgid "start {} with the computer"
+msgstr "隨電腦啟動 {}"
+
+msgid "no longer start {} with the computer"
+msgstr "不再隨電腦啟動 {}"
+
+msgid "set the clock by the network"
+msgstr "依網路校準時鐘"
+
+msgid "no longer set the clock by the network"
+msgstr "不再依網路校準時鐘"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "會保留現在的系統，可在日誌中復原。"
+
+msgid "Parts that come with it"
+msgstr "隨附的元件"
+
+msgid "Make these changes"
+msgstr "套用這些變更"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "完成。這台電腦現在有了該資料夾中的程式和設定。"
+
+msgid "Choose the folder"
+msgstr "選擇資料夾"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "商店將不再顯示 Flathub 的程式，已安裝的會保留。"
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "這台電腦將不再安裝此類程式，已有的會保留，但不再更新。"
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "今後不再保留檔案的新版本，已有的會保留。"
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "之後沒有人能以訪客身分登入，您的檔案維持不變。"
+
+msgid "and {} more"
+msgstr "另有 {} 項"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "否則電腦會在下次啟動後再次詢問。"
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "停止備份到這個磁碟嗎？磁碟上的備份會保留。"
+
+msgid "Name of the program, such as gimp"
+msgstr "程式名稱，例如 gimp"
+
+msgid "This computer"
+msgstr "這台電腦"
+
+msgid "Screen"
+msgstr "螢幕"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "磁碟未加密：拿到電腦的人就能讀取。加密在安裝系統時選擇。"
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "安全開機已關閉，被改動的系統可能在不知不覺中啟動。可在啟動前的設定 (UEFI) 中開啟。"
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "之後網路中的其他人可以連到等待連線的程式。"
+
+msgid "This is undone"
+msgstr "將復原的內容"

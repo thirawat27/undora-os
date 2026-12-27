@@ -4,6 +4,7 @@
 
 mod agent;
 mod ai;
+mod asked;
 mod backup;
 mod boot;
 mod daemon;
@@ -136,8 +137,12 @@ fn command(arguments: &[&str]) -> Result<String, String> {
                 answer["requests"].as_array().into_iter().flatten().map(ai::report).collect();
             Ok(if requests.is_empty() { "nothing is waiting".to_string() } else { requests.join("\n\n") })
         }
-        ["ai", decision @ ("approve" | "deny"), number] => {
-            let message = json!({ "number": parse(number)?, "approve": *decision == "approve" });
+        ["ai", decision @ ("approve" | "deny"), number, time @ ..] if time.len() < 2 => {
+            let mut message = json!({ "number": parse(number)?, "approve": *decision == "approve" });
+            // The window names the request that it showed also by its time.
+            if let [time] = time {
+                message["time"] = parse(time)?.into();
+            }
             let answer = daemon::send(daemon::DECIDE, &message)?;
             // Whoever has said yes, and the window that did it for them, hear that it did not work.
             if answer["state"] == "failed" { Err(ai::report(&answer)) } else { Ok(ai::report(&answer)) }

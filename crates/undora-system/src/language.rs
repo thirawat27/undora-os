@@ -5,6 +5,7 @@ use crate::run::{home, output, replace, start_alone};
 use crate::words::Word;
 use crate::{apt, dialog};
 use std::path::Path;
+use undora_shared::files;
 
 const KNOWN: &str = "/usr/share/i18n/SUPPORTED";
 const SOURCES: &str = "/usr/share/i18n/locales";
@@ -185,7 +186,7 @@ pub fn choose(name: &str) -> Result<String, String> {
     }
     let file = home()?.join(".config/undora/language");
     std::fs::create_dir_all(file.parent().unwrap_or(&file))
-        .and_then(|()| std::fs::write(&file, format!("{name}\n")))
+        .and_then(|()| files::write_whole(&file, format!("{name}\n").as_bytes()))
         .map_err(|error| format!("{}: {error}", file.display()))?;
     dialog::notify(title, &Word::LanguageLater.with(&it.own));
     // Chinese, Japanese and Korean need more than a keyboard.

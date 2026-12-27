@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ml\n"
+
+msgid "Earlier versions"
+msgstr "മുൻ പതിപ്പുകൾ"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "തിരികെ കൊണ്ടുവരേണ്ടത് തിരഞ്ഞെടുക്കുക. ഇപ്പോഴുള്ളത് അതുപോലെ തുടരും."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "“{}” എന്നതിന് ഇതുവരെ മറ്റൊരു പതിപ്പില്ല. കമ്പ്യൂട്ടർ ഓരോ മണിക്കൂറിലും ഒന്ന് സൂക്ഷിക്കും."
+
+msgid "Bring back a copy"
+msgstr "ഒരു പകർപ്പ് തിരികെ കൊണ്ടുവരുക"
+
+msgid "Show"
+msgstr "കാണിക്കുക"
+
+msgid "It is back as “{}”"
+msgstr "“{}” എന്ന പേരിൽ തിരികെ വന്നു"
+
+msgid "Install"
+msgstr "ഇൻസ്റ്റാൾ ചെയ്യുക"
+
+msgid "Not now"
+msgstr "ഇപ്പോൾ വേണ്ട"
+
+msgid "Installing {} …"
+msgstr "{} ഇൻസ്റ്റാൾ ചെയ്യുന്നു …"
+
+msgid "{} is ready"
+msgstr "{} തയ്യാറായി"
+
+msgid "Computer health"
+msgstr "കമ്പ്യൂട്ടറിന്റെ ആരോഗ്യം"
+
+msgid "Security"
+msgstr "സുരക്ഷ"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "ക്വാണ്ടം കമ്പ്യൂട്ടറുകൾക്കും തകർക്കാനാവാത്ത വിധം സിസ്റ്റത്തിന് ബന്ധപ്പെടാനാകും"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "ഭാവിയിലെ ക്വാണ്ടം കമ്പ്യൂട്ടറുകളിൽനിന്ന് കണക്ഷനുകൾ സുരക്ഷിതമല്ല"
+
+msgid "The disk is encrypted"
+msgstr "ഡിസ്ക് എൻക്രിപ്റ്റ് ചെയ്തിട്ടുണ്ട്"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "ഡിസ്ക് എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല: കമ്പ്യൂട്ടർ കൈയിലുള്ളവർക്ക് അത് വായിക്കാം"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "ബാക്കപ്പ് ഓണാണ്, നിങ്ങളുടെ പാസ്‌വേഡ് കൊണ്ട് എൻക്രിപ്റ്റ് ചെയ്തിരിക്കുന്നു"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "ബാക്കപ്പ് ഓണാണ്, പക്ഷേ പാസ്‌വേഡ് ഇല്ല: ഡിസ്ക് കൈയിലുള്ളവർക്ക് വായിക്കാം"
+
+msgid "There is no backup on another disk"
+msgstr "മറ്റൊരു ഡിസ്കിൽ ബാക്കപ്പ് ഇല്ല"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot ഓണാണ്"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot ഓഫാണ്"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "ഫയർവാൾ ഓണാണ്: നിങ്ങൾ തുറക്കാത്ത ഒരു പ്രോഗ്രാമിലും നെറ്റ്‌വർക്കിന് എത്താനാവില്ല"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "ഫയർവാൾ ഓഫാണ്: കണക്ഷൻ കാത്തിരിക്കുന്ന പ്രോഗ്രാമുകളിൽ നെറ്റ്‌വർക്കിന് എത്താം"
+
+msgid "Disk space"
+msgstr "ഡിസ്ക് ഇടം"
+
+msgid "{} free"
+msgstr "{} ഒഴിവ്"
+
+msgid "Condition of the disk"
+msgstr "ഡിസ്കിന്റെ അവസ്ഥ"
+
+msgid "Parts of the system"
+msgstr "സിസ്റ്റത്തിന്റെ ഭാഗങ്ങൾ"
+
+msgid "All of them run"
+msgstr "എല്ലാം പ്രവർത്തിക്കുന്നു"
+
+msgid "Programs"
+msgstr "പ്രോഗ്രാമുകൾ"
+
+msgid "All are installed completely"
+msgstr "എല്ലാം പൂർണ്ണമായി ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ട്"
+
+msgid "Network"
+msgstr "നെറ്റ്‌വർക്ക്"
+
+msgid "Connected"
+msgstr "ബന്ധിപ്പിച്ചു"
+
+msgid "Clock"
+msgstr "ക്ലോക്ക്"
+
+msgid "Set by the network"
+msgstr "നെറ്റ്‌വർക്ക് വഴി സജ്ജമാക്കിയത്"
+
+msgid "Battery"
+msgstr "ബാറ്ററി"
+
+msgid "Memory"
+msgstr "മെമ്മറി"
+
+msgid "Restore points"
+msgstr "വീണ്ടെടുക്കൽ പോയിന്റുകൾ"
+
+msgid "Newest: {}"
+msgstr "ഏറ്റവും പുതിയത്: {}"
+
+msgid "There are none yet"
+msgstr "ഇതുവരെ ഒന്നുമില്ല"
+
+msgid "Needs attention: {}"
+msgstr "ശ്രദ്ധിക്കേണ്ടവ: {}"
+
+msgid "Needs attention"
+msgstr "ശ്രദ്ധ വേണം"
+
+msgid "In order"
+msgstr "ശരിയാണ്"
+
+msgid "Checked at {}"
+msgstr "പരിശോധിച്ച സമയം: {}"
+
+msgid "Check again"
+msgstr "വീണ്ടും പരിശോധിക്കുക"
+
+msgid "Today"
+msgstr "ഇന്ന്"
+
+msgid "Yesterday"
+msgstr "ഇന്നലെ"
+
+msgid "Connections"
+msgstr "കണക്ഷനുകൾ"
+
+msgid "Firewall"
+msgstr "ഫയർവാൾ"
+
+msgid "Encryption of the disk"
+msgstr "ഡിസ്ക് എൻക്രിപ്ഷൻ"
+
+msgid "Disk, battery, network and services"
+msgstr "ഡിസ്ക്, ബാറ്ററി, നെറ്റ്‌വർക്ക്, സേവനങ്ങൾ"
+
+msgid "What protects this computer"
+msgstr "ഈ കമ്പ്യൂട്ടറിനെ സംരക്ഷിക്കുന്നവ"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "നിങ്ങൾ വേണമെന്നു പറയാതെ ഒന്നും ബാക്കിയാകില്ല"
+
+msgid "What has changed, and the way back"
+msgstr "എന്തു മാറി, തിരികെ പോകാനുള്ള വഴി"
+
+msgid "Take programs and settings along"
+msgstr "പ്രോഗ്രാമുകളും ക്രമീകരണങ്ങളും കൂടെ കൊണ്ടുപോകുക"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "രേഖകൾ, ചിത്രങ്ങൾ, ബുക്ക്‌മാർക്കുകൾ"
+
+msgid "Each time the disk is plugged in"
+msgstr "ഡിസ്ക് കുത്തുമ്പോഴെല്ലാം"
+
+msgid "One every hour, to go back to"
+msgstr "തിരികെ പോകാൻ മണിക്കൂറിൽ ഒന്ന്"
+
+msgid "Without a password, and nothing stays"
+msgstr "പാസ്‌വേഡ് വേണ്ട, ഒന്നും ബാക്കിയാകില്ല"
+
+msgid "A store of its own, from many makers"
+msgstr "പല നിർമ്മാതാക്കളുള്ള ഒരു പ്രത്യേക സ്റ്റോർ"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "ഉദാഹരണത്തിന് Steam, NVIDIA ഡ്രൈവർ"
+
+msgid "Click a point to copy its code"
+msgstr "നിറത്തിന്റെ കോഡ് പകർത്താൻ ഒരു ബിന്ദുവിൽ ക്ലിക്ക് ചെയ്യുക"
+
+msgid "Arrows, frames and text on it"
+msgstr "അതിൽ അമ്പുകളും ചട്ടങ്ങളും എഴുത്തും"
+
+msgid "Everything is fine"
+msgstr "എല്ലാം നന്നായിരിക്കുന്നു"
+
+msgid "A part of the system has stopped: {}"
+msgstr "സിസ്റ്റത്തിന്റെ ഒരു ഭാഗം നിലച്ചു: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "കമ്പ്യൂട്ടർ പുനരാരംഭിക്കുക. വീണ്ടും ഇങ്ങനെ വന്നാൽ, സിസ്റ്റം അതിനെപ്പറ്റി എഴുതിയത് ബട്ടൺ കാണിക്കും."
+
+msgid "Only {} are free"
+msgstr "{} മാത്രമേ ഒഴിവുള്ളൂ"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "ആവശ്യമില്ലാത്ത ഫയലുകൾ മായ്ക്കുക. ബട്ടൺ നിങ്ങളുടെ ഫോൾഡർ തുറക്കും."
+
+msgid "The disk has made {} errors"
+msgstr "ഡിസ്കിൽ ഉണ്ടായ പിഴവുകൾ: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "നിങ്ങളുടെ ഫയലുകൾ ഇപ്പോൾത്തന്നെ മറ്റൊരു ഡിസ്കിലേക്ക് പകർത്തുക"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "ഡിസ്കിന്റെ അവസാന പരിശോധന, {}: കേടൊന്നും കണ്ടില്ല"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "ഡിസ്കിന്റെ അവസാന പരിശോധന, {}: കേട് കണ്ടെത്തി"
+
+msgid "The disk is being checked for damage right now"
+msgstr "ഡിസ്കിൽ കേടുണ്ടോ എന്ന് ഇപ്പോൾ പരിശോധിക്കുന്നു"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "ഡിസ്ക് ഇതുവരെ പൂർണ്ണമായി പരിശോധിച്ചിട്ടില്ല. ഇത് എല്ലാ മാസവും സ്വയം നടക്കും."
+
+msgid "There is no network"
+msgstr "നെറ്റ്‌വർക്ക് ഇല്ല"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "ക്ലോക്കിനടുത്തുള്ള പാനലിൽ ഒരു നെറ്റ്‌വർക്ക് തിരഞ്ഞെടുക്കുക"
+
+msgid "The clock is not checked against the network"
+msgstr "ക്ലോക്ക് നെറ്റ്‌വർക്കുമായി ഒത്തുനോക്കിയിട്ടില്ല"
+
+msgid "This usually takes some minutes after the start."
+msgstr "തുടങ്ങിയ ശേഷം ഇതിന് സാധാരണ കുറച്ച് മിനിറ്റെടുക്കും."
+
+msgid "A program is only half installed"
+msgstr "ഒരു പ്രോഗ്രാം പാതി മാത്രം ഇൻസ്റ്റാൾ ആയി"
+
+msgid "The system of {} is running"
+msgstr "{} ലെ സിസ്റ്റമാണ് പ്രവർത്തിക്കുന്നത്"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "എല്ലാം ശരിയായി പ്രവർത്തിച്ചാൽ ഇതുതന്നെ നിലനിർത്തുക. അല്ലെങ്കിൽ പുനരാരംഭിച്ച ശേഷം ഇപ്പോഴത്തെ സിസ്റ്റം വീണ്ടും ഉപയോഗിക്കും."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "പുതിയതായിരുന്നപ്പോഴത്തെ ശേഷിയുടെ {} % മാത്രമേ ബാറ്ററി ഇപ്പോൾ സൂക്ഷിക്കുന്നുള്ളൂ"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "ചാർജർ അടുത്തു വയ്ക്കുക, അല്ലെങ്കിൽ ബാറ്ററി മാറ്റിക്കുക"
+
+msgid "No earlier versions of your files are kept"
+msgstr "നിങ്ങളുടെ ഫയലുകളുടെ മുൻ പതിപ്പുകൾ സൂക്ഷിക്കുന്നില്ല"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "അവസാന മാറ്റത്തിനു ശേഷം കമ്പ്യൂട്ടറിന് തുടങ്ങാനായില്ല, അതിനാൽ അതിനു മുമ്പുള്ള സിസ്റ്റം തുടങ്ങി.\n\n{}\n\nഈ സിസ്റ്റം നിലനിർത്തണോ?"
+
+msgid "Keep it"
+msgstr "നിലനിർത്തുക"
+
+msgid "This system is used from the next start on"
+msgstr "അടുത്ത തവണ തുടങ്ങുന്നതു മുതൽ ഈ സിസ്റ്റം ഉപയോഗിക്കും"
+
+msgid "Pick a color from the screen"
+msgstr "സ്ക്രീനിൽനിന്ന് നിറം എടുക്കുക"
+
+msgid "Draw on a screenshot"
+msgstr "സ്ക്രീൻഷോട്ടിൽ വരയ്ക്കുക"
+
+msgid "Move to another computer"
+msgstr "മറ്റൊരു കമ്പ്യൂട്ടറിലേക്ക് മാറുക"
+
+msgid "Write down my programs and settings"
+msgstr "എന്റെ പ്രോഗ്രാമുകളും ക്രമീകരണങ്ങളും എഴുതിവയ്ക്കുക"
+
+msgid "Set up this computer from a folder"
+msgstr "ഫോൾഡറിലുള്ളതുപോലെ ഈ കമ്പ്യൂട്ടർ ഒരുക്കുക"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} എന്നതിൽ എഴുതി. ഈ ഫോൾഡർ മറ്റേ കമ്പ്യൂട്ടറിലേക്ക് പകർത്തുക."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "പഴയ ഒരു കമ്പ്യൂട്ടറിൽ Undora എഴുതിയ ഫോൾഡർ നിങ്ങളുടെ പക്കലുണ്ടോ? പുതിയ സിസ്റ്റത്തിന് അതേ പ്രോഗ്രാമുകളും ക്രമീകരണങ്ങളും കിട്ടും. എന്തു മാറുമെന്ന് മുമ്പേ കാണാം."
+
+msgid "This will change:"
+msgstr "മാറാൻ പോകുന്നത്:"
+
+msgid "This computer has everything already"
+msgstr "ഈ കമ്പ്യൂട്ടറിൽ എല്ലാം ഇപ്പോൾത്തന്നെയുണ്ട്"
+
+msgid "Undora tools"
+msgstr "Undora ഉപകരണങ്ങൾ"
+
+msgid "Keep earlier versions of files"
+msgstr "ഫയലുകളുടെ മുൻ പതിപ്പുകൾ സൂക്ഷിക്കുക"
+
+msgid "More programs from Flathub"
+msgstr "Flathub-ൽനിന്ന് കൂടുതൽ പ്രോഗ്രാമുകൾ"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub, Debian-ൽനിന്ന് വേറിട്ട ഒരു സ്റ്റോറാണ്. അതിലെ പ്രോഗ്രാമുകൾ പല നിർമ്മാതാക്കളിൽനിന്ന് വരുന്നു, അവയ്ക്ക് കൂടുതൽ ഇടം വേണം.\n\nഅവ സ്റ്റോറിൽ കാണിക്കണോ?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian-ലെ സ്വതന്ത്രമല്ലാത്ത പ്രോഗ്രാമുകൾ"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Steam, NVIDIA ഡ്രൈവർ തുടങ്ങിയ പ്രോഗ്രാമുകൾ Debian വേറിട്ടു വയ്ക്കുന്നു. അവയുടെ നിർമ്മാതാക്കൾക്കല്ലാതെ ആർക്കും അവ പരിശോധിക്കാനോ നന്നാക്കാനോ കഴിയില്ല.\n\nഈ കമ്പ്യൂട്ടറിന് അവ ഇൻസ്റ്റാൾ ചെയ്യാമോ?"
+
+msgid "Turn on"
+msgstr "ഓണാക്കുക"
+
+msgid "Turn off"
+msgstr "ഓഫാക്കുക"
+
+msgid "On"
+msgstr "ഓൺ"
+
+msgid "Off"
+msgstr "ഓഫ്"
+
+msgid "Backup to another disk"
+msgstr "മറ്റൊരു ഡിസ്കിലേക്ക് ബാക്കപ്പ്"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "നിങ്ങളുടെ ഫയലുകൾ ബാക്കപ്പ് ചെയ്യാൻ “{}” ഉപയോഗിക്കണോ? പിന്നെ ഈ ഡിസ്ക് കുത്തുമ്പോഴെല്ലാം ബാക്കപ്പ് നടക്കും. ഡിസ്കിലെ ഒന്നും മായ്ക്കില്ല."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "ബാക്കപ്പിന് ഒരു പാസ്‌വേഡ് തിരഞ്ഞെടുക്കുക. ഡിസ്ക് നഷ്ടപ്പെട്ടാൽ അത് നിങ്ങളുടെ ഫയലുകളെ സംരക്ഷിക്കും; അതില്ലാതെ ആർക്കും, നിങ്ങൾക്കുപോലും, ബാക്കപ്പ് തുറക്കാനാവില്ല. പാസ്‌വേഡ് വേണ്ടെങ്കിൽ രണ്ടും ഒഴിച്ചിടുക."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "ഈ ഡിസ്കിൽ ഇപ്പോൾത്തന്നെ ഒരു ബാക്കപ്പ് ഉണ്ട്. അതിന്റെ പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക, ഇല്ലെങ്കിൽ ഒഴിച്ചിടുക."
+
+msgid "People"
+msgstr "ഉപയോക്താക്കൾ"
+
+msgid "Add a person"
+msgstr "ഉപയോക്താവിനെ ചേർക്കുക"
+
+msgid "Name"
+msgstr "പേര്"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "ലോഗിൻ പേര് (a-z, ഒഴിച്ചിടാം)"
+
+msgid "Rights"
+msgstr "അവകാശങ്ങൾ"
+
+msgid "Uses the computer"
+msgstr "കമ്പ്യൂട്ടർ ഉപയോഗിക്കാം"
+
+msgid "Also manages it"
+msgstr "പരിപാലിക്കുകയും ചെയ്യാം"
+
+msgid "Choose"
+msgstr "തിരഞ്ഞെടുക്കുക"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "അത് നിങ്ങൾ തന്നെയാണ്. മറ്റൊരാൾ വേണം നിങ്ങളെ നീക്കാൻ."
+
+msgid "Remove {} from this computer?"
+msgstr "{} എന്ന ഉപയോക്താവിനെ ഈ കമ്പ്യൂട്ടറിൽനിന്ന് നീക്കണോ?"
+
+msgid "The files stay in {}."
+msgstr "ഫയലുകൾ {} എന്നതിൽ തന്നെ തുടരും."
+
+msgid "Remove"
+msgstr "നീക്കുക"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "ഈ പേര് ഉപയോഗിക്കാനാവില്ല, അല്ലെങ്കിൽ അത് മറ്റൊരാൾക്ക് ഇപ്പോൾത്തന്നെയുണ്ട്"
+
+msgid "{} can log in now"
+msgstr "{} ഇനി ലോഗിൻ ചെയ്യാം"
+
+msgid "This password does not open the backup"
+msgstr "ഈ പാസ്‌വേഡ് ബാക്കപ്പ് തുറക്കില്ല"
+
+msgid "Plug the disk in, then try again"
+msgstr "ഡിസ്ക് കുത്തി വീണ്ടും ശ്രമിക്കുക"
+
+msgid "More languages"
+msgstr "കൂടുതൽ ഭാഷകൾ"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} തയ്യാറായി. വീണ്ടും ലോഗിൻ ചെയ്ത ശേഷം ഉപയോഗിക്കും."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "ബാക്കപ്പ് ഏത് ഡിസ്കിൽ സൂക്ഷിക്കണം? അതിലെ ഒന്നും മായ്ക്കില്ല."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "നിങ്ങളുടെ ഫയലുകൾ ബാക്കപ്പ് ചെയ്യുന്നു. ഡിസ്ക് ഊരരുത്."
+
+msgid "Your files are backed up"
+msgstr "നിങ്ങളുടെ ഫയലുകൾ ബാക്കപ്പ് ചെയ്തു"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "ബാക്കപ്പ് ഉണ്ടാക്കി, പക്ഷേ ചില ഫയലുകൾ വായിക്കാനാവാത്തതിനാൽ അവ അതിലില്ല"
+
+msgid "Back up now"
+msgstr "ഇപ്പോൾ ബാക്കപ്പ് ചെയ്യുക"
+
+msgid "Bring files back from the backup"
+msgstr "ബാക്കപ്പിൽനിന്ന് ഫയലുകൾ തിരികെ കൊണ്ടുവരുക"
+
+msgid "Stop backing up to this disk"
+msgstr "ഈ ഡിസ്കിലേക്കുള്ള ബാക്കപ്പ് നിർത്തുക"
+
+msgid "Backup"
+msgstr "ബാക്കപ്പ്"
+
+msgid "Everything"
+msgstr "എല്ലാം"
+
+msgid "Bring files from Windows"
+msgstr "Windows-ൽനിന്ന് ഫയലുകൾ കൊണ്ടുവരുക"
+
+msgid "From Windows"
+msgstr "Windows-ൽനിന്ന്"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "ഈ കമ്പ്യൂട്ടറിലെ Windows-ൽ ഒരു ഉപയോക്താവിന്റെയും ഫയലുകൾ കണ്ടില്ല"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows ഉള്ള ഡിസ്ക് BitLocker കൊണ്ട് എൻക്രിപ്റ്റ് ചെയ്തിരിക്കുന്നു. Windows-ൽ BitLocker ഓഫാക്കി വീണ്ടും ശ്രമിക്കുക."
+
+msgid "Whose files?"
+msgstr "ആരുടെ ഫയലുകൾ?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "എന്തെല്ലാം പകർത്തണം? Windows അതുപോലെ തുടരും."
+
+msgid "Copy"
+msgstr "പകർത്തുക"
+
+msgid "Bookmarks"
+msgstr "ബുക്ക്‌മാർക്കുകൾ"
+
+msgid "Copying to {} …"
+msgstr "{} എന്നതിലേക്ക് പകർത്തുന്നു …"
+
+msgid "There is not enough free space for {}"
+msgstr "{} എന്നതിന് വേണ്ടത്ര ഒഴിവില്ല"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "പകർത്തൽ കഴിഞ്ഞു. രേഖകൾ, ചിത്രങ്ങൾ തുടങ്ങിയവയിൽ “{}” ഫോൾഡർ നോക്കുക."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "വായിക്കാനാവാത്ത ഫയലുകൾ: {}. ഉദാഹരണത്തിന്, അവ OneDrive-ൽ മാത്രമായിരിക്കാം"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "ബുക്ക്‌മാർക്കുകൾ രേഖകളിലെ ആ ഫോൾഡറിലുണ്ട്. Firefox-ൽ Ctrl+Shift+O അമർത്തി, ‘Import and Backup’, പിന്നെ ‘Import Bookmarks from HTML’ തിരഞ്ഞെടുക്കുക."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "നിങ്ങളുടെ Windows-ലെ പ്രോഗ്രാമുകൾ ചെയ്തിരുന്ന ജോലി ഈ പ്രോഗ്രാമുകൾ ചെയ്യും. ഇൻസ്റ്റാൾ ചെയ്യണോ?"
+
+msgid "Guest login"
+msgstr "അതിഥി ലോഗിൻ"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "അപ്പോൾ ആർക്കും പാസ്‌വേഡ് ഇല്ലാതെ അതിഥിയായി ലോഗിൻ ചെയ്യാം. അതിഥിക്ക് നിങ്ങളുടെ ഫയലുകൾ കാണാനാവില്ല; അതിഥി സേവ് ചെയ്യുന്നതെല്ലാം ലോഗൗട്ട് ചെയ്യുമ്പോൾ മായ്ക്കും."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "നിങ്ങൾ അതിഥിയാണ്. ഈ കമ്പ്യൂട്ടറിൽ നിങ്ങൾ സേവ് ചെയ്യുന്നതെല്ലാം ലോഗൗട്ട് ചെയ്യുമ്പോൾ മായ്ക്കും."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "ഒരു AI നിങ്ങളുടെ കമ്പ്യൂട്ടറിൽ ഇത് ചെയ്യാൻ അനുവാദം ചോദിക്കുന്നു:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "അത് പറയുന്ന കാരണം: {}"
+
+msgid "What will happen:\n{}"
+msgstr "സംഭവിക്കാൻ പോകുന്നത്:\n{}"
+
+msgid "Allow"
+msgstr "അനുവദിക്കുക"
+
+msgid "Done: {}"
+msgstr "ചെയ്തു: {}"
+
+msgid "install {}"
+msgstr "{} ഇൻസ്റ്റാൾ ചെയ്യുക"
+
+msgid "remove {}"
+msgstr "{} നീക്കം ചെയ്യുക"
+
+msgid "make a restore point: {}"
+msgstr "വീണ്ടെടുക്കൽ പോയിന്റ് ഉണ്ടാക്കുക: {}"
+
+msgid "go back to restore point {}"
+msgstr "{} എന്ന വീണ്ടെടുക്കൽ പോയിന്റിലേക്ക് മടങ്ങുക"
+
+msgid "install all updates"
+msgstr "എല്ലാ അപ്ഡേറ്റുകളും ഇൻസ്റ്റാൾ ചെയ്യുക"
+
+msgid "open {}"
+msgstr "{} തുറക്കുക"
+
+msgid "see which windows are open"
+msgstr "തുറന്നിരിക്കുന്ന ജാലകങ്ങൾ നോക്കുക"
+
+msgid "bring {} to the front"
+msgstr "{} മുന്നിലേക്ക് കൊണ്ടുവരുക"
+
+msgid "put {} away"
+msgstr "{} മാറ്റിവയ്ക്കുക"
+
+msgid "arrange the windows"
+msgstr "ജാലകങ്ങൾ അടുക്കുക"
+
+msgid "set the volume to {}"
+msgstr "ശബ്ദനില {} ആക്കുക"
+
+msgid "set the brightness to {}"
+msgstr "തെളിച്ചം {} ആക്കുക"
+
+msgid "change to the dark look"
+msgstr "ഇരുണ്ട രൂപത്തിലേക്ക് മാറ്റുക"
+
+msgid "change to the light look"
+msgstr "ഇളം രൂപത്തിലേക്ക് മാറ്റുക"
+
+msgid "start a timer: {}"
+msgstr "ടൈമർ തുടങ്ങുക: {}"
+
+msgid "look for files named {}"
+msgstr "{} എന്നു പേരുള്ള ഫയലുകൾ തിരയുക"
+
+msgid "close {}"
+msgstr "{} അടയ്ക്കുക"
+
+msgid "look at {}"
+msgstr "{} നോക്കുക"
+
+msgid "change this setting: {}"
+msgstr "ഈ ക്രമീകരണം മാറ്റുക: {}"
+
+msgid "connect to {}"
+msgstr "{} എന്നതുമായി ബന്ധിപ്പിക്കുക"
+
+msgid "put this on the clipboard: {}"
+msgstr "ഇത് ക്ലിപ്പ്ബോർഡിൽ വയ്ക്കുക: {}"
+
+msgid "end the program {}"
+msgstr "{} എന്ന പ്രോഗ്രാം അവസാനിപ്പിക്കുക"
+
+msgid "move {} to the trash"
+msgstr "{} ട്രാഷിലേക്ക് നീക്കുക"
+
+msgid "move or rename {}"
+msgstr "{} സ്ഥലം മാറ്റുകയോ പേരു മാറ്റുകയോ ചെയ്യുക"
+
+msgid "make the folder {}"
+msgstr "{} എന്ന ഫോൾഡർ ഉണ്ടാക്കുക"
+
+msgid "save a picture of the screen"
+msgstr "സ്ക്രീനിന്റെ ചിത്രം സേവ് ചെയ്യുക"
+
+msgid "lock the screen"
+msgstr "സ്ക്രീൻ ലോക്ക് ചെയ്യുക"
+
+msgid "put the computer to sleep"
+msgstr "കമ്പ്യൂട്ടർ മയക്കത്തിലാക്കുക"
+
+msgid "restart the computer"
+msgstr "കമ്പ്യൂട്ടർ പുനരാരംഭിക്കുക"
+
+msgid "turn off the computer"
+msgstr "കമ്പ്യൂട്ടർ ഓഫാക്കുക"
+
+msgid "back up your files now"
+msgstr "നിങ്ങളുടെ ഫയലുകൾ ഇപ്പോൾ ബാക്കപ്പ് ചെയ്യുക"
+
+msgid "delete restore point {}"
+msgstr "{} എന്ന വീണ്ടെടുക്കൽ പോയിന്റ് മായ്ക്കുക"
+
+msgid "load the new lists of programs"
+msgstr "പുതിയ പ്രോഗ്രാം പട്ടികകൾ ലോഡ് ചെയ്യുക"
+
+msgid "finish an interrupted installation"
+msgstr "മുടങ്ങിയ ഇൻസ്റ്റലേഷൻ പൂർത്തിയാക്കുക"
+
+msgid "clean up what no program needs any more"
+msgstr "ഒരു പ്രോഗ്രാമിനും വേണ്ടാത്തവ വൃത്തിയാക്കുക"
+
+msgid "name this computer {}"
+msgstr "ഈ കമ്പ്യൂട്ടറിന് {} എന്ന് പേരിടുക"
+
+msgid "add the language {}"
+msgstr "{} ഭാഷ ചേർക്കുക"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "അതിനു ശേഷം ആർക്കും അതിലേക്ക് മടങ്ങാനാവില്ല."
+
+msgid "write {}"
+msgstr "{} എഴുതുക"
+
+msgid "control what plays: {}"
+msgstr "പ്ലേ ചെയ്യുന്നത് നിയന്ത്രിക്കുക: {}"
+
+msgid "work on: {}"
+msgstr "ഈ ജോലി ചെയ്യുക: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "ഓരോ തവണയും ചോദിക്കാതെ ഡെസ്ക്ടോപ്പിൽ ഇത് ചെയ്യുക: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "{} ഫോൾഡറിലെ ഫയലുകൾ അതിന് വായിക്കാനും മാറ്റാനും ട്രാഷിലിടാനും സ്വന്തം കമ്പനിക്ക് അയയ്ക്കാനും കഴിയും."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "പരമാവധി {} മിനിറ്റ്. അത് ചെയ്യുന്നത് ബാർ കാണിക്കും; അവിടെനിന്ന് നിർത്താം."
+
+msgid "The AI has finished"
+msgstr "AI ജോലി പൂർത്തിയാക്കി"
+
+msgid "set the time zone to {}"
+msgstr "സമയ മേഖല {} ആക്കുക"
+
+msgid "Installs or upgrades {}"
+msgstr "{} ഇൻസ്റ്റാൾ ചെയ്യുകയോ പുതുക്കുകയോ ചെയ്യും"
+
+msgid "Removes {}"
+msgstr "{} നീക്കം ചെയ്യും"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "ഇപ്പോഴത്തെ സിസ്റ്റം സൂക്ഷിക്കും. ഒന്നും മാറില്ല."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "സിസ്റ്റം {} സമയത്തേതുപോലെ ആകും. /home-ലെ ഫയലുകൾ അതുപോലെ തുടരും."
+
+msgid "Try a program out"
+msgstr "പ്രോഗ്രാം പരീക്ഷിച്ചുനോക്കുക"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "ഏത് പ്രോഗ്രാം? അത് സിസ്റ്റത്തിന്റെ ഒരു പകർപ്പിൽ പ്രവർത്തിക്കും; അത് വേണോ എന്ന് പിന്നീട് തീരുമാനിക്കാം."
+
+msgid "Try it"
+msgstr "പരീക്ഷിക്കുക"
+
+msgid "Nothing was found for: {}"
+msgstr "ഒന്നും കണ്ടെത്തിയില്ല: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} പരീക്ഷണത്തിന് ഒരുക്കുന്നു…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "ഇതൊരു പരീക്ഷണം മാത്രമാണ്. {} സ്വന്തമായ ഒരു ഒഴിഞ്ഞ ഫോൾഡറുമായാണ് തുടങ്ങുന്നത്, അതിനാൽ പ്രധാനപ്പെട്ട ഒന്നും അവിടെ സേവ് ചെയ്യരുത്."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} നിലനിർത്തണോ?\n\nഅത് സ്ഥിരമായി ഇൻസ്റ്റാൾ ചെയ്യും, അല്ലെങ്കിൽ പരീക്ഷണത്തിന്റെ ഒന്നും ബാക്കിയാകില്ല."
+
+msgid "Leave nothing"
+msgstr "ഒന്നും വേണ്ട"
+
+msgid "{} is already installed."
+msgstr "{} ഇപ്പോൾത്തന്നെ ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ട്."
+
+msgid "Diary of this computer"
+msgstr "ഈ കമ്പ്യൂട്ടറിന്റെ ഡയറി"
+
+msgid "Nothing has changed yet."
+msgstr "ഇതുവരെ ഒന്നും മാറിയിട്ടില്ല."
+
+msgid "Installed {}"
+msgstr "{} ഇൻസ്റ്റാൾ ചെയ്തു"
+
+msgid "Removed {}"
+msgstr "{} നീക്കം ചെയ്തു"
+
+msgid "Updated {}"
+msgstr "{} പുതുക്കി"
+
+msgid "Went back to: {}"
+msgstr "ഇതിലേക്ക് മടങ്ങി: {}"
+
+msgid "Go back to before this"
+msgstr "ഇതിനു മുമ്പത്തേതിലേക്ക് മടങ്ങുക"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} എന്നതിനു മുമ്പത്തെ നിലയിലേക്ക് മടങ്ങണോ?\n\nപ്രോഗ്രാമുകളും സിസ്റ്റവും പിന്നോട്ടു പോകും; നിങ്ങളുടെ ഫയലുകൾ അതുപോലെ തുടരും. ഇത് പഴയപടിയാക്കാം."
+
+msgid "This takes a moment…"
+msgstr "അല്പസമയമെടുക്കും…"
+
+msgid "Restart the computer to go back."
+msgstr "തിരികെ പോകാൻ കമ്പ്യൂട്ടർ പുനരാരംഭിക്കുക."
+
+msgid "The restore point from before this no longer exists."
+msgstr "ഇതിനു മുമ്പത്തെ വീണ്ടെടുക്കൽ പോയിന്റ് ഇപ്പോൾ ഇല്ല."
+
+msgid "The time zone is now {}."
+msgstr "സമയ മേഖല ഇപ്പോൾ {}."
+
+msgid "What"
+msgstr "വിഷയം"
+
+msgid "Now"
+msgstr "ഇപ്പോൾ"
+
+msgid "After"
+msgstr "ശേഷം"
+
+msgid "Usual"
+msgstr "സാധാരണ"
+
+msgid "Your own"
+msgstr "നിങ്ങളുടേത്"
+
+msgid "From the folder"
+msgstr "ഫോൾഡറിൽനിന്ന്"
+
+msgid "A copy of what is replaced is kept."
+msgstr "മാറ്റിസ്ഥാപിക്കപ്പെടുന്നതിന്റെ ഒരു പകർപ്പ് സൂക്ഷിക്കും."
+
+msgid "Dark mode"
+msgstr "ഡാർക്ക് മോഡ്"
+
+msgid "Time zone"
+msgstr "സമയ മേഖല"
+
+msgid "Desktop"
+msgstr "ഡെസ്ക്ടോപ്പ്"
+
+msgid "Bar"
+msgstr "ബാർ"
+
+msgid "Mouse and touchpad"
+msgstr "മൗസും ടച്ച്പാഡും"
+
+msgid "Keyboard"
+msgstr "കീബോർഡ്"
+
+msgid "Shortcuts"
+msgstr "കുറുക്കുവഴികൾ"
+
+msgid "Animations"
+msgstr "ആനിമേഷനുകൾ"
+
+msgid "Notifications"
+msgstr "അറിയിപ്പുകൾ"
+
+msgid "Language"
+msgstr "ഭാഷ"
+
+msgid "Terminal"
+msgstr "ടെർമിനൽ"
+
+msgid "Apps"
+msgstr "ആപ്പുകൾ"
+
+msgid "Files"
+msgstr "ഫയലുകൾ"
+
+msgid "turn the firewall on"
+msgstr "ഫയർവാൾ ഓണാക്കുക"
+
+msgid "turn the firewall off"
+msgstr "ഫയർവാൾ ഓഫാക്കുക"
+
+msgid "let the network reach port {}"
+msgstr "{} എന്ന പോർട്ട് നെറ്റ്‌വർക്കിന് തുറക്കുക"
+
+msgid "close port {} to the network"
+msgstr "{} എന്ന പോർട്ട് നെറ്റ്‌വർക്കിന് അടയ്ക്കുക"
+
+msgid "start {}"
+msgstr "{} തുടങ്ങുക"
+
+msgid "stop {}"
+msgstr "{} നിർത്തുക"
+
+msgid "restart {}"
+msgstr "{} പുനരാരംഭിക്കുക"
+
+msgid "start {} with the computer"
+msgstr "{} കമ്പ്യൂട്ടറിനൊപ്പം തുടങ്ങാൻ സജ്ജമാക്കുക"
+
+msgid "no longer start {} with the computer"
+msgstr "{} ഇനി കമ്പ്യൂട്ടറിനൊപ്പം തുടങ്ങാതിരിക്കാൻ സജ്ജമാക്കുക"
+
+msgid "set the clock by the network"
+msgstr "നെറ്റ്‌വർക്ക് അനുസരിച്ച് ക്ലോക്ക് സജ്ജമാക്കുക"
+
+msgid "no longer set the clock by the network"
+msgstr "നെറ്റ്‌വർക്ക് അനുസരിച്ച് ക്ലോക്ക് സജ്ജമാക്കുന്നത് നിർത്തുക"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "സിസ്റ്റത്തിന്റെ ഇപ്പോഴത്തെ നില സൂക്ഷിക്കും, അതിനാൽ ഇത് ഡയറിയിൽ പഴയപടിയാക്കാം."
+
+msgid "Parts that come with it"
+msgstr "കൂടെ വരുന്ന ഭാഗങ്ങൾ"
+
+msgid "Make these changes"
+msgstr "ഈ മാറ്റങ്ങൾ വരുത്തുക"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "കഴിഞ്ഞു. ഫോൾഡറിലെ പ്രോഗ്രാമുകളും ക്രമീകരണങ്ങളും ഇപ്പോൾ ഈ കമ്പ്യൂട്ടറിലുണ്ട്."
+
+msgid "Choose the folder"
+msgstr "ഫോൾഡർ തിരഞ്ഞെടുക്കുക"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "അപ്പോൾ സ്റ്റോർ Flathub-ലെ പ്രോഗ്രാമുകൾ കാണിക്കില്ല. നിങ്ങൾ ഇൻസ്റ്റാൾ ചെയ്തവ തുടരും."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "അപ്പോൾ ഈ കമ്പ്യൂട്ടർ ഇത്തരം പ്രോഗ്രാമുകൾ ഇനി ഇൻസ്റ്റാൾ ചെയ്യില്ല. ഉള്ളവ തുടരും, പക്ഷേ അപ്ഡേറ്റ് കിട്ടില്ല."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "അന്നു മുതൽ നിങ്ങളുടെ ഫയലുകളുടെ പുതിയ പതിപ്പുകൾ സൂക്ഷിക്കില്ല. ഉള്ളവ തുടരും."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "അപ്പോൾ ആർക്കും അതിഥിയായി ലോഗിൻ ചെയ്യാനാവില്ല. നിങ്ങളുടെ ഫയലുകൾ അതുപോലെ തുടരും."
+
+msgid "and {} more"
+msgstr "കൂടാതെ {} എണ്ണം"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "അല്ലെങ്കിൽ അടുത്ത തവണ തുടങ്ങിയ ശേഷം കമ്പ്യൂട്ടർ വീണ്ടും ചോദിക്കും."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "ഈ ഡിസ്കിലേക്കുള്ള ബാക്കപ്പ് നിർത്തണോ? അതിലുള്ള ബാക്കപ്പുകൾ തുടരും."
+
+msgid "Name of the program, such as gimp"
+msgstr "പ്രോഗ്രാമിന്റെ പേര്, ഉദാഹരണത്തിന് gimp"
+
+msgid "This computer"
+msgstr "ഈ കമ്പ്യൂട്ടർ"
+
+msgid "Screen"
+msgstr "സ്ക്രീൻ"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "ഡിസ്ക് എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല: കമ്പ്യൂട്ടർ കൈയിലുള്ളവർക്ക് അത് വായിക്കാം. സിസ്റ്റം ഇൻസ്റ്റാൾ ചെയ്യുമ്പോഴാണ് ഇത് തിരഞ്ഞെടുക്കുന്നത്."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot ഓഫാണ്, അതിനാൽ മാറ്റം വരുത്തിയ ഒരു സിസ്റ്റം ആരുമറിയാതെ തുടങ്ങാം. തുടങ്ങും മുമ്പ് കമ്പ്യൂട്ടർ കാണിക്കുന്ന ക്രമീകരണങ്ങളിൽ (UEFI) ഇത് ഓണാക്കാം."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "അപ്പോൾ കണക്ഷൻ കാത്തിരിക്കുന്ന പ്രോഗ്രാമുകളിൽ നെറ്റ്‌വർക്കിലെ മറ്റുള്ളവർക്ക് എത്താം."
+
+msgid "This is undone"
+msgstr "പഴയപടിയാക്കുന്നത്"

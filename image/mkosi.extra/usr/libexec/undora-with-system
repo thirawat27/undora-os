@@ -3,11 +3,18 @@
 # desktop on another Debian does without it: see /etc/xdg/undora/labwc/autostart.
 # Opens a window when an AI asks for something. The service of the system may start later.
 systemctl --user start undora-ask.path undora-level.path &
+# Waits until the desktop can draw windows, but not for ever.
+desktop() {
+    for _ in $(seq 40); do
+        undora-desktop page '?' >/dev/null 2>&1 && return
+        sleep 0.5
+    done
+}
 # Says so if an update did not start and the computer went back.
-[ ! -r /run/undora-fallback ] || undora boot tell >/dev/null 2>&1 &
+[ ! -r /run/undora-fallback ] || (desktop; undora boot tell) >/dev/null 2>&1 &
 # After the installation: the programs and settings of an earlier computer, if there were any.
-[ ! -e "$HOME/.config/undora/take-over" ] || (sleep 4; undora state first-session) >/dev/null 2>&1 &
+[ ! -e "$HOME/.config/undora/take-over" ] || (desktop; undora state first-session) >/dev/null 2>&1 &
 # Tells a guest that nothing stays.
-[ "$USER" != undora-guest ] || (sleep 3; undora guest hello) >/dev/null 2>&1 &
+[ "$USER" != undora-guest ] || (desktop; undora guest hello) >/dev/null 2>&1 &
 # A disk for backups that was plugged in before the login.
 systemctl --user start --no-block undora-backup.service

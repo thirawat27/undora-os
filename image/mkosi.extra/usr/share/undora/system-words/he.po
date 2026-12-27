@@ -22,9 +22,6 @@ msgstr "הצגה"
 msgid "It is back as “{}”"
 msgstr "הוחזר בשם „{}”"
 
-msgid "Close"
-msgstr "סגירה"
-
 msgid "Install"
 msgstr "התקנה"
 
@@ -199,14 +196,14 @@ msgstr "הכול תקין"
 msgid "A part of the system has stopped: {}"
 msgstr "חלק מהמערכת נעצר: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "יש להפעיל מחדש. אם זה חוזר: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "יש להפעיל את המחשב מחדש. אם זה חוזר, הכפתור מציג מה שהמערכת רשמה."
 
 msgid "Only {} are free"
 msgstr "רק {} פנויים"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "יש למחוק קבצים או נקודות שחזור ישנות: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "יש למחוק קבצים שאינם נחוצים. הכפתור פותח את התיקייה שלך."
 
 msgid "The disk has made {} errors"
 msgstr "בדיסק אירעו {} שגיאות"
@@ -235,8 +232,8 @@ msgstr "יש לבחור רשת בחלונית שליד השעון"
 msgid "The clock is not checked against the network"
 msgstr "השעון לא מסונכרן מול הרשת"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "יש להמתין כמה דקות, או: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "בדרך כלל זה לוקח כמה דקות אחרי ההפעלה."
 
 msgid "A program is only half installed"
 msgstr "תוכנה מותקנת רק בחלקה"
@@ -244,8 +241,8 @@ msgstr "תוכנה מותקנת רק בחלקה"
 msgid "The system of {} is running"
 msgstr "פועלת המערכת מתאריך {}"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "להשאיר אותה לתמיד: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "אם הכול עובד, השאירו אותה. אחרת המערכת הנוכחית תחזור אחרי הפעלה מחדש."
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "הסוללה מחזיקה {} % ממה שהחזיקה כשהייתה חדשה"
@@ -277,7 +274,7 @@ msgstr "מעבר למחשב אחר"
 msgid "Write down my programs and settings"
 msgstr "רישום התוכנות וההגדרות שלי"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "הגדרת המחשב הזה לפי תיקייה"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "אי אפשר להשתמש בשם הזה, או שהוא כבר תפוס"
 
 msgid "{} can log in now"
 msgstr "עכשיו אפשר להיכנס בתור {}"
-
-msgid "The two passwords are not the same"
-msgstr "שתי הסיסמאות לא זהות"
 
 msgid "This password does not open the backup"
 msgstr "הסיסמה הזאת לא פותחת את הגיבוי"
@@ -589,14 +583,8 @@ msgstr "השלמת התקנה שהופסקה"
 msgid "clean up what no program needs any more"
 msgstr "ניקוי מה שאף תוכנה כבר לא צריכה"
 
-msgid "change the service {}"
-msgstr "שינוי השירות {}"
-
 msgid "name this computer {}"
 msgstr "שינוי שם המחשב הזה ל־{}"
-
-msgid "change the firewall: {}"
-msgstr "שינוי חומת האש: {}"
 
 msgid "add the language {}"
 msgstr "הוספת השפה {}"
@@ -762,3 +750,93 @@ msgstr "אפליקציות"
 
 msgid "Files"
 msgstr "קבצים"
+
+msgid "turn the firewall on"
+msgstr "להפעיל את חומת האש"
+
+msgid "turn the firewall off"
+msgstr "לכבות את חומת האש"
+
+msgid "let the network reach port {}"
+msgstr "לפתוח את יציאה {} לרשת"
+
+msgid "close port {} to the network"
+msgstr "לסגור את יציאה {} לרשת"
+
+msgid "start {}"
+msgstr "להפעיל את {}"
+
+msgid "stop {}"
+msgstr "לעצור את {}"
+
+msgid "restart {}"
+msgstr "להפעיל מחדש את {}"
+
+msgid "start {} with the computer"
+msgstr "להפעיל את {} עם המחשב"
+
+msgid "no longer start {} with the computer"
+msgstr "לא להפעיל עוד את {} עם המחשב"
+
+msgid "set the clock by the network"
+msgstr "לכוון את השעון לפי הרשת"
+
+msgid "no longer set the clock by the network"
+msgstr "לא לכוון עוד את השעון לפי הרשת"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "המערכת נשמרת כמו שהיא עכשיו, ואפשר לבטל זאת ביומן."
+
+msgid "Parts that come with it"
+msgstr "חלקים שמגיעים איתו"
+
+msgid "Make these changes"
+msgstr "לבצע את השינויים"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "בוצע. למחשב הזה יש עכשיו התוכניות וההגדרות מהתיקייה."
+
+msgid "Choose the folder"
+msgstr "לבחור תיקייה"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "החנות לא תציג עוד תוכניות של Flathub. מה שהותקן נשאר."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "המחשב לא יתקין עוד תוכניות כאלה. הקיימות נשארות, אך ללא עדכונים."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "מעתה לא יישמרו גרסאות חדשות של הקבצים. הקיימות נשארות."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "איש לא יוכל להיכנס כאורח. הקבצים שלך נשארים כפי שהם."
+
+msgid "and {} more"
+msgstr "ועוד {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "אחרת המחשב ישאל שוב אחרי ההפעלה הבאה."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "להפסיק לגבות לדיסק הזה? הגיבויים שעליו נשארים."
+
+msgid "Name of the program, such as gimp"
+msgstr "שם התוכנית, למשל gimp"
+
+msgid "This computer"
+msgstr "המחשב הזה"
+
+msgid "Screen"
+msgstr "מסך"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "הדיסק אינו מוצפן: מי שמחזיק במחשב יכול לקרוא אותו. את זה בוחרים בהתקנת המערכת."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot כבוי, ומערכת ששונתה עלולה לעלות בלי שירגישו. מפעילים אותו בהגדרות שלפני העלייה (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "אחרים ברשת יוכלו אז להגיע לתוכניות שמחכות לחיבורים."
+
+msgid "This is undone"
+msgstr "מה שיבוטל"

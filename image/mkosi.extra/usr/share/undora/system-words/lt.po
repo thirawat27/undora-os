@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lt\n"
+
+msgid "Earlier versions"
+msgstr "Ankstesnės versijos"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Pasirinkite, ką atkurti. Tai, ką turite dabar, liks kaip yra."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Kitos „{}“ versijos dar nėra. Kompiuteris ją įrašo kas valandą."
+
+msgid "Bring back a copy"
+msgstr "Atkurti kopiją"
+
+msgid "Show"
+msgstr "Rodyti"
+
+msgid "It is back as “{}”"
+msgstr "Atkurta kaip „{}“"
+
+msgid "Install"
+msgstr "Įdiegti"
+
+msgid "Not now"
+msgstr "Ne dabar"
+
+msgid "Installing {} …"
+msgstr "Įdiegiama: {} …"
+
+msgid "{} is ready"
+msgstr "{}: paruošta"
+
+msgid "Computer health"
+msgstr "Kompiuterio būklė"
+
+msgid "Security"
+msgstr "Saugumas"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Sistema gali jungtis taip, kad kvantiniai kompiuteriai to neįveiktų"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Ryšiai neapsaugoti nuo būsimų kvantinių kompiuterių"
+
+msgid "The disk is encrypted"
+msgstr "Diskas užšifruotas"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Diskas neužšifruotas: kas turi kompiuterį, gali jį skaityti"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Atsarginės kopijos įjungtos ir užšifruotos jūsų slaptažodžiu"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Atsarginės kopijos įjungtos, bet be slaptažodžio: kas turi diską, gali jas skaityti"
+
+msgid "There is no backup on another disk"
+msgstr "Atsarginės kopijos kitame diske nėra"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot įjungtas"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot išjungtas"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Užkarda įjungta: tinklas nepasiekia programų, kurių neatvėrėte"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Užkarda išjungta: tinklas pasiekia ryšio laukiančias programas"
+
+msgid "Disk space"
+msgstr "Vieta diske"
+
+msgid "{} free"
+msgstr "Laisva: {}"
+
+msgid "Condition of the disk"
+msgstr "Disko būklė"
+
+msgid "Parts of the system"
+msgstr "Sistemos dalys"
+
+msgid "All of them run"
+msgstr "Visos veikia"
+
+msgid "Programs"
+msgstr "Programos"
+
+msgid "All are installed completely"
+msgstr "Visos įdiegtos iki galo"
+
+msgid "Network"
+msgstr "Tinklas"
+
+msgid "Connected"
+msgstr "Prisijungta"
+
+msgid "Clock"
+msgstr "Laikrodis"
+
+msgid "Set by the network"
+msgstr "Nustatytas pagal tinklą"
+
+msgid "Battery"
+msgstr "Akumuliatorius"
+
+msgid "Memory"
+msgstr "Atmintis"
+
+msgid "Restore points"
+msgstr "Atkūrimo taškai"
+
+msgid "Newest: {}"
+msgstr "Naujausias: {}"
+
+msgid "There are none yet"
+msgstr "Dar nėra nė vieno"
+
+msgid "Needs attention: {}"
+msgstr "Reikia dėmesio: {}"
+
+msgid "Needs attention"
+msgstr "Reikia dėmesio"
+
+msgid "In order"
+msgstr "Tvarkoje"
+
+msgid "Checked at {}"
+msgstr "Tikrinta: {}"
+
+msgid "Check again"
+msgstr "Tikrinti dar kartą"
+
+msgid "Today"
+msgstr "Šiandien"
+
+msgid "Yesterday"
+msgstr "Vakar"
+
+msgid "Connections"
+msgstr "Ryšiai"
+
+msgid "Firewall"
+msgstr "Užkarda"
+
+msgid "Encryption of the disk"
+msgstr "Disko šifravimas"
+
+msgid "Disk, battery, network and services"
+msgstr "Diskas, akumuliatorius, tinklas ir tarnybos"
+
+msgid "What protects this computer"
+msgstr "Kas saugo šį kompiuterį"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Nieko nelieka, jei to nenorite"
+
+msgid "What has changed, and the way back"
+msgstr "Kas pasikeitė ir kaip grįžti atgal"
+
+msgid "Take programs and settings along"
+msgstr "Pasiimkite programas ir nuostatas"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Dokumentai, paveikslai ir adresynas"
+
+msgid "Each time the disk is plugged in"
+msgstr "Kaskart prijungus diską"
+
+msgid "One every hour, to go back to"
+msgstr "Po vieną kas valandą, kad būtų kur grįžti"
+
+msgid "Without a password, and nothing stays"
+msgstr "Be slaptažodžio, ir nieko nelieka"
+
+msgid "A store of its own, from many makers"
+msgstr "Atskira parduotuvė, daug kūrėjų"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Pavyzdžiui, Steam ir NVIDIA tvarkyklė"
+
+msgid "Click a point to copy its code"
+msgstr "Spustelėkite tašką, kad nukopijuotumėte jo kodą"
+
+msgid "Arrows, frames and text on it"
+msgstr "Rodyklės, rėmeliai ir tekstas ant jos"
+
+msgid "Everything is fine"
+msgstr "Viskas gerai"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Sustojo sistemos dalis: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Paleiskite kompiuterį iš naujo. Jei tai pasikartos, mygtukas parodys, ką apie tai užrašė sistema."
+
+msgid "Only {} are free"
+msgstr "Laisva liko tik {}"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Ištrinkite nebereikalingus failus. Mygtukas atveria jūsų aplanką."
+
+msgid "The disk has made {} errors"
+msgstr "Disko klaidų skaičius: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Dabar nukopijuokite failus į kitą diską"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Paskutinis disko patikrinimas, {}: pažeidimų nerasta"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Paskutinis disko patikrinimas, {}: rasta pažeidimų"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Šiuo metu tikrinama, ar diskas nepažeistas"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Diskas dar nebuvo visiškai patikrintas. Tai savaime daroma kas mėnesį."
+
+msgid "There is no network"
+msgstr "Nėra tinklo"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Pasirinkite tinklą skydelyje prie laikrodžio"
+
+msgid "The clock is not checked against the network"
+msgstr "Laikrodis nesutikrintas su tinklu"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Po paleidimo tai paprastai trunka kelias minutes."
+
+msgid "A program is only half installed"
+msgstr "Viena programa įdiegta tik iš dalies"
+
+msgid "The system of {} is running"
+msgstr "Veikia sistema, buvusi {}"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Palikite ją, jei viskas veikia. Kitaip po paleidimo iš naujo vėl bus naudojama dabartinė sistema."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Akumuliatorius laiko {} % to, ką laikė būdamas naujas"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Turėkite įkroviklį šalia arba pakeiskite akumuliatorių"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Ankstesnės jūsų failų versijos nesaugomos"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Po paskutinio pakeitimo kompiuteris negalėjo pasileisti, todėl paleido sistemą, buvusią prieš jį.\n\n{}\n\nPalikti šią sistemą?"
+
+msgid "Keep it"
+msgstr "Palikti"
+
+msgid "This system is used from the next start on"
+msgstr "Nuo kito paleidimo bus naudojama ši sistema"
+
+msgid "Pick a color from the screen"
+msgstr "Paimti spalvą iš ekrano"
+
+msgid "Draw on a screenshot"
+msgstr "Piešti ant ekrano nuotraukos"
+
+msgid "Move to another computer"
+msgstr "Persikelti į kitą kompiuterį"
+
+msgid "Write down my programs and settings"
+msgstr "Užrašyti mano programas ir nuostatas"
+
+msgid "Set up this computer from a folder"
+msgstr "Sutvarkyti šį kompiuterį pagal aplanką"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Įrašyta į {}. Nukopijuokite šį aplanką į kitą kompiuterį."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Ar turite aplanką, kurį Undora įrašė ankstesniame kompiuteryje? Naujoji sistema gali gauti tas pačias programas ir nuostatas. Pakeitimus pamatysite prieš juos atliekant."
+
+msgid "This will change:"
+msgstr "Tai pasikeis:"
+
+msgid "This computer has everything already"
+msgstr "Šiame kompiuteryje jau viskas yra"
+
+msgid "Undora tools"
+msgstr "Undora įrankiai"
+
+msgid "Keep earlier versions of files"
+msgstr "Saugoti ankstesnes failų versijas"
+
+msgid "More programs from Flathub"
+msgstr "Daugiau programų iš Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub yra atskira parduotuvė šalia Debian. Jos programas kuria daug kūrėjų ir joms reikia daugiau vietos.\n\nRodyti jas parduotuvėje?"
+
+msgid "Non-free programs from Debian"
+msgstr "Nelaisvos programos iš Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Šias programas Debian laiko atskirai, pavyzdžiui, Steam ir NVIDIA tvarkyklę. Niekas, išskyrus jų kūrėjus, negali jų patikrinti ar pataisyti.\n\nLeisti šiam kompiuteriui jas diegti?"
+
+msgid "Turn on"
+msgstr "Įjungti"
+
+msgid "Turn off"
+msgstr "Išjungti"
+
+msgid "On"
+msgstr "Įjungta"
+
+msgid "Off"
+msgstr "Išjungta"
+
+msgid "Backup to another disk"
+msgstr "Atsarginė kopija kitame diske"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Naudoti „{}“ jūsų failų atsarginėms kopijoms? Tada jos bus daromos kaskart prijungus šį diską. Diske niekas neištrinama."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Pasirinkite atsarginės kopijos slaptažodį. Jis apsaugo failus, jei diskas pasimestų, o be jo kopijos neatvers niekas, net jūs. Palikite abu laukus tuščius, jei slaptažodžio nenorite."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Šiame diske jau yra atsarginė kopija. Įveskite jos slaptažodį arba palikite tuščią, jei jo nėra."
+
+msgid "People"
+msgstr "Naudotojai"
+
+msgid "Add a person"
+msgstr "Pridėti naudotoją"
+
+msgid "Name"
+msgstr "Vardas"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Prisijungimo vardas (a-z, gali būti tuščias)"
+
+msgid "Rights"
+msgstr "Teisės"
+
+msgid "Uses the computer"
+msgstr "Naudojasi kompiuteriu"
+
+msgid "Also manages it"
+msgstr "Taip pat jį tvarko"
+
+msgid "Choose"
+msgstr "Pasirinkti"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Tai jūs. Jus pašalinti turi kas nors kitas."
+
+msgid "Remove {} from this computer?"
+msgstr "Pašalinti naudotoją {} iš šio kompiuterio?"
+
+msgid "The files stay in {}."
+msgstr "Failai lieka aplanke {}."
+
+msgid "Remove"
+msgstr "Pašalinti"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Šio vardo naudoti negalima arba jis jau užimtas"
+
+msgid "{} can log in now"
+msgstr "{}: dabar galima prisijungti"
+
+msgid "This password does not open the backup"
+msgstr "Šis slaptažodis neatveria atsarginės kopijos"
+
+msgid "Plug the disk in, then try again"
+msgstr "Prijunkite diską ir bandykite dar kartą"
+
+msgid "More languages"
+msgstr "Daugiau kalbų"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{}: paruošta. Bus naudojama prisijungus iš naujo."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Kuriame diske laikyti atsarginę kopiją? Jame niekas neištrinama."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Daroma failų atsarginė kopija. Neatjunkite disko."
+
+msgid "Your files are backed up"
+msgstr "Failų atsarginė kopija padaryta"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Atsarginė kopija padaryta, bet kai kurių failų nepavyko perskaityti ir jų joje nėra"
+
+msgid "Back up now"
+msgstr "Daryti kopiją dabar"
+
+msgid "Bring files back from the backup"
+msgstr "Atkurti failus iš atsarginės kopijos"
+
+msgid "Stop backing up to this disk"
+msgstr "Nebedaryti kopijų į šį diską"
+
+msgid "Backup"
+msgstr "Atsarginė kopija"
+
+msgid "Everything"
+msgstr "Viskas"
+
+msgid "Bring files from Windows"
+msgstr "Perkelti failus iš „Windows“"
+
+msgid "From Windows"
+msgstr "Iš „Windows“"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Šio kompiuterio „Windows“ sistemoje naudotojų failų nerasta"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Diskas su „Windows“ užšifruotas BitLocker. Išjunkite BitLocker sistemoje „Windows“ ir bandykite dar kartą."
+
+msgid "Whose files?"
+msgstr "Kieno failus?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Ką kopijuoti? „Windows“ liks, kaip yra."
+
+msgid "Copy"
+msgstr "Kopijuoti"
+
+msgid "Bookmarks"
+msgstr "Adresynas"
+
+msgid "Copying to {} …"
+msgstr "Kopijuojama į {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Nepakanka laisvos vietos: {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Nukopijuota. Ieškokite aplanko „{}“ Dokumentuose, Paveiksluose ir panašiai."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "Nepavyko perskaityti failų: {}, pavyzdžiui, nes jie yra tik OneDrive"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Adresynas yra tame aplanke Dokumentuose. Firefox programoje paspauskite Ctrl+Shift+O, tada pasirinkite „Importuoti ir kurti atsargines kopijas“, „Importuoti adresyną iš HTML“."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Šios programos daro tą patį, ką darė jūsų „Windows“ programos. Įdiegti?"
+
+msgid "Guest login"
+msgstr "Svečio prisijungimas"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Tada kiekvienas galės prisijungti kaip svečias be slaptažodžio. Svečias nemato jūsų failų, o viskas, ką jis įrašo, atsijungiant ištrinama."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Esate svečias. Viskas, ką įrašysite šiame kompiuteryje, atsijungus bus ištrinta."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "DI prašo leisti tai padaryti jūsų kompiuteryje:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Jo nurodyta priežastis: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Kas įvyks:\n{}"
+
+msgid "Allow"
+msgstr "Leisti"
+
+msgid "Done: {}"
+msgstr "Atlikta: {}"
+
+msgid "install {}"
+msgstr "įdiegti {}"
+
+msgid "remove {}"
+msgstr "pašalinti {}"
+
+msgid "make a restore point: {}"
+msgstr "sukurti atkūrimo tašką: {}"
+
+msgid "go back to restore point {}"
+msgstr "grįžti į atkūrimo tašką {}"
+
+msgid "install all updates"
+msgstr "įdiegti visus naujinimus"
+
+msgid "open {}"
+msgstr "atverti {}"
+
+msgid "see which windows are open"
+msgstr "pažiūrėti, kurie langai atverti"
+
+msgid "bring {} to the front"
+msgstr "iškelti {} į priekį"
+
+msgid "put {} away"
+msgstr "suskleisti {}"
+
+msgid "arrange the windows"
+msgstr "išdėstyti langus"
+
+msgid "set the volume to {}"
+msgstr "nustatyti garsumą: {}"
+
+msgid "set the brightness to {}"
+msgstr "nustatyti ryškumą: {}"
+
+msgid "change to the dark look"
+msgstr "pereiti prie tamsios išvaizdos"
+
+msgid "change to the light look"
+msgstr "pereiti prie šviesios išvaizdos"
+
+msgid "start a timer: {}"
+msgstr "paleisti laikmatį: {}"
+
+msgid "look for files named {}"
+msgstr "ieškoti failų pavadinimu {}"
+
+msgid "close {}"
+msgstr "užverti {}"
+
+msgid "look at {}"
+msgstr "peržiūrėti {}"
+
+msgid "change this setting: {}"
+msgstr "pakeisti šią nuostatą: {}"
+
+msgid "connect to {}"
+msgstr "prisijungti: {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "įdėti tai į iškarpinę: {}"
+
+msgid "end the program {}"
+msgstr "nutraukti programą {}"
+
+msgid "move {} to the trash"
+msgstr "perkelti {} į šiukšlinę"
+
+msgid "move or rename {}"
+msgstr "perkelti arba pervadinti {}"
+
+msgid "make the folder {}"
+msgstr "sukurti aplanką {}"
+
+msgid "save a picture of the screen"
+msgstr "įrašyti ekrano nuotrauką"
+
+msgid "lock the screen"
+msgstr "užrakinti ekraną"
+
+msgid "put the computer to sleep"
+msgstr "užmigdyti kompiuterį"
+
+msgid "restart the computer"
+msgstr "paleisti kompiuterį iš naujo"
+
+msgid "turn off the computer"
+msgstr "išjungti kompiuterį"
+
+msgid "back up your files now"
+msgstr "dabar padaryti jūsų failų atsarginę kopiją"
+
+msgid "delete restore point {}"
+msgstr "ištrinti atkūrimo tašką {}"
+
+msgid "load the new lists of programs"
+msgstr "įkelti naujus programų sąrašus"
+
+msgid "finish an interrupted installation"
+msgstr "užbaigti nutrūkusį diegimą"
+
+msgid "clean up what no program needs any more"
+msgstr "išvalyti tai, ko nebereikia jokiai programai"
+
+msgid "name this computer {}"
+msgstr "pavadinti šį kompiuterį {}"
+
+msgid "add the language {}"
+msgstr "pridėti kalbą {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Po to į jį niekas nebegalės grįžti."
+
+msgid "write {}"
+msgstr "įrašyti {}"
+
+msgid "control what plays: {}"
+msgstr "valdyti atkūrimą: {}"
+
+msgid "work on: {}"
+msgstr "dirbti su: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "tai daryti darbalaukyje kaskart neklausiant: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Jis gali skaityti, keisti ir mesti į šiukšlinę failus aplanke {} bei perduoti juos savo bendrovei."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Ne ilgiau kaip {} min. Juosta rodo, ką jis daro, ir leidžia sustabdyti."
+
+msgid "The AI has finished"
+msgstr "DI baigė"
+
+msgid "set the time zone to {}"
+msgstr "nustatyti laiko juostą {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Įdiegia arba atnaujina {}"
+
+msgid "Removes {}"
+msgstr "Pašalina {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Dabartinė sistema išsaugoma. Niekas nesikeičia."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Sistema taps tokia, kokia buvo {}. Failai aplanke /home liks kaip yra."
+
+msgid "Try a program out"
+msgstr "Išbandyti programą"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Kurią programą? Ji veiks sistemos kopijoje, o paskui nuspręsite, ar ją palikti."
+
+msgid "Try it"
+msgstr "Išbandyti"
+
+msgid "Nothing was found for: {}"
+msgstr "Nieko nerasta: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Ruošiamas bandymas: {} …"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Tai bandymas. {} pradeda su savo tuščiu aplanku, todėl nieko svarbaus ten neįrašykite."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Palikti {}?\n\nArba ji įdiegiama visam laikui, arba nuo bandymo nieko nelieka."
+
+msgid "Leave nothing"
+msgstr "Nieko nepalikti"
+
+msgid "{} is already installed."
+msgstr "{}: jau įdiegta."
+
+msgid "Diary of this computer"
+msgstr "Šio kompiuterio dienynas"
+
+msgid "Nothing has changed yet."
+msgstr "Dar niekas nepasikeitė."
+
+msgid "Installed {}"
+msgstr "Įdiegta: {}"
+
+msgid "Removed {}"
+msgstr "Pašalinta: {}"
+
+msgid "Updated {}"
+msgstr "Atnaujinta: {}"
+
+msgid "Went back to: {}"
+msgstr "Grįžta į: {}"
+
+msgid "Go back to before this"
+msgstr "Grįžti į būseną prieš tai"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Grįžti į būseną prieš: {}?\n\nProgramos ir sistema grįš atgal, jūsų failai liks kaip yra. Tai galima atšaukti."
+
+msgid "This takes a moment…"
+msgstr "Tai šiek tiek užtruks…"
+
+msgid "Restart the computer to go back."
+msgstr "Kad grįžtumėte, paleiskite kompiuterį iš naujo."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Prieš tai buvusio atkūrimo taško nebėra."
+
+msgid "The time zone is now {}."
+msgstr "Dabar laiko juosta yra {}."
+
+msgid "What"
+msgstr "Kas"
+
+msgid "Now"
+msgstr "Dabar"
+
+msgid "After"
+msgstr "Po to"
+
+msgid "Usual"
+msgstr "Įprasta"
+
+msgid "Your own"
+msgstr "Jūsų"
+
+msgid "From the folder"
+msgstr "Iš aplanko"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Išsaugoma to, kas pakeičiama, kopija."
+
+msgid "Dark mode"
+msgstr "Tamsioji veiksena"
+
+msgid "Time zone"
+msgstr "Laiko juosta"
+
+msgid "Desktop"
+msgstr "Darbalaukis"
+
+msgid "Bar"
+msgstr "Juosta"
+
+msgid "Mouse and touchpad"
+msgstr "Pelė ir jutiklinė planšetė"
+
+msgid "Keyboard"
+msgstr "Klaviatūra"
+
+msgid "Shortcuts"
+msgstr "Spartieji klavišai"
+
+msgid "Animations"
+msgstr "Animacijos"
+
+msgid "Notifications"
+msgstr "Pranešimai"
+
+msgid "Language"
+msgstr "Kalba"
+
+msgid "Terminal"
+msgstr "Terminalas"
+
+msgid "Apps"
+msgstr "Programos"
+
+msgid "Files"
+msgstr "Failai"
+
+msgid "turn the firewall on"
+msgstr "įjungti užkardą"
+
+msgid "turn the firewall off"
+msgstr "išjungti užkardą"
+
+msgid "let the network reach port {}"
+msgstr "leisti tinklui pasiekti prievadą {}"
+
+msgid "close port {} to the network"
+msgstr "užverti tinklui prievadą {}"
+
+msgid "start {}"
+msgstr "paleisti {}"
+
+msgid "stop {}"
+msgstr "sustabdyti {}"
+
+msgid "restart {}"
+msgstr "paleisti {} iš naujo"
+
+msgid "start {} with the computer"
+msgstr "paleisti {} kartu su kompiuteriu"
+
+msgid "no longer start {} with the computer"
+msgstr "nebepaleisti {} kartu su kompiuteriu"
+
+msgid "set the clock by the network"
+msgstr "nustatinėti laikrodį pagal tinklą"
+
+msgid "no longer set the clock by the network"
+msgstr "nebenustatinėti laikrodžio pagal tinklą"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Išsaugoma dabartinė sistema, todėl tai galima atšaukti dienyne."
+
+msgid "Parts that come with it"
+msgstr "Kartu įdiegiamos dalys"
+
+msgid "Make these changes"
+msgstr "Atlikti šiuos pakeitimus"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Atlikta. Šiame kompiuteryje dabar yra programos ir nuostatos iš aplanko."
+
+msgid "Choose the folder"
+msgstr "Pasirinkti aplanką"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Parduotuvė tada neberodys Flathub programų. Įdiegtos liks."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Šis kompiuteris tada nebediegs šių programų. Esamos liks, bet negaus naujinimų."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Nuo tada naujos jūsų failų versijos nebesaugomos. Esamos lieka."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Tada niekas nebegalės prisijungti kaip svečias. Jūsų failai liks kaip yra."
+
+msgid "and {} more"
+msgstr "ir dar {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Kitaip kompiuteris vėl paklaus po kito paleidimo."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Nebedaryti atsarginių kopijų į šį diską? Jame esančios kopijos liks."
+
+msgid "Name of the program, such as gimp"
+msgstr "Programos pavadinimas, pavyzdžiui, gimp"
+
+msgid "This computer"
+msgstr "Šis kompiuteris"
+
+msgid "Screen"
+msgstr "Ekranas"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Diskas neužšifruotas: kas turi kompiuterį, gali jį skaityti. Tai pasirenkama diegiant sistemą."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot išjungtas, todėl pakeista sistema galėtų pasileisti nepastebėta. Jis įjungiamas nuostatose, kurias kompiuteris parodo prieš paleidimą (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Tada kiti tinkle galės pasiekti ryšio laukiančias programas."
+
+msgid "This is undone"
+msgstr "Tai bus atšaukta"

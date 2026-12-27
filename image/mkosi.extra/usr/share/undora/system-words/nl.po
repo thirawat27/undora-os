@@ -22,9 +22,6 @@ msgstr "Tonen"
 msgid "It is back as “{}”"
 msgstr "Teruggehaald als ‘{}’"
 
-msgid "Close"
-msgstr "Sluiten"
-
 msgid "Install"
 msgstr "Installeren"
 
@@ -199,14 +196,14 @@ msgstr "Alles is in orde"
 msgid "A part of the system has stopped: {}"
 msgstr "Een deel van het systeem is gestopt: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "Herstart. Als het terugkomt: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Start de computer opnieuw. Komt het terug, dan toont de knop wat het systeem erover noteerde."
 
 msgid "Only {} are free"
 msgstr "Nog maar {} vrij"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "Verwijder bestanden of oude herstelpunten: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Verwijder bestanden die u niet meer nodig hebt. De knop opent uw map."
 
 msgid "The disk has made {} errors"
 msgstr "Aantal fouten van de schijf: {}"
@@ -235,8 +232,8 @@ msgstr "Kies een netwerk in het paneel bij de klok"
 msgid "The clock is not checked against the network"
 msgstr "De klok wordt niet met het netwerk vergeleken"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "Wacht een paar minuten, of: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "Dit duurt na het starten meestal enkele minuten."
 
 msgid "A program is only half installed"
 msgstr "Een programma is maar half geïnstalleerd"
@@ -244,8 +241,8 @@ msgstr "Een programma is maar half geïnstalleerd"
 msgid "The system of {} is running"
 msgstr "Het systeem van {} is actief"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "Voorgoed behouden: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Houd het als alles werkt. Anders wordt na een herstart weer het huidige systeem gebruikt."
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "De accu heeft nog {} % van de capaciteit van toen hij nieuw was"
@@ -277,7 +274,7 @@ msgstr "Overstappen naar een andere computer"
 msgid "Write down my programs and settings"
 msgstr "Mijn programma’s en instellingen vastleggen"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "Deze computer inrichten volgens een map"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "Deze naam kan niet worden gebruikt, of iemand heeft hem al"
 
 msgid "{} can log in now"
 msgstr "{} kan zich nu aanmelden"
-
-msgid "The two passwords are not the same"
-msgstr "De twee wachtwoorden zijn niet gelijk"
 
 msgid "This password does not open the backup"
 msgstr "Dit wachtwoord opent de back-up niet"
@@ -589,14 +583,8 @@ msgstr "een onderbroken installatie afmaken"
 msgid "clean up what no program needs any more"
 msgstr "opruimen wat geen programma meer nodig heeft"
 
-msgid "change the service {}"
-msgstr "de service {} wijzigen"
-
 msgid "name this computer {}"
 msgstr "deze computer {} noemen"
-
-msgid "change the firewall: {}"
-msgstr "de firewall wijzigen: {}"
 
 msgid "add the language {}"
 msgstr "de taal {} toevoegen"
@@ -762,3 +750,93 @@ msgstr "Apps"
 
 msgid "Files"
 msgstr "Bestanden"
+
+msgid "turn the firewall on"
+msgstr "de firewall aanzetten"
+
+msgid "turn the firewall off"
+msgstr "de firewall uitzetten"
+
+msgid "let the network reach port {}"
+msgstr "poort {} openen voor het netwerk"
+
+msgid "close port {} to the network"
+msgstr "poort {} sluiten voor het netwerk"
+
+msgid "start {}"
+msgstr "{} starten"
+
+msgid "stop {}"
+msgstr "{} stoppen"
+
+msgid "restart {}"
+msgstr "{} opnieuw starten"
+
+msgid "start {} with the computer"
+msgstr "{} met de computer starten"
+
+msgid "no longer start {} with the computer"
+msgstr "{} niet meer met de computer starten"
+
+msgid "set the clock by the network"
+msgstr "de klok via het netwerk gelijkzetten"
+
+msgid "no longer set the clock by the network"
+msgstr "de klok niet meer via het netwerk gelijkzetten"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Het systeem wordt bewaard zoals het nu is; in het dagboek kan dit ongedaan worden gemaakt."
+
+msgid "Parts that come with it"
+msgstr "Onderdelen die erbij horen"
+
+msgid "Make these changes"
+msgstr "Wijzigingen doorvoeren"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Klaar. Deze computer heeft nu de programma’s en instellingen uit de map."
+
+msgid "Choose the folder"
+msgstr "Map kiezen"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "De winkel toont de programma’s van Flathub dan niet meer. Wat geïnstalleerd is, blijft."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "De computer installeert dan geen programma’s van dit soort meer. Wat er is blijft, maar krijgt geen updates."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Er worden dan geen nieuwe versies van uw bestanden meer bewaard. Wat er is, blijft."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Niemand kan dan nog als gast inloggen. Uw eigen bestanden blijven zoals ze zijn."
+
+msgid "and {} more"
+msgstr "en nog {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Anders vraagt de computer het na de volgende start opnieuw."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Stoppen met back-ups op deze schijf? De back-ups die erop staan, blijven."
+
+msgid "Name of the program, such as gimp"
+msgstr "Naam van het programma, zoals gimp"
+
+msgid "This computer"
+msgstr "Deze computer"
+
+msgid "Screen"
+msgstr "Scherm"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "De schijf is niet versleuteld: wie de computer heeft, kan hem lezen. Dit kiest u bij het installeren van het systeem."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot staat uit: een gewijzigd systeem kan ongemerkt starten. Het gaat aan in de instellingen vóór het starten (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Anderen in het netwerk kunnen dan programma’s bereiken die op verbindingen wachten."
+
+msgid "This is undone"
+msgstr "Dit wordt ongedaan gemaakt"

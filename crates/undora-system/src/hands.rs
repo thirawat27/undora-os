@@ -5,6 +5,7 @@
 //! `daemon`); what cannot be undone, or sends something out, needs one always.
 
 use crate::agent::{self, Job, LONGEST_WAIT, Wait};
+use crate::asked;
 use crate::daemon::{ASK, Level, send};
 use crate::dialog::{self, no_markup};
 use crate::requests::plain;
@@ -16,6 +17,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
+use undora_shared::page::Page;
 
 mod deed;
 mod list;
@@ -99,13 +101,18 @@ fn or_done(name: &str, text: String) -> String {
 
 /// Asks the person. After a no the AI cannot go on asking.
 pub fn allow(title: &str) -> Result<(), String> {
+    allow_page(dialog::page(&asked::heading(), &asked::begin(title)), title)
+}
+
+/// The same with a page, and with the text for where no page can be shown.
+pub fn allow_page(page: Page, plain: &str) -> Result<(), String> {
     static NO: Mutex<Option<Instant>> = Mutex::new(None);
     let mut no = NO.lock().unwrap_or_else(|error| error.into_inner());
     if no.is_some_and(|since| since.elapsed() < PAUSE) {
         return Err("the person has just said no; do not ask again now".to_string());
     }
-    let (heading, text) = crate::tools::ai_asks(title);
-    if dialog::ask_for_ai(QUESTION, &heading, &text, Word::Allow.say(), Word::NotNow.say()) {
+    let words = [Word::Allow, Word::NotNow].map(|word| word.say().to_string());
+    if dialog::ask_for_ai(QUESTION, page, plain, words) {
         return Ok(());
     }
     *no = Some(Instant::now());

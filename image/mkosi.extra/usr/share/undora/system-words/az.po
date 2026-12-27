@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: az\n"
+
+msgid "Earlier versions"
+msgstr "Əvvəlki versiyalar"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Nəyi qaytaracağınızı seçin. İndiki olduğu kimi qalır."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "«{}» faylının hələ başqa versiyası yoxdur. Kompüter hər saat birini saxlayır."
+
+msgid "Bring back a copy"
+msgstr "Surətini qaytar"
+
+msgid "Show"
+msgstr "Göstər"
+
+msgid "It is back as “{}”"
+msgstr "«{}» adı ilə qaytarıldı"
+
+msgid "Install"
+msgstr "Quraşdır"
+
+msgid "Not now"
+msgstr "İndi yox"
+
+msgid "Installing {} …"
+msgstr "{} quraşdırılır …"
+
+msgid "{} is ready"
+msgstr "{} hazırdır"
+
+msgid "Computer health"
+msgstr "Kompüterin vəziyyəti"
+
+msgid "Security"
+msgstr "Təhlükəsizlik"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Sistem kvant kompüterlərinin sındıra bilmədiyi üsulla qoşula bilir"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Bağlantılar gələcək kvant kompüterlərindən qorunmur"
+
+msgid "The disk is encrypted"
+msgstr "Disk şifrələnib"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Disk şifrələnməyib: kompüter kimdədirsə, onu oxuya bilər"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Ehtiyat nüsxələmə açıqdır və parolunuzla şifrələnib"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Ehtiyat nüsxələmə açıqdır, amma parolsuz: disk kimdədirsə, oxuya bilər"
+
+msgid "There is no backup on another disk"
+msgstr "Başqa diskdə ehtiyat nüsxə yoxdur"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot açıqdır"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot bağlıdır"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Şəbəkə divarı açıqdır: şəbəkə açmadığınız heç bir proqrama çata bilmir"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Şəbəkə divarı bağlıdır: şəbəkə gözləyən proqramlara çata bilər"
+
+msgid "Disk space"
+msgstr "Disk yeri"
+
+msgid "{} free"
+msgstr "{} boş"
+
+msgid "Condition of the disk"
+msgstr "Diskin vəziyyəti"
+
+msgid "Parts of the system"
+msgstr "Sistemin hissələri"
+
+msgid "All of them run"
+msgstr "Hamısı işləyir"
+
+msgid "Programs"
+msgstr "Proqramlar"
+
+msgid "All are installed completely"
+msgstr "Hamısı tam quraşdırılıb"
+
+msgid "Network"
+msgstr "Şəbəkə"
+
+msgid "Connected"
+msgstr "Qoşulub"
+
+msgid "Clock"
+msgstr "Saat"
+
+msgid "Set by the network"
+msgstr "Şəbəkədən tənzimlənib"
+
+msgid "Battery"
+msgstr "Batareya"
+
+msgid "Memory"
+msgstr "Yaddaş"
+
+msgid "Restore points"
+msgstr "Bərpa nöqtələri"
+
+msgid "Newest: {}"
+msgstr "Ən yenisi: {}"
+
+msgid "There are none yet"
+msgstr "Hələ yoxdur"
+
+msgid "Needs attention: {}"
+msgstr "Diqqət tələb edir: {}"
+
+msgid "Needs attention"
+msgstr "Diqqət tələb edir"
+
+msgid "In order"
+msgstr "Qaydasındadır"
+
+msgid "Checked at {}"
+msgstr "Yoxlanma vaxtı: {}"
+
+msgid "Check again"
+msgstr "Yenidən yoxla"
+
+msgid "Today"
+msgstr "Bu gün"
+
+msgid "Yesterday"
+msgstr "Dünən"
+
+msgid "Connections"
+msgstr "Bağlantılar"
+
+msgid "Firewall"
+msgstr "Şəbəkə divarı"
+
+msgid "Encryption of the disk"
+msgstr "Diskin şifrələnməsi"
+
+msgid "Disk, battery, network and services"
+msgstr "Disk, batareya, şəbəkə və xidmətlər"
+
+msgid "What protects this computer"
+msgstr "Bu kompüteri nə qoruyur"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "İstəməsəniz, heç nə qalmır"
+
+msgid "What has changed, and the way back"
+msgstr "Nə dəyişib və geriyə yol"
+
+msgid "Take programs and settings along"
+msgstr "Proqram və ayarları özünüzlə aparın"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Sənədlər, şəkillər və əlfəcinlər"
+
+msgid "Each time the disk is plugged in"
+msgstr "Hər dəfə disk taxılanda"
+
+msgid "One every hour, to go back to"
+msgstr "Hər saat biri, geri qayıtmaq üçün"
+
+msgid "Without a password, and nothing stays"
+msgstr "Parolsuz, heç nə qalmır"
+
+msgid "A store of its own, from many makers"
+msgstr "Çox müəllifli ayrıca mağaza"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Məsələn, Steam və NVIDIA drayveri"
+
+msgid "Click a point to copy its code"
+msgstr "Rəng kodunu köçürmək üçün nöqtəyə klikləyin"
+
+msgid "Arrows, frames and text on it"
+msgstr "Üstündə oxlar, çərçivələr və mətn"
+
+msgid "Everything is fine"
+msgstr "Hər şey qaydasındadır"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Sistemin bir hissəsi dayanıb: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Kompüteri yenidən başladın. Bu təkrarlansa, düymə sistemin bu barədə nə yazdığını göstərir."
+
+msgid "Only {} are free"
+msgstr "Cəmi {} boş yer qalıb"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Artıq lazım olmayan faylları silin. Düymə qovluğunuzu açır."
+
+msgid "The disk has made {} errors"
+msgstr "Diskdə baş vermiş xətaların sayı: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Fayllarınızı indi başqa diskə köçürün"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Diskin son yoxlanışı, {}: zədə tapılmadı"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Diskin son yoxlanışı, {}: zədə tapıldı"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Disk hazırda zədəyə görə yoxlanılır"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Disk hələ tam yoxlanılmayıb. Bu, hər ay özü baş verir."
+
+msgid "There is no network"
+msgstr "Şəbəkə yoxdur"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Saatın yanındakı paneldən şəbəkə seçin"
+
+msgid "The clock is not checked against the network"
+msgstr "Saat şəbəkə ilə yoxlanılmayıb"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Adətən bu, açılışdan sonra bir neçə dəqiqə çəkir."
+
+msgid "A program is only half installed"
+msgstr "Bir proqram yarımçıq quraşdırılıb"
+
+msgid "The system of {} is running"
+msgstr "{} tarixli sistem işləyir"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Hər şey işləyirsə, onu saxlayın. Əks halda yenidən başladandan sonra indiki sistem işlədiləcək."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Batareya yeni olandakı tutumunun bu qədərini saxlayır: {}%"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Adapteri yaxında saxlayın və ya batareyanı dəyişdirin"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Fayllarınızın əvvəlki versiyaları saxlanılmır"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Son dəyişiklikdən sonra kompüter açıla bilmədi, ona görə əvvəlki sistem açıldı.\n\n{}\n\nBu sistem saxlanılsın?"
+
+msgid "Keep it"
+msgstr "Saxla"
+
+msgid "This system is used from the next start on"
+msgstr "Növbəti açılışdan bu sistem işlədiləcək"
+
+msgid "Pick a color from the screen"
+msgstr "Ekrandan rəng götür"
+
+msgid "Draw on a screenshot"
+msgstr "Ekran şəklinin üstündə çək"
+
+msgid "Move to another computer"
+msgstr "Başqa kompüterə köçmək"
+
+msgid "Write down my programs and settings"
+msgstr "Proqram və ayarlarımı qeydə al"
+
+msgid "Set up this computer from a folder"
+msgstr "Kompüteri qovluqdakı kimi qur"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} daxilinə yazıldı. Bu qovluğu digər kompüterə köçürün."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Undora-nın əvvəlki kompüterdə yazdığı qovluq sizdə var? Yeni sistem də eyni proqram və ayarları ala bilər. Nəyin dəyişəcəyini əvvəlcədən görəcəksiniz."
+
+msgid "This will change:"
+msgstr "Bunlar dəyişəcək:"
+
+msgid "This computer has everything already"
+msgstr "Bu kompüterdə artıq hər şey var"
+
+msgid "Undora tools"
+msgstr "Undora alətləri"
+
+msgid "Keep earlier versions of files"
+msgstr "Faylların əvvəlki versiyalarını saxla"
+
+msgid "More programs from Flathub"
+msgstr "Flathub-dan daha çox proqram"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub Debian-dan ayrı bir mağazadır. Oradakı proqramları müxtəlif müəlliflər hazırlayır və onlar daha çox yer tutur.\n\nMağazada göstərilsin?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian-ın qeyri-azad proqramları"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian bu proqramları ayrı saxlayır, məsələn, Steam və NVIDIA drayveri. Onları yaradandan başqa heç kim yoxlaya və ya təmir edə bilməz.\n\nBu kompüterə onları quraşdırmağa icazə verilsin?"
+
+msgid "Turn on"
+msgstr "Yandır"
+
+msgid "Turn off"
+msgstr "Söndür"
+
+msgid "On"
+msgstr "Açıq"
+
+msgid "Off"
+msgstr "Bağlı"
+
+msgid "Backup to another disk"
+msgstr "Başqa diskə ehtiyat nüsxə"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Fayllarınızın ehtiyat nüsxəsi üçün «{}» işlədilsin? Sonra bu, hər dəfə disk taxılanda edilir. Diskdən heç nə silinmir."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Ehtiyat nüsxə üçün parol seçin. Disk itsə, o, fayllarınızı qoruyur, parolsuz isə nüsxəni heç kim, hətta siz də aça bilməzsiniz. Parolsuz olsun deyə hər iki sahəni boş saxlayın."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Bu diskdə artıq ehtiyat nüsxə var. Onun parolunu yazın, parolu yoxdursa, boş saxlayın."
+
+msgid "People"
+msgstr "Adamlar"
+
+msgid "Add a person"
+msgstr "Adam əlavə et"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Giriş adı (a-z, boş qala bilər)"
+
+msgid "Rights"
+msgstr "Hüquqlar"
+
+msgid "Uses the computer"
+msgstr "Kompüteri işlədir"
+
+msgid "Also manages it"
+msgstr "Onu idarə də edir"
+
+msgid "Choose"
+msgstr "Seç"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Bu, sizsiniz. Sizi başqa biri silməlidir."
+
+msgid "Remove {} from this computer?"
+msgstr "{} bu kompüterdən silinsin?"
+
+msgid "The files stay in {}."
+msgstr "Fayllar {} daxilində qalır."
+
+msgid "Remove"
+msgstr "Sil"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Bu ad işlədilə bilməz və ya artıq tutulub"
+
+msgid "{} can log in now"
+msgstr "{} indi daxil ola bilər"
+
+msgid "This password does not open the backup"
+msgstr "Bu parol ehtiyat nüsxəni açmır"
+
+msgid "Plug the disk in, then try again"
+msgstr "Diski taxıb yenidən cəhd edin"
+
+msgid "More languages"
+msgstr "Daha çox dil"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} hazırdır. Yenidən daxil olandan sonra işlədiləcək."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Ehtiyat nüsxə hansı diskdə saxlanılsın? Oradan heç nə silinmir."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Fayllarınızın ehtiyat nüsxəsi çıxarılır. Diski çıxarmayın."
+
+msgid "Your files are backed up"
+msgstr "Fayllarınızın ehtiyat nüsxəsi çıxarıldı"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Ehtiyat nüsxə hazırdır, amma bəzi fayllar oxunmadı və ona daxil deyil"
+
+msgid "Back up now"
+msgstr "İndi nüsxələ"
+
+msgid "Bring files back from the backup"
+msgstr "Ehtiyat nüsxədən faylları qaytar"
+
+msgid "Stop backing up to this disk"
+msgstr "Bu diskə nüsxələməni dayandır"
+
+msgid "Backup"
+msgstr "Ehtiyat nüsxə"
+
+msgid "Everything"
+msgstr "Hər şey"
+
+msgid "Bring files from Windows"
+msgstr "Windows-dan faylları gətir"
+
+msgid "From Windows"
+msgstr "Windows-dan"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Bu kompüterdəki Windows-da heç kimin faylı tapılmadı"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows olan disk BitLocker ilə şifrələnib. Windows-da BitLocker-i söndürüb yenidən cəhd edin."
+
+msgid "Whose files?"
+msgstr "Kimin faylları?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Nələr köçürülsün? Windows olduğu kimi qalır."
+
+msgid "Copy"
+msgstr "Köçür"
+
+msgid "Bookmarks"
+msgstr "Əlfəcinlər"
+
+msgid "Copying to {} …"
+msgstr "{} daxilinə köçürülür …"
+
+msgid "There is not enough free space for {}"
+msgstr "{} üçün kifayət qədər boş yer yoxdur"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Köçürmə bitdi. «{}» qovluğunu Sənədlər, Şəkillər və digər qovluqlarda axtarın."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} fayl oxunmadı, məsələn, yalnız OneDrive-da olduqlarına görə"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Əlfəcinlər Sənədlər içindəki həmin qovluqdadır. Firefox-da Ctrl+Shift+O basın, sonra «İdxal et və nüsxələ», «HTML-dən əlfəcinləri idxal et» seçin."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Bu proqramlar Windows-dakıların işini görür. Quraşdırılsın?"
+
+msgid "Guest login"
+msgstr "Qonaq girişi"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Onda hər kəs parolsuz qonaq kimi daxil ola bilər. Qonaq fayllarınızı görə bilməz, onun saxladığı hər şey isə çıxışda silinir."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Siz qonaqsınız. Bu kompüterdə saxladığınız hər şey sistemdən çıxanda silinir."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "Sİ kompüterinizdə bunu etmək istəyir:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Onun səbəbi: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Nə baş verəcək:\n{}"
+
+msgid "Allow"
+msgstr "İcazə ver"
+
+msgid "Done: {}"
+msgstr "Edildi: {}"
+
+msgid "install {}"
+msgstr "{} quraşdırmaq"
+
+msgid "remove {}"
+msgstr "{} silmək"
+
+msgid "make a restore point: {}"
+msgstr "bərpa nöqtəsi yaratmaq: {}"
+
+msgid "go back to restore point {}"
+msgstr "{} bərpa nöqtəsinə qayıtmaq"
+
+msgid "install all updates"
+msgstr "bütün yeniləmələri quraşdırmaq"
+
+msgid "open {}"
+msgstr "{} açmaq"
+
+msgid "see which windows are open"
+msgstr "hansı pəncərələrin açıq olduğuna baxmaq"
+
+msgid "bring {} to the front"
+msgstr "{} pəncərəsini önə gətirmək"
+
+msgid "put {} away"
+msgstr "{} pəncərəsini yığmaq"
+
+msgid "arrange the windows"
+msgstr "pəncərələri düzmək"
+
+msgid "set the volume to {}"
+msgstr "səsi {} etmək"
+
+msgid "set the brightness to {}"
+msgstr "parlaqlığı {} etmək"
+
+msgid "change to the dark look"
+msgstr "tünd görünüşə keçmək"
+
+msgid "change to the light look"
+msgstr "işıqlı görünüşə keçmək"
+
+msgid "start a timer: {}"
+msgstr "taymer qurmaq: {}"
+
+msgid "look for files named {}"
+msgstr "{} adlı faylları axtarmaq"
+
+msgid "close {}"
+msgstr "{} bağlamaq"
+
+msgid "look at {}"
+msgstr "{} nəzərdən keçirmək"
+
+msgid "change this setting: {}"
+msgstr "bu ayarı dəyişmək: {}"
+
+msgid "connect to {}"
+msgstr "{} şəbəkəsinə qoşulmaq"
+
+msgid "put this on the clipboard: {}"
+msgstr "mübadilə buferinə bunu qoymaq: {}"
+
+msgid "end the program {}"
+msgstr "{} proqramını sonlandırmaq"
+
+msgid "move {} to the trash"
+msgstr "zibilə atmaq: {}"
+
+msgid "move or rename {}"
+msgstr "köçürmək və ya adını dəyişmək: {}"
+
+msgid "make the folder {}"
+msgstr "{} qovluğunu yaratmaq"
+
+msgid "save a picture of the screen"
+msgstr "ekranın şəklini saxlamaq"
+
+msgid "lock the screen"
+msgstr "ekranı kilidləmək"
+
+msgid "put the computer to sleep"
+msgstr "kompüteri yuxu rejiminə keçirmək"
+
+msgid "restart the computer"
+msgstr "kompüteri yenidən başlatmaq"
+
+msgid "turn off the computer"
+msgstr "kompüteri söndürmək"
+
+msgid "back up your files now"
+msgstr "fayllarınızın ehtiyat nüsxəsini indi çıxarmaq"
+
+msgid "delete restore point {}"
+msgstr "{} bərpa nöqtəsini silmək"
+
+msgid "load the new lists of programs"
+msgstr "yeni proqram siyahılarını yükləmək"
+
+msgid "finish an interrupted installation"
+msgstr "yarımçıq qalan quraşdırmanı bitirmək"
+
+msgid "clean up what no program needs any more"
+msgstr "heç bir proqrama lazım olmayanları təmizləmək"
+
+msgid "name this computer {}"
+msgstr "bu kompüterə {} adını vermək"
+
+msgid "add the language {}"
+msgstr "{} dilini əlavə etmək"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Sonra ona heç kim qayıda bilməz."
+
+msgid "write {}"
+msgstr "{} faylını yazmaq"
+
+msgid "control what plays: {}"
+msgstr "oxutmanı idarə etmək: {}"
+
+msgid "work on: {}"
+msgstr "bunun üzərində işləmək: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "hər dəfə soruşmadan iş masasında bunu etmək: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "O, {} daxilindəki faylları oxuya, dəyişə, zibilə ata və öz şirkətinə verə bilər."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Ən çox {} dəqiqə. Panel onun nə etdiyini göstərir və onu dayandırır."
+
+msgid "The AI has finished"
+msgstr "Sİ işini bitirdi"
+
+msgid "set the time zone to {}"
+msgstr "saat qurşağını {} etmək"
+
+msgid "Installs or upgrades {}"
+msgstr "{} quraşdırılır və ya yenilənir"
+
+msgid "Removes {}"
+msgstr "{} silinir"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "İndiki sistem saxlanılır. Heç nə dəyişmir."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Sistem {} tarixindəki halına qayıdır. /home daxilindəki fayllar olduğu kimi qalır."
+
+msgid "Try a program out"
+msgstr "Proqramı sınamaq"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Hansı proqram? O, sistemin surətində işləyir, qalıb-qalmayacağına sonra siz qərar verirsiniz."
+
+msgid "Try it"
+msgstr "Sına"
+
+msgid "Nothing was found for: {}"
+msgstr "Heç nə tapılmadı: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} sınaq üçün hazırlanır…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Bu, sınaqdır. {} öz boş qovluğu ilə başlayır, ona görə orada vacib heç nə saxlamayın."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} saxlanılsın?\n\nYa həmişəlik quraşdırılır, ya da sınaqdan heç nə qalmır."
+
+msgid "Leave nothing"
+msgstr "Heç nə saxlama"
+
+msgid "{} is already installed."
+msgstr "{} artıq quraşdırılıb."
+
+msgid "Diary of this computer"
+msgstr "Kompüterin gündəliyi"
+
+msgid "Nothing has changed yet."
+msgstr "Hələ heç nə dəyişməyib."
+
+msgid "Installed {}"
+msgstr "Quraşdırıldı: {}"
+
+msgid "Removed {}"
+msgstr "Silindi: {}"
+
+msgid "Updated {}"
+msgstr "Yeniləndi: {}"
+
+msgid "Went back to: {}"
+msgstr "Qayıdıldı: {}"
+
+msgid "Go back to before this"
+msgstr "Bundan əvvələ qayıt"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} əməliyyatından əvvələ qayıdılsın?\n\nProqramlar və sistem geri qayıdır, fayllarınız olduğu kimi qalır. Bunu geri almaq olar."
+
+msgid "This takes a moment…"
+msgstr "Bu, bir az vaxt aparır…"
+
+msgid "Restart the computer to go back."
+msgstr "Geri qayıtmaq üçün kompüteri yenidən başladın."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Bundan əvvəlki bərpa nöqtəsi artıq yoxdur."
+
+msgid "The time zone is now {}."
+msgstr "Saat qurşağı indi: {}."
+
+msgid "What"
+msgstr "Nə"
+
+msgid "Now"
+msgstr "İndi"
+
+msgid "After"
+msgstr "Sonra"
+
+msgid "Usual"
+msgstr "Adi"
+
+msgid "Your own"
+msgstr "Özünüzünkü"
+
+msgid "From the folder"
+msgstr "Qovluqdan"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Əvəz olunanın surəti saxlanılır."
+
+msgid "Dark mode"
+msgstr "Tünd rejim"
+
+msgid "Time zone"
+msgstr "Saat qurşağı"
+
+msgid "Desktop"
+msgstr "İş masası"
+
+msgid "Bar"
+msgstr "Panel"
+
+msgid "Mouse and touchpad"
+msgstr "Siçan və taçped"
+
+msgid "Keyboard"
+msgstr "Klaviatura"
+
+msgid "Shortcuts"
+msgstr "Qısayollar"
+
+msgid "Animations"
+msgstr "Animasiyalar"
+
+msgid "Notifications"
+msgstr "Bildirişlər"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Apps"
+msgstr "Tətbiqlər"
+
+msgid "Files"
+msgstr "Fayllar"
+
+msgid "turn the firewall on"
+msgstr "şəbəkə divarını açmaq"
+
+msgid "turn the firewall off"
+msgstr "şəbəkə divarını bağlamaq"
+
+msgid "let the network reach port {}"
+msgstr "{} portunu şəbəkəyə açmaq"
+
+msgid "close port {} to the network"
+msgstr "{} portunu şəbəkəyə bağlamaq"
+
+msgid "start {}"
+msgstr "{} başlatmaq"
+
+msgid "stop {}"
+msgstr "{} dayandırmaq"
+
+msgid "restart {}"
+msgstr "{} yenidən başlatmaq"
+
+msgid "start {} with the computer"
+msgstr "{} kompüterlə birlikdə başlatmaq"
+
+msgid "no longer start {} with the computer"
+msgstr "{} artıq kompüterlə birlikdə başlatmamaq"
+
+msgid "set the clock by the network"
+msgstr "saatı şəbəkəyə görə qurmaq"
+
+msgid "no longer set the clock by the network"
+msgstr "saatı artıq şəbəkəyə görə qurmamaq"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Sistem indiki halında saxlanılır, ona görə bunu gündəlikdə geri almaq olar."
+
+msgid "Parts that come with it"
+msgstr "Onunla gələn hissələr"
+
+msgid "Make these changes"
+msgstr "Dəyişiklikləri tətbiq et"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Hazırdır. İndi bu kompüterdə qovluqdakı proqramlar və ayarlar var."
+
+msgid "Choose the folder"
+msgstr "Qovluğu seç"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Onda mağaza Flathub proqramlarını göstərməyəcək. Quraşdırdıqlarınız qalır."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Bundan sonra kompüter belə proqramları daha quraşdırmayacaq. Olanlar qalır, amma yenilənmir."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Bundan sonra fayllarınızın yeni versiyaları saxlanılmayacaq. Olanlar qalır."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Daha heç kim qonaq kimi daxil ola bilməyəcək. Öz fayllarınız olduğu kimi qalır."
+
+msgid "and {} more"
+msgstr "və daha {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Əks halda kompüter növbəti açılışdan sonra yenə soruşacaq."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Bu diskə nüsxələmə dayandırılsın? Üzərindəki ehtiyat nüsxələr qalır."
+
+msgid "Name of the program, such as gimp"
+msgstr "Proqramın adı, məsələn gimp"
+
+msgid "This computer"
+msgstr "Bu kompüter"
+
+msgid "Screen"
+msgstr "Ekran"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Disk şifrələnməyib: kompüter kimdədirsə, onu oxuya bilər. Bu, sistem quraşdırılanda seçilir."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot bağlıdır, ona görə dəyişdirilmiş sistem hiss olunmadan açıla bilər. O, kompüterin açılışdan əvvəl göstərdiyi ayarlarda (UEFI) açılır."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Onda şəbəkədəki başqaları bağlantı gözləyən proqramlara çata bilər."
+
+msgid "This is undone"
+msgstr "Bu, ləğv edilir"

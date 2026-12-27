@@ -121,7 +121,15 @@ fn services(health: &mut Health) {
             all_run = false;
             let log = if user { "--user-unit" } else { "--unit" };
             let log = ["journalctl", "--boot", log, unit].map(str::to_string).to_vec();
-            let texts = (Word::ServiceStopped.with(unit), &*Word::SeeLog.with(unit));
+            let mut words = vec!["show", "-P", "Description", "--", unit];
+            if user {
+                words.insert(0, "--user");
+            }
+            // The name for people, and the one with which it can be searched for.
+            let name = output("systemctl", &words).map_or(String::new(), |name| name.trim().to_string());
+            let name =
+                if name.is_empty() || name == unit { unit.to_string() } else { format!("{name} ({unit})") };
+            let texts = (Word::ServiceStopped.with(&name), Word::SeeLog.say());
             health.bad("settings", Mark::Bad, texts, Some(Fix::Log(log)));
         }
     }
@@ -153,14 +161,14 @@ fn copies(health: &mut Health) {
         let newest = files::newest().map_or(Word::NoneYet.say().to_string(), |time| Word::Newest.with(&time));
         health.fine("recent", Word::Versions, newest, String::new());
     } else {
-        let texts = (Word::NoFileCopies.say().to_string(), Word::TurnOnCopies.say());
+        let texts = (Word::NoFileCopies.say().to_string(), Word::AboutCopies.say());
         health.bad("recent", Mark::Care, texts, Some(Fix::Copies));
     }
     let points = restore::list().unwrap_or_default();
     let time = |point: &restore::Info| files::local_time(&point.created);
     if let Ok(Some(number)) = restore::running() {
         let made = points.iter().find(|point| point.number == number).map_or(String::new(), time);
-        let texts = (Word::OldSystem.with(&made), &*Word::KeepOld.with(&number.to_string()));
+        let texts = (Word::OldSystem.with(&made), Word::KeepOld.say());
         health.bad("update", Mark::Care, texts, Some(Fix::Keep(number)));
     } else {
         let newest = points.iter().max_by(|a, b| a.created.cmp(&b.created)).map(time);

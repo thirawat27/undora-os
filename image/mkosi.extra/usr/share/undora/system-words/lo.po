@@ -22,9 +22,6 @@ msgstr "ສະແດງ"
 msgid "It is back as “{}”"
 msgstr "ກັບມາແລ້ວໃນຊື່ “{}”"
 
-msgid "Close"
-msgstr "ປິດ"
-
 msgid "Install"
 msgstr "ຕິດຕັ້ງ"
 
@@ -199,14 +196,14 @@ msgstr "ທຸກຢ່າງປົກກະຕິດີ"
 msgid "A part of the system has stopped: {}"
 msgstr "ສ່ວນໜຶ່ງຂອງລະບົບຢຸດເຮັດວຽກ: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "ເລີ່ມເຄື່ອງໃໝ່ ຖ້າຍັງເປັນອີກ: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "ເລີ່ມເຄື່ອງໃໝ່ ຖ້າຍັງເປັນອີກ ກົດປຸ່ມເພື່ອເບິ່ງສິ່ງທີ່ລະບົບບັນທຶກໄວ້"
 
 msgid "Only {} are free"
 msgstr "ເຫຼືອບ່ອນຫວ່າງພຽງ {}"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "ລຶບໄຟລ໌ ຫຼື ຈຸດກູ້ຄືນເກົ່າ: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "ລຶບໄຟລ໌ທີ່ບໍ່ໃຊ້ແລ້ວ ກົດປຸ່ມເພື່ອເປີດໂຟນເດີຂອງທ່ານ"
 
 msgid "The disk has made {} errors"
 msgstr "ດິສມີຂໍ້ຜິດພາດ {} ຄັ້ງ"
@@ -235,8 +232,8 @@ msgstr "ເລືອກເຄືອຂ່າຍໃນແຜງທີ່ໂມງ
 msgid "The clock is not checked against the network"
 msgstr "ໂມງຍັງບໍ່ໄດ້ທຽບກັບເຄືອຂ່າຍ"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "ລໍຖ້າຈັກນາທີ ຫຼື ສັ່ງ: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "ປົກກະຕິໃຊ້ເວລາສອງສາມນາທີຫຼັງເປີດເຄື່ອງ"
 
 msgid "A program is only half installed"
 msgstr "ມີໂປຣແກຣມທີ່ຕິດຕັ້ງຄ້າງໄວ້"
@@ -244,8 +241,8 @@ msgstr "ມີໂປຣແກຣມທີ່ຕິດຕັ້ງຄ້າງໄ
 msgid "The system of {} is running"
 msgstr "ກຳລັງໃຊ້ລະບົບຂອງ {}"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "ໃຊ້ມັນຕະຫຼອດໄປ: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "ຖ້າທຸກຢ່າງໃຊ້ໄດ້ດີ ໃຫ້ໃຊ້ລະບົບນີ້ຕໍ່ ຖ້າບໍ່ເລືອກ ເລີ່ມເຄື່ອງໃໝ່ແລ້ວຈະກັບໄປໃຊ້ລະບົບປັດຈຸບັນ"
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "ແບັດເຕີຣີເກັບໄຟໄດ້ {} % ຂອງຕອນທີ່ຍັງໃໝ່"
@@ -277,7 +274,7 @@ msgstr "ຍ້າຍໄປຄອມພິວເຕີເຄື່ອງອື່
 msgid "Write down my programs and settings"
 msgstr "ຈົດໂປຣແກຣມ ແລະ ການຕັ້ງຄ່າຂອງຂ້ອຍໄວ້"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "ເຮັດໃຫ້ຄອມພິວເຕີເຄື່ອງນີ້ຄືກັບທີ່ໂຟນເດີບອກໄວ້"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "ໃຊ້ຊື່ນີ້ບໍ່ໄດ້ ຫຼື ມີຄົນ�
 
 msgid "{} can log in now"
 msgstr "{} ເຂົ້າສູ່ລະບົບໄດ້ແລ້ວ"
-
-msgid "The two passwords are not the same"
-msgstr "ລະຫັດຜ່ານສອງອັນບໍ່ຄືກັນ"
 
 msgid "This password does not open the backup"
 msgstr "ລະຫັດຜ່ານນີ້ເປີດຂໍ້ມູນສຳຮອງບໍ່ໄດ້"
@@ -589,14 +583,8 @@ msgstr "ເຮັດການຕິດຕັ້ງທີ່ຄ້າງໄວ້
 msgid "clean up what no program needs any more"
 msgstr "ລ້າງສິ່ງທີ່ບໍ່ມີໂປຣແກຣມໃດຕ້ອງການແລ້ວ"
 
-msgid "change the service {}"
-msgstr "ປ່ຽນບໍລິການ {}"
-
 msgid "name this computer {}"
 msgstr "ຕັ້ງຊື່ຄອມພິວເຕີເຄື່ອງນີ້ວ່າ {}"
-
-msgid "change the firewall: {}"
-msgstr "ປ່ຽນໄຟວໍ: {}"
 
 msgid "add the language {}"
 msgstr "ເພີ່ມພາສາ {}"
@@ -762,3 +750,93 @@ msgstr "ແອັບ"
 
 msgid "Files"
 msgstr "ໄຟລ໌"
+
+msgid "turn the firewall on"
+msgstr "ເປີດໄຟວໍ"
+
+msgid "turn the firewall off"
+msgstr "ປິດໄຟວໍ"
+
+msgid "let the network reach port {}"
+msgstr "ເປີດພອດ {} ໃຫ້ເຄືອຂ່າຍ"
+
+msgid "close port {} to the network"
+msgstr "ປິດພອດ {} ຈາກເຄືອຂ່າຍ"
+
+msgid "start {}"
+msgstr "ເລີ່ມ {}"
+
+msgid "stop {}"
+msgstr "ຢຸດ {}"
+
+msgid "restart {}"
+msgstr "ເລີ່ມ {} ໃໝ່"
+
+msgid "start {} with the computer"
+msgstr "ເລີ່ມ {} ພ້ອມເຄື່ອງ"
+
+msgid "no longer start {} with the computer"
+msgstr "ບໍ່ເລີ່ມ {} ພ້ອມເຄື່ອງອີກ"
+
+msgid "set the clock by the network"
+msgstr "ຕັ້ງໂມງຕາມເຄືອຂ່າຍ"
+
+msgid "no longer set the clock by the network"
+msgstr "ບໍ່ຕັ້ງໂມງຕາມເຄືອຂ່າຍອີກ"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "ລະບົບຈະເກັບສະພາບດຽວນີ້ໄວ້ ຍ້ອນກັບໄດ້ຈາກບັນທຶກຂອງເຄື່ອງ"
+
+msgid "Parts that come with it"
+msgstr "ສ່ວນປະກອບທີ່ມາພ້ອມ"
+
+msgid "Make these changes"
+msgstr "ປ່ຽນຕາມນີ້"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "ສຳເລັດແລ້ວ ເຄື່ອງນີ້ມີໂປຣແກຣມ ແລະ ການຕັ້ງຄ່າຕາມໂຟນເດີແລ້ວ"
+
+msgid "Choose the folder"
+msgstr "ເລືອກໂຟນເດີ"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "ຮ້ານຈະບໍ່ສະແດງໂປຣແກຣມຈາກ Flathub ອີກ ສ່ວນທີ່ຕິດຕັ້ງແລ້ວຍັງຢູ່"
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "ເຄື່ອງນີ້ຈະບໍ່ຕິດຕັ້ງໂປຣແກຣມກຸ່ມນີ້ເພີ່ມ ສ່ວນທີ່ມີແລ້ວຍັງຢູ່ ແຕ່ບໍ່ໄດ້ຮັບອັບເດດ"
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "ເຄື່ອງຈະບໍ່ເກັບຮຸ່ນໃໝ່ຂອງໄຟລ໌ອີກ ສ່ວນທີ່ເກັບແລ້ວຍັງຢູ່"
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "ຈະບໍ່ມີໃຜເຂົ້າເປັນແຂກໄດ້ອີກ ໄຟລ໌ຂອງທ່ານຢູ່ຄືເກົ່າ"
+
+msgid "and {} more"
+msgstr "ແລະອີກ {} ລາຍການ"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "ຖ້າບໍ່ເລືອກ ເຄື່ອງຈະຖາມອີກຫຼັງເປີດຄັ້ງໜ້າ"
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "ເຊົາສຳຮອງລົງດິສນີ້ບໍ ຂໍ້ມູນສຳຮອງທີ່ຢູ່ໃນດິສຍັງຢູ່"
+
+msgid "Name of the program, such as gimp"
+msgstr "ຊື່ໂປຣແກຣມ ເຊັ່ນ gimp"
+
+msgid "This computer"
+msgstr "ເຄື່ອງນີ້"
+
+msgid "Screen"
+msgstr "ໜ້າຈໍ"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "ດິສບໍ່ໄດ້ເຂົ້າລະຫັດ ໃຜໄດ້ເຄື່ອງກໍອ່ານໄດ້ ເລືອກເຂົ້າລະຫັດໄດ້ຕອນຕິດຕັ້ງລະບົບ"
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot ປິດຢູ່ ລະບົບທີ່ຖືກດັດແປງອາດເລີ່ມໂດຍບໍ່ຮູ້ຕົວ ເປີດໄດ້ໃນໜ້າຕັ້ງຄ່າກ່ອນເຂົ້າລະບົບ (UEFI)"
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "ຈາກນັ້ນຄົນໃນເຄືອຂ່າຍຈະເຂົ້າເຖິງໂປຣແກຣມທີ່ລໍຖ້າການເຊື່ອມຕໍ່ໄດ້"
+
+msgid "This is undone"
+msgstr "ສິ່ງທີ່ຈະຖືກຍ້ອນກັບ"

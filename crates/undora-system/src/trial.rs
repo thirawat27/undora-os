@@ -33,23 +33,31 @@ $get update && install "$1""#;
 /// Asks which program, unless `text` names one, and tries it out.
 pub fn window(text: &str) -> Result<String, String> {
     let title = Word::TryOut.say();
-    let asked = match text.trim() {
-        "" => dialog::entry(title, Word::TryWhich.say()),
-        text => Some(text.to_string()),
+    let (mut asked, mut wrong) = (text.trim().to_lowercase(), String::new());
+    let found = loop {
+        if asked.is_empty() || !wrong.is_empty() {
+            let (text, name) = (Word::TryWhich.say(), Word::TryName.say());
+            let Some(typed) = dialog::entry(title, text, name, &asked, &wrong) else {
+                return Ok(String::new());
+            };
+            asked = typed.trim().to_lowercase();
+            if asked.is_empty() {
+                return Ok(String::new());
+            }
+        }
+        let known =
+            output("apt-cache", &["search", "--names-only", "--", &pattern(&asked)]).unwrap_or_default();
+        let found = matches(&known, &asked);
+        // A computer that has never asked Debian knows no names. There the trial asks.
+        if !found.is_empty() || requests::is_package(&asked) && !knows_names() {
+            break found;
+        }
+        wrong = Word::TryNothing.with(&asked);
     };
-    let Some(asked) = asked.map(|text| text.trim().to_lowercase()).filter(|text| !text.is_empty()) else {
-        return Ok(String::new());
-    };
-    let known = output("apt-cache", &["search", "--names-only", "--", &pattern(&asked)]).unwrap_or_default();
-    let found = matches(&known, &asked);
-    // A computer that has never asked Debian knows no names. The trial asks.
     let name = if found.first().is_some_and(|[name, _]| *name == asked)
         || found.is_empty() && requests::is_package(&asked)
     {
         asked
-    } else if found.is_empty() {
-        dialog::tell(title, &Word::TryNothing.with(&asked));
-        return Ok(String::new());
     } else {
         let rows = found
             .into_iter()
@@ -63,6 +71,12 @@ pub fn window(text: &str) -> Result<String, String> {
         }
     };
     run(&name)
+}
+
+/// Whether apt has the lists of what Debian has.
+fn knows_names() -> bool {
+    let lists = std::fs::read_dir("/var/lib/apt/lists").into_iter().flatten().flatten();
+    lists.into_iter().any(|file| file.file_name().to_string_lossy().contains("_Packages"))
 }
 
 /// What apt searches for: these letters, wherever they are in a name.

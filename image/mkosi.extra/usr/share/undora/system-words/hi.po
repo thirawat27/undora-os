@@ -22,9 +22,6 @@ msgstr "दिखाएँ"
 msgid "It is back as “{}”"
 msgstr "यह “{}” नाम से वापस आ गया है"
 
-msgid "Close"
-msgstr "बंद करें"
-
 msgid "Install"
 msgstr "इंस्टॉल करें"
 
@@ -199,14 +196,14 @@ msgstr "सब कुछ ठीक है"
 msgid "A part of the system has stopped: {}"
 msgstr "सिस्टम का एक हिस्सा रुक गया है: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "रीस्टार्ट करें। अगर यह फिर हो: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "कंप्यूटर को फिर से शुरू करें। फिर हो तो बटन दिखाता है कि सिस्टम ने क्या लिखा।"
 
 msgid "Only {} are free"
 msgstr "केवल {} खाली है"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "फ़ाइलें या पुराने रीस्टोर पॉइंट मिटाएँ: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "जिन फ़ाइलों की ज़रूरत नहीं, उन्हें हटाएँ। बटन आपका फ़ोल्डर खोलता है।"
 
 msgid "The disk has made {} errors"
 msgstr "डिस्क में {} त्रुटियाँ हुई हैं"
@@ -235,8 +232,8 @@ msgstr "घड़ी के पास वाले पैनल में ने
 msgid "The clock is not checked against the network"
 msgstr "घड़ी का नेटवर्क से मिलान नहीं हुआ है"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "कुछ मिनट इंतज़ार करें, या: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "चालू होने के बाद इसमें आमतौर पर कुछ मिनट लगते हैं।"
 
 msgid "A program is only half installed"
 msgstr "एक प्रोग्राम आधा ही इंस्टॉल हुआ है"
@@ -244,8 +241,8 @@ msgstr "एक प्रोग्राम आधा ही इंस्टॉ�
 msgid "The system of {} is running"
 msgstr "{} का सिस्टम चल रहा है"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "इसे हमेशा के लिए रखें: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "सब ठीक चले तो इसे रखें। नहीं तो फिर से शुरू करने पर मौजूदा सिस्टम लौट आएगा।"
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "बैटरी अब नई होने के समय की क्षमता का {} % ही रखती है"
@@ -277,7 +274,7 @@ msgstr "दूसरे कंप्यूटर पर ले जाएँ"
 msgid "Write down my programs and settings"
 msgstr "मेरे प्रोग्राम और सेटिंग्स लिख लें"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "इस कंप्यूटर को फ़ोल्डर के अनुसार बनाएँ"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "यह नाम इस्तेमाल नहीं हो सकत�
 
 msgid "{} can log in now"
 msgstr "अब {} से लॉग इन किया जा सकता है"
-
-msgid "The two passwords are not the same"
-msgstr "दोनों पासवर्ड एक जैसे नहीं हैं"
 
 msgid "This password does not open the backup"
 msgstr "इस पासवर्ड से बैकअप नहीं खुलता"
@@ -589,14 +583,8 @@ msgstr "अधूरा इंस्टॉलेशन पूरा करना
 msgid "clean up what no program needs any more"
 msgstr "जिसकी अब किसी प्रोग्राम को ज़रूरत नहीं, उसे साफ़ करना"
 
-msgid "change the service {}"
-msgstr "सेवा {} को बदलना"
-
 msgid "name this computer {}"
 msgstr "इस कंप्यूटर का नाम {} रखना"
-
-msgid "change the firewall: {}"
-msgstr "फ़ायरवॉल बदलना: {}"
 
 msgid "add the language {}"
 msgstr "भाषा {} जोड़ना"
@@ -762,3 +750,93 @@ msgstr "ऐप"
 
 msgid "Files"
 msgstr "फ़ाइलें"
+
+msgid "turn the firewall on"
+msgstr "फ़ायरवॉल चालू करना"
+
+msgid "turn the firewall off"
+msgstr "फ़ायरवॉल बंद करना"
+
+msgid "let the network reach port {}"
+msgstr "नेटवर्क के लिए पोर्ट {} खोलना"
+
+msgid "close port {} to the network"
+msgstr "नेटवर्क के लिए पोर्ट {} बंद करना"
+
+msgid "start {}"
+msgstr "{} शुरू करना"
+
+msgid "stop {}"
+msgstr "{} रोकना"
+
+msgid "restart {}"
+msgstr "{} फिर से शुरू करना"
+
+msgid "start {} with the computer"
+msgstr "कंप्यूटर के साथ {} शुरू करना"
+
+msgid "no longer start {} with the computer"
+msgstr "कंप्यूटर के साथ {} अब शुरू न करना"
+
+msgid "set the clock by the network"
+msgstr "घड़ी को नेटवर्क से मिलाना"
+
+msgid "no longer set the clock by the network"
+msgstr "घड़ी को अब नेटवर्क से न मिलाना"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "सिस्टम अभी जैसा है वैसा रखा जाता है, इसलिए इसे डायरी से वापस लिया जा सकता है।"
+
+msgid "Parts that come with it"
+msgstr "साथ आने वाले हिस्से"
+
+msgid "Make these changes"
+msgstr "ये बदलाव करें"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "हो गया। इस कंप्यूटर में अब फ़ोल्डर के प्रोग्राम और सेटिंग्स हैं।"
+
+msgid "Choose the folder"
+msgstr "फ़ोल्डर चुनें"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "स्टोर अब Flathub के प्रोग्राम नहीं दिखाएगा। इंस्टॉल किए हुए बने रहेंगे।"
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "यह कंप्यूटर अब ऐसे और प्रोग्राम इंस्टॉल नहीं करेगा। मौजूदा बने रहेंगे, पर अपडेट नहीं मिलेंगे।"
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "इसके बाद आपकी फ़ाइलों के नए संस्करण नहीं रखे जाएँगे। मौजूदा बने रहेंगे।"
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "फिर कोई अतिथि के रूप में लॉग इन नहीं कर सकेगा। आपकी फ़ाइलें वैसी ही रहेंगी।"
+
+msgid "and {} more"
+msgstr "और {} अन्य"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "नहीं तो कंप्यूटर अगली बार चालू होने पर फिर पूछेगा।"
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "क्या इस डिस्क पर बैकअप रोकें? उस पर मौजूद बैकअप बने रहेंगे।"
+
+msgid "Name of the program, such as gimp"
+msgstr "प्रोग्राम का नाम, जैसे gimp"
+
+msgid "This computer"
+msgstr "यह कंप्यूटर"
+
+msgid "Screen"
+msgstr "स्क्रीन"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "डिस्क एन्क्रिप्टेड नहीं है: जिसके पास कंप्यूटर है वह पढ़ सकता है। यह सिस्टम इंस्टॉल करते समय चुना जाता है।"
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot बंद है, इसलिए बदला हुआ सिस्टम बिना पता चले शुरू हो सकता है। इसे शुरू होने से पहले की सेटिंग्स (UEFI) में चालू किया जाता है।"
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "तब नेटवर्क के दूसरे लोग कनेक्शन की प्रतीक्षा कर रहे प्रोग्राम तक पहुँच सकेंगे।"
+
+msgid "This is undone"
+msgstr "यह वापस लिया जाएगा"

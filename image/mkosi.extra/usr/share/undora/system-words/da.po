@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: da\n"
+
+msgid "Earlier versions"
+msgstr "Tidligere versioner"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Vælg, hvad du vil hente tilbage. Det, du har nu, forbliver, som det er."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Der er endnu ingen anden version af »{}«. Computeren gemmer én hver time."
+
+msgid "Bring back a copy"
+msgstr "Hent en kopi"
+
+msgid "Show"
+msgstr "Vis"
+
+msgid "It is back as “{}”"
+msgstr "Hentet tilbage som »{}«"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Not now"
+msgstr "Ikke nu"
+
+msgid "Installing {} …"
+msgstr "Installerer {} …"
+
+msgid "{} is ready"
+msgstr "{} er klar"
+
+msgid "Computer health"
+msgstr "Computerens tilstand"
+
+msgid "Security"
+msgstr "Sikkerhed"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Systemet kan forbinde på en måde, som kvantecomputere ikke kan bryde"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Forbindelser er ikke sikre mod fremtidige kvantecomputere"
+
+msgid "The disk is encrypted"
+msgstr "Disken er krypteret"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Disken er ikke krypteret: Den, der har computeren, kan læse den"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Sikkerhedskopiering er slået til og krypteret med din adgangskode"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Sikkerhedskopiering er slået til, men uden adgangskode: Den, der har disken, kan læse kopierne"
+
+msgid "There is no backup on another disk"
+msgstr "Der er ingen sikkerhedskopi på en anden disk"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot er slået til"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot er slået fra"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Firewallen er slået til: Netværket kan ikke nå programmer, du ikke har åbnet for"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Firewallen er slået fra: Netværket kan nå programmer, der venter på det"
+
+msgid "Disk space"
+msgstr "Diskplads"
+
+msgid "{} free"
+msgstr "{} ledig"
+
+msgid "Condition of the disk"
+msgstr "Diskens tilstand"
+
+msgid "Parts of the system"
+msgstr "Systemets dele"
+
+msgid "All of them run"
+msgstr "Alle kører"
+
+msgid "Programs"
+msgstr "Programmer"
+
+msgid "All are installed completely"
+msgstr "Alle er helt installeret"
+
+msgid "Network"
+msgstr "Netværk"
+
+msgid "Connected"
+msgstr "Forbundet"
+
+msgid "Clock"
+msgstr "Ur"
+
+msgid "Set by the network"
+msgstr "Stilles af netværket"
+
+msgid "Battery"
+msgstr "Batteri"
+
+msgid "Memory"
+msgstr "Hukommelse"
+
+msgid "Restore points"
+msgstr "Gendannelsespunkter"
+
+msgid "Newest: {}"
+msgstr "Nyeste: {}"
+
+msgid "There are none yet"
+msgstr "Der er ingen endnu"
+
+msgid "Needs attention: {}"
+msgstr "Kræver opmærksomhed: {}"
+
+msgid "Needs attention"
+msgstr "Kræver opmærksomhed"
+
+msgid "In order"
+msgstr "I orden"
+
+msgid "Checked at {}"
+msgstr "Tjekket kl. {}"
+
+msgid "Check again"
+msgstr "Tjek igen"
+
+msgid "Today"
+msgstr "I dag"
+
+msgid "Yesterday"
+msgstr "I går"
+
+msgid "Connections"
+msgstr "Forbindelser"
+
+msgid "Firewall"
+msgstr "Firewall"
+
+msgid "Encryption of the disk"
+msgstr "Kryptering af disken"
+
+msgid "Disk, battery, network and services"
+msgstr "Disk, batteri, netværk og tjenester"
+
+msgid "What protects this computer"
+msgstr "Det, der beskytter computeren"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Intet bliver gemt, medmindre du vil"
+
+msgid "What has changed, and the way back"
+msgstr "Hvad der er ændret, og vejen tilbage"
+
+msgid "Take programs and settings along"
+msgstr "Tag programmer og indstillinger med"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Dokumenter, billeder og bogmærker"
+
+msgid "Each time the disk is plugged in"
+msgstr "Hver gang disken sættes i"
+
+msgid "One every hour, to go back to"
+msgstr "En i timen at gå tilbage til"
+
+msgid "Without a password, and nothing stays"
+msgstr "Uden adgangskode, og intet bliver gemt"
+
+msgid "A store of its own, from many makers"
+msgstr "En egen butik med mange udviklere"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "For eksempel Steam og NVIDIA-driveren"
+
+msgid "Click a point to copy its code"
+msgstr "Klik på et punkt for at kopiere koden"
+
+msgid "Arrows, frames and text on it"
+msgstr "Pile, rammer og tekst på det"
+
+msgid "Everything is fine"
+msgstr "Alt er i orden"
+
+msgid "A part of the system has stopped: {}"
+msgstr "En del af systemet er stoppet: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Genstart computeren. Sker det igen, viser knappen, hvad systemet har skrevet om det."
+
+msgid "Only {} are free"
+msgstr "Kun {} ledig"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Slet filer, du ikke længere skal bruge. Knappen åbner din mappe."
+
+msgid "The disk has made {} errors"
+msgstr "Antal fejl på disken: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Kopier dine filer til en anden disk nu"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Seneste tjek af disken, {}: ingen skader fundet"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Seneste tjek af disken, {}: skader fundet"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Disken bliver tjekket for skader lige nu"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Disken er endnu ikke tjekket helt for skader. Det sker af sig selv hver måned."
+
+msgid "There is no network"
+msgstr "Der er intet netværk"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Vælg et netværk i panelet ved uret"
+
+msgid "The clock is not checked against the network"
+msgstr "Uret er ikke afstemt med netværket"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Det tager som regel nogle minutter efter start."
+
+msgid "A program is only half installed"
+msgstr "Et program er kun halvt installeret"
+
+msgid "The system of {} is running"
+msgstr "Systemet fra {} kører"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Behold det, hvis alt virker. Ellers bruges det nuværende system igen efter en genstart."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Batteriet kan holde {} % af det, det kunne som nyt"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Hav opladeren i nærheden, eller få batteriet skiftet"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Der gemmes ingen tidligere versioner af dine filer"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Computeren kunne ikke starte efter den sidste ændring, så den startede systemet fra før.\n\n{}\n\nBehold dette system?"
+
+msgid "Keep it"
+msgstr "Behold det"
+
+msgid "This system is used from the next start on"
+msgstr "Dette system bruges fra næste start"
+
+msgid "Pick a color from the screen"
+msgstr "Vælg en farve fra skærmen"
+
+msgid "Draw on a screenshot"
+msgstr "Tegn på et skærmbillede"
+
+msgid "Move to another computer"
+msgstr "Flyt til en anden computer"
+
+msgid "Write down my programs and settings"
+msgstr "Skriv mine programmer og indstillinger ned"
+
+msgid "Set up this computer from a folder"
+msgstr "Indret computeren efter en mappe"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Gemt i {}. Kopier mappen til den anden computer."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Har du mappen, som Undora gemte på en tidligere computer? Det nye system kan få de samme programmer og indstillinger. Du ser, hvad der ændres, før det sker."
+
+msgid "This will change:"
+msgstr "Dette bliver ændret:"
+
+msgid "This computer has everything already"
+msgstr "Denne computer har allerede det hele"
+
+msgid "Undora tools"
+msgstr "Undora-værktøjer"
+
+msgid "Keep earlier versions of files"
+msgstr "Gem tidligere versioner af filer"
+
+msgid "More programs from Flathub"
+msgstr "Flere programmer fra Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub er en egen butik, adskilt fra Debian. Programmerne kommer fra mange udviklere og fylder mere.\n\nVis dem i butikken?"
+
+msgid "Non-free programs from Debian"
+msgstr "Ufrie programmer fra Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian holder disse programmer for sig, for eksempel Steam og NVIDIA-driveren. Kun producenterne kan tjekke eller reparere dem.\n\nMå computeren installere dem?"
+
+msgid "Turn on"
+msgstr "Slå til"
+
+msgid "Turn off"
+msgstr "Slå fra"
+
+msgid "On"
+msgstr "Til"
+
+msgid "Off"
+msgstr "Fra"
+
+msgid "Backup to another disk"
+msgstr "Sikkerhedskopi til en anden disk"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Brug »{}« til sikkerhedskopi af dine filer? Den tages så, hver gang du sætter disken i. Intet på disken slettes."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Vælg en adgangskode til sikkerhedskopien. Den beskytter dine filer, hvis disken bliver væk, og ingen kan åbne kopien uden den, heller ikke du. Lad begge felter stå tomme for at undvære den."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Der er allerede en sikkerhedskopi på disken. Skriv dens adgangskode, eller lad feltet være tomt, hvis den ingen har."
+
+msgid "People"
+msgstr "Brugere"
+
+msgid "Add a person"
+msgstr "Tilføj en bruger"
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Loginnavn (a-z, må gerne være tomt)"
+
+msgid "Rights"
+msgstr "Rettigheder"
+
+msgid "Uses the computer"
+msgstr "Bruger computeren"
+
+msgid "Also manages it"
+msgstr "Styrer den også"
+
+msgid "Choose"
+msgstr "Vælg"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Det er dig. En anden må fjerne dig."
+
+msgid "Remove {} from this computer?"
+msgstr "Fjern {} fra denne computer?"
+
+msgid "The files stay in {}."
+msgstr "Filerne bliver i {}."
+
+msgid "Remove"
+msgstr "Fjern"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Navnet kan ikke bruges, eller nogen har det allerede"
+
+msgid "{} can log in now"
+msgstr "{} kan nu logge ind"
+
+msgid "This password does not open the backup"
+msgstr "Adgangskoden åbner ikke sikkerhedskopien"
+
+msgid "Plug the disk in, then try again"
+msgstr "Sæt disken i, og prøv igen"
+
+msgid "More languages"
+msgstr "Flere sprog"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} er klar. Det bruges, når du har logget ind igen."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Hvilken disk skal have sikkerhedskopien? Intet på den slettes."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Dine filer bliver sikkerhedskopieret. Lad disken blive siddende."
+
+msgid "Your files are backed up"
+msgstr "Dine filer er sikkerhedskopieret"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Sikkerhedskopien er lavet, men nogle filer kunne ikke læses og er ikke med"
+
+msgid "Back up now"
+msgstr "Sikkerhedskopiér nu"
+
+msgid "Bring files back from the backup"
+msgstr "Hent filer tilbage fra sikkerhedskopien"
+
+msgid "Stop backing up to this disk"
+msgstr "Stop sikkerhedskopiering til denne disk"
+
+msgid "Backup"
+msgstr "Sikkerhedskopi"
+
+msgid "Everything"
+msgstr "Alt"
+
+msgid "Bring files from Windows"
+msgstr "Hent filer fra Windows"
+
+msgid "From Windows"
+msgstr "Fra Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Der blev ikke fundet personlige filer i et Windows på denne computer"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Disken med Windows er krypteret med BitLocker. Slå BitLocker fra i Windows, og prøv igen."
+
+msgid "Whose files?"
+msgstr "Hvis filer?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Hvad skal kopieres? Windows forbliver, som det er."
+
+msgid "Copy"
+msgstr "Kopier"
+
+msgid "Bookmarks"
+msgstr "Bogmærker"
+
+msgid "Copying to {} …"
+msgstr "Kopierer til {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Der er ikke nok ledig plads til {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Kopieringen er færdig. Se efter mappen »{}« i Dokumenter, Billeder og så videre."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} filer kunne ikke læses, for eksempel fordi de kun ligger i OneDrive"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Bogmærkerne ligger i den mappe i Dokumenter. Tryk Ctrl+Shift+O i Firefox, og vælg så Importer og sikkerhedskopier, Importer bogmærker fra HTML."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Disse programmer gør det samme som dem i dit Windows. Vil du installere dem?"
+
+msgid "Guest login"
+msgstr "Gæstelogin"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Alle kan så logge ind som gæst uden adgangskode. En gæst kan ikke se dine filer, og alt, hvad en gæst gemmer, slettes ved log ud."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Du er gæst. Alt, hvad du gemmer på computeren, slettes, når du logger ud."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "En AI beder om at gøre dette på din computer:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Dens begrundelse: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Dette vil ske:\n{}"
+
+msgid "Allow"
+msgstr "Tillad"
+
+msgid "Done: {}"
+msgstr "Udført: {}"
+
+msgid "install {}"
+msgstr "installere {}"
+
+msgid "remove {}"
+msgstr "fjerne {}"
+
+msgid "make a restore point: {}"
+msgstr "oprette et gendannelsespunkt: {}"
+
+msgid "go back to restore point {}"
+msgstr "gå tilbage til gendannelsespunkt {}"
+
+msgid "install all updates"
+msgstr "installere alle opdateringer"
+
+msgid "open {}"
+msgstr "åbne {}"
+
+msgid "see which windows are open"
+msgstr "se hvilke vinduer der er åbne"
+
+msgid "bring {} to the front"
+msgstr "hente {} frem"
+
+msgid "put {} away"
+msgstr "lægge {} væk"
+
+msgid "arrange the windows"
+msgstr "arrangere vinduerne"
+
+msgid "set the volume to {}"
+msgstr "sætte lydstyrken til {}"
+
+msgid "set the brightness to {}"
+msgstr "sætte lysstyrken til {}"
+
+msgid "change to the dark look"
+msgstr "skifte til det mørke udseende"
+
+msgid "change to the light look"
+msgstr "skifte til det lyse udseende"
+
+msgid "start a timer: {}"
+msgstr "starte en timer: {}"
+
+msgid "look for files named {}"
+msgstr "lede efter filer med navnet {}"
+
+msgid "close {}"
+msgstr "lukke {}"
+
+msgid "look at {}"
+msgstr "se på {}"
+
+msgid "change this setting: {}"
+msgstr "ændre denne indstilling: {}"
+
+msgid "connect to {}"
+msgstr "forbinde til {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "lægge dette i udklipsholderen: {}"
+
+msgid "end the program {}"
+msgstr "afslutte programmet {}"
+
+msgid "move {} to the trash"
+msgstr "flytte {} til papirkurven"
+
+msgid "move or rename {}"
+msgstr "flytte eller omdøbe {}"
+
+msgid "make the folder {}"
+msgstr "oprette mappen {}"
+
+msgid "save a picture of the screen"
+msgstr "gemme et billede af skærmen"
+
+msgid "lock the screen"
+msgstr "låse skærmen"
+
+msgid "put the computer to sleep"
+msgstr "sætte computeren i slumretilstand"
+
+msgid "restart the computer"
+msgstr "genstarte computeren"
+
+msgid "turn off the computer"
+msgstr "slukke computeren"
+
+msgid "back up your files now"
+msgstr "sikkerhedskopiere dine filer nu"
+
+msgid "delete restore point {}"
+msgstr "slette gendannelsespunkt {}"
+
+msgid "load the new lists of programs"
+msgstr "hente de nye programlister"
+
+msgid "finish an interrupted installation"
+msgstr "gøre en afbrudt installation færdig"
+
+msgid "clean up what no program needs any more"
+msgstr "rydde op i det, intet program længere har brug for"
+
+msgid "name this computer {}"
+msgstr "give computeren navnet {}"
+
+msgid "add the language {}"
+msgstr "tilføje sproget {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Bagefter kan ingen gå tilbage til det."
+
+msgid "write {}"
+msgstr "skrive {}"
+
+msgid "control what plays: {}"
+msgstr "styre det, der afspilles: {}"
+
+msgid "work on: {}"
+msgstr "arbejde på: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "gøre dette på skrivebordet uden at spørge hver gang: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Den kan læse, ændre og smide filerne i {} væk og give dem til sit firma."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "I højst {} minutter. Linjen viser, hvad den gør, og kan stoppe den."
+
+msgid "The AI has finished"
+msgstr "AI’en er færdig"
+
+msgid "set the time zone to {}"
+msgstr "sætte tidszonen til {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Installerer eller opgraderer {}"
+
+msgid "Removes {}"
+msgstr "Fjerner {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Det nuværende system gemmes. Intet ændres."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Systemet bliver, som det var {}. Filer i /home forbliver, som de er."
+
+msgid "Try a program out"
+msgstr "Prøv et program"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Hvilket program? Det kører i en kopi af systemet, og bagefter bestemmer du, om det skal blive."
+
+msgid "Try it"
+msgstr "Prøv det"
+
+msgid "Nothing was found for: {}"
+msgstr "Der blev intet fundet for: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Gør en prøve af {} klar…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Dette er en prøve. {} starter med en tom mappe for sig selv, så gem ikke noget vigtigt dér."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Behold {}?\n\nEnten installeres det for alvor, eller også er der intet tilbage af prøven."
+
+msgid "Leave nothing"
+msgstr "Behold intet"
+
+msgid "{} is already installed."
+msgstr "{} er allerede installeret."
+
+msgid "Diary of this computer"
+msgstr "Computerens dagbog"
+
+msgid "Nothing has changed yet."
+msgstr "Intet er ændret endnu."
+
+msgid "Installed {}"
+msgstr "Installerede {}"
+
+msgid "Removed {}"
+msgstr "Fjernede {}"
+
+msgid "Updated {}"
+msgstr "Opdaterede {}"
+
+msgid "Went back to: {}"
+msgstr "Gik tilbage til: {}"
+
+msgid "Go back to before this"
+msgstr "Gå tilbage til før dette"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Gå tilbage til før {}?\n\nProgrammer og system går tilbage, dine filer forbliver, som de er. Det kan fortrydes."
+
+msgid "This takes a moment…"
+msgstr "Det tager et øjeblik…"
+
+msgid "Restart the computer to go back."
+msgstr "Genstart computeren for at gå tilbage."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Gendannelsespunktet fra før dette findes ikke længere."
+
+msgid "The time zone is now {}."
+msgstr "Tidszonen er nu {}."
+
+msgid "What"
+msgstr "Hvad"
+
+msgid "Now"
+msgstr "Nu"
+
+msgid "After"
+msgstr "Efter"
+
+msgid "Usual"
+msgstr "Normalt"
+
+msgid "Your own"
+msgstr "Dine egne"
+
+msgid "From the folder"
+msgstr "Fra mappen"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Der gemmes en kopi af det, der erstattes."
+
+msgid "Dark mode"
+msgstr "Mørk tilstand"
+
+msgid "Time zone"
+msgstr "Tidszone"
+
+msgid "Desktop"
+msgstr "Skrivebord"
+
+msgid "Bar"
+msgstr "Linje"
+
+msgid "Mouse and touchpad"
+msgstr "Mus og pegefelt"
+
+msgid "Keyboard"
+msgstr "Tastatur"
+
+msgid "Shortcuts"
+msgstr "Tastaturgenveje"
+
+msgid "Animations"
+msgstr "Animationer"
+
+msgid "Notifications"
+msgstr "Notifikationer"
+
+msgid "Language"
+msgstr "Sprog"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Files"
+msgstr "Filer"
+
+msgid "turn the firewall on"
+msgstr "slå firewallen til"
+
+msgid "turn the firewall off"
+msgstr "slå firewallen fra"
+
+msgid "let the network reach port {}"
+msgstr "lade netværket nå port {}"
+
+msgid "close port {} to the network"
+msgstr "lukke port {} for netværket"
+
+msgid "start {}"
+msgstr "starte {}"
+
+msgid "stop {}"
+msgstr "stoppe {}"
+
+msgid "restart {}"
+msgstr "genstarte {}"
+
+msgid "start {} with the computer"
+msgstr "starte {} sammen med computeren"
+
+msgid "no longer start {} with the computer"
+msgstr "ikke længere starte {} sammen med computeren"
+
+msgid "set the clock by the network"
+msgstr "stille uret efter netværket"
+
+msgid "no longer set the clock by the network"
+msgstr "ikke længere stille uret efter netværket"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Systemet gemmes, som det er nu, så dette kan fortrydes i dagbogen."
+
+msgid "Parts that come with it"
+msgstr "Dele, der følger med"
+
+msgid "Make these changes"
+msgstr "Udfør ændringerne"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Færdig. Computeren har nu programmerne og indstillingerne fra mappen."
+
+msgid "Choose the folder"
+msgstr "Vælg mappen"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Butikken viser så ikke længere programmerne fra Flathub. Dem, du har installeret, bliver."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Computeren installerer så ikke flere af disse programmer. Dem, der er der, bliver, men får ingen opdateringer."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Derefter gemmes der ingen nye versioner af dine filer. Dem, der er der, bliver."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Så kan ingen længere logge ind som gæst. Dine egne filer forbliver, som de er."
+
+msgid "and {} more"
+msgstr "og {} mere"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Ellers spørger computeren igen efter næste start."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Stop sikkerhedskopiering til denne disk? Sikkerhedskopierne på den bliver."
+
+msgid "Name of the program, such as gimp"
+msgstr "Programmets navn, for eksempel gimp"
+
+msgid "This computer"
+msgstr "Denne computer"
+
+msgid "Screen"
+msgstr "Skærm"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Disken er ikke krypteret: Den, der har computeren, kan læse den. Det vælges, når systemet installeres."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot er slået fra, så et ændret system kan starte ubemærket. Det slås til i de indstillinger, computeren viser før start (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Andre på netværket kan så nå programmer, der venter på forbindelser."
+
+msgid "This is undone"
+msgstr "Dette fortrydes"

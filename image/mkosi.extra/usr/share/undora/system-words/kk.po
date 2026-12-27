@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: kk\n"
+
+msgid "Earlier versions"
+msgstr "Бұрынғы нұсқалар"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Нені қайтару керегін таңдаңыз. Қазіргісі өзгеріссіз қалады."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "«{}» файлының басқа нұсқасы әлі жоқ. Компьютер сағат сайын бір нұсқа сақтайды."
+
+msgid "Bring back a copy"
+msgstr "Көшірмесін қайтару"
+
+msgid "Show"
+msgstr "Көрсету"
+
+msgid "It is back as “{}”"
+msgstr "Ол «{}» деген атпен қайтарылды"
+
+msgid "Install"
+msgstr "Орнату"
+
+msgid "Not now"
+msgstr "Қазір емес"
+
+msgid "Installing {} …"
+msgstr "{} орнатылуда …"
+
+msgid "{} is ready"
+msgstr "{} дайын"
+
+msgid "Computer health"
+msgstr "Компьютердің күйі"
+
+msgid "Security"
+msgstr "Қауіпсіздік"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Жүйе кванттық компьютерлер бұза алмайтын тәсілмен байланыса алады"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Байланыстар болашақ кванттық компьютерлерден қорғалмаған"
+
+msgid "The disk is encrypted"
+msgstr "Диск шифрланған"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Диск шифрланбаған: компьютер кімнің қолында болса, сол оқи алады"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Сақтық көшірме қосулы және паролімен шифрланған"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Сақтық көшірме қосулы, бірақ парольсіз: диск кімде болса, сол оқи алады"
+
+msgid "There is no backup on another disk"
+msgstr "Басқа дискіде сақтық көшірме жоқ"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot қосулы"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot өшірулі"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Желіаралық қалқан қосулы: өзіңіз ашпаған бағдарламаға желіден ешкім жете алмайды"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Желіаралық қалқан өшірулі: желіден күтіп тұрған бағдарламаларға жетуге болады"
+
+msgid "Disk space"
+msgstr "Дискідегі орын"
+
+msgid "{} free"
+msgstr "{} бос"
+
+msgid "Condition of the disk"
+msgstr "Дискінің жағдайы"
+
+msgid "Parts of the system"
+msgstr "Жүйе бөліктері"
+
+msgid "All of them run"
+msgstr "Бәрі жұмыс істеп тұр"
+
+msgid "Programs"
+msgstr "Бағдарламалар"
+
+msgid "All are installed completely"
+msgstr "Бәрі толық орнатылған"
+
+msgid "Network"
+msgstr "Желі"
+
+msgid "Connected"
+msgstr "Қосылған"
+
+msgid "Clock"
+msgstr "Сағат"
+
+msgid "Set by the network"
+msgstr "Желі арқылы қойылған"
+
+msgid "Battery"
+msgstr "Батарея"
+
+msgid "Memory"
+msgstr "Жады"
+
+msgid "Restore points"
+msgstr "Қалпына келтіру нүктелері"
+
+msgid "Newest: {}"
+msgstr "Ең жаңасы: {}"
+
+msgid "There are none yet"
+msgstr "Әзірге жоқ"
+
+msgid "Needs attention: {}"
+msgstr "Назар аудару керек: {}"
+
+msgid "Needs attention"
+msgstr "Назар аудару керек"
+
+msgid "In order"
+msgstr "Бәрі дұрыс"
+
+msgid "Checked at {}"
+msgstr "Тексерілген уақыты: {}"
+
+msgid "Check again"
+msgstr "Қайта тексеру"
+
+msgid "Today"
+msgstr "Бүгін"
+
+msgid "Yesterday"
+msgstr "Кеше"
+
+msgid "Connections"
+msgstr "Байланыстар"
+
+msgid "Firewall"
+msgstr "Желіаралық қалқан"
+
+msgid "Encryption of the disk"
+msgstr "Дискіні шифрлау"
+
+msgid "Disk, battery, network and services"
+msgstr "Диск, батарея, желі және қызметтер"
+
+msgid "What protects this computer"
+msgstr "Бұл компьютерді не қорғайды"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Өзіңіз қаламасаңыз, ештеңе қалмайды"
+
+msgid "What has changed, and the way back"
+msgstr "Не өзгерді және қалай қайтаруға болады"
+
+msgid "Take programs and settings along"
+msgstr "Бағдарламалар мен баптауларды алып өту"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Құжаттар, суреттер мен бетбелгілер"
+
+msgid "Each time the disk is plugged in"
+msgstr "Диск жалғанған сайын"
+
+msgid "One every hour, to go back to"
+msgstr "Сағат сайын бір нұсқа, қайтару үшін"
+
+msgid "Without a password, and nothing stays"
+msgstr "Парольсіз, ештеңе сақталмайды"
+
+msgid "A store of its own, from many makers"
+msgstr "Көп жасаушысы бар жеке дүкен"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Мысалы, Steam мен NVIDIA драйвері"
+
+msgid "Click a point to copy its code"
+msgstr "Түс кодын көшіру үшін нүктені басыңыз"
+
+msgid "Arrows, frames and text on it"
+msgstr "Үстіне нұсқар, жақтау және мәтін"
+
+msgid "Everything is fine"
+msgstr "Бәрі жақсы"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Жүйенің бір бөлігі тоқтап қалды: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Компьютерді қайта қосыңыз. Бұл қайталанса, түйме жүйенің ол туралы не жазғанын көрсетеді."
+
+msgid "Only {} are free"
+msgstr "Небәрі {} бос орын қалды"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Қажет емес файлдарды өшіріңіз. Түйме сіздің бумаңызды ашады."
+
+msgid "The disk has made {} errors"
+msgstr "Дискіде болған қателер саны: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Файлдарыңызды қазір басқа дискіге көшіріңіз"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Дискіні соңғы тексеру, {}: ақау табылмады"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Дискіні соңғы тексеру, {}: ақау табылды"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Диск дәл қазір ақауға тексерілуде"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Диск әлі толық тексерілмеген. Бұл ай сайын өздігінен жасалады."
+
+msgid "There is no network"
+msgstr "Желі жоқ"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Сағат жанындағы тақтадан желі таңдаңыз"
+
+msgid "The clock is not checked against the network"
+msgstr "Сағат желі арқылы тексерілмеген"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Әдетте бұл іске қосылғаннан кейін бірнеше минут алады."
+
+msgid "A program is only half installed"
+msgstr "Бір бағдарлама жартылай ғана орнатылған"
+
+msgid "The system of {} is running"
+msgstr "{} күнгі жүйе жұмыс істеп тұр"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Бәрі жұмыс істесе, оны қалдырыңыз. Әйтпесе қайта қосқаннан кейін қазіргі жүйе қолданылады."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Батарея жаңа кезіндегі сыйымдылығының {}% ғана ұстайды"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Зарядтағышты жаныңызда ұстаңыз немесе батареяны ауыстыртыңыз"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Файлдарыңыздың бұрынғы нұсқалары сақталмайды"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Соңғы өзгерістен кейін компьютер іске қосыла алмады, сондықтан одан бұрынғы жүйе қосылды.\n\n{}\n\nОсы жүйе қалдырылсын ба?"
+
+msgid "Keep it"
+msgstr "Қалдыру"
+
+msgid "This system is used from the next start on"
+msgstr "Келесі іске қосудан бастап осы жүйе қолданылады"
+
+msgid "Pick a color from the screen"
+msgstr "Экраннан түс таңдау"
+
+msgid "Draw on a screenshot"
+msgstr "Скриншотқа сурет салу"
+
+msgid "Move to another computer"
+msgstr "Басқа компьютерге көшу"
+
+msgid "Write down my programs and settings"
+msgstr "Бағдарламаларым мен баптауларымды жазып алу"
+
+msgid "Set up this computer from a folder"
+msgstr "Компьютерді бумадағыдай баптау"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} ішіне жазылды. Бұл буманы басқа компьютерге көшіріңіз."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Undora бұрынғы компьютерде жазып берген бума сізде бар ма? Жаңа жүйе дәл сондай бағдарламалар мен баптауларды ала алады. Не өзгеретінін алдын ала көресіз."
+
+msgid "This will change:"
+msgstr "Мыналар өзгереді:"
+
+msgid "This computer has everything already"
+msgstr "Бұл компьютерде бәрі бар"
+
+msgid "Undora tools"
+msgstr "Undora құралдары"
+
+msgid "Keep earlier versions of files"
+msgstr "Файлдардың бұрынғы нұсқаларын сақтау"
+
+msgid "More programs from Flathub"
+msgstr "Flathub бағдарламаларын қосу"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub — Debian-нан бөлек жеке дүкен. Ондағы бағдарламаларды әртүрлі жасаушылар ұсынады және олар көбірек орын алады.\n\nДүкенде көрсетілсін бе?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian-ның еркін емес бағдарламалары"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian бұл бағдарламаларды бөлек ұстайды, мысалы Steam мен NVIDIA драйвері. Оларды жасаушыдан басқа ешкім тексере де, жөндей де алмайды.\n\nБұл компьютерге орнатуға рұқсат етілсін бе?"
+
+msgid "Turn on"
+msgstr "Қосу"
+
+msgid "Turn off"
+msgstr "Сөндіру"
+
+msgid "On"
+msgstr "Қосулы"
+
+msgid "Off"
+msgstr "Өшірулі"
+
+msgid "Backup to another disk"
+msgstr "Басқа дискіге сақтық көшірме"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "«{}» дискісі файлдарыңыздың сақтық көшірмесіне қолданылсын ба? Содан кейін ол диск жалғанған сайын жасалады. Дискіден ештеңе жойылмайды."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Сақтық көшірмеге пароль таңдаңыз. Диск жоғалса, ол файлдарыңызды қорғайды, ал парольсіз көшірмені ешкім, тіпті өзіңіз де аша алмайсыз. Парольсіз болсын десеңіз, екі өрісті де бос қалдырыңыз."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Бұл дискіде сақтық көшірме бар. Паролін теріңіз, паролі болмаса, бос қалдырыңыз."
+
+msgid "People"
+msgstr "Адамдар"
+
+msgid "Add a person"
+msgstr "Адам қосу"
+
+msgid "Name"
+msgstr "Аты"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Кіру атауы (a-z, бос қалуы мүмкін)"
+
+msgid "Rights"
+msgstr "Құқықтар"
+
+msgid "Uses the computer"
+msgstr "Компьютерді қолданады"
+
+msgid "Also manages it"
+msgstr "Оны басқарады да"
+
+msgid "Choose"
+msgstr "Таңдау"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Бұл өзіңіз. Сізді басқа біреу жоюы керек."
+
+msgid "Remove {} from this computer?"
+msgstr "{} бұл компьютерден жойылсын ба?"
+
+msgid "The files stay in {}."
+msgstr "Файлдар {} ішінде қалады."
+
+msgid "Remove"
+msgstr "Жою"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Бұл атауды қолдануға болмайды немесе ол бос емес"
+
+msgid "{} can log in now"
+msgstr "{} енді жүйеге кіре алады"
+
+msgid "This password does not open the backup"
+msgstr "Бұл пароль сақтық көшірмені ашпайды"
+
+msgid "Plug the disk in, then try again"
+msgstr "Дискіні жалғап, қайталап көріңіз"
+
+msgid "More languages"
+msgstr "Тағы тілдер"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} дайын. Жүйеге қайта кірген соң қолданылады."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Сақтық көшірме қай дискіде сақталсын? Одан ештеңе жойылмайды."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Файлдарыңыздың сақтық көшірмесі жасалуда. Дискіні ажыратпаңыз."
+
+msgid "Your files are backed up"
+msgstr "Файлдарыңыздың сақтық көшірмесі жасалды"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Сақтық көшірме жасалды, бірақ кейбір файлдар оқылмай, оған кірмей қалды"
+
+msgid "Back up now"
+msgstr "Қазір көшіру"
+
+msgid "Bring files back from the backup"
+msgstr "Сақтық көшірмеден файлдарды қайтару"
+
+msgid "Stop backing up to this disk"
+msgstr "Бұл дискіге көшіруді тоқтату"
+
+msgid "Backup"
+msgstr "Сақтық көшірме"
+
+msgid "Everything"
+msgstr "Барлығы"
+
+msgid "Bring files from Windows"
+msgstr "Windows-тан файл алу"
+
+msgid "From Windows"
+msgstr "Windows-тан"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Бұл компьютердегі Windows ішінен ешкімнің файлы табылмады"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows тұрған диск BitLocker арқылы шифрланған. Windows-та BitLocker-ді өшіріп, қайталап көріңіз."
+
+msgid "Whose files?"
+msgstr "Кімнің файлдары?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Не көшірілсін? Windows өзгеріссіз қалады."
+
+msgid "Copy"
+msgstr "Көшіру"
+
+msgid "Bookmarks"
+msgstr "Бетбелгілер"
+
+msgid "Copying to {} …"
+msgstr "{} ішіне көшірілуде …"
+
+msgid "There is not enough free space for {}"
+msgstr "{} үшін бос орын жеткіліксіз"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Көшіру аяқталды. Құжаттар, Суреттер және т.б. бумаларынан «{}» бумасын іздеңіз."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} файл оқылмады, мысалы, олар тек OneDrive-та болғандықтан"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Бетбелгілер Құжаттар ішіндегі сол бумада. Firefox-та Ctrl+Shift+O басып, «Импорт және сақтық көшірме», сосын «Бетбелгілерді HTML-ден импорттау» тармағын таңдаңыз."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Бұл бағдарламалар Windows-тағылардың қызметін атқарады. Орнатылсын ба?"
+
+msgid "Guest login"
+msgstr "Қонақ ретінде кіру"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Сонда кез келген адам парольсіз қонақ болып кіре алады. Қонақ сіздің файлдарыңызды көре алмайды, ал оның сақтағанының бәрі шыққанда жойылады."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Сіз қонақсыз. Бұл компьютерде сақтағаныңыздың бәрі жүйеден шыққанда жойылады."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "ЖИ компьютеріңізде мынаны істеуге рұқсат сұрайды:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Оның себебі: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Не болады:\n{}"
+
+msgid "Allow"
+msgstr "Рұқсат ету"
+
+msgid "Done: {}"
+msgstr "Орындалды: {}"
+
+msgid "install {}"
+msgstr "{} орнату"
+
+msgid "remove {}"
+msgstr "{} жою"
+
+msgid "make a restore point: {}"
+msgstr "қалпына келтіру нүктесін жасау: {}"
+
+msgid "go back to restore point {}"
+msgstr "{} қалпына келтіру нүктесіне оралу"
+
+msgid "install all updates"
+msgstr "барлық жаңартуды орнату"
+
+msgid "open {}"
+msgstr "{} ашу"
+
+msgid "see which windows are open"
+msgstr "қандай терезелер ашық екенін көру"
+
+msgid "bring {} to the front"
+msgstr "{} алдыға шығару"
+
+msgid "put {} away"
+msgstr "{} жиып қою"
+
+msgid "arrange the windows"
+msgstr "терезелерді орналастыру"
+
+msgid "set the volume to {}"
+msgstr "дыбыс деңгейін {} етіп қою"
+
+msgid "set the brightness to {}"
+msgstr "жарықтықты {} етіп қою"
+
+msgid "change to the dark look"
+msgstr "күңгірт көрініске ауысу"
+
+msgid "change to the light look"
+msgstr "ашық көрініске ауысу"
+
+msgid "start a timer: {}"
+msgstr "таймер қосу: {}"
+
+msgid "look for files named {}"
+msgstr "{} деп аталатын файлдарды іздеу"
+
+msgid "close {}"
+msgstr "{} жабу"
+
+msgid "look at {}"
+msgstr "{} қарау"
+
+msgid "change this setting: {}"
+msgstr "мына параметрді өзгерту: {}"
+
+msgid "connect to {}"
+msgstr "{} желісіне қосылу"
+
+msgid "put this on the clipboard: {}"
+msgstr "алмасу буферіне мынаны салу: {}"
+
+msgid "end the program {}"
+msgstr "{} бағдарламасын аяқтау"
+
+msgid "move {} to the trash"
+msgstr "{} себетке тастау"
+
+msgid "move or rename {}"
+msgstr "{} жылжыту не атын өзгерту"
+
+msgid "make the folder {}"
+msgstr "{} бумасын жасау"
+
+msgid "save a picture of the screen"
+msgstr "экран суретін сақтау"
+
+msgid "lock the screen"
+msgstr "экранды құлыптау"
+
+msgid "put the computer to sleep"
+msgstr "компьютерді ұйықтату"
+
+msgid "restart the computer"
+msgstr "компьютерді қайта қосу"
+
+msgid "turn off the computer"
+msgstr "компьютерді сөндіру"
+
+msgid "back up your files now"
+msgstr "файлдарыңыздың сақтық көшірмесін қазір жасау"
+
+msgid "delete restore point {}"
+msgstr "{} қалпына келтіру нүктесін өшіру"
+
+msgid "load the new lists of programs"
+msgstr "бағдарламалардың жаңа тізімдерін жүктеу"
+
+msgid "finish an interrupted installation"
+msgstr "үзілген орнатуды аяқтау"
+
+msgid "clean up what no program needs any more"
+msgstr "ешбір бағдарламаға қажет емес нәрселерді тазалау"
+
+msgid "name this computer {}"
+msgstr "бұл компьютерді {} деп атау"
+
+msgid "add the language {}"
+msgstr "{} тілін қосу"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Кейін оған ешкім орала алмайды."
+
+msgid "write {}"
+msgstr "{} жазу"
+
+msgid "control what plays: {}"
+msgstr "ойнатуды басқару: {}"
+
+msgid "work on: {}"
+msgstr "мынамен жұмыс істеу: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "жұмыс үстелінде әр жолы сұрамай мынаны істеу: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Ол {} ішіндегі файлдарды оқи, өзгерте, себетке тастай және өз компаниясына жібере алады."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Ең көбі {} минут. Панель оның не істеп жатқанын көрсетеді және оны тоқтатады."
+
+msgid "The AI has finished"
+msgstr "ЖИ жұмысын аяқтады"
+
+msgid "set the time zone to {}"
+msgstr "уақыт белдеуін {} етіп қою"
+
+msgid "Installs or upgrades {}"
+msgstr "{} орнатылады не жаңартылады"
+
+msgid "Removes {}"
+msgstr "{} жойылады"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Қазіргі жүйе сақталады. Ештеңе өзгермейді."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Жүйе {} кезіндегідей болады. /home ішіндегі файлдар өзгеріссіз қалады."
+
+msgid "Try a program out"
+msgstr "Бағдарламаны байқап көру"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Қай бағдарлама? Ол жүйенің көшірмесінде іске қосылады, қалу-қалмауын кейін өзіңіз шешесіз."
+
+msgid "Try it"
+msgstr "Байқап көру"
+
+msgid "Nothing was found for: {}"
+msgstr "Ештеңе табылмады: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} байқап көруге дайындалуда…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Бұл — сынақ. {} өзінің бос бумасымен ашылады, сондықтан онда маңызды ештеңе сақтамаңыз."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} қалдырылсын ба?\n\nНе біржола орнатылады, не сынақтан ештеңе қалмайды."
+
+msgid "Leave nothing"
+msgstr "Ештеңе қалдырмау"
+
+msgid "{} is already installed."
+msgstr "{} бұрыннан орнатылған."
+
+msgid "Diary of this computer"
+msgstr "Компьютер күнделігі"
+
+msgid "Nothing has changed yet."
+msgstr "Әзірге ештеңе өзгерген жоқ."
+
+msgid "Installed {}"
+msgstr "Орнатылды: {}"
+
+msgid "Removed {}"
+msgstr "Жойылды: {}"
+
+msgid "Updated {}"
+msgstr "Жаңартылды: {}"
+
+msgid "Went back to: {}"
+msgstr "Қайта оралды: {}"
+
+msgid "Go back to before this"
+msgstr "Осының алдындағыға қайту"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} өзгерісінен бұрынғы күйге қайту керек пе?\n\nБағдарламалар мен жүйе кері қайтады, файлдарыңыз өзгермейді. Мұны болдырмауға болады."
+
+msgid "This takes a moment…"
+msgstr "Бұл біраз уақыт алады…"
+
+msgid "Restart the computer to go back."
+msgstr "Кері қайту үшін компьютерді қайта қосыңыз."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Бұған дейінгі қалпына келтіру нүктесі енді жоқ."
+
+msgid "The time zone is now {}."
+msgstr "Уақыт белдеуі енді: {}."
+
+msgid "What"
+msgstr "Не"
+
+msgid "Now"
+msgstr "Қазір"
+
+msgid "After"
+msgstr "Кейін"
+
+msgid "Usual"
+msgstr "Әдеттегі"
+
+msgid "Your own"
+msgstr "Өзіңіздікі"
+
+msgid "From the folder"
+msgstr "Бумадан"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Ауыстырылатын нәрсенің көшірмесі сақталады."
+
+msgid "Dark mode"
+msgstr "Күңгірт режим"
+
+msgid "Time zone"
+msgstr "Уақыт белдеуі"
+
+msgid "Desktop"
+msgstr "Жұмыс үстелі"
+
+msgid "Bar"
+msgstr "Панель"
+
+msgid "Mouse and touchpad"
+msgstr "Тінтуір мен тачпад"
+
+msgid "Keyboard"
+msgstr "Пернетақта"
+
+msgid "Shortcuts"
+msgstr "Жылдам пернелер"
+
+msgid "Animations"
+msgstr "Анимациялар"
+
+msgid "Notifications"
+msgstr "Хабарландырулар"
+
+msgid "Language"
+msgstr "Тіл"
+
+msgid "Terminal"
+msgstr "Терминал"
+
+msgid "Apps"
+msgstr "Қолданбалар"
+
+msgid "Files"
+msgstr "Файлдар"
+
+msgid "turn the firewall on"
+msgstr "желіаралық қалқанды қосу"
+
+msgid "turn the firewall off"
+msgstr "желіаралық қалқанды сөндіру"
+
+msgid "let the network reach port {}"
+msgstr "{} портын желіге ашу"
+
+msgid "close port {} to the network"
+msgstr "{} портын желіге жабу"
+
+msgid "start {}"
+msgstr "{} іске қосу"
+
+msgid "stop {}"
+msgstr "{} тоқтату"
+
+msgid "restart {}"
+msgstr "{} қайта іске қосу"
+
+msgid "start {} with the computer"
+msgstr "{} компьютермен бірге іске қосу"
+
+msgid "no longer start {} with the computer"
+msgstr "{} енді компьютермен бірге іске қоспау"
+
+msgid "set the clock by the network"
+msgstr "сағатты желі арқылы қою"
+
+msgid "no longer set the clock by the network"
+msgstr "сағатты енді желі арқылы қоймау"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Жүйе қазіргі күйінде сақталады, сондықтан мұны күнделіктен болдырмауға болады."
+
+msgid "Parts that come with it"
+msgstr "Бірге келетін бөліктер"
+
+msgid "Make these changes"
+msgstr "Өзгерістерді енгізу"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Дайын. Енді бұл компьютерде бумадағы бағдарламалар мен баптаулар бар."
+
+msgid "Choose the folder"
+msgstr "Буманы таңдау"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Сонда дүкен Flathub бағдарламаларын көрсетпейді. Орнатылғандары қалады."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Бұдан былай компьютер мұндай бағдарламаларды орнатпайды. Барлары қалады, бірақ жаңартылмайды."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Бұдан былай файлдарыңыздың жаңа нұсқалары сақталмайды. Барлары қалады."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Енді ешкім қонақ болып кіре алмайды. Өз файлдарыңыз өзгеріссіз қалады."
+
+msgid "and {} more"
+msgstr "және тағы {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Әйтпесе компьютер келесі іске қосылғанда қайта сұрайды."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Бұл дискіге көшіру тоқтатылсын ба? Ондағы сақтық көшірмелер қалады."
+
+msgid "Name of the program, such as gimp"
+msgstr "Бағдарлама атауы, мысалы gimp"
+
+msgid "This computer"
+msgstr "Бұл компьютер"
+
+msgid "Screen"
+msgstr "Экран"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Диск шифрланбаған: компьютер кімнің қолында болса, сол оқи алады. Бұл жүйені орнатқанда таңдалады."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot өшірулі, сондықтан өзгертілген жүйе байқаусыз іске қосылуы мүмкін. Ол компьютер іске қосылар алдында көрсететін баптауларда (UEFI) қосылады."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Сонда желідегі басқалар қосылым күтіп тұрған бағдарламаларға жете алады."
+
+msgid "This is undone"
+msgstr "Мұның күші жойылады"

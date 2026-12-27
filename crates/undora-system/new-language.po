@@ -23,9 +23,6 @@ msgstr ""
 msgid "It is back as “{}”"
 msgstr ""
 
-msgid "Close"
-msgstr ""
-
 msgid "Install"
 msgstr ""
 
@@ -200,13 +197,13 @@ msgstr ""
 msgid "A part of the system has stopped: {}"
 msgstr ""
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
 msgstr ""
 
 msgid "Only {} are free"
 msgstr ""
 
-msgid "Delete files, or old restore points: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
 msgstr ""
 
 msgid "The disk has made {} errors"
@@ -236,7 +233,7 @@ msgstr ""
 msgid "The clock is not checked against the network"
 msgstr ""
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
 msgstr ""
 
 msgid "A program is only half installed"
@@ -245,7 +242,7 @@ msgstr ""
 msgid "The system of {} is running"
 msgstr ""
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
 msgstr ""
 
 msgid "The battery holds {} % of what it held when it was new"
@@ -278,7 +275,7 @@ msgstr ""
 msgid "Write down my programs and settings"
 msgstr ""
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr ""
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgid "This name cannot be used, or somebody has it already"
 msgstr ""
 
 msgid "{} can log in now"
-msgstr ""
-
-msgid "The two passwords are not the same"
 msgstr ""
 
 msgid "This password does not open the backup"
@@ -590,13 +584,7 @@ msgstr ""
 msgid "clean up what no program needs any more"
 msgstr ""
 
-msgid "change the service {}"
-msgstr ""
-
 msgid "name this computer {}"
-msgstr ""
-
-msgid "change the firewall: {}"
 msgstr ""
 
 msgid "add the language {}"
@@ -762,4 +750,94 @@ msgid "Apps"
 msgstr ""
 
 msgid "Files"
+msgstr ""
+
+msgid "turn the firewall on"
+msgstr ""
+
+msgid "turn the firewall off"
+msgstr ""
+
+msgid "let the network reach port {}"
+msgstr ""
+
+msgid "close port {} to the network"
+msgstr ""
+
+msgid "start {}"
+msgstr ""
+
+msgid "stop {}"
+msgstr ""
+
+msgid "restart {}"
+msgstr ""
+
+msgid "start {} with the computer"
+msgstr ""
+
+msgid "no longer start {} with the computer"
+msgstr ""
+
+msgid "set the clock by the network"
+msgstr ""
+
+msgid "no longer set the clock by the network"
+msgstr ""
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr ""
+
+msgid "Parts that come with it"
+msgstr ""
+
+msgid "Make these changes"
+msgstr ""
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr ""
+
+msgid "Choose the folder"
+msgstr ""
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr ""
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr ""
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr ""
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr ""
+
+msgid "and {} more"
+msgstr ""
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr ""
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr ""
+
+msgid "Name of the program, such as gimp"
+msgstr ""
+
+msgid "This computer"
+msgstr ""
+
+msgid "Screen"
+msgstr ""
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr ""
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr ""
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr ""
+
+msgid "This is undone"
 msgstr ""

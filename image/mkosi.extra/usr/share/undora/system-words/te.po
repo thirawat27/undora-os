@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: te\n"
+
+msgid "Earlier versions"
+msgstr "మునుపటి వెర్షన్‌లు"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "ఏది తిరిగి తేవాలో ఎంచుకోండి. ప్రస్తుతం ఉన్నది అలాగే ఉంటుంది."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "“{}” కు ఇంకా మరో వెర్షన్ లేదు. కంప్యూటర్ ప్రతి గంటకు ఒకటి భద్రపరుస్తుంది."
+
+msgid "Bring back a copy"
+msgstr "ఒక కాపీ తిరిగి తెచ్చుకో"
+
+msgid "Show"
+msgstr "చూపు"
+
+msgid "It is back as “{}”"
+msgstr "“{}” పేరుతో తిరిగి వచ్చింది"
+
+msgid "Install"
+msgstr "ఇన్‌స్టాల్ చేయి"
+
+msgid "Not now"
+msgstr "ఇప్పుడు వద్దు"
+
+msgid "Installing {} …"
+msgstr "{} ఇన్‌స్టాల్ అవుతోంది …"
+
+msgid "{} is ready"
+msgstr "{} సిద్ధంగా ఉంది"
+
+msgid "Computer health"
+msgstr "కంప్యూటర్ ఆరోగ్యం"
+
+msgid "Security"
+msgstr "భద్రత"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "క్వాంటమ్ కంప్యూటర్‌లు కూడా ఛేదించలేని విధంగా సిస్టమ్ కనెక్ట్ కాగలదు"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "భవిష్యత్ క్వాంటమ్ కంప్యూటర్‌ల నుండి కనెక్షన్‌లకు భద్రత లేదు"
+
+msgid "The disk is encrypted"
+msgstr "డిస్క్ ఎన్‌క్రిప్ట్ అయి ఉంది"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "డిస్క్ ఎన్‌క్రిప్ట్ కాలేదు: కంప్యూటర్ ఎవరి చేతిలో ఉంటే వారు చదవగలరు"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "బ్యాకప్‌లు ఆన్‌లో ఉన్నాయి, మీ పాస్‌వర్డ్‌తో ఎన్‌క్రిప్ట్ అయ్యాయి"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "బ్యాకప్‌లు ఆన్‌లో ఉన్నాయి కానీ పాస్‌వర్డ్ లేదు: డిస్క్ ఎవరి దగ్గర ఉంటే వారు చదవగలరు"
+
+msgid "There is no backup on another disk"
+msgstr "మరో డిస్క్‌లో బ్యాకప్ లేదు"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot ఆన్‌లో ఉంది"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot ఆఫ్‌లో ఉంది"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "ఫైర్‌వాల్ ఆన్‌లో ఉంది: మీరు తెరవని ఏ ప్రోగ్రామ్‌నూ నెట్‌వర్క్ చేరలేదు"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "ఫైర్‌వాల్ ఆఫ్‌లో ఉంది: కనెక్షన్ కోసం వేచి ఉన్న ప్రోగ్రామ్‌లను నెట్‌వర్క్ చేరగలదు"
+
+msgid "Disk space"
+msgstr "డిస్క్ స్థలం"
+
+msgid "{} free"
+msgstr "{} ఖాళీ"
+
+msgid "Condition of the disk"
+msgstr "డిస్క్ పరిస్థితి"
+
+msgid "Parts of the system"
+msgstr "సిస్టమ్ భాగాలు"
+
+msgid "All of them run"
+msgstr "అన్నీ నడుస్తున్నాయి"
+
+msgid "Programs"
+msgstr "ప్రోగ్రామ్‌లు"
+
+msgid "All are installed completely"
+msgstr "అన్నీ పూర్తిగా ఇన్‌స్టాల్ అయ్యాయి"
+
+msgid "Network"
+msgstr "నెట్‌వర్క్"
+
+msgid "Connected"
+msgstr "కనెక్ట్ అయింది"
+
+msgid "Clock"
+msgstr "గడియారం"
+
+msgid "Set by the network"
+msgstr "నెట్‌వర్క్ ద్వారా సెట్ అయింది"
+
+msgid "Battery"
+msgstr "బ్యాటరీ"
+
+msgid "Memory"
+msgstr "మెమరీ"
+
+msgid "Restore points"
+msgstr "పునరుద్ధరణ బిందువులు"
+
+msgid "Newest: {}"
+msgstr "కొత్తది: {}"
+
+msgid "There are none yet"
+msgstr "ఇంకా ఏవీ లేవు"
+
+msgid "Needs attention: {}"
+msgstr "గమనించాల్సినవి: {}"
+
+msgid "Needs attention"
+msgstr "శ్రద్ధ అవసరం"
+
+msgid "In order"
+msgstr "సరిగ్గా ఉంది"
+
+msgid "Checked at {}"
+msgstr "తనిఖీ చేసిన సమయం: {}"
+
+msgid "Check again"
+msgstr "మళ్లీ తనిఖీ చేయి"
+
+msgid "Today"
+msgstr "ఈ రోజు"
+
+msgid "Yesterday"
+msgstr "నిన్న"
+
+msgid "Connections"
+msgstr "కనెక్షన్‌లు"
+
+msgid "Firewall"
+msgstr "ఫైర్‌వాల్"
+
+msgid "Encryption of the disk"
+msgstr "డిస్క్ ఎన్‌క్రిప్షన్"
+
+msgid "Disk, battery, network and services"
+msgstr "డిస్క్, బ్యాటరీ, నెట్‌వర్క్, సేవలు"
+
+msgid "What protects this computer"
+msgstr "ఈ కంప్యూటర్‌ను ఏవి కాపాడుతున్నాయి"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "మీరు కావాలనకపోతే ఏదీ మిగలదు"
+
+msgid "What has changed, and the way back"
+msgstr "ఏం మారింది, వెనక్కి వెళ్లే దారి"
+
+msgid "Take programs and settings along"
+msgstr "ప్రోగ్రామ్‌లు, సెట్టింగ్‌లు వెంట తీసుకెళ్లండి"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "పత్రాలు, చిత్రాలు, బుక్‌మార్క్‌లు"
+
+msgid "Each time the disk is plugged in"
+msgstr "డిస్క్ పెట్టిన ప్రతిసారీ"
+
+msgid "One every hour, to go back to"
+msgstr "వెనక్కి వెళ్లడానికి గంటకు ఒకటి"
+
+msgid "Without a password, and nothing stays"
+msgstr "పాస్‌వర్డ్ లేదు, ఏదీ మిగలదు"
+
+msgid "A store of its own, from many makers"
+msgstr "చాలామంది తయారీదారులున్న ప్రత్యేక స్టోర్"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "ఉదాహరణకు Steam, NVIDIA డ్రైవర్"
+
+msgid "Click a point to copy its code"
+msgstr "రంగు కోడ్ కాపీ చేయడానికి ఒక బిందువును క్లిక్ చేయండి"
+
+msgid "Arrows, frames and text on it"
+msgstr "దానిపై బాణాలు, చట్రాలు, వచనం"
+
+msgid "Everything is fine"
+msgstr "అంతా బాగుంది"
+
+msgid "A part of the system has stopped: {}"
+msgstr "సిస్టమ్‌లో ఒక భాగం ఆగిపోయింది: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "కంప్యూటర్‌ను పునఃప్రారంభించండి. మళ్లీ జరిగితే, సిస్టమ్ దాని గురించి రాసింది బటన్ చూపుతుంది."
+
+msgid "Only {} are free"
+msgstr "{} మాత్రమే ఖాళీ ఉంది"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "అక్కర్లేని ఫైళ్లు తొలగించండి. బటన్ మీ ఫోల్డర్‌ను తెరుస్తుంది."
+
+msgid "The disk has made {} errors"
+msgstr "డిస్క్‌లో వచ్చిన లోపాలు: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "మీ ఫైళ్లను ఇప్పుడే మరో డిస్క్‌కు కాపీ చేయండి"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "డిస్క్ చివరి తనిఖీ, {}: ఏ నష్టమూ లేదు"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "డిస్క్ చివరి తనిఖీ, {}: నష్టం కనిపించింది"
+
+msgid "The disk is being checked for damage right now"
+msgstr "డిస్క్‌లో నష్టం కోసం ఇప్పుడు తనిఖీ జరుగుతోంది"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "డిస్క్ ఇంకా పూర్తిగా తనిఖీ కాలేదు. ఇది ప్రతి నెలా దానంతట అదే జరుగుతుంది."
+
+msgid "There is no network"
+msgstr "నెట్‌వర్క్ లేదు"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "గడియారం వద్ద ఉన్న ప్యానెల్‌లో నెట్‌వర్క్ ఎంచుకోండి"
+
+msgid "The clock is not checked against the network"
+msgstr "గడియారం నెట్‌వర్క్‌తో సరిపోల్చలేదు"
+
+msgid "This usually takes some minutes after the start."
+msgstr "ప్రారంభమయ్యాక దీనికి సాధారణంగా కొన్ని నిమిషాలు పడుతుంది."
+
+msgid "A program is only half installed"
+msgstr "ఒక ప్రోగ్రామ్ సగమే ఇన్‌స్టాల్ అయింది"
+
+msgid "The system of {} is running"
+msgstr "{} నాటి సిస్టమ్ నడుస్తోంది"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "అంతా సరిగ్గా పనిచేస్తే దీన్నే ఉంచండి. లేకపోతే పునఃప్రారంభం తర్వాత ప్రస్తుత సిస్టమ్ మళ్లీ వాడబడుతుంది."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "కొత్తగా ఉన్నప్పటి ఛార్జ్‌లో {} % మాత్రమే బ్యాటరీ ఇప్పుడు నిలుపుకోగలదు"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "ఛార్జర్ దగ్గర ఉంచుకోండి, లేదా బ్యాటరీ మార్పించండి"
+
+msgid "No earlier versions of your files are kept"
+msgstr "మీ ఫైళ్ల మునుపటి వెర్షన్‌లు భద్రపరచబడటం లేదు"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "చివరి మార్పు తర్వాత కంప్యూటర్ ప్రారంభం కాలేకపోయింది, కాబట్టి దానికి ముందున్న సిస్టమ్ ప్రారంభించబడింది.\n\n{}\n\nఈ సిస్టమ్‌నే ఉంచాలా?"
+
+msgid "Keep it"
+msgstr "ఉంచు"
+
+msgid "This system is used from the next start on"
+msgstr "తర్వాతి ప్రారంభం నుండి ఈ సిస్టమ్ వాడబడుతుంది"
+
+msgid "Pick a color from the screen"
+msgstr "తెర నుండి రంగు తీసుకోండి"
+
+msgid "Draw on a screenshot"
+msgstr "స్క్రీన్‌షాట్‌పై గీయండి"
+
+msgid "Move to another computer"
+msgstr "మరో కంప్యూటర్‌కు మారండి"
+
+msgid "Write down my programs and settings"
+msgstr "నా ప్రోగ్రామ్‌లు, సెట్టింగ్‌లు రాసి ఉంచు"
+
+msgid "Set up this computer from a folder"
+msgstr "ఫోల్డర్‌లో ఉన్నట్లు ఈ కంప్యూటర్‌ను మార్చు"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} లో రాయబడింది. ఈ ఫోల్డర్‌ను మరో కంప్యూటర్‌కు కాపీ చేయండి."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "మునుపటి కంప్యూటర్‌లో Undora రాసిన ఫోల్డర్ మీ దగ్గర ఉందా? కొత్త సిస్టమ్ అవే ప్రోగ్రామ్‌లు, సెట్టింగ్‌లు పొందగలదు. ఏం మారుతుందో మీరు ముందే చూడగలరు."
+
+msgid "This will change:"
+msgstr "మారబోయేవి:"
+
+msgid "This computer has everything already"
+msgstr "ఈ కంప్యూటర్‌లో అన్నీ ఇప్పటికే ఉన్నాయి"
+
+msgid "Undora tools"
+msgstr "Undora సాధనాలు"
+
+msgid "Keep earlier versions of files"
+msgstr "ఫైళ్ల మునుపటి వెర్షన్‌లు ఉంచు"
+
+msgid "More programs from Flathub"
+msgstr "Flathub నుండి మరిన్ని ప్రోగ్రామ్‌లు"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub, Debian కు సంబంధం లేని ప్రత్యేక స్టోర్. దాని ప్రోగ్రామ్‌లు చాలామంది తయారీదారుల నుండి వస్తాయి, ఎక్కువ స్థలం తీసుకుంటాయి.\n\nస్టోర్‌లో వాటిని చూపాలా?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian లోని నాన్-ఫ్రీ ప్రోగ్రామ్‌లు"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Steam, NVIDIA డ్రైవర్ వంటి ప్రోగ్రామ్‌లను Debian విడిగా ఉంచుతుంది. వాటి తయారీదారులు తప్ప ఎవరూ వాటిని పరిశీలించలేరు, సరిచేయలేరు.\n\nఈ కంప్యూటర్ వాటిని ఇన్‌స్టాల్ చేయవచ్చా?"
+
+msgid "Turn on"
+msgstr "ఆన్ చేయి"
+
+msgid "Turn off"
+msgstr "ఆఫ్ చేయి"
+
+msgid "On"
+msgstr "ఆన్"
+
+msgid "Off"
+msgstr "ఆఫ్"
+
+msgid "Backup to another disk"
+msgstr "మరో డిస్క్‌కు బ్యాకప్"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "మీ ఫైళ్ల బ్యాకప్ కోసం “{}” వాడాలా? అప్పుడు ఈ డిస్క్ పెట్టిన ప్రతిసారీ బ్యాకప్ జరుగుతుంది. డిస్క్‌లో ఏదీ తొలగించబడదు."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "బ్యాకప్ కోసం పాస్‌వర్డ్ ఎంచుకోండి. డిస్క్ పోతే అది మీ ఫైళ్లను కాపాడుతుంది; అది లేకుండా ఎవరూ, మీరు కూడా, బ్యాకప్‌ను తెరవలేరు. పాస్‌వర్డ్ వద్దనుకుంటే రెండూ ఖాళీగా వదలండి."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "ఈ డిస్క్‌లో ఇప్పటికే బ్యాకప్ ఉంది. దాని పాస్‌వర్డ్ టైప్ చేయండి, లేకపోతే ఖాళీగా వదలండి."
+
+msgid "People"
+msgstr "వినియోగదారులు"
+
+msgid "Add a person"
+msgstr "వినియోగదారును చేర్చు"
+
+msgid "Name"
+msgstr "పేరు"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "లాగిన్ పేరు (a-z, ఖాళీగా ఉండవచ్చు)"
+
+msgid "Rights"
+msgstr "హక్కులు"
+
+msgid "Uses the computer"
+msgstr "కంప్యూటర్ వాడతారు"
+
+msgid "Also manages it"
+msgstr "నిర్వహణ కూడా చేస్తారు"
+
+msgid "Choose"
+msgstr "ఎంచుకో"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "అది మీరే. మిమ్మల్ని మరొకరే తొలగించాలి."
+
+msgid "Remove {} from this computer?"
+msgstr "{} ను ఈ కంప్యూటర్ నుండి తొలగించాలా?"
+
+msgid "The files stay in {}."
+msgstr "ఫైళ్లు {} లోనే ఉంటాయి."
+
+msgid "Remove"
+msgstr "తొలగించు"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "ఈ పేరు వాడలేరు, లేదా ఇది ఇప్పటికే ఒకరికి ఉంది"
+
+msgid "{} can log in now"
+msgstr "{} ఇప్పుడు లాగిన్ కావచ్చు"
+
+msgid "This password does not open the backup"
+msgstr "ఈ పాస్‌వర్డ్‌తో బ్యాకప్ తెరుచుకోదు"
+
+msgid "Plug the disk in, then try again"
+msgstr "డిస్క్ పెట్టి మళ్లీ ప్రయత్నించండి"
+
+msgid "More languages"
+msgstr "మరిన్ని భాషలు"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} సిద్ధంగా ఉంది. మళ్లీ లాగిన్ అయ్యాక వాడబడుతుంది."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "బ్యాకప్ ఏ డిస్క్‌లో ఉంచాలి? దానిలో ఏదీ తొలగించబడదు."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "మీ ఫైళ్ల బ్యాకప్ జరుగుతోంది. డిస్క్ తీయకండి."
+
+msgid "Your files are backed up"
+msgstr "మీ ఫైళ్ల బ్యాకప్ పూర్తయింది"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "బ్యాకప్ తయారైంది, కానీ కొన్ని ఫైళ్లు చదవలేకపోవడంతో అవి అందులో లేవు"
+
+msgid "Back up now"
+msgstr "ఇప్పుడే బ్యాకప్ చేయి"
+
+msgid "Bring files back from the backup"
+msgstr "బ్యాకప్ నుండి ఫైళ్లు తిరిగి తెచ్చుకో"
+
+msgid "Stop backing up to this disk"
+msgstr "ఈ డిస్క్‌కు బ్యాకప్ ఆపు"
+
+msgid "Backup"
+msgstr "బ్యాకప్"
+
+msgid "Everything"
+msgstr "అన్నీ"
+
+msgid "Bring files from Windows"
+msgstr "Windows నుండి ఫైళ్లు తెచ్చుకో"
+
+msgid "From Windows"
+msgstr "Windows నుండి"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "ఈ కంప్యూటర్‌లోని Windows లో ఏ వినియోగదారు ఫైళ్లూ దొరకలేదు"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows ఉన్న డిస్క్ BitLocker తో ఎన్‌క్రిప్ట్ అయి ఉంది. Windows లో BitLocker ఆఫ్ చేసి మళ్లీ ప్రయత్నించండి."
+
+msgid "Whose files?"
+msgstr "ఎవరి ఫైళ్లు?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "ఏవి కాపీ చేయాలి? Windows అలాగే ఉంటుంది."
+
+msgid "Copy"
+msgstr "కాపీ చేయి"
+
+msgid "Bookmarks"
+msgstr "బుక్‌మార్క్‌లు"
+
+msgid "Copying to {} …"
+msgstr "{} కు కాపీ అవుతోంది …"
+
+msgid "There is not enough free space for {}"
+msgstr "{} కు సరిపడా ఖాళీ స్థలం లేదు"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "కాపీ పూర్తయింది. పత్రాలు, చిత్రాలు మొదలైన వాటిలో “{}” ఫోల్డర్ చూడండి."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "చదవలేకపోయిన ఫైళ్లు: {}. ఉదాహరణకు, అవి OneDrive లో మాత్రమే ఉండవచ్చు"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "బుక్‌మార్క్‌లు పత్రాలలోని ఆ ఫోల్డర్‌లో ఉన్నాయి. Firefox లో Ctrl+Shift+O నొక్కి, ‘Import and Backup’, తర్వాత ‘Import Bookmarks from HTML’ ఎంచుకోండి."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "మీ Windows లోని ప్రోగ్రామ్‌లు చేసిన పనిని ఈ ప్రోగ్రామ్‌లు చేస్తాయి. ఇన్‌స్టాల్ చేయాలా?"
+
+msgid "Guest login"
+msgstr "అతిథి లాగిన్"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "అప్పుడు ఎవరైనా పాస్‌వర్డ్ లేకుండా అతిథిగా లాగిన్ కావచ్చు. అతిథి మీ ఫైళ్లు చూడలేరు; అతిథి సేవ్ చేసినవన్నీ లాగ్ అవుట్ అయినప్పుడు తొలగిపోతాయి."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "మీరు అతిథి. ఈ కంప్యూటర్‌లో మీరు సేవ్ చేసినవన్నీ లాగ్ అవుట్ అయినప్పుడు తొలగిపోతాయి."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "ఒక AI మీ కంప్యూటర్‌లో ఇది చేయాలని అడుగుతోంది:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "అది చెప్పిన కారణం: {}"
+
+msgid "What will happen:\n{}"
+msgstr "జరగబోయేది:\n{}"
+
+msgid "Allow"
+msgstr "అనుమతించు"
+
+msgid "Done: {}"
+msgstr "పూర్తయింది: {}"
+
+msgid "install {}"
+msgstr "{} ఇన్‌స్టాల్ చేయడం"
+
+msgid "remove {}"
+msgstr "{} తొలగించడం"
+
+msgid "make a restore point: {}"
+msgstr "పునరుద్ధరణ బిందువు తయారు చేయడం: {}"
+
+msgid "go back to restore point {}"
+msgstr "{} అనే పునరుద్ధరణ బిందువుకు తిరిగి వెళ్లడం"
+
+msgid "install all updates"
+msgstr "అన్ని అప్‌డేట్‌లు ఇన్‌స్టాల్ చేయడం"
+
+msgid "open {}"
+msgstr "{} తెరవడం"
+
+msgid "see which windows are open"
+msgstr "తెరిచి ఉన్న విండోలు చూడటం"
+
+msgid "bring {} to the front"
+msgstr "{} ముందుకు తేవడం"
+
+msgid "put {} away"
+msgstr "{} పక్కన పెట్టడం"
+
+msgid "arrange the windows"
+msgstr "విండోలను అమర్చడం"
+
+msgid "set the volume to {}"
+msgstr "ధ్వని స్థాయిని {} కు సెట్ చేయడం"
+
+msgid "set the brightness to {}"
+msgstr "ప్రకాశాన్ని {} కు సెట్ చేయడం"
+
+msgid "change to the dark look"
+msgstr "ముదురు రూపానికి మార్చడం"
+
+msgid "change to the light look"
+msgstr "లేత రూపానికి మార్చడం"
+
+msgid "start a timer: {}"
+msgstr "టైమర్ ప్రారంభించడం: {}"
+
+msgid "look for files named {}"
+msgstr "{} అనే పేరున్న ఫైళ్లు వెతకడం"
+
+msgid "close {}"
+msgstr "{} మూసివేయడం"
+
+msgid "look at {}"
+msgstr "{} చూడటం"
+
+msgid "change this setting: {}"
+msgstr "ఈ సెట్టింగ్ మార్చడం: {}"
+
+msgid "connect to {}"
+msgstr "{} తో కనెక్ట్ కావడం"
+
+msgid "put this on the clipboard: {}"
+msgstr "దీన్ని క్లిప్‌బోర్డ్‌లో పెట్టడం: {}"
+
+msgid "end the program {}"
+msgstr "{} అనే ప్రోగ్రామ్‌ను ముగించడం"
+
+msgid "move {} to the trash"
+msgstr "{} చెత్తబుట్టకు తరలించడం"
+
+msgid "move or rename {}"
+msgstr "{} తరలించడం లేదా పేరు మార్చడం"
+
+msgid "make the folder {}"
+msgstr "{} అనే ఫోల్డర్ సృష్టించడం"
+
+msgid "save a picture of the screen"
+msgstr "తెర చిత్రాన్ని సేవ్ చేయడం"
+
+msgid "lock the screen"
+msgstr "తెరను లాక్ చేయడం"
+
+msgid "put the computer to sleep"
+msgstr "కంప్యూటర్‌ను నిద్రావస్థలో ఉంచడం"
+
+msgid "restart the computer"
+msgstr "కంప్యూటర్‌ను పునఃప్రారంభించడం"
+
+msgid "turn off the computer"
+msgstr "కంప్యూటర్‌ను షట్ డౌన్ చేయడం"
+
+msgid "back up your files now"
+msgstr "మీ ఫైళ్లను ఇప్పుడే బ్యాకప్ చేయడం"
+
+msgid "delete restore point {}"
+msgstr "{} అనే పునరుద్ధరణ బిందువును తొలగించడం"
+
+msgid "load the new lists of programs"
+msgstr "కొత్త ప్రోగ్రామ్ జాబితాలు లోడ్ చేయడం"
+
+msgid "finish an interrupted installation"
+msgstr "ఆగిపోయిన ఇన్‌స్టాలేషన్ పూర్తి చేయడం"
+
+msgid "clean up what no program needs any more"
+msgstr "ఏ ప్రోగ్రామ్‌కూ అవసరం లేనివి శుభ్రం చేయడం"
+
+msgid "name this computer {}"
+msgstr "ఈ కంప్యూటర్‌కు {} అని పేరు పెట్టడం"
+
+msgid "add the language {}"
+msgstr "{} భాష చేర్చడం"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "ఆ తర్వాత ఎవరూ దానికి తిరిగి వెళ్లలేరు."
+
+msgid "write {}"
+msgstr "{} రాయడం"
+
+msgid "control what plays: {}"
+msgstr "ప్లే అవుతున్నదాన్ని నియంత్రించడం: {}"
+
+msgid "work on: {}"
+msgstr "ఈ పని చేయడం: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "ప్రతిసారీ అడగకుండా డెస్క్‌టాప్‌పై ఇది చేయడం: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "{} ఫోల్డర్‌లోని ఫైళ్లను అది చదవగలదు, మార్చగలదు, చెత్తబుట్టలో వేయగలదు, తన కంపెనీకి పంపగలదు."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "గరిష్ఠంగా {} నిమిషాలు. అది చేస్తున్నది పట్టీ చూపుతుంది; అక్కడి నుండే ఆపవచ్చు."
+
+msgid "The AI has finished"
+msgstr "AI పని పూర్తి చేసింది"
+
+msgid "set the time zone to {}"
+msgstr "సమయ మండలిని {} కు సెట్ చేయడం"
+
+msgid "Installs or upgrades {}"
+msgstr "{} ఇన్‌స్టాల్ లేదా అప్‌గ్రేడ్ అవుతుంది"
+
+msgid "Removes {}"
+msgstr "{} తొలగించబడుతుంది"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "ప్రస్తుత సిస్టమ్ భద్రపరచబడుతుంది. ఏదీ మారదు."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "సిస్టమ్ {} నాడు ఉన్నట్లు మారుతుంది. /home లోని ఫైళ్లు అలాగే ఉంటాయి."
+
+msgid "Try a program out"
+msgstr "ప్రోగ్రామ్‌ను ప్రయత్నించండి"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "ఏ ప్రోగ్రామ్? అది సిస్టమ్ కాపీలో నడుస్తుంది; ఉంచాలో లేదో మీరు తర్వాత నిర్ణయిస్తారు."
+
+msgid "Try it"
+msgstr "ప్రయత్నించు"
+
+msgid "Nothing was found for: {}"
+msgstr "ఏమీ దొరకలేదు: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} ప్రయత్నించడానికి సిద్ధమవుతోంది…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "ఇది ప్రయోగం మాత్రమే. {} తనదైన ఖాళీ ఫోల్డర్‌తో ప్రారంభమవుతుంది, కాబట్టి ముఖ్యమైనదేదీ అక్కడ సేవ్ చేయకండి."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} ఉంచాలా?\n\nఅది శాశ్వతంగా ఇన్‌స్టాల్ అవుతుంది, లేదంటే ప్రయోగానికి సంబంధించినదేదీ మిగలదు."
+
+msgid "Leave nothing"
+msgstr "ఏదీ వద్దు"
+
+msgid "{} is already installed."
+msgstr "{} ఇప్పటికే ఇన్‌స్టాల్ అయి ఉంది."
+
+msgid "Diary of this computer"
+msgstr "ఈ కంప్యూటర్ డైరీ"
+
+msgid "Nothing has changed yet."
+msgstr "ఇంకా ఏదీ మారలేదు."
+
+msgid "Installed {}"
+msgstr "{} ఇన్‌స్టాల్ అయింది"
+
+msgid "Removed {}"
+msgstr "{} తొలగించబడింది"
+
+msgid "Updated {}"
+msgstr "{} అప్‌డేట్ అయింది"
+
+msgid "Went back to: {}"
+msgstr "దీనికి తిరిగి వెళ్లారు: {}"
+
+msgid "Go back to before this"
+msgstr "దీనికి ముందున్న స్థితికి వెళ్లు"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} కి ముందున్న స్థితికి తిరిగి వెళ్లాలా?\n\nప్రోగ్రామ్‌లు, సిస్టమ్ వెనక్కి వెళ్తాయి; మీ ఫైళ్లు అలాగే ఉంటాయి. దీన్ని రద్దు చేయవచ్చు."
+
+msgid "This takes a moment…"
+msgstr "కొంచెం సమయం పడుతుంది…"
+
+msgid "Restart the computer to go back."
+msgstr "వెనక్కి వెళ్లడానికి కంప్యూటర్‌ను పునఃప్రారంభించండి."
+
+msgid "The restore point from before this no longer exists."
+msgstr "దీనికి ముందటి పునరుద్ధరణ బిందువు ఇక లేదు."
+
+msgid "The time zone is now {}."
+msgstr "సమయ మండలి ఇప్పుడు {}."
+
+msgid "What"
+msgstr "విషయం"
+
+msgid "Now"
+msgstr "ఇప్పుడు"
+
+msgid "After"
+msgstr "తర్వాత"
+
+msgid "Usual"
+msgstr "సాధారణం"
+
+msgid "Your own"
+msgstr "మీ సొంతం"
+
+msgid "From the folder"
+msgstr "ఫోల్డర్ నుండి"
+
+msgid "A copy of what is replaced is kept."
+msgstr "భర్తీ అయ్యేదాని కాపీ ఒకటి ఉంచబడుతుంది."
+
+msgid "Dark mode"
+msgstr "ముదురు మోడ్"
+
+msgid "Time zone"
+msgstr "సమయ మండలి"
+
+msgid "Desktop"
+msgstr "డెస్క్‌టాప్"
+
+msgid "Bar"
+msgstr "పట్టీ"
+
+msgid "Mouse and touchpad"
+msgstr "మౌస్, టచ్‌ప్యాడ్"
+
+msgid "Keyboard"
+msgstr "కీబోర్డ్"
+
+msgid "Shortcuts"
+msgstr "షార్ట్‌కట్‌లు"
+
+msgid "Animations"
+msgstr "యానిమేషన్‌లు"
+
+msgid "Notifications"
+msgstr "నోటిఫికేషన్‌లు"
+
+msgid "Language"
+msgstr "భాష"
+
+msgid "Terminal"
+msgstr "టెర్మినల్"
+
+msgid "Apps"
+msgstr "యాప్‌లు"
+
+msgid "Files"
+msgstr "ఫైళ్లు"
+
+msgid "turn the firewall on"
+msgstr "ఫైర్‌వాల్ ఆన్ చేయడం"
+
+msgid "turn the firewall off"
+msgstr "ఫైర్‌వాల్ ఆఫ్ చేయడం"
+
+msgid "let the network reach port {}"
+msgstr "{} పోర్ట్‌ను నెట్‌వర్క్‌కు తెరవడం"
+
+msgid "close port {} to the network"
+msgstr "{} పోర్ట్‌ను నెట్‌వర్క్‌కు మూయడం"
+
+msgid "start {}"
+msgstr "{} ప్రారంభించడం"
+
+msgid "stop {}"
+msgstr "{} ఆపడం"
+
+msgid "restart {}"
+msgstr "{} పునఃప్రారంభించడం"
+
+msgid "start {} with the computer"
+msgstr "{} కంప్యూటర్‌తో పాటు ప్రారంభమయ్యేలా చేయడం"
+
+msgid "no longer start {} with the computer"
+msgstr "{} ఇకపై కంప్యూటర్‌తో పాటు ప్రారంభం కాకుండా చేయడం"
+
+msgid "set the clock by the network"
+msgstr "నెట్‌వర్క్ ప్రకారం గడియారం సెట్ చేయడం"
+
+msgid "no longer set the clock by the network"
+msgstr "నెట్‌వర్క్ ప్రకారం గడియారం సెట్ చేయడం ఆపడం"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "సిస్టమ్ ప్రస్తుత స్థితి భద్రపరచబడుతుంది, కాబట్టి దీన్ని డైరీలో రద్దు చేయవచ్చు."
+
+msgid "Parts that come with it"
+msgstr "వెంట వచ్చే భాగాలు"
+
+msgid "Make these changes"
+msgstr "ఈ మార్పులు చేయి"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "పూర్తయింది. ఫోల్డర్‌లోని ప్రోగ్రామ్‌లు, సెట్టింగ్‌లు ఇప్పుడు ఈ కంప్యూటర్‌లో ఉన్నాయి."
+
+msgid "Choose the folder"
+msgstr "ఫోల్డర్ ఎంచుకో"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "అప్పుడు స్టోర్ Flathub ప్రోగ్రామ్‌లను చూపదు. మీరు ఇన్‌స్టాల్ చేసినవి అలాగే ఉంటాయి."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "అప్పుడు ఈ కంప్యూటర్ ఇలాంటి ప్రోగ్రామ్‌లను ఇకపై ఇన్‌స్టాల్ చేయదు. ఉన్నవి ఉంటాయి కానీ అప్‌డేట్‌లు రావు."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "అప్పటి నుండి మీ ఫైళ్ల కొత్త వెర్షన్‌లు భద్రపరచబడవు. ఉన్నవి అలాగే ఉంటాయి."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "అప్పుడు ఎవరూ అతిథిగా లాగిన్ కాలేరు. మీ ఫైళ్లు అలాగే ఉంటాయి."
+
+msgid "and {} more"
+msgstr "మరో {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "లేకపోతే తర్వాతి ప్రారంభం తర్వాత కంప్యూటర్ మళ్లీ అడుగుతుంది."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "ఈ డిస్క్‌కు బ్యాకప్ ఆపాలా? దానిలో ఉన్న బ్యాకప్‌లు అలాగే ఉంటాయి."
+
+msgid "Name of the program, such as gimp"
+msgstr "ప్రోగ్రామ్ పేరు, ఉదాహరణకు gimp"
+
+msgid "This computer"
+msgstr "ఈ కంప్యూటర్"
+
+msgid "Screen"
+msgstr "తెర"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "డిస్క్ ఎన్‌క్రిప్ట్ కాలేదు: కంప్యూటర్ ఎవరి చేతిలో ఉంటే వారు చదవగలరు. సిస్టమ్ ఇన్‌స్టాల్ చేసేటప్పుడే దీన్ని ఎంచుకోవాలి."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot ఆఫ్‌లో ఉంది, కాబట్టి మార్చబడిన సిస్టమ్ ఎవరికీ తెలియకుండా ప్రారంభం కావచ్చు. ప్రారంభానికి ముందు కంప్యూటర్ చూపే సెట్టింగ్‌లలో (UEFI) దీన్ని ఆన్ చేయవచ్చు."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "అప్పుడు కనెక్షన్ కోసం వేచి ఉన్న ప్రోగ్రామ్‌లను నెట్‌వర్క్‌లోని ఇతరులు చేరగలరు."
+
+msgid "This is undone"
+msgstr "రద్దు అయ్యేది"

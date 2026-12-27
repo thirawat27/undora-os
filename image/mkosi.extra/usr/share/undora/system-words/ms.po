@@ -22,9 +22,6 @@ msgstr "Tunjukkan"
 msgid "It is back as “{}”"
 msgstr "Dibawa kembali sebagai “{}”"
 
-msgid "Close"
-msgstr "Tutup"
-
 msgid "Install"
 msgstr "Pasang"
 
@@ -199,14 +196,14 @@ msgstr "Semuanya baik"
 msgid "A part of the system has stopped: {}"
 msgstr "Sebahagian sistem telah berhenti: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "Mulakan semula. Jika berulang: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Mulakan semula komputer. Jika berulang, butang ini menunjukkan catatan sistem."
 
 msgid "Only {} are free"
 msgstr "Ruang kosong hanya tinggal {}"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "Padam fail, atau titik pemulihan lama: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Padam fail yang tidak diperlukan lagi. Butang ini membuka folder anda."
 
 msgid "The disk has made {} errors"
 msgstr "Cakera telah menghasilkan {} ralat"
@@ -235,8 +232,8 @@ msgstr "Pilih rangkaian dalam panel di sebelah jam"
 msgid "The clock is not checked against the network"
 msgstr "Jam tidak disegerakkan dengan rangkaian"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "Tunggu beberapa minit, atau: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "Ini biasanya mengambil beberapa minit selepas dihidupkan."
 
 msgid "A program is only half installed"
 msgstr "Satu program hanya separuh dipasang"
@@ -244,8 +241,8 @@ msgstr "Satu program hanya separuh dipasang"
 msgid "The system of {} is running"
 msgstr "Sistem pada {} sedang berjalan"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "Kekalkan terus: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Kekalkan jika semuanya berfungsi. Jika tidak, sistem semasa digunakan semula selepas dimulakan semula."
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "Bateri menyimpan {} % daripada kapasitinya semasa baharu"
@@ -277,7 +274,7 @@ msgstr "Pindah ke komputer lain"
 msgid "Write down my programs and settings"
 msgstr "Catat program dan tetapan saya"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "Jadikan komputer ini seperti dalam folder"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "Nama ini tidak boleh digunakan, atau sudah dipakai orang lain"
 
 msgid "{} can log in now"
 msgstr "{} boleh log masuk sekarang"
-
-msgid "The two passwords are not the same"
-msgstr "Kedua-dua kata laluan tidak sama"
 
 msgid "This password does not open the backup"
 msgstr "Kata laluan ini tidak membuka sandaran"
@@ -589,14 +583,8 @@ msgstr "menyelesaikan pemasangan yang terganggu"
 msgid "clean up what no program needs any more"
 msgstr "membersihkan apa yang tidak lagi diperlukan oleh mana-mana program"
 
-msgid "change the service {}"
-msgstr "mengubah perkhidmatan {}"
-
 msgid "name this computer {}"
 msgstr "menamakan komputer ini {}"
-
-msgid "change the firewall: {}"
-msgstr "mengubah tembok api: {}"
 
 msgid "add the language {}"
 msgstr "menambah bahasa {}"
@@ -762,3 +750,93 @@ msgstr "Aplikasi"
 
 msgid "Files"
 msgstr "Fail"
+
+msgid "turn the firewall on"
+msgstr "menghidupkan tembok api"
+
+msgid "turn the firewall off"
+msgstr "mematikan tembok api"
+
+msgid "let the network reach port {}"
+msgstr "membuka port {} kepada rangkaian"
+
+msgid "close port {} to the network"
+msgstr "menutup port {} daripada rangkaian"
+
+msgid "start {}"
+msgstr "memulakan {}"
+
+msgid "stop {}"
+msgstr "menghentikan {}"
+
+msgid "restart {}"
+msgstr "memulakan semula {}"
+
+msgid "start {} with the computer"
+msgstr "memulakan {} bersama komputer"
+
+msgid "no longer start {} with the computer"
+msgstr "tidak lagi memulakan {} bersama komputer"
+
+msgid "set the clock by the network"
+msgstr "menetapkan jam mengikut rangkaian"
+
+msgid "no longer set the clock by the network"
+msgstr "tidak lagi menetapkan jam mengikut rangkaian"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Sistem disimpan seperti sekarang, jadi ini boleh dibatalkan dalam diari."
+
+msgid "Parts that come with it"
+msgstr "Bahagian yang datang bersama"
+
+msgid "Make these changes"
+msgstr "Buat perubahan ini"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Selesai. Komputer ini kini mempunyai program dan tetapan daripada folder itu."
+
+msgid "Choose the folder"
+msgstr "Pilih folder"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Kedai tidak lagi memaparkan program Flathub. Yang telah dipasang kekal."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Komputer ini tidak lagi memasang program sebegini. Yang ada kekal, tetapi tanpa kemas kini."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Versi baharu fail anda tidak lagi disimpan. Yang ada kekal."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Tiada siapa boleh log masuk sebagai tetamu lagi. Fail anda kekal seperti sedia ada."
+
+msgid "and {} more"
+msgstr "dan {} lagi"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Jika tidak, komputer bertanya lagi selepas dihidupkan semula."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Berhenti membuat sandaran ke cakera ini? Sandaran di dalamnya kekal."
+
+msgid "Name of the program, such as gimp"
+msgstr "Nama program, contohnya gimp"
+
+msgid "This computer"
+msgstr "Komputer ini"
+
+msgid "Screen"
+msgstr "Skrin"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Cakera tidak disulitkan: sesiapa yang memiliki komputer boleh membacanya. Ini dipilih semasa sistem dipasang."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot dimatikan, jadi sistem yang diubah boleh bermula tanpa disedari. Ia dihidupkan dalam tetapan sebelum sistem bermula (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Orang lain dalam rangkaian kemudian boleh mencapai program yang menunggu sambungan."
+
+msgid "This is undone"
+msgstr "Ini akan dibatalkan"

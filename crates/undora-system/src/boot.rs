@@ -8,11 +8,12 @@
 use crate::kernels::version_key;
 use crate::run::output;
 use crate::words::Word;
-use crate::{dialog, files, restore};
+use crate::{dialog, diary, files, restore};
 use serde_json::Value;
 use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
+use undora_shared::page::{Mark, Page, Row};
 
 /// The boot menu.
 pub const ENTRIES: &str = "/efi/loader/entries";
@@ -151,8 +152,19 @@ pub fn tell_fallback() -> Result<String, String> {
         lines.next().unwrap_or_default(),
     );
     let title = "Undora OS";
-    let text = Word::UpdateBroke.with(&format!("{}  {reason}", files::local_time(time)));
-    if !dialog::ask(title, &text, Word::KeepIt.say(), Word::NotNow.say()) {
+    let (time, reason) = (files::local_time(time), diary::in_words(reason));
+    let plain = Word::UpdateBroke.with(&format!("{time}  {reason}"));
+    // What happened, which system it is, and the question.
+    let parts: Vec<&str> = plain.split("\n\n").collect();
+    let mut page = dialog::page(title, &plain);
+    if let [what, _, question] = parts[..] {
+        page.mark = Mark::Care;
+        page.head = question.to_string();
+        page.text = format!("{what} {}", Word::KeepLater.say());
+        page.rows = vec![Row { text: reason.clone(), ..Row::new("", "recent", &time) }];
+    }
+    let (yes, no) = (Word::KeepIt.say().to_string(), Word::NotNow.say().to_string());
+    if !dialog::decide(Page { icon: "update".to_string(), yes, no, ..page }, &plain) {
         return Ok(String::new());
     }
     match dialog::wait_for_admin(title, Word::Working.say(), &["restore-point", "restore", number]) {

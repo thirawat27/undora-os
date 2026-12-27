@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: si\n"
+
+msgid "Earlier versions"
+msgstr "පෙර අනුවාද"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "ආපසු ගෙන ආ යුතු දේ තෝරන්න. දැන් ඔබට ඇති දේ එලෙසම පවතී."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "“{}” සඳහා තවම වෙනත් අනුවාදයක් නැත. පරිගණකය සෑම පැයකටම එකක් තබා ගනී."
+
+msgid "Bring back a copy"
+msgstr "පිටපතක් ආපසු ගන්න"
+
+msgid "Show"
+msgstr "පෙන්වන්න"
+
+msgid "It is back as “{}”"
+msgstr "එය “{}” නමින් ආපසු ලැබුණා"
+
+msgid "Install"
+msgstr "ස්ථාපනය කරන්න"
+
+msgid "Not now"
+msgstr "දැන් නොවේ"
+
+msgid "Installing {} …"
+msgstr "{} ස්ථාපනය කරමින් …"
+
+msgid "{} is ready"
+msgstr "{} සූදානම්"
+
+msgid "Computer health"
+msgstr "පරිගණකයේ සෞඛ්‍යය"
+
+msgid "Security"
+msgstr "ආරක්ෂාව"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "ක්වොන්ටම් පරිගණකවලට බිඳිය නොහැකි ආකාරයකින් පද්ධතියට සම්බන්ධ විය හැක"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "අනාගත ක්වොන්ටම් පරිගණකවලින් සම්බන්ධතා ආරක්ෂිත නැත"
+
+msgid "The disk is encrypted"
+msgstr "තැටිය සංකේතනය කර ඇත"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "තැටිය සංකේතනය කර නැත: පරිගණකය අතට පත් වන ඕනෑම කෙනෙකුට එය කියවිය හැක"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "උපස්ථ සක්‍රියයි, ඔබේ මුරපදයෙන් සංකේතනය කර ඇත"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "උපස්ථ සක්‍රියයි, නමුත් මුරපදයක් නැත: තැටිය අතට පත් වන ඕනෑම කෙනෙකුට ඒවා කියවිය හැක"
+
+msgid "There is no backup on another disk"
+msgstr "වෙනත් තැටියක උපස්ථයක් නැත"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot සක්‍රියයි"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot අක්‍රියයි"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "ගිනි පවුර සක්‍රියයි: ඔබ විවෘත නොකළ කිසිදු වැඩසටහනකට ජාලයෙන් ළඟා විය නොහැක"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "ගිනි පවුර අක්‍රියයි: සම්බන්ධතා බලාපොරොත්තුවෙන් සිටින වැඩසටහන්වලට ජාලයෙන් ළඟා විය හැක"
+
+msgid "Disk space"
+msgstr "තැටි ඉඩ"
+
+msgid "{} free"
+msgstr "{} ඉඩ ඇත"
+
+msgid "Condition of the disk"
+msgstr "තැටියේ තත්ත්වය"
+
+msgid "Parts of the system"
+msgstr "පද්ධතියේ කොටස්"
+
+msgid "All of them run"
+msgstr "සියල්ල ක්‍රියාත්මකයි"
+
+msgid "Programs"
+msgstr "වැඩසටහන්"
+
+msgid "All are installed completely"
+msgstr "සියල්ල සම්පූර්ණයෙන් ස්ථාපනය කර ඇත"
+
+msgid "Network"
+msgstr "ජාලය"
+
+msgid "Connected"
+msgstr "සම්බන්ධයි"
+
+msgid "Clock"
+msgstr "ඔරලෝසුව"
+
+msgid "Set by the network"
+msgstr "ජාලයෙන් සකසා ඇත"
+
+msgid "Battery"
+msgstr "බැටරිය"
+
+msgid "Memory"
+msgstr "මතකය"
+
+msgid "Restore points"
+msgstr "ප්‍රතිසාධන ලක්ෂ්‍ය"
+
+msgid "Newest: {}"
+msgstr "අලුත්ම: {}"
+
+msgid "There are none yet"
+msgstr "තවම කිසිවක් නැත"
+
+msgid "Needs attention: {}"
+msgstr "අවධානය අවශ්‍යයි: {}"
+
+msgid "Needs attention"
+msgstr "අවධානය අවශ්‍යයි"
+
+msgid "In order"
+msgstr "හොඳින් ඇත"
+
+msgid "Checked at {}"
+msgstr "පරීක්ෂා කළ වේලාව: {}"
+
+msgid "Check again"
+msgstr "නැවත පරීක්ෂා කරන්න"
+
+msgid "Today"
+msgstr "අද"
+
+msgid "Yesterday"
+msgstr "ඊයේ"
+
+msgid "Connections"
+msgstr "සම්බන්ධතා"
+
+msgid "Firewall"
+msgstr "ගිනි පවුර"
+
+msgid "Encryption of the disk"
+msgstr "තැටියේ සංකේතනය"
+
+msgid "Disk, battery, network and services"
+msgstr "තැටිය, බැටරිය, ජාලය සහ සේවා"
+
+msgid "What protects this computer"
+msgstr "මෙම පරිගණකය ආරක්ෂා කරන දේ"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "ඔබට අවශ්‍ය නැත්නම් එයින් කිසිවක් ඉතිරි නොවේ"
+
+msgid "What has changed, and the way back"
+msgstr "වෙනස් වූ දේ සහ ආපසු යන මග"
+
+msgid "Take programs and settings along"
+msgstr "වැඩසටහන් සහ සැකසුම් රැගෙන යන්න"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "ලේඛන, පින්තූර සහ පිටුසන්"
+
+msgid "Each time the disk is plugged in"
+msgstr "තැටිය සම්බන්ධ කරන සෑම විටම"
+
+msgid "One every hour, to go back to"
+msgstr "ආපසු යාමට, සෑම පැයකටම එකක්"
+
+msgid "Without a password, and nothing stays"
+msgstr "මුරපදයක් නැතිව, කිසිවක් ඉතිරි නොවේ"
+
+msgid "A store of its own, from many makers"
+msgstr "නිෂ්පාදකයන් බොහෝ දෙනෙකුගේ වැඩසටහන් ඇති වෙනම යෙදුම් ගබඩාවක්"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Steam සහ NVIDIA ධාවකය වැනි"
+
+msgid "Click a point to copy its code"
+msgstr "වර්ණ කේතය පිටපත් කිරීමට ලක්ෂ්‍යයක් ක්ලික් කරන්න"
+
+msgid "Arrows, frames and text on it"
+msgstr "එය මත ඊතල, රාමු සහ පෙළ"
+
+msgid "Everything is fine"
+msgstr "සියල්ල හොඳින් ඇත"
+
+msgid "A part of the system has stopped: {}"
+msgstr "පද්ධතියේ කොටසක් නැවතී ඇත: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "පරිගණකය යළි අරඹන්න. මෙය නැවත සිදු වුවහොත්, පද්ධතිය ඒ ගැන ලියූ දේ බොත්තමෙන් පෙන්වයි."
+
+msgid "Only {} are free"
+msgstr "ඉඩ ඇත්තේ {} පමණයි"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "තවදුරටත් අවශ්‍ය නැති ගොනු මකන්න. බොත්තමෙන් ඔබේ ෆෝල්ඩරය ඇරේ."
+
+msgid "The disk has made {} errors"
+msgstr "තැටියේ දෝෂ {}ක් සිදු වී ඇත"
+
+msgid "Copy your files to another disk now"
+msgstr "ඔබේ ගොනු දැන්ම වෙනත් තැටියකට පිටපත් කරන්න"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "තැටියේ අවසන් පරීක්ෂාව, {}: හානියක් හමු නොවීය"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "තැටියේ අවසන් පරීක්ෂාව, {}: හානියක් හමු විය"
+
+msgid "The disk is being checked for damage right now"
+msgstr "තැටියේ හානි තිබේදැයි මේ මොහොතේ පරීක්ෂා කරමින් පවතී"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "තැටියේ හානි තිබේදැයි තවම සම්පූර්ණයෙන් පරීක්ෂා කර නැත. මෙය සෑම මසකම ස්වයංක්‍රීයව සිදු වේ."
+
+msgid "There is no network"
+msgstr "ජාලයක් නැත"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "ඔරලෝසුව ළඟ ඇති පුවරුවෙන් ජාලයක් තෝරන්න"
+
+msgid "The clock is not checked against the network"
+msgstr "ඔරලෝසුව ජාලය සමඟ සසඳා නැත"
+
+msgid "This usually takes some minutes after the start."
+msgstr "ආරම්භයෙන් පසු මෙයට සාමාන්‍යයෙන් මිනිත්තු කිහිපයක් ගත වේ."
+
+msgid "A program is only half installed"
+msgstr "වැඩසටහනක් ස්ථාපනය වී ඇත්තේ අඩක් පමණි"
+
+msgid "The system of {} is running"
+msgstr "{} හි තිබූ පද්ධතිය ක්‍රියාත්මකයි"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "සියල්ල හොඳින් ක්‍රියා කරයි නම් එය තබා ගන්න. නැතහොත් යළි ඇරඹීමෙන් පසු වත්මන් පද්ධතිය නැවත භාවිත වේ."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "බැටරිය අලුත්ව තිබූ විට මෙන් {} % ක ආරෝපණයක් රඳවා ගනී"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "චාජරය ළඟ තබා ගන්න, නැතහොත් බැටරිය මාරු කරවා ගන්න"
+
+msgid "No earlier versions of your files are kept"
+msgstr "ඔබේ ගොනුවල පෙර අනුවාද තබා නොගනී"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "අවසන් වෙනසින් පසු පරිගණකයට ආරම්භ විය නොහැකි වූ නිසා, ඊට පෙර තිබූ පද්ධතිය ආරම්භ කළේය.\n\n{}\n\nමෙම පද්ධතිය තබා ගන්නද?"
+
+msgid "Keep it"
+msgstr "මෙය තබා ගන්න"
+
+msgid "This system is used from the next start on"
+msgstr "ඊළඟ ආරම්භයේ සිට මෙම පද්ධතිය භාවිත වේ"
+
+msgid "Pick a color from the screen"
+msgstr "තිරයෙන් වර්ණයක් තෝරන්න"
+
+msgid "Draw on a screenshot"
+msgstr "තිර රුවක් මත අඳින්න"
+
+msgid "Move to another computer"
+msgstr "වෙනත් පරිගණකයකට මාරු වන්න"
+
+msgid "Write down my programs and settings"
+msgstr "මගේ වැඩසටහන් සහ සැකසුම් ලියා තබන්න"
+
+msgid "Set up this computer from a folder"
+msgstr "ෆෝල්ඩරයක ඇති පරිදි මෙම පරිගණකය සකසන්න"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} තුළ ලියා ඇත. මෙම ෆෝල්ඩරය අනෙක් පරිගණකයට පිටපත් කරන්න."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Undora පෙර පරිගණකයක ලියූ ෆෝල්ඩරය ඔබ සතුව තිබේද? නව පද්ධතියට එම වැඩසටහන් සහ සැකසුම්ම ලබා ගත හැක. වෙනස් වන දේ ඔබට කලින්ම දැකිය හැක."
+
+msgid "This will change:"
+msgstr "වෙනස් වන දේ:"
+
+msgid "This computer has everything already"
+msgstr "මෙම පරිගණකයේ දැනටමත් සියල්ල ඇත"
+
+msgid "Undora tools"
+msgstr "Undora මෙවලම්"
+
+msgid "Keep earlier versions of files"
+msgstr "ගොනුවල පෙර අනුවාද තබා ගන්න"
+
+msgid "More programs from Flathub"
+msgstr "Flathub වෙතින් තවත් වැඩසටහන්"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub යනු Debian වෙතින් වෙන් වූ වෙනම යෙදුම් ගබඩාවකි. එහි වැඩසටහන් නිෂ්පාදකයන් බොහෝ දෙනෙකුගෙන් ලැබෙන අතර වැඩි ඉඩක් ගනී.\n\nඒවා යෙදුම් ගබඩාවේ පෙන්වන්නද?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian හි නිදහස් නොවන වැඩසටහන්"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Steam සහ NVIDIA ධාවකය වැනි මෙම වැඩසටහන් Debian වෙනම තබයි. ඒවා පරීක්ෂා කිරීමට හෝ අලුත්වැඩියා කිරීමට හැක්කේ නිෂ්පාදකයන්ට පමණි.\n\nමෙම පරිගණකයට ඒවා ස්ථාපනය කිරීමට ඉඩ දෙන්නද?"
+
+msgid "Turn on"
+msgstr "සක්‍රිය කරන්න"
+
+msgid "Turn off"
+msgstr "අක්‍රිය කරන්න"
+
+msgid "On"
+msgstr "සක්‍රියයි"
+
+msgid "Off"
+msgstr "අක්‍රියයි"
+
+msgid "Backup to another disk"
+msgstr "වෙනත් තැටියකට උපස්ථය"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "ඔබේ ගොනු උපස්ථ කිරීමට “{}” භාවිත කරන්නද? එවිට ඔබ මෙම තැටිය සම්බන්ධ කරන සෑම විටම එය සිදු වේ. තැටියේ කිසිවක් මැකෙන්නේ නැත."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "උපස්ථය සඳහා මුරපදයක් තෝරන්න. තැටිය නැති වුවහොත් එය ඔබේ ගොනු ආරක්ෂා කරයි. එය නැතිව කිසිවෙකුට, ඔබට පවා, උපස්ථය ඇරිය නොහැක. මුරපදයක් අවශ්‍ය නැත්නම් කොටු දෙකම හිස්ව තබන්න."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "මෙම තැටියේ දැනටමත් උපස්ථයක් ඇත. එහි මුරපදය ටයිප් කරන්න, නැතහොත් මුරපදයක් නැත්නම් හිස්ව තබන්න."
+
+msgid "People"
+msgstr "පරිශීලකයන්"
+
+msgid "Add a person"
+msgstr "පරිශීලකයෙකු එක් කරන්න"
+
+msgid "Name"
+msgstr "නම"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "පිවිසුම් නම (a-z, හිස්ව තැබිය හැක)"
+
+msgid "Rights"
+msgstr "අවසර"
+
+msgid "Uses the computer"
+msgstr "පරිගණකය භාවිත කරයි"
+
+msgid "Also manages it"
+msgstr "එය කළමනාකරණය ද කරයි"
+
+msgid "Choose"
+msgstr "තෝරන්න"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "මේ ඔබයි. ඔබව ඉවත් කිරීමට වෙනත් කෙනෙකුට සිදු වේ."
+
+msgid "Remove {} from this computer?"
+msgstr "{} මෙම පරිගණකයෙන් ඉවත් කරන්නද?"
+
+msgid "The files stay in {}."
+msgstr "ගොනු {} තුළ පවතී."
+
+msgid "Remove"
+msgstr "ඉවත් කරන්න"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "මෙම නම භාවිත කළ නොහැක, නැතහොත් වෙනත් කෙනෙකු දැනටමත් ගෙන ඇත"
+
+msgid "{} can log in now"
+msgstr "{} හට දැන් පිවිසිය හැක"
+
+msgid "This password does not open the backup"
+msgstr "මෙම මුරපදයෙන් උපස්ථය ඇරෙන්නේ නැත"
+
+msgid "Plug the disk in, then try again"
+msgstr "තැටිය සම්බන්ධ කර නැවත උත්සාහ කරන්න"
+
+msgid "More languages"
+msgstr "තවත් භාෂා"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} සූදානම්. ඔබ නැවත පිවිසුණු පසු එය භාවිත වේ."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "උපස්ථය තැබිය යුත්තේ කුමන තැටියේද? එහි කිසිවක් මැකෙන්නේ නැත."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "ඔබේ ගොනු උපස්ථ කරමින් පවතී. තැටිය ගලවන්න එපා."
+
+msgid "Your files are backed up"
+msgstr "ඔබේ ගොනු උපස්ථ කර ඇත"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "උපස්ථය සාදා ඇත, නමුත් සමහර ගොනු කියවිය නොහැකි වූ අතර ඒවා එහි නැත"
+
+msgid "Back up now"
+msgstr "දැන් උපස්ථ කරන්න"
+
+msgid "Bring files back from the backup"
+msgstr "උපස්ථයෙන් ගොනු ආපසු ගන්න"
+
+msgid "Stop backing up to this disk"
+msgstr "මෙම තැටියට උපස්ථ කිරීම නවත්වන්න"
+
+msgid "Backup"
+msgstr "උපස්ථය"
+
+msgid "Everything"
+msgstr "සියල්ල"
+
+msgid "Bring files from Windows"
+msgstr "Windows වෙතින් ගොනු ගෙන එන්න"
+
+msgid "From Windows"
+msgstr "Windows වෙතින්"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "මෙම පරිගණකයේ Windows තුළ කිසිදු පරිශීලකයෙකුගේ ගොනු හමු නොවීය"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows ඇති තැටිය BitLocker මගින් සංකේතනය කර ඇත. Windows තුළ BitLocker අක්‍රිය කර නැවත උත්සාහ කරන්න."
+
+msgid "Whose files?"
+msgstr "කාගේ ගොනුද?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "පිටපත් කළ යුත්තේ මොනවාද? Windows එලෙසම පවතී."
+
+msgid "Copy"
+msgstr "පිටපත් කරන්න"
+
+msgid "Bookmarks"
+msgstr "පිටුසන්"
+
+msgid "Copying to {} …"
+msgstr "{} වෙත පිටපත් කරමින් …"
+
+msgid "There is not enough free space for {}"
+msgstr "{} සඳහා ප්‍රමාණවත් ඉඩක් නැත"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "පිටපත් කිරීම අවසන්. ලේඛන, පින්තූර ආදියෙහි “{}” ෆෝල්ඩරය බලන්න."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "ගොනු {}ක් කියවිය නොහැකි විය, උදාහරණයක් ලෙස ඒවා ඇත්තේ OneDrive හි පමණක් නිසා"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "පිටුසන් ඇත්තේ ලේඛන තුළ එම ෆෝල්ඩරයේය. Firefox හි Ctrl+Shift+O ඔබා, “ආයාත සහ උපස්ථ” තුළ “HTML වෙතින් පිටුසන් ආයාත කරන්න” තෝරන්න."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "මෙම වැඩසටහන් ඔබේ Windows හි තිබූ වැඩසටහන් කළ දේම කරයි. ඒවා ස්ථාපනය කරන්නද?"
+
+msgid "Guest login"
+msgstr "ආගන්තුක පිවිසුම"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "එවිට ඕනෑම කෙනෙකුට මුරපදයක් නැතිව ආගන්තුකයෙකු ලෙස පිවිසිය හැක. ආගන්තුකයෙකුට ඔබේ ගොනු දැකිය නොහැකි අතර, ආගන්තුකයෙකු සුරකින සියල්ල නික්මෙන විට මැකේ."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "ඔබ ආගන්තුකයෙකි. මෙම පරිගණකයේ ඔබ සුරකින සියල්ල ඔබ නික්මෙන විට මැකේ."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI එකක් ඔබේ පරිගණකයේ මෙය කිරීමට අවසර ඉල්ලයි:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "එය දෙන හේතුව: {}"
+
+msgid "What will happen:\n{}"
+msgstr "සිදු වන දේ:\n{}"
+
+msgid "Allow"
+msgstr "ඉඩ දෙන්න"
+
+msgid "Done: {}"
+msgstr "අවසන්: {}"
+
+msgid "install {}"
+msgstr "{} ස්ථාපනය කිරීම"
+
+msgid "remove {}"
+msgstr "{} ඉවත් කිරීම"
+
+msgid "make a restore point: {}"
+msgstr "ප්‍රතිසාධන ලක්ෂ්‍යයක් සෑදීම: {}"
+
+msgid "go back to restore point {}"
+msgstr "ප්‍රතිසාධන ලක්ෂ්‍යය {} වෙත ආපසු යාම"
+
+msgid "install all updates"
+msgstr "සියලු යාවත්කාලීන ස්ථාපනය කිරීම"
+
+msgid "open {}"
+msgstr "{} ඇරීම"
+
+msgid "see which windows are open"
+msgstr "විවෘත කවුළු මොනවාදැයි බැලීම"
+
+msgid "bring {} to the front"
+msgstr "{} ඉදිරියට ගෙන ඒම"
+
+msgid "put {} away"
+msgstr "{} සැඟවීම"
+
+msgid "arrange the windows"
+msgstr "කවුළු පිළිවෙළ කිරීම"
+
+msgid "set the volume to {}"
+msgstr "හඬ පරිමාව {} ලෙස සැකසීම"
+
+msgid "set the brightness to {}"
+msgstr "දීප්තිය {} ලෙස සැකසීම"
+
+msgid "change to the dark look"
+msgstr "අඳුරු ප්‍රකාරයට මාරු වීම"
+
+msgid "change to the light look"
+msgstr "ලා පැහැති ප්‍රකාරයට මාරු වීම"
+
+msgid "start a timer: {}"
+msgstr "ටයිමරයක් ඇරඹීම: {}"
+
+msgid "look for files named {}"
+msgstr "{} නමින් ඇති ගොනු සෙවීම"
+
+msgid "close {}"
+msgstr "{} වැසීම"
+
+msgid "look at {}"
+msgstr "{} බැලීම"
+
+msgid "change this setting: {}"
+msgstr "මෙම සැකසුම වෙනස් කිරීම: {}"
+
+msgid "connect to {}"
+msgstr "{} වෙත සම්බන්ධ වීම"
+
+msgid "put this on the clipboard: {}"
+msgstr "මෙය පසුරු පුවරුවේ තැබීම: {}"
+
+msgid "end the program {}"
+msgstr "{} වැඩසටහන බලෙන් වැසීම"
+
+msgid "move {} to the trash"
+msgstr "{} කුණු කූඩයට දැමීම"
+
+msgid "move or rename {}"
+msgstr "{} ගෙන යාම හෝ නම වෙනස් කිරීම"
+
+msgid "make the folder {}"
+msgstr "{} ෆෝල්ඩරය සෑදීම"
+
+msgid "save a picture of the screen"
+msgstr "තිරයේ පින්තූරයක් සුරැකීම"
+
+msgid "lock the screen"
+msgstr "තිරයට අගුළු දැමීම"
+
+msgid "put the computer to sleep"
+msgstr "පරිගණකය නින්දට යැවීම"
+
+msgid "restart the computer"
+msgstr "පරිගණකය යළි ඇරඹීම"
+
+msgid "turn off the computer"
+msgstr "පරිගණකය වසා දැමීම"
+
+msgid "back up your files now"
+msgstr "ඔබේ ගොනු දැන් උපස්ථ කිරීම"
+
+msgid "delete restore point {}"
+msgstr "ප්‍රතිසාධන ලක්ෂ්‍යය {} මැකීම"
+
+msgid "load the new lists of programs"
+msgstr "වැඩසටහන්වල නව ලැයිස්තු පූරණය කිරීම"
+
+msgid "finish an interrupted installation"
+msgstr "අතරමග නැවතුණු ස්ථාපනයක් අවසන් කිරීම"
+
+msgid "clean up what no program needs any more"
+msgstr "කිසිදු වැඩසටහනකට තවදුරටත් අවශ්‍ය නැති දේ පිරිසිදු කිරීම"
+
+msgid "name this computer {}"
+msgstr "මෙම පරිගණකය {} ලෙස නම් කිරීම"
+
+msgid "add the language {}"
+msgstr "{} භාෂාව එක් කිරීම"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "ඉන්පසු කිසිවෙකුට ආපසු එයට යා නොහැක."
+
+msgid "write {}"
+msgstr "{} ලිවීම"
+
+msgid "control what plays: {}"
+msgstr "වාදනය වන දේ පාලනය කිරීම: {}"
+
+msgid "work on: {}"
+msgstr "මෙම කාර්යය කිරීම: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "සෑම විටම නොඅසා වැඩතලයේ මෙය කිරීම: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "එයට {} හි ඇති ගොනු කියවීමට, වෙනස් කිරීමට, කුණු කූඩයට දැමීමට සහ එහි සමාගමට ලබා දීමට හැක."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "උපරිම මිනිත්තු {}ක් සඳහා. එය කරන දේ තීරුවේ පෙන්වන අතර, එතැනින් එය නැවැත්විය හැක."
+
+msgid "The AI has finished"
+msgstr "AI වැඩ අවසන් කළා"
+
+msgid "set the time zone to {}"
+msgstr "වේලා කලාපය {} ලෙස සැකසීම"
+
+msgid "Installs or upgrades {}"
+msgstr "ස්ථාපනය හෝ උත්ශ්‍රේණි කරයි: {}"
+
+msgid "Removes {}"
+msgstr "ඉවත් කරයි: {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "වත්මන් පද්ධතිය තබා ගනී. කිසිවක් වෙනස් නොවේ."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "පද්ධතිය {} හි තිබූ තත්ත්වයට පත් වේ. /home හි ගොනු එලෙසම පවතී."
+
+msgid "Try a program out"
+msgstr "වැඩසටහනක් අත්හදා බලන්න"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "කුමන වැඩසටහනද? එය පද්ධතියේ පිටපතක ධාවනය වන අතර, එය තබා ගන්නවාදැයි ඔබ පසුව තීරණය කරයි."
+
+msgid "Try it"
+msgstr "අත්හදා බලන්න"
+
+msgid "Nothing was found for: {}"
+msgstr "මේ සඳහා කිසිවක් හමු නොවීය: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} අත්හදා බැලීමට සූදානම් කරමින්…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "මෙය අත්හදා බැලීමකි. {} ආරම්භ වන්නේ තමන්ගේම හිස් ෆෝල්ඩරයකිනි, එබැවින් වැදගත් කිසිවක් එහි සුරකින්න එපා."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} තබා ගන්නද?\n\nඑය ස්ථිරවම ස්ථාපනය වේ, නැතහොත් අත්හදා බැලීමෙන් කිසිවක් ඉතිරි නොවේ."
+
+msgid "Leave nothing"
+msgstr "කිසිවක් තබා නොගන්න"
+
+msgid "{} is already installed."
+msgstr "{} දැනටමත් ස්ථාපනය කර ඇත."
+
+msgid "Diary of this computer"
+msgstr "මෙම පරිගණකයේ දිනපොත"
+
+msgid "Nothing has changed yet."
+msgstr "තවම කිසිවක් වෙනස් වී නැත."
+
+msgid "Installed {}"
+msgstr "ස්ථාපනය කළා: {}"
+
+msgid "Removed {}"
+msgstr "ඉවත් කළා: {}"
+
+msgid "Updated {}"
+msgstr "යාවත්කාලීන කළා: {}"
+
+msgid "Went back to: {}"
+msgstr "ආපසු ගියා: {}"
+
+msgid "Go back to before this"
+msgstr "මෙයට පෙර තත්ත්වයට යන්න"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} ට පෙර තත්ත්වයට ආපසු යන්නද?\n\nවැඩසටහන් සහ පද්ධතිය ආපසු යයි; ඔබේ ගොනු එලෙසම පවතී. මෙය පසුව පෙරසේ කළ හැක."
+
+msgid "This takes a moment…"
+msgstr "මෙයට මොහොතක් ගත වේ…"
+
+msgid "Restart the computer to go back."
+msgstr "ආපසු යාමට පරිගණකය යළි අරඹන්න."
+
+msgid "The restore point from before this no longer exists."
+msgstr "මෙයට පෙර තිබූ ප්‍රතිසාධන ලක්ෂ්‍යය තවදුරටත් නැත."
+
+msgid "The time zone is now {}."
+msgstr "වේලා කලාපය දැන් {} වේ."
+
+msgid "What"
+msgstr "අයිතමය"
+
+msgid "Now"
+msgstr "දැන්"
+
+msgid "After"
+msgstr "පසුව"
+
+msgid "Usual"
+msgstr "පෙරනිමි"
+
+msgid "Your own"
+msgstr "ඔබේම"
+
+msgid "From the folder"
+msgstr "ෆෝල්ඩරයෙන්"
+
+msgid "A copy of what is replaced is kept."
+msgstr "ප්‍රතිස්ථාපනය වන දේවල පිටපතක් තබා ගනී."
+
+msgid "Dark mode"
+msgstr "අඳුරු ප්‍රකාරය"
+
+msgid "Time zone"
+msgstr "වේලා කලාපය"
+
+msgid "Desktop"
+msgstr "වැඩතලය"
+
+msgid "Bar"
+msgstr "තීරුව"
+
+msgid "Mouse and touchpad"
+msgstr "මූසිකය සහ ස්පර්ශ පුවරුව"
+
+msgid "Keyboard"
+msgstr "යතුරුපුවරුව"
+
+msgid "Shortcuts"
+msgstr "කෙටිමං"
+
+msgid "Animations"
+msgstr "සජීවිකරණ"
+
+msgid "Notifications"
+msgstr "දැනුම්දීම්"
+
+msgid "Language"
+msgstr "භාෂාව"
+
+msgid "Terminal"
+msgstr "ටර්මිනලය"
+
+msgid "Apps"
+msgstr "යෙදුම්"
+
+msgid "Files"
+msgstr "ගොනු"
+
+msgid "turn the firewall on"
+msgstr "ගිනි පවුර සක්‍රිය කිරීම"
+
+msgid "turn the firewall off"
+msgstr "ගිනි පවුර අක්‍රිය කිරීම"
+
+msgid "let the network reach port {}"
+msgstr "ජාලයට කෙවෙනිය {} විවෘත කිරීම"
+
+msgid "close port {} to the network"
+msgstr "ජාලයට කෙවෙනිය {} වැසීම"
+
+msgid "start {}"
+msgstr "{} ඇරඹීම"
+
+msgid "stop {}"
+msgstr "{} නැවැත්වීම"
+
+msgid "restart {}"
+msgstr "{} යළි ඇරඹීම"
+
+msgid "start {} with the computer"
+msgstr "පරිගණකය සමඟ {} ඇරඹීම"
+
+msgid "no longer start {} with the computer"
+msgstr "පරිගණකය සමඟ {} තවදුරටත් ආරම්භ නොකිරීම"
+
+msgid "set the clock by the network"
+msgstr "ජාලයෙන් ඔරලෝසුව සැකසීම"
+
+msgid "no longer set the clock by the network"
+msgstr "ජාලයෙන් ඔරලෝසුව සැකසීම නැවැත්වීම"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "පද්ධතිය දැන් ඇති ආකාරයට තබා ගන්නා නිසා, මෙය දිනපොතෙන් පෙරසේ කළ හැක."
+
+msgid "Parts that come with it"
+msgstr "එය සමඟ එන කොටස්"
+
+msgid "Make these changes"
+msgstr "මෙම වෙනස්කම් කරන්න"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "අවසන්. මෙම පරිගණකයේ දැන් ෆෝල්ඩරයේ ඇති වැඩසටහන් සහ සැකසුම් ඇත."
+
+msgid "Choose the folder"
+msgstr "ෆෝල්ඩරය තෝරන්න"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "එවිට යෙදුම් ගබඩාව Flathub හි වැඩසටහන් තවදුරටත් නොපෙන්වයි. ඔබ ස්ථාපනය කළ ඒවා පවතී."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "එවිට මෙම පරිගණකය මෙවැනි වැඩසටහන් තවත් ස්ථාපනය නොකරයි. දැනට ඇති ඒවා පවතී, නමුත් යාවත්කාලීන නොලැබේ."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "එතැන් සිට ඔබේ ගොනුවල නව අනුවාද තබා නොගනී. දැනට ඇති ඒවා පවතී."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "එවිට කිසිවෙකුට ආගන්තුකයෙකු ලෙස පිවිසිය නොහැක. ඔබේම ගොනු එලෙසම පවතී."
+
+msgid "and {} more"
+msgstr "සහ තවත් {}ක්"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "නැතහොත් ඊළඟ ආරම්භයෙන් පසු පරිගණකය නැවත අසයි."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "මෙම තැටියට උපස්ථ කිරීම නවත්වන්නද? එහි ඇති උපස්ථ පවතී."
+
+msgid "Name of the program, such as gimp"
+msgstr "වැඩසටහනේ නම, gimp වැනි"
+
+msgid "This computer"
+msgstr "මෙම පරිගණකය"
+
+msgid "Screen"
+msgstr "තිරය"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "තැටිය සංකේතනය කර නැත: පරිගණකය අතට පත් වන ඕනෑම කෙනෙකුට එය කියවිය හැක. මෙය තෝරන්නේ පද්ධතිය ස්ථාපනය කරන විටය."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot අක්‍රියයි, එබැවින් වෙනස් කරන ලද පද්ධතියක් නොදැනුවත්වම ආරම්භ විය හැක. ආරම්භයට පෙර පරිගණකය පෙන්වන සැකසුම් (UEFI) තුළ එය සක්‍රිය කෙරේ."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "එවිට සම්බන්ධතා බලාපොරොත්තුවෙන් සිටින වැඩසටහන්වලට ජාලයේ අන් අයට ළඟා විය හැක."
+
+msgid "This is undone"
+msgstr "පෙරසේ කෙරෙන දේ"

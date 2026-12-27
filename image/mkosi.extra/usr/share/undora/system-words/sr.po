@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sr\n"
+
+msgid "Earlier versions"
+msgstr "Раније верзије"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Изаберите шта да се врати. Оно што сада имате остаје како јесте."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Још не постоји друга верзија за „{}“. Рачунар чува по једну сваког сата."
+
+msgid "Bring back a copy"
+msgstr "Врати копију"
+
+msgid "Show"
+msgstr "Прикажи"
+
+msgid "It is back as “{}”"
+msgstr "Враћено као „{}“"
+
+msgid "Install"
+msgstr "Инсталирај"
+
+msgid "Not now"
+msgstr "Не сада"
+
+msgid "Installing {} …"
+msgstr "Инсталира се {} …"
+
+msgid "{} is ready"
+msgstr "Спремно: {}"
+
+msgid "Computer health"
+msgstr "Стање рачунара"
+
+msgid "Security"
+msgstr "Безбедност"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Систем може да се повезује на начин који квантни рачунари не могу да разбију"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Везе нису безбедне од будућих квантних рачунара"
+
+msgid "The disk is encrypted"
+msgstr "Диск је шифрован"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Диск није шифрован: ко има рачунар, може да га чита"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Резервне копије су укључене и шифроване вашом лозинком"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Резервне копије су укључене, али без лозинке: ко има диск, може да их чита"
+
+msgid "There is no backup on another disk"
+msgstr "Нема резервне копије на другом диску"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot је укључен"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot је искључен"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Заштитни зид је укључен: мрежа не допире ни до једног програма који нисте отворили"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Заштитни зид је искључен: мрежа може да допре до програма који чекају везе"
+
+msgid "Disk space"
+msgstr "Простор на диску"
+
+msgid "{} free"
+msgstr "Слободно: {}"
+
+msgid "Condition of the disk"
+msgstr "Стање диска"
+
+msgid "Parts of the system"
+msgstr "Делови система"
+
+msgid "All of them run"
+msgstr "Сви раде"
+
+msgid "Programs"
+msgstr "Програми"
+
+msgid "All are installed completely"
+msgstr "Сви су потпуно инсталирани"
+
+msgid "Network"
+msgstr "Мрежа"
+
+msgid "Connected"
+msgstr "Повезано"
+
+msgid "Clock"
+msgstr "Сат"
+
+msgid "Set by the network"
+msgstr "Подешава се преко мреже"
+
+msgid "Battery"
+msgstr "Батерија"
+
+msgid "Memory"
+msgstr "Меморија"
+
+msgid "Restore points"
+msgstr "Тачке враћања"
+
+msgid "Newest: {}"
+msgstr "Најновија: {}"
+
+msgid "There are none yet"
+msgstr "Још нема ниједне"
+
+msgid "Needs attention: {}"
+msgstr "Захтева пажњу: {}"
+
+msgid "Needs attention"
+msgstr "Захтева пажњу"
+
+msgid "In order"
+msgstr "У реду"
+
+msgid "Checked at {}"
+msgstr "Проверено: {}"
+
+msgid "Check again"
+msgstr "Провери поново"
+
+msgid "Today"
+msgstr "Данас"
+
+msgid "Yesterday"
+msgstr "Јуче"
+
+msgid "Connections"
+msgstr "Везе"
+
+msgid "Firewall"
+msgstr "Заштитни зид"
+
+msgid "Encryption of the disk"
+msgstr "Шифровање диска"
+
+msgid "Disk, battery, network and services"
+msgstr "Диск, батерија, мрежа и услуге"
+
+msgid "What protects this computer"
+msgstr "Шта штити овај рачунар"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Ништа не остаје, осим ако желите"
+
+msgid "What has changed, and the way back"
+msgstr "Шта се променило и пут назад"
+
+msgid "Take programs and settings along"
+msgstr "Понесите програме и подешавања"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Документи, слике и обележивачи"
+
+msgid "Each time the disk is plugged in"
+msgstr "Сваки пут кад се диск прикључи"
+
+msgid "One every hour, to go back to"
+msgstr "По једна сваког сата, за повратак"
+
+msgid "Without a password, and nothing stays"
+msgstr "Без лозинке, и ништа не остаје"
+
+msgid "A store of its own, from many makers"
+msgstr "Посебна продавница, са много аутора"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Као што су Steam и NVIDIA драјвер"
+
+msgid "Click a point to copy its code"
+msgstr "Кликните на тачку да копирате њен код"
+
+msgid "Arrows, frames and text on it"
+msgstr "Стрелице, оквири и текст на њој"
+
+msgid "Everything is fine"
+msgstr "Све је у реду"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Део система је стао: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Поново покрените рачунар. Ако се ово понови, дугме показује шта је систем о томе записао."
+
+msgid "Only {} are free"
+msgstr "Слободно је само {}"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Избришите датотеке које вам више не требају. Дугме отвара вашу фасциклу."
+
+msgid "The disk has made {} errors"
+msgstr "Грешке на диску: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Одмах копирајте датотеке на други диск"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Последња провера диска, {}: нема оштећења"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Последња провера диска, {}: пронађено оштећење"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Диск се управо проверава да ли има оштећења"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Диск још није у потпуности проверен. То се само ради сваког месеца."
+
+msgid "There is no network"
+msgstr "Нема мреже"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Изаберите мрежу у панелу код сата"
+
+msgid "The clock is not checked against the network"
+msgstr "Сат није усклађен са мрежом"
+
+msgid "This usually takes some minutes after the start."
+msgstr "После покретања ово обично траје неколико минута."
+
+msgid "A program is only half installed"
+msgstr "Један програм је само упола инсталиран"
+
+msgid "The system of {} is running"
+msgstr "Ради систем од {}"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Задржите га ако све ради. Иначе се после поновног покретања опет користи садашњи систем."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Батерија држи {} % онога што је држала као нова"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Нека пуњач буде при руци или замените батерију"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Раније верзије ваших датотека се не чувају"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Рачунар није могао да се покрене после последње измене, па је покренуо систем од пре ње.\n\n{}\n\nЗадржати овај систем?"
+
+msgid "Keep it"
+msgstr "Задржи"
+
+msgid "This system is used from the next start on"
+msgstr "Од следећег покретања користи се овај систем"
+
+msgid "Pick a color from the screen"
+msgstr "Узми боју са екрана"
+
+msgid "Draw on a screenshot"
+msgstr "Цртај по снимку екрана"
+
+msgid "Move to another computer"
+msgstr "Пресељење на други рачунар"
+
+msgid "Write down my programs and settings"
+msgstr "Запиши моје програме и подешавања"
+
+msgid "Set up this computer from a folder"
+msgstr "Уреди овај рачунар према фасцикли"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Записано у {}. Копирајте ову фасциклу на други рачунар."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Имате ли фасциклу коју је Undora записала на ранијем рачунару? Нови систем може да добије исте програме и подешавања. Видећете шта се мења пре него што се то деси."
+
+msgid "This will change:"
+msgstr "Ово ће се променити:"
+
+msgid "This computer has everything already"
+msgstr "Овај рачунар већ има све"
+
+msgid "Undora tools"
+msgstr "Undora алатке"
+
+msgid "Keep earlier versions of files"
+msgstr "Чувај раније верзије датотека"
+
+msgid "More programs from Flathub"
+msgstr "Још програма из Flathub-а"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub је посебна продавница, одвојена од Debian-а. Његови програми долазе од много аутора и траже више простора.\n\nПриказивати их у продавници?"
+
+msgid "Non-free programs from Debian"
+msgstr "Неслободни програми из Debian-а"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian ове програме држи одвојено, на пример Steam и NVIDIA драјвер. Само њихови аутори могу да их проверавају или поправљају.\n\nДозволити да их овај рачунар инсталира?"
+
+msgid "Turn on"
+msgstr "Укључи"
+
+msgid "Turn off"
+msgstr "Искључи"
+
+msgid "On"
+msgstr "Укључено"
+
+msgid "Off"
+msgstr "Искључено"
+
+msgid "Backup to another disk"
+msgstr "Резервна копија на другом диску"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Користити „{}“ за резервне копије ваших датотека? Тада се праве сваки пут кад прикључите овај диск. Ништа на диску се не брише."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Изаберите лозинку за резервну копију. Она штити датотеке ако се диск изгуби, а без ње нико не може да отвори копију, чак ни ви. Оставите оба поља празна ако је не желите."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "На овом диску већ постоји резервна копија. Унесите њену лозинку или оставите празно ако је нема."
+
+msgid "People"
+msgstr "Корисници"
+
+msgid "Add a person"
+msgstr "Додај корисника"
+
+msgid "Name"
+msgstr "Име"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Име за пријаву (a-z, може да остане празно)"
+
+msgid "Rights"
+msgstr "Права"
+
+msgid "Uses the computer"
+msgstr "Користи рачунар"
+
+msgid "Also manages it"
+msgstr "И управља њиме"
+
+msgid "Choose"
+msgstr "Изабери"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "То сте ви. Неко други мора да вас уклони."
+
+msgid "Remove {} from this computer?"
+msgstr "Уклонити корисника {} са овог рачунара?"
+
+msgid "The files stay in {}."
+msgstr "Датотеке остају у {}."
+
+msgid "Remove"
+msgstr "Уклони"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Ово име не може да се користи или га неко већ има"
+
+msgid "{} can log in now"
+msgstr "Корисник {} сада може да се пријави"
+
+msgid "This password does not open the backup"
+msgstr "Ова лозинка не отвара резервну копију"
+
+msgid "Plug the disk in, then try again"
+msgstr "Прикључите диск, па покушајте поново"
+
+msgid "More languages"
+msgstr "Још језика"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "Спремно: {}. Користиће се после нове пријаве."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Који диск да чува резервну копију? Ништа на њему се не брише."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Праве се копије ваших датотека. Не искључујте диск."
+
+msgid "Your files are backed up"
+msgstr "Направљена је копија ваших датотека"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Копија је направљена, али неке датотеке нису могле да се прочитају и нису у њој"
+
+msgid "Back up now"
+msgstr "Направи копију"
+
+msgid "Bring files back from the backup"
+msgstr "Врати датотеке из резервне копије"
+
+msgid "Stop backing up to this disk"
+msgstr "Престани са копијама на овај диск"
+
+msgid "Backup"
+msgstr "Резервна копија"
+
+msgid "Everything"
+msgstr "Све"
+
+msgid "Bring files from Windows"
+msgstr "Пренеси датотеке из Windows-а"
+
+msgid "From Windows"
+msgstr "Из Windows-а"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "На овом рачунару нису пронађене ничије датотеке из Windows-а"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Диск са Windows-ом је шифрован помоћу BitLocker. Искључите BitLocker у Windows-у, па покушајте поново."
+
+msgid "Whose files?"
+msgstr "Чије датотеке?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Шта да се копира? Windows остаје какав јесте."
+
+msgid "Copy"
+msgstr "Копирај"
+
+msgid "Bookmarks"
+msgstr "Обележивачи"
+
+msgid "Copying to {} …"
+msgstr "Копира се у {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Нема довољно слободног простора за {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Копирање је готово. Потражите фасциклу „{}“ у Документима, Сликама и тако даље."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "Непрочитане датотеке: {}, на пример зато што су само у OneDrive-у"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Обележивачи су у тој фасцикли у Документима. У Firefox-у притисните Ctrl+Shift+O, па изаберите „Увоз и резерва“, „Увези обележиваче из HTML-а“."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Ови програми раде оно што су радили они у вашем Windows-у. Инсталирати их?"
+
+msgid "Guest login"
+msgstr "Пријава госта"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Тада свако може да се пријави као гост без лозинке. Гост не види ваше датотеке, а све што сачува брише се при одјави."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Ви сте гост. Све што сачувате на овом рачунару брише се кад се одјавите."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI тражи да ово уради на вашем рачунару:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Његов разлог: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Шта ће се десити:\n{}"
+
+msgid "Allow"
+msgstr "Дозволи"
+
+msgid "Done: {}"
+msgstr "Урађено: {}"
+
+msgid "install {}"
+msgstr "инсталирање: {}"
+
+msgid "remove {}"
+msgstr "уклањање: {}"
+
+msgid "make a restore point: {}"
+msgstr "прављење тачке враћања: {}"
+
+msgid "go back to restore point {}"
+msgstr "враћање на тачку враћања {}"
+
+msgid "install all updates"
+msgstr "инсталирање свих ажурирања"
+
+msgid "open {}"
+msgstr "отварање: {}"
+
+msgid "see which windows are open"
+msgstr "преглед отворених прозора"
+
+msgid "bring {} to the front"
+msgstr "довођење напред: {}"
+
+msgid "put {} away"
+msgstr "умањивање: {}"
+
+msgid "arrange the windows"
+msgstr "распоређивање прозора"
+
+msgid "set the volume to {}"
+msgstr "постављање јачине звука на {}"
+
+msgid "set the brightness to {}"
+msgstr "постављање осветљености на {}"
+
+msgid "change to the dark look"
+msgstr "прелазак на тамни изглед"
+
+msgid "change to the light look"
+msgstr "прелазак на светли изглед"
+
+msgid "start a timer: {}"
+msgstr "покретање тајмера: {}"
+
+msgid "look for files named {}"
+msgstr "тражење датотека по имену {}"
+
+msgid "close {}"
+msgstr "затварање: {}"
+
+msgid "look at {}"
+msgstr "гледање: {}"
+
+msgid "change this setting: {}"
+msgstr "измена овог подешавања: {}"
+
+msgid "connect to {}"
+msgstr "повезивање на: {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "стављање овога у оставу: {}"
+
+msgid "end the program {}"
+msgstr "гашење програма {}"
+
+msgid "move {} to the trash"
+msgstr "премештање у смеће: {}"
+
+msgid "move or rename {}"
+msgstr "премештање или преименовање: {}"
+
+msgid "make the folder {}"
+msgstr "прављење фасцикле {}"
+
+msgid "save a picture of the screen"
+msgstr "чување слике екрана"
+
+msgid "lock the screen"
+msgstr "закључавање екрана"
+
+msgid "put the computer to sleep"
+msgstr "успављивање рачунара"
+
+msgid "restart the computer"
+msgstr "поновно покретање рачунара"
+
+msgid "turn off the computer"
+msgstr "искључивање рачунара"
+
+msgid "back up your files now"
+msgstr "прављење копије ваших датотека сада"
+
+msgid "delete restore point {}"
+msgstr "брисање тачке враћања {}"
+
+msgid "load the new lists of programs"
+msgstr "учитавање нових спискова програма"
+
+msgid "finish an interrupted installation"
+msgstr "довршавање прекинуте инсталације"
+
+msgid "clean up what no program needs any more"
+msgstr "чишћење свега што више не треба ниједном програму"
+
+msgid "name this computer {}"
+msgstr "давање назива {} овом рачунару"
+
+msgid "add the language {}"
+msgstr "додавање језика {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "После тога нико не може да се врати на њу."
+
+msgid "write {}"
+msgstr "уписивање: {}"
+
+msgid "control what plays: {}"
+msgstr "управљање репродукцијом: {}"
+
+msgid "work on: {}"
+msgstr "рад на: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "да ово ради на радној површи без питања сваки пут: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Може да чита, мења и баца у смеће датотеке у {} и да их даје својој компанији."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Највише {} минута. Трака показује шта ради и њоме се зауставља."
+
+msgid "The AI has finished"
+msgstr "AI је завршио"
+
+msgid "set the time zone to {}"
+msgstr "постављање временске зоне на {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Инсталира или надограђује: {}"
+
+msgid "Removes {}"
+msgstr "Уклања: {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Садашњи систем се чува. Ништа се не мења."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Систем постаје какав је био у тренутку: {}. Датотеке у /home остају какве јесу."
+
+msgid "Try a program out"
+msgstr "Испробавање програма"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Који програм? Ради у копији система, а после одлучујете да ли остаје."
+
+msgid "Try it"
+msgstr "Испробај"
+
+msgid "Nothing was found for: {}"
+msgstr "Ништа није пронађено за: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Припрема пробе: {}…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Ово је проба. Програм {} почиње са својом празном фасциклом, зато тамо не чувајте ништа важно."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Задржати {}?\n\nИли се инсталира трајно, или од пробе не остаје ништа."
+
+msgid "Leave nothing"
+msgstr "Ништа не задржавај"
+
+msgid "{} is already installed."
+msgstr "Програм {} је већ инсталиран."
+
+msgid "Diary of this computer"
+msgstr "Дневник овог рачунара"
+
+msgid "Nothing has changed yet."
+msgstr "Још се ништа није променило."
+
+msgid "Installed {}"
+msgstr "Инсталирано: {}"
+
+msgid "Removed {}"
+msgstr "Уклоњено: {}"
+
+msgid "Updated {}"
+msgstr "Ажурирано: {}"
+
+msgid "Went back to: {}"
+msgstr "Враћено на: {}"
+
+msgid "Go back to before this"
+msgstr "Врати на стање пре овога"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Вратити на стање пре: {}?\n\nПрограми и систем се враћају, а ваше датотеке остају какве јесу. Ово може да се опозове."
+
+msgid "This takes a moment…"
+msgstr "Сачекајте тренутак…"
+
+msgid "Restart the computer to go back."
+msgstr "Поново покрените рачунар да бисте се вратили."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Тачка враћања од пре овога више не постоји."
+
+msgid "The time zone is now {}."
+msgstr "Временска зона је сада {}."
+
+msgid "What"
+msgstr "Шта"
+
+msgid "Now"
+msgstr "Сада"
+
+msgid "After"
+msgstr "После"
+
+msgid "Usual"
+msgstr "Уобичајено"
+
+msgid "Your own"
+msgstr "Ваше"
+
+msgid "From the folder"
+msgstr "Из фасцикле"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Копија онога што се замењује се чува."
+
+msgid "Dark mode"
+msgstr "Тамни режим"
+
+msgid "Time zone"
+msgstr "Временска зона"
+
+msgid "Desktop"
+msgstr "Радна површ"
+
+msgid "Bar"
+msgstr "Трака"
+
+msgid "Mouse and touchpad"
+msgstr "Миш и тачпед"
+
+msgid "Keyboard"
+msgstr "Тастатура"
+
+msgid "Shortcuts"
+msgstr "Пречице"
+
+msgid "Animations"
+msgstr "Анимације"
+
+msgid "Notifications"
+msgstr "Обавештења"
+
+msgid "Language"
+msgstr "Језик"
+
+msgid "Terminal"
+msgstr "Терминал"
+
+msgid "Apps"
+msgstr "Апликације"
+
+msgid "Files"
+msgstr "Датотеке"
+
+msgid "turn the firewall on"
+msgstr "укључивање заштитног зида"
+
+msgid "turn the firewall off"
+msgstr "искључивање заштитног зида"
+
+msgid "let the network reach port {}"
+msgstr "отварање порта {} за мрежу"
+
+msgid "close port {} to the network"
+msgstr "затварање порта {} за мрежу"
+
+msgid "start {}"
+msgstr "покретање: {}"
+
+msgid "stop {}"
+msgstr "заустављање: {}"
+
+msgid "restart {}"
+msgstr "поновно покретање: {}"
+
+msgid "start {} with the computer"
+msgstr "покретање заједно с рачунаром: {}"
+
+msgid "no longer start {} with the computer"
+msgstr "прекид покретања заједно с рачунаром: {}"
+
+msgid "set the clock by the network"
+msgstr "подешавање сата преко мреже"
+
+msgid "no longer set the clock by the network"
+msgstr "прекид подешавања сата преко мреже"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Систем се чува овакав какав је сада, па ово може да се опозове у дневнику."
+
+msgid "Parts that come with it"
+msgstr "Делови који долазе уз то"
+
+msgid "Make these changes"
+msgstr "Примени измене"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Готово. Овај рачунар сада има програме и подешавања из фасцикле."
+
+msgid "Choose the folder"
+msgstr "Изаберите фасциклу"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Продавница тада више не приказује програме из Flathub-а. Они које сте инсталирали остају."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Рачунар тада више не инсталира такве програме. Постојећи остају, али се не ажурирају."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Од тада се не чувају нове верзије ваших датотека. Постојеће остају."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Тада нико не може да се пријави као гост. Ваше датотеке остају какве јесу."
+
+msgid "and {} more"
+msgstr "и још {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Иначе ће рачунар поново питати после следећег покретања."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Престати са копијама на овај диск? Оне које су на њему остају."
+
+msgid "Name of the program, such as gimp"
+msgstr "Назив програма, на пример gimp"
+
+msgid "This computer"
+msgstr "Овај рачунар"
+
+msgid "Screen"
+msgstr "Екран"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Диск није шифрован: ко има рачунар, може да га чита. То се бира при инсталирању система."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot је искључен, па измењен систем може да се покрене неприметно. Укључује се у подешавањима која рачунар приказује пре покретања (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Тада други у мрежи могу да допру до програма који чекају везе."
+
+msgid "This is undone"
+msgstr "Ово се опозива"

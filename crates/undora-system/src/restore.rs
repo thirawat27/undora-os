@@ -162,7 +162,23 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
     if ready.is_err() && Path::new(&new).exists() {
         let _ = output("btrfs", &["subvolume", "delete", &new]);
     }
-    let before = ready?;
+    let before = match ready {
+        Ok(before) => before,
+        Err(error) => {
+            // The menu already has the kernels of the other system. It gets back those of this one.
+            let back = kernels::list(Path::new(&system)).and_then(|own| {
+                install_kernels(&system, &own)?;
+                let others = kernels.iter().filter(|kernel| !own.contains(kernel));
+                others
+                    .into_iter()
+                    .try_for_each(|kernel| output("kernel-install", &["remove", kernel]).map(|_| ()))
+            });
+            return Err(match back {
+                Ok(()) => error,
+                Err(second) => format!("{error}\n{second}"),
+            });
+        }
+    };
     // From here on the work is done. What cannot be tidied up costs a line in the menu.
     if let Err(error) = tidy_menu(&kernels).and_then(|()| output("sync", &[])) {
         eprintln!("undora: {error}");

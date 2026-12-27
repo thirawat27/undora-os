@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sw\n"
+
+msgid "Earlier versions"
+msgstr "Matoleo ya awali"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Chagua cha kurudisha. Ulichonacho sasa kinabaki kilivyo."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Bado hakuna toleo lingine la “{}”. Kompyuta huhifadhi moja kila saa."
+
+msgid "Bring back a copy"
+msgstr "Rudisha nakala"
+
+msgid "Show"
+msgstr "Onyesha"
+
+msgid "It is back as “{}”"
+msgstr "Imerudishwa kama “{}”"
+
+msgid "Install"
+msgstr "Sakinisha"
+
+msgid "Not now"
+msgstr "Si sasa"
+
+msgid "Installing {} …"
+msgstr "Inasakinisha {} …"
+
+msgid "{} is ready"
+msgstr "{} iko tayari"
+
+msgid "Computer health"
+msgstr "Afya ya kompyuta"
+
+msgid "Security"
+msgstr "Usalama"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Mfumo unaweza kuunganisha kwa njia ambayo kompyuta za kwantumu haziwezi kuvunja"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Miunganisho si salama dhidi ya kompyuta za kwantumu za baadaye"
+
+msgid "The disk is encrypted"
+msgstr "Diski imesimbwa"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Diski haijasimbwa: yeyote aliye na kompyuta anaweza kuisoma"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Nakala rudufu zimewashwa na kusimbwa kwa nenosiri lako"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Nakala rudufu zimewashwa, lakini bila nenosiri: yeyote aliye na diski anaweza kuzisoma"
+
+msgid "There is no backup on another disk"
+msgstr "Hakuna nakala rudufu kwenye diski nyingine"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot imewashwa"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot imezimwa"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Ngome imewashwa: mtandao haufikii programu yoyote ambayo hujaifungulia"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Ngome imezimwa: mtandao unaweza kufikia programu zinazousubiri"
+
+msgid "Disk space"
+msgstr "Nafasi ya diski"
+
+msgid "{} free"
+msgstr "Nafasi huru: {}"
+
+msgid "Condition of the disk"
+msgstr "Hali ya diski"
+
+msgid "Parts of the system"
+msgstr "Sehemu za mfumo"
+
+msgid "All of them run"
+msgstr "Zote zinaendeshwa"
+
+msgid "Programs"
+msgstr "Programu"
+
+msgid "All are installed completely"
+msgstr "Zote zimesakinishwa kikamilifu"
+
+msgid "Network"
+msgstr "Mtandao"
+
+msgid "Connected"
+msgstr "Imeunganishwa"
+
+msgid "Clock"
+msgstr "Saa"
+
+msgid "Set by the network"
+msgstr "Imewekwa na mtandao"
+
+msgid "Battery"
+msgstr "Betri"
+
+msgid "Memory"
+msgstr "Kumbukumbu"
+
+msgid "Restore points"
+msgstr "Vituo vya kurejesha"
+
+msgid "Newest: {}"
+msgstr "Mpya zaidi: {}"
+
+msgid "There are none yet"
+msgstr "Bado hakuna"
+
+msgid "Needs attention: {}"
+msgstr "Yanayohitaji uangalizi: {}"
+
+msgid "Needs attention"
+msgstr "Inahitaji uangalizi"
+
+msgid "In order"
+msgstr "Iko sawa"
+
+msgid "Checked at {}"
+msgstr "Ilikaguliwa {}"
+
+msgid "Check again"
+msgstr "Kagua tena"
+
+msgid "Today"
+msgstr "Leo"
+
+msgid "Yesterday"
+msgstr "Jana"
+
+msgid "Connections"
+msgstr "Miunganisho"
+
+msgid "Firewall"
+msgstr "Ngome"
+
+msgid "Encryption of the disk"
+msgstr "Usimbaji wa diski"
+
+msgid "Disk, battery, network and services"
+msgstr "Diski, betri, mtandao na huduma"
+
+msgid "What protects this computer"
+msgstr "Kinachoilinda kompyuta hii"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Hakuna kinachobaki usipotaka"
+
+msgid "What has changed, and the way back"
+msgstr "Kilichobadilika, na njia ya kurudi"
+
+msgid "Take programs and settings along"
+msgstr "Beba programu na mipangilio"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Hati, picha na alamisho"
+
+msgid "Each time the disk is plugged in"
+msgstr "Kila mara diski inapochomekwa"
+
+msgid "One every hour, to go back to"
+msgstr "Moja kila saa, ya kurudia"
+
+msgid "Without a password, and nothing stays"
+msgstr "Bila nenosiri, na hakuna kinachobaki"
+
+msgid "A store of its own, from many makers"
+msgstr "Duka lake lenyewe, lenye watengenezaji wengi"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Kama Steam na kiendeshi cha NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "Bofya nukta ili kunakili msimbo wake"
+
+msgid "Arrows, frames and text on it"
+msgstr "Vishale, fremu na maandishi juu yake"
+
+msgid "Everything is fine"
+msgstr "Kila kitu kiko sawa"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Sehemu ya mfumo imesimama: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Washa kompyuta upya. Hili likirudi, kitufe kinaonyesha mfumo ulichoandika kulihusu."
+
+msgid "Only {} are free"
+msgstr "Nafasi huru ni {} tu"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Futa faili usizohitaji tena. Kitufe hufungua folda yako."
+
+msgid "The disk has made {} errors"
+msgstr "Diski imefanya makosa {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Nakili faili zako kwenye diski nyingine sasa"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Ukaguzi wa mwisho wa diski, {}: hakuna uharibifu"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Ukaguzi wa mwisho wa diski, {}: uharibifu umepatikana"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Diski inakaguliwa kwa uharibifu sasa hivi"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Diski bado haijakaguliwa kikamilifu kwa uharibifu. Hili hufanyika lenyewe kila mwezi."
+
+msgid "There is no network"
+msgstr "Hakuna mtandao"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Chagua mtandao kwenye paneli iliyo kwenye saa"
+
+msgid "The clock is not checked against the network"
+msgstr "Saa haijalinganishwa na mtandao"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Kwa kawaida huchukua dakika chache baada ya kuwasha."
+
+msgid "A program is only half installed"
+msgstr "Programu moja imesakinishwa nusu tu"
+
+msgid "The system of {} is running"
+msgstr "Mfumo wa {} unaendeshwa"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Udumishe ikiwa kila kitu kinafanya kazi. La sivyo, mfumo wa sasa utatumika tena baada ya kuwasha upya."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Betri inahifadhi {} % ya kile ilichohifadhi ikiwa mpya"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Weka chaja karibu, au betri ibadilishwe"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Hakuna matoleo ya awali ya faili zako yanayohifadhiwa"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Kompyuta haikuweza kuwaka baada ya badiliko la mwisho, hivyo iliwasha mfumo wa kabla yake.\n\n{}\n\nUdumishe mfumo huu?"
+
+msgid "Keep it"
+msgstr "Udumishe"
+
+msgid "This system is used from the next start on"
+msgstr "Mfumo huu utatumika kuanzia uwashaji ujao"
+
+msgid "Pick a color from the screen"
+msgstr "Chukua rangi kutoka skrini"
+
+msgid "Draw on a screenshot"
+msgstr "Chora juu ya picha ya skrini"
+
+msgid "Move to another computer"
+msgstr "Hamia kompyuta nyingine"
+
+msgid "Write down my programs and settings"
+msgstr "Andika programu na mipangilio yangu"
+
+msgid "Set up this computer from a folder"
+msgstr "Ifanye kompyuta hii ilingane na folda"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Imeandikwa kwenye {}. Nakili folda hii kwenye kompyuta nyingine."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Je, una folda ambayo Undora iliandika kwenye kompyuta ya awali? Mfumo mpya unaweza kupata programu na mipangilio ileile. Utaona kinachobadilika kabla hakijafanyika."
+
+msgid "This will change:"
+msgstr "Haya yatabadilika:"
+
+msgid "This computer has everything already"
+msgstr "Kompyuta hii tayari ina kila kitu"
+
+msgid "Undora tools"
+msgstr "Zana za Undora"
+
+msgid "Keep earlier versions of files"
+msgstr "Hifadhi matoleo ya awali ya faili"
+
+msgid "More programs from Flathub"
+msgstr "Programu zaidi kutoka Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub ni duka lake lenyewe, tofauti na Debian. Programu zake hutoka kwa watengenezaji wengi na huhitaji nafasi zaidi.\n\nZionyeshwe dukani?"
+
+msgid "Non-free programs from Debian"
+msgstr "Programu zisizo huria kutoka Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian huweka programu hizi kando, kama Steam na kiendeshi cha NVIDIA. Ni watengenezaji wake tu wanaoweza kuzikagua au kuzirekebisha.\n\nRuhusu kompyuta hii izisakinishe?"
+
+msgid "Turn on"
+msgstr "Washa"
+
+msgid "Turn off"
+msgstr "Zima"
+
+msgid "On"
+msgstr "Imewashwa"
+
+msgid "Off"
+msgstr "Imezimwa"
+
+msgid "Backup to another disk"
+msgstr "Nakala rudufu kwenye diski nyingine"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Utumie “{}” kucheleza faili zako? Kisha itafanyika kila unapochomeka diski hii. Hakuna kitakachofutwa kwenye diski."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Chagua nenosiri la nakala rudufu. Linalinda faili zako diski ikipotea, na bila hilo hakuna anayeweza kuifungua, hata wewe. Acha zote mbili wazi ili usiwe nalo."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Tayari kuna nakala rudufu kwenye diski hii. Andika nenosiri lake, au acha wazi ikiwa haina."
+
+msgid "People"
+msgstr "Watumiaji"
+
+msgid "Add a person"
+msgstr "Ongeza mtumiaji"
+
+msgid "Name"
+msgstr "Jina"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Jina la kuingia (a-z, linaweza kuachwa wazi)"
+
+msgid "Rights"
+msgstr "Haki"
+
+msgid "Uses the computer"
+msgstr "Anatumia kompyuta"
+
+msgid "Also manages it"
+msgstr "Pia anaisimamia"
+
+msgid "Choose"
+msgstr "Chagua"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Huyo ni wewe. Mtu mwingine ndiye anayepaswa kukuondoa."
+
+msgid "Remove {} from this computer?"
+msgstr "Umwondoe {} kwenye kompyuta hii?"
+
+msgid "The files stay in {}."
+msgstr "Faili zinabaki kwenye {}."
+
+msgid "Remove"
+msgstr "Ondoa"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Jina hili haliwezi kutumika, au mtu tayari analo"
+
+msgid "{} can log in now"
+msgstr "{} anaweza kuingia sasa"
+
+msgid "This password does not open the backup"
+msgstr "Nenosiri hili halifungui nakala rudufu"
+
+msgid "Plug the disk in, then try again"
+msgstr "Chomeka diski, kisha ujaribu tena"
+
+msgid "More languages"
+msgstr "Lugha zaidi"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} iko tayari. Itatumika ukiingia tena."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Ni diski ipi ihifadhi nakala rudufu? Hakuna kitakachofutwa humo."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Inacheleza faili zako. Iache diski ikiwa imechomekwa."
+
+msgid "Your files are backed up"
+msgstr "Faili zako zimechelezwa"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Nakala rudufu imefanywa, lakini baadhi ya faili hazikusomeka na hazimo"
+
+msgid "Back up now"
+msgstr "Cheleza sasa"
+
+msgid "Bring files back from the backup"
+msgstr "Rudisha faili kutoka nakala rudufu"
+
+msgid "Stop backing up to this disk"
+msgstr "Acha kucheleza kwenye diski hii"
+
+msgid "Backup"
+msgstr "Nakala rudufu"
+
+msgid "Everything"
+msgstr "Kila kitu"
+
+msgid "Bring files from Windows"
+msgstr "Leta faili kutoka Windows"
+
+msgid "From Windows"
+msgstr "Kutoka Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Hakuna faili za mtu zilizopatikana katika Windows kwenye kompyuta hii"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Diski yenye Windows imesimbwa kwa BitLocker. Zima BitLocker ndani ya Windows, kisha ujaribu tena."
+
+msgid "Whose files?"
+msgstr "Faili za nani?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Kipi kinakiliwe? Windows inabaki ilivyo."
+
+msgid "Copy"
+msgstr "Nakili"
+
+msgid "Bookmarks"
+msgstr "Alamisho"
+
+msgid "Copying to {} …"
+msgstr "Inanakili kwenda {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Hakuna nafasi huru ya kutosha kwa {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Kunakili kumekamilika. Tafuta folda “{}” katika Hati, Picha na kadhalika."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "Faili {} hazikusomeka, kwa mfano kwa sababu ziko OneDrive pekee"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Alamisho ziko kwenye folda hiyo ndani ya Hati. Katika Firefox bonyeza Ctrl+Shift+O, kisha chagua Leta na Uhifadhi Nakala, Leta Alamisho kutoka HTML."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Programu hizi hufanya kazi zile zilizofanywa na za kwenye Windows yako. Uzisakinishe?"
+
+msgid "Guest login"
+msgstr "Kuingia kama mgeni"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Kisha yeyote anaweza kuingia kama mgeni bila nenosiri. Mgeni hawezi kuona faili zako, na kila anachohifadhi hufutwa anapoondoka."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Wewe ni mgeni. Kila unachohifadhi kwenye kompyuta hii hufutwa unapoondoka."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI inaomba kufanya hili kwenye kompyuta yako:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Sababu yake: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Kitakachotokea:\n{}"
+
+msgid "Allow"
+msgstr "Ruhusu"
+
+msgid "Done: {}"
+msgstr "Imefanyika: {}"
+
+msgid "install {}"
+msgstr "sakinisha {}"
+
+msgid "remove {}"
+msgstr "ondoa {}"
+
+msgid "make a restore point: {}"
+msgstr "unda kituo cha kurejesha: {}"
+
+msgid "go back to restore point {}"
+msgstr "rudi kwenye kituo cha kurejesha {}"
+
+msgid "install all updates"
+msgstr "sakinisha masasisho yote"
+
+msgid "open {}"
+msgstr "fungua {}"
+
+msgid "see which windows are open"
+msgstr "angalia madirisha yaliyo wazi"
+
+msgid "bring {} to the front"
+msgstr "leta {} mbele"
+
+msgid "put {} away"
+msgstr "ficha {}"
+
+msgid "arrange the windows"
+msgstr "panga madirisha"
+
+msgid "set the volume to {}"
+msgstr "weka sauti kuwa {}"
+
+msgid "set the brightness to {}"
+msgstr "weka mwangaza kuwa {}"
+
+msgid "change to the dark look"
+msgstr "badilisha kuwa mwonekano wa giza"
+
+msgid "change to the light look"
+msgstr "badilisha kuwa mwonekano wa mwanga"
+
+msgid "start a timer: {}"
+msgstr "anzisha kipima muda: {}"
+
+msgid "look for files named {}"
+msgstr "tafuta faili zenye jina {}"
+
+msgid "close {}"
+msgstr "funga {}"
+
+msgid "look at {}"
+msgstr "tazama {}"
+
+msgid "change this setting: {}"
+msgstr "badilisha mpangilio huu: {}"
+
+msgid "connect to {}"
+msgstr "unganisha na {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "weka hili kwenye ubao wa kunakili: {}"
+
+msgid "end the program {}"
+msgstr "komesha programu {}"
+
+msgid "move {} to the trash"
+msgstr "hamisha {} kwenye tupio"
+
+msgid "move or rename {}"
+msgstr "hamisha au badilisha jina la {}"
+
+msgid "make the folder {}"
+msgstr "unda folda {}"
+
+msgid "save a picture of the screen"
+msgstr "hifadhi picha ya skrini"
+
+msgid "lock the screen"
+msgstr "funga skrini"
+
+msgid "put the computer to sleep"
+msgstr "laza kompyuta"
+
+msgid "restart the computer"
+msgstr "washa kompyuta upya"
+
+msgid "turn off the computer"
+msgstr "zima kompyuta"
+
+msgid "back up your files now"
+msgstr "cheleza faili zako sasa"
+
+msgid "delete restore point {}"
+msgstr "futa kituo cha kurejesha {}"
+
+msgid "load the new lists of programs"
+msgstr "pakia orodha mpya za programu"
+
+msgid "finish an interrupted installation"
+msgstr "maliza usakinishaji uliokatizwa"
+
+msgid "clean up what no program needs any more"
+msgstr "safisha visivyohitajika tena na programu yoyote"
+
+msgid "name this computer {}"
+msgstr "ipe kompyuta hii jina {}"
+
+msgid "add the language {}"
+msgstr "ongeza lugha {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Baadaye hakuna anayeweza kurudi huko."
+
+msgid "write {}"
+msgstr "andika {}"
+
+msgid "control what plays: {}"
+msgstr "dhibiti kinachochezwa: {}"
+
+msgid "work on: {}"
+msgstr "fanyia kazi: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "fanya hili kwenye eneo-kazi bila kuuliza kila mara: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Inaweza kusoma, kubadilisha na kutupa faili zilizomo katika {}, na kuipa kampuni yake."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Kwa dakika zisizozidi {}. Upau huonyesha inachofanya, na huisimamisha."
+
+msgid "The AI has finished"
+msgstr "AI imemaliza"
+
+msgid "set the time zone to {}"
+msgstr "weka saa za eneo kuwa {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Inasakinisha au kuboresha {}"
+
+msgid "Removes {}"
+msgstr "Inaondoa {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Mfumo wa sasa unahifadhiwa. Hakuna kinachobadilika."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Mfumo unakuwa kama ulivyokuwa {}. Faili zilizo /home zinabaki zilivyo."
+
+msgid "Try a program out"
+msgstr "Jaribu programu"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Programu gani? Inaendeshwa katika nakala ya mfumo, na unaamua baadaye kama inabaki."
+
+msgid "Try it"
+msgstr "Ijaribu"
+
+msgid "Nothing was found for: {}"
+msgstr "Hakuna kilichopatikana kwa: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Inaandaa jaribio la {}…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Hili ni jaribio. {} inaanza na folda yake tupu, hivyo usihifadhi chochote muhimu humo."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Ubaki na {}?\n\nInasakinishwa kabisa, au hakuna cha jaribio kinachobaki."
+
+msgid "Leave nothing"
+msgstr "Usibakishe kitu"
+
+msgid "{} is already installed."
+msgstr "{} tayari imesakinishwa."
+
+msgid "Diary of this computer"
+msgstr "Shajara ya kompyuta hii"
+
+msgid "Nothing has changed yet."
+msgstr "Bado hakuna kilichobadilika."
+
+msgid "Installed {}"
+msgstr "Imesakinisha {}"
+
+msgid "Removed {}"
+msgstr "Imeondoa {}"
+
+msgid "Updated {}"
+msgstr "Imesasisha {}"
+
+msgid "Went back to: {}"
+msgstr "Ilirudi kwenye: {}"
+
+msgid "Go back to before this"
+msgstr "Rudi kabla ya hili"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Urudi kabla ya {}?\n\nProgramu na mfumo vinarudi nyuma; faili zako zinabaki zilivyo. Hili linaweza kutenduliwa."
+
+msgid "This takes a moment…"
+msgstr "Hili linachukua muda kidogo…"
+
+msgid "Restart the computer to go back."
+msgstr "Washa kompyuta upya ili kurudi nyuma."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Kituo cha kurejesha cha kabla ya hili hakipo tena."
+
+msgid "The time zone is now {}."
+msgstr "Sasa saa za eneo ni {}."
+
+msgid "What"
+msgstr "Nini"
+
+msgid "Now"
+msgstr "Sasa"
+
+msgid "After"
+msgstr "Baadaye"
+
+msgid "Usual"
+msgstr "Kawaida"
+
+msgid "Your own"
+msgstr "Yako mwenyewe"
+
+msgid "From the folder"
+msgstr "Kutoka folda"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Nakala ya kinachobadilishwa huhifadhiwa."
+
+msgid "Dark mode"
+msgstr "Hali ya giza"
+
+msgid "Time zone"
+msgstr "Saa za eneo"
+
+msgid "Desktop"
+msgstr "Eneo-kazi"
+
+msgid "Bar"
+msgstr "Upau"
+
+msgid "Mouse and touchpad"
+msgstr "Kipanya na padimguso"
+
+msgid "Keyboard"
+msgstr "Kibodi"
+
+msgid "Shortcuts"
+msgstr "Njia za mkato"
+
+msgid "Animations"
+msgstr "Uhuishaji"
+
+msgid "Notifications"
+msgstr "Arifa"
+
+msgid "Language"
+msgstr "Lugha"
+
+msgid "Terminal"
+msgstr "Terminali"
+
+msgid "Apps"
+msgstr "Programu"
+
+msgid "Files"
+msgstr "Faili"
+
+msgid "turn the firewall on"
+msgstr "washa ngome"
+
+msgid "turn the firewall off"
+msgstr "zima ngome"
+
+msgid "let the network reach port {}"
+msgstr "ruhusu mtandao ufikie mlango {}"
+
+msgid "close port {} to the network"
+msgstr "funga mlango {} kwa mtandao"
+
+msgid "start {}"
+msgstr "anzisha {}"
+
+msgid "stop {}"
+msgstr "simamisha {}"
+
+msgid "restart {}"
+msgstr "anzisha upya {}"
+
+msgid "start {} with the computer"
+msgstr "anzisha {} pamoja na kompyuta"
+
+msgid "no longer start {} with the computer"
+msgstr "acha kuanzisha {} pamoja na kompyuta"
+
+msgid "set the clock by the network"
+msgstr "weka saa kwa mtandao"
+
+msgid "no longer set the clock by the network"
+msgstr "acha kuweka saa kwa mtandao"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Mfumo unahifadhiwa ulivyo sasa, hivyo hili linaweza kutenduliwa katika shajara."
+
+msgid "Parts that come with it"
+msgstr "Sehemu zinazokuja nayo"
+
+msgid "Make these changes"
+msgstr "Fanya mabadiliko haya"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Imekamilika. Kompyuta hii sasa ina programu na mipangilio kutoka folda."
+
+msgid "Choose the folder"
+msgstr "Chagua folda"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Kisha duka halionyeshi tena programu za Flathub. Ulizosakinisha zinabaki."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Kisha kompyuta hii haisakinishi tena programu hizi. Zilizopo zinabaki, lakini hazipati masasisho."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Kuanzia hapo hakuna matoleo mapya ya faili zako yanayohifadhiwa. Yaliyopo yanabaki."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Kisha hakuna anayeweza kuingia kama mgeni. Faili zako zinabaki zilivyo."
+
+msgid "and {} more"
+msgstr "na {} zaidi"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "La sivyo, kompyuta itauliza tena baada ya uwashaji ujao."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Uache kucheleza kwenye diski hii? Nakala rudufu zilizomo zinabaki."
+
+msgid "Name of the program, such as gimp"
+msgstr "Jina la programu, kama gimp"
+
+msgid "This computer"
+msgstr "Kompyuta hii"
+
+msgid "Screen"
+msgstr "Skrini"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Diski haijasimbwa: yeyote aliye na kompyuta anaweza kuisoma. Hili huchaguliwa wakati wa kusakinisha mfumo."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot imezimwa, hivyo mfumo uliobadilishwa unaweza kuwaka bila kujulikana. Inawashwa katika mipangilio ambayo kompyuta huonyesha kabla ya kuwaka (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Wengine mtandaoni wataweza kufikia programu zinazosubiri miunganisho."
+
+msgid "This is undone"
+msgstr "Hili linatenduliwa"

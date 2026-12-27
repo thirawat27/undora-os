@@ -42,13 +42,22 @@ pub fn keep() -> Result<String, String> {
     // Two in one second would have the same name.
     let changed = changed && !before.contains(&now);
     if changed {
-        output("btrfs", &["subvolume", "snapshot", "-r", HOME, &format!("{COPIES}/{now}")])?;
+        let copy = || output("btrfs", &["subvolume", "snapshot", "-r", HOME, &format!("{COPIES}/{now}")]);
+        // A full disk has no room for another one before the old ones have gone.
+        if copy().is_err() {
+            remove_old(&now, &LITTLE_SPACE)?;
+            copy()?;
+        }
     }
-    let limits = if is_almost_full()? { LITTLE_SPACE } else { ENOUGH_SPACE };
-    for old in to_remove(&copies()?, &now, &limits) {
+    remove_old(&now, if is_almost_full()? { &LITTLE_SPACE } else { &ENOUGH_SPACE })?;
+    Ok(if changed { format!("kept {now}") } else { "nothing has changed".to_string() })
+}
+
+fn remove_old(now: &str, limits: &Limits) -> Result<(), String> {
+    for old in to_remove(&copies()?, now, limits) {
         output("btrfs", &["subvolume", "delete", &format!("{COPIES}/{old}")])?;
     }
-    Ok(if changed { format!("kept {now}") } else { "nothing has changed".to_string() })
+    Ok(())
 }
 
 /// Btrfs counts its changes: what is newer than the copy was written after it.

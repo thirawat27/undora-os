@@ -22,9 +22,6 @@ msgstr "نمایش"
 msgid "It is back as “{}”"
 msgstr "با نام «{}» برگشت"
 
-msgid "Close"
-msgstr "بستن"
-
 msgid "Install"
 msgstr "نصب"
 
@@ -199,14 +196,14 @@ msgstr "همه‌چیز خوب است"
 msgid "A part of the system has stopped: {}"
 msgstr "بخشی از سیستم متوقف شده است: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "راه‌اندازی مجدد کنید. اگر دوباره پیش آمد: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "رایانه را دوباره راه بیندازید. اگر تکرار شد، دکمه یادداشت سامانه را نشان می‌دهد."
 
 msgid "Only {} are free"
 msgstr "فقط {} خالی است"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "فایل‌ها یا نقطه‌های بازیابی قدیمی را پاک کنید: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "پرونده‌هایی را که دیگر نیاز ندارید پاک کنید. دکمه پوشهٔ شما را باز می‌کند."
 
 msgid "The disk has made {} errors"
 msgstr "دیسک {} خطا داشته است"
@@ -235,8 +232,8 @@ msgstr "در پنل کنار ساعت یک شبکه انتخاب کنید"
 msgid "The clock is not checked against the network"
 msgstr "ساعت با شبکه هماهنگ نشده است"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "چند دقیقه صبر کنید، یا: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "این کار معمولاً چند دقیقه پس از آغاز طول می‌کشد."
 
 msgid "A program is only half installed"
 msgstr "یک برنامه نیمه‌کاره نصب شده است"
@@ -244,8 +241,8 @@ msgstr "یک برنامه نیمه‌کاره نصب شده است"
 msgid "The system of {} is running"
 msgstr "سیستمِ {} در حال اجراست"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "برای نگه داشتن همیشگی: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "اگر همه‌چیز کار می‌کند نگهش دارید. وگرنه پس از راه‌اندازی دوباره سامانهٔ کنونی به کار می‌رود."
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "باتری {} % از ظرفیت زمان نو بودنش را نگه می‌دارد"
@@ -277,7 +274,7 @@ msgstr "رفتن به رایانهٔ دیگر"
 msgid "Write down my programs and settings"
 msgstr "ثبت برنامه‌ها و تنظیمات من"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "تنظیم این رایانه از روی یک پوشه"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "این نام قابل استفاده نیست، یا کس دیگری آ
 
 msgid "{} can log in now"
 msgstr "{} اکنون می‌تواند وارد شود"
-
-msgid "The two passwords are not the same"
-msgstr "دو گذرواژه یکسان نیستند"
 
 msgid "This password does not open the backup"
 msgstr "این گذرواژه پشتیبان را باز نمی‌کند"
@@ -589,14 +583,8 @@ msgstr "تمام کردن نصب نیمه‌کاره"
 msgid "clean up what no program needs any more"
 msgstr "پاک‌سازی آنچه دیگر هیچ برنامه‌ای لازم ندارد"
 
-msgid "change the service {}"
-msgstr "تغییر سرویس {}"
-
 msgid "name this computer {}"
 msgstr "گذاشتن نام {} روی این رایانه"
-
-msgid "change the firewall: {}"
-msgstr "تغییر فایروال: {}"
 
 msgid "add the language {}"
 msgstr "افزودن زبان {}"
@@ -762,3 +750,93 @@ msgstr "برنامه‌ها"
 
 msgid "Files"
 msgstr "فایل‌ها"
+
+msgid "turn the firewall on"
+msgstr "روشن کردن دیوار آتش"
+
+msgid "turn the firewall off"
+msgstr "خاموش کردن دیوار آتش"
+
+msgid "let the network reach port {}"
+msgstr "باز کردن درگاه {} برای شبکه"
+
+msgid "close port {} to the network"
+msgstr "بستن درگاه {} به روی شبکه"
+
+msgid "start {}"
+msgstr "آغاز {}"
+
+msgid "stop {}"
+msgstr "توقف {}"
+
+msgid "restart {}"
+msgstr "راه‌اندازی دوبارهٔ {}"
+
+msgid "start {} with the computer"
+msgstr "آغاز {} همراه رایانه"
+
+msgid "no longer start {} with the computer"
+msgstr "دیگر آغاز نکردن {} همراه رایانه"
+
+msgid "set the clock by the network"
+msgstr "تنظیم ساعت از شبکه"
+
+msgid "no longer set the clock by the network"
+msgstr "دیگر تنظیم نکردن ساعت از شبکه"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "سامانه همان‌گونه که اکنون هست نگه داشته می‌شود و از دفتر خاطرات برگشت‌پذیر است."
+
+msgid "Parts that come with it"
+msgstr "بخش‌هایی که همراه آن می‌آیند"
+
+msgid "Make these changes"
+msgstr "انجام این تغییرها"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "انجام شد. این رایانه اکنون برنامه‌ها و تنظیمات پوشه را دارد."
+
+msgid "Choose the folder"
+msgstr "گزینش پوشه"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "فروشگاه دیگر برنامه‌های Flathub را نشان نمی‌دهد. آنچه نصب کرده‌اید می‌ماند."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "این رایانه دیگر از این برنامه‌ها نصب نمی‌کند. موجودها می‌مانند ولی به‌روز نمی‌شوند."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "از آن پس نسخهٔ تازه‌ای از پرونده‌هایتان نگه داشته نمی‌شود. موجودها می‌مانند."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "دیگر کسی نمی‌تواند به‌عنوان مهمان وارد شود. پرونده‌های خودتان همان‌گونه می‌مانند."
+
+msgid "and {} more"
+msgstr "و {} مورد دیگر"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "وگرنه رایانه پس از آغاز بعدی دوباره می‌پرسد."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "پشتیبان‌گیری روی این دیسک متوقف شود؟ پشتیبان‌های روی آن می‌مانند."
+
+msgid "Name of the program, such as gimp"
+msgstr "نام برنامه، مانند gimp"
+
+msgid "This computer"
+msgstr "این رایانه"
+
+msgid "Screen"
+msgstr "صفحه‌نمایش"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "دیسک رمزگذاری نشده است: هر که رایانه را داشته باشد می‌تواند بخواند. این هنگام نصب سامانه انتخاب می‌شود."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot خاموش است و سامانه‌ای دستکاری‌شده می‌تواند بی‌خبر آغاز شود. در تنظیمات پیش از آغاز (UEFI) روشن می‌شود."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "سپس دیگران در شبکه می‌توانند به برنامه‌های منتظر اتصال دسترسی یابند."
+
+msgid "This is undone"
+msgstr "این‌ها برگردانده می‌شود"

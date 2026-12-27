@@ -61,7 +61,7 @@ pub fn window() {
             Some("firewall") => {
                 dialog::wait_for_admin(title, Word::Working.say(), &["firewall", "on"]).map(|_| ())
             }
-            Some("backup") => backup::window(),
+            Some("backup") => backup::window().map(|_| ()),
             _ => Ok(()),
         };
         if let Err(error) = result {
@@ -86,7 +86,13 @@ fn page(parts: &[(bool, Word)]) -> Page {
             icon: icon.to_string(),
             mark: if *fine { Mark::Good } else { Mark::Care },
             name: name.to_string(),
-            text: word.say().to_string(),
+            text: match word {
+                Word::DiskOpen => Word::DiskOpenHelp,
+                Word::StartOpen => Word::StartHelp,
+                word => *word,
+            }
+            .say()
+            .to_string(),
             action: if fix.is_empty() { "" } else { Word::TurnOn.say() }.to_string(),
             ..Row::default()
         }

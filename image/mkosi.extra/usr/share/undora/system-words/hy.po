@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hy\n"
+
+msgid "Earlier versions"
+msgstr "Նախորդ տարբերակներ"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Ընտրեք, թե ինչ վերադարձնել։ Այժմ եղածը կմնա անփոփոխ։"
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "«{}»-ի ուրիշ տարբերակ դեռ չկա։ Համակարգիչը ամեն ժամ պահում է մեկը։"
+
+msgid "Bring back a copy"
+msgstr "Վերադարձնել պատճենը"
+
+msgid "Show"
+msgstr "Ցույց տալ"
+
+msgid "It is back as “{}”"
+msgstr "Վերադարձվեց «{}» անունով"
+
+msgid "Install"
+msgstr "Տեղադրել"
+
+msgid "Not now"
+msgstr "Ոչ հիմա"
+
+msgid "Installing {} …"
+msgstr "Տեղադրվում է {} …"
+
+msgid "{} is ready"
+msgstr "{} — պատրաստ է"
+
+msgid "Computer health"
+msgstr "Համակարգչի վիճակը"
+
+msgid "Security"
+msgstr "Անվտանգություն"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Համակարգը կարող է միանալ այնպես, որ քվանտային համակարգիչները չկոտրեն"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Միացումներն ապահով չեն ապագա քվանտային համակարգիչներից"
+
+msgid "The disk is encrypted"
+msgstr "Սկավառակը գաղտնագրված է"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Սկավառակը գաղտնագրված չէ. ում ձեռքն ընկնի համակարգիչը, կկարդա այն"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Պահուստավորումը միացված է և գաղտնագրված ձեր գաղտնաբառով"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Պահուստավորումը միացված է, բայց առանց գաղտնաբառի. ով ունի սկավառակը, կկարդա"
+
+msgid "There is no backup on another disk"
+msgstr "Այլ սկավառակի վրա պահուստային պատճեն չկա"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot-ը միացված է"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot-ն անջատված է"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Հրապատը միացված է. ցանցը չի հասնում այն ծրագրերին, որոնք դուք չեք բացել"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Հրապատն անջատված է. ցանցը կարող է հասնել միացման սպասող ծրագրերին"
+
+msgid "Disk space"
+msgstr "Սկավառակի տարածք"
+
+msgid "{} free"
+msgstr "Ազատ է {}"
+
+msgid "Condition of the disk"
+msgstr "Սկավառակի վիճակը"
+
+msgid "Parts of the system"
+msgstr "Համակարգի մասերը"
+
+msgid "All of them run"
+msgstr "Բոլորը աշխատում են"
+
+msgid "Programs"
+msgstr "Ծրագրեր"
+
+msgid "All are installed completely"
+msgstr "Բոլորն ամբողջությամբ տեղադրված են"
+
+msgid "Network"
+msgstr "Ցանց"
+
+msgid "Connected"
+msgstr "Միացված է"
+
+msgid "Clock"
+msgstr "Ժամացույց"
+
+msgid "Set by the network"
+msgstr "Կարգվում է ցանցից"
+
+msgid "Battery"
+msgstr "Մարտկոց"
+
+msgid "Memory"
+msgstr "Հիշողություն"
+
+msgid "Restore points"
+msgstr "Վերականգնման կետեր"
+
+msgid "Newest: {}"
+msgstr "Վերջինը՝ {}"
+
+msgid "There are none yet"
+msgstr "Դեռ չկան"
+
+msgid "Needs attention: {}"
+msgstr "Ուշադրություն է պահանջում՝ {}"
+
+msgid "Needs attention"
+msgstr "Պահանջում է ուշադրություն"
+
+msgid "In order"
+msgstr "Կարգին է"
+
+msgid "Checked at {}"
+msgstr "Ստուգվել է՝ {}"
+
+msgid "Check again"
+msgstr "Նորից ստուգել"
+
+msgid "Today"
+msgstr "Այսօր"
+
+msgid "Yesterday"
+msgstr "Երեկ"
+
+msgid "Connections"
+msgstr "Միացումներ"
+
+msgid "Firewall"
+msgstr "Հրապատ"
+
+msgid "Encryption of the disk"
+msgstr "Սկավառակի գաղտնագրում"
+
+msgid "Disk, battery, network and services"
+msgstr "Սկավառակ, մարտկոց, ցանց և ծառայություններ"
+
+msgid "What protects this computer"
+msgstr "Ինչն է պաշտպանում այս համակարգիչը"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Ոչինչ չի մնա, եթե դուք չցանկանաք"
+
+msgid "What has changed, and the way back"
+msgstr "Ինչ է փոխվել և ինչպես հետ գնալ"
+
+msgid "Take programs and settings along"
+msgstr "Վերցրեք ծրագրերն ու կարգավորումները ձեզ հետ"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Փաստաթղթեր, նկարներ և էջանիշեր"
+
+msgid "Each time the disk is plugged in"
+msgstr "Ամեն անգամ, երբ սկավառակը միացվի"
+
+msgid "One every hour, to go back to"
+msgstr "Ամեն ժամ մեկը՝ հետ գնալու համար"
+
+msgid "Without a password, and nothing stays"
+msgstr "Առանց գաղտնաբառի, և ոչինչ չի մնում"
+
+msgid "A store of its own, from many makers"
+msgstr "Առանձին խանութ՝ շատ հեղինակներից"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Օրինակ՝ Steam-ը և NVIDIA-ի վարորդը"
+
+msgid "Click a point to copy its code"
+msgstr "Սեղմեք կետի վրա՝ կոդը պատճենելու համար"
+
+msgid "Arrows, frames and text on it"
+msgstr "Սլաքներ, շրջանակներ և տեքստ դրա վրա"
+
+msgid "Everything is fine"
+msgstr "Ամեն ինչ կարգին է"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Համակարգի մի մասը կանգնել է՝ {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Վերագործարկեք համակարգիչը։ Եթե կրկնվի, կոճակը ցույց կտա, թե ինչ է գրառել համակարգը։"
+
+msgid "Only {} are free"
+msgstr "Ազատ է ընդամենը {}"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Ջնջեք ավելորդ ֆայլերը։ Կոճակը բացում է ձեր թղթապանակը։"
+
+msgid "The disk has made {} errors"
+msgstr "Սկավառակի սխալների քանակը՝ {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Հիմա պատճենեք ֆայլերը այլ սկավառակի վրա"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Սկավառակի վերջին ստուգումը, {}՝ վնաս չի գտնվել"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Սկավառակի վերջին ստուգումը, {}՝ վնաս է գտնվել"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Սկավառակը հիմա ստուգվում է վնասների համար"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Սկավառակը դեռ լիովին ստուգված չէ։ Դա ինքնաբերաբար արվում է ամեն ամիս։"
+
+msgid "There is no network"
+msgstr "Ցանց չկա"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Ընտրեք ցանցը ժամացույցի մոտի վահանակից"
+
+msgid "The clock is not checked against the network"
+msgstr "Ժամացույցը ցանցի հետ համեմատված չէ"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Միացնելուց հետո սա սովորաբար մի քանի րոպե է տևում։"
+
+msgid "A program is only half installed"
+msgstr "Ծրագրերից մեկը կիսատ է տեղադրված"
+
+msgid "The system of {} is running"
+msgstr "Աշխատում է {} ամսաթվի համակարգը"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Թողեք այն, եթե ամեն ինչ աշխատում է։ Հակառակ դեպքում վերագործարկումից հետո կրկին ներկայիս համակարգը կօգտագործվի։"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Մարտկոցը պահում է նոր ժամանակվա լիցքի {} %-ը"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Լիցքավորիչը մոտ պահեք կամ փոխեք մարտկոցը"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Ձեր ֆայլերի նախորդ տարբերակները չեն պահվում"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Վերջին փոփոխությունից հետո համակարգիչը չկարողացավ միանալ, ուստի գործարկեց նախկին համակարգը։\n\n{}\n\nԹողնե՞լ այս համակարգը։"
+
+msgid "Keep it"
+msgstr "Թողնել"
+
+msgid "This system is used from the next start on"
+msgstr "Հաջորդ միացումից կօգտագործվի այս համակարգը"
+
+msgid "Pick a color from the screen"
+msgstr "Գույն վերցնել էկրանից"
+
+msgid "Draw on a screenshot"
+msgstr "Նկարել էկրանի պատկերի վրա"
+
+msgid "Move to another computer"
+msgstr "Տեղափոխվել այլ համակարգիչ"
+
+msgid "Write down my programs and settings"
+msgstr "Գրառել իմ ծրագրերն ու կարգավորումները"
+
+msgid "Set up this computer from a folder"
+msgstr "Կարգավորել համակարգիչը ըստ թղթապանակի"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Գրառվեց այստեղ՝ {}։ Պատճենեք այս թղթապանակը մյուս համակարգիչ։"
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Ունե՞ք թղթապանակ, որը Undora-ն գրել է նախորդ համակարգչում։ Նոր համակարգը կունենա նույն ծրագրերն ու կարգավորումները։ Փոփոխությունները նախապես կտեսնեք։"
+
+msgid "This will change:"
+msgstr "Կփոխվի՝"
+
+msgid "This computer has everything already"
+msgstr "Այս համակարգիչն արդեն ունի ամեն ինչ"
+
+msgid "Undora tools"
+msgstr "Undora գործիքներ"
+
+msgid "Keep earlier versions of files"
+msgstr "Պահել ֆայլերի նախորդ տարբերակները"
+
+msgid "More programs from Flathub"
+msgstr "Ավելի շատ ծրագրեր Flathub-ից"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub-ը Debian-ից առանձին խանութ է։ Ծրագրերը շատ հեղինակներից են և ավելի շատ տեղ են զբաղեցնում։\n\nՑուցադրե՞լ դրանք խանութում։"
+
+msgid "Non-free programs from Debian"
+msgstr "Ոչ ազատ ծրագրեր Debian-ից"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian-ը սրանք առանձին է պահում, օրինակ՝ Steam-ը և NVIDIA-ի վարորդը։ Միայն դրանց հեղինակները կարող են ստուգել կամ ուղղել։\n\nԹույլ տա՞լ տեղադրել դրանք։"
+
+msgid "Turn on"
+msgstr "Միացնել"
+
+msgid "Turn off"
+msgstr "Անջատել"
+
+msgid "On"
+msgstr "Միաց."
+
+msgid "Off"
+msgstr "Անջ."
+
+msgid "Backup to another disk"
+msgstr "Պահուստավորում այլ սկավառակի վրա"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Օգտագործե՞լ «{}»-ն ֆայլերի պահուստավորման համար։ Դրանից հետո դա կլինի սկավառակը միացնելիս ամեն անգամ։ Սկավառակից ոչինչ չի ջնջվի։"
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Ընտրեք պահուստի գաղտնաբառ։ Այն կպաշտպանի ֆայլերը, եթե սկավառակը կորչի, և առանց դրա ոչ ոք չի բացի պահուստը, նույնիսկ դուք։ Առանց գաղտնաբառի համար թողեք երկուսն էլ դատարկ։"
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Այս սկավառակում արդեն պահուստ կա։ Մուտքագրեք դրա գաղտնաբառը կամ թողեք դատարկ, եթե չունի։"
+
+msgid "People"
+msgstr "Օգտատերեր"
+
+msgid "Add a person"
+msgstr "Ավելացնել օգտատեր"
+
+msgid "Name"
+msgstr "Անուն"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Մուտքի անուն (a-z, կարող է դատարկ մնալ)"
+
+msgid "Rights"
+msgstr "Իրավունքներ"
+
+msgid "Uses the computer"
+msgstr "Օգտագործում է համակարգիչը"
+
+msgid "Also manages it"
+msgstr "Նաև կառավարում է այն"
+
+msgid "Choose"
+msgstr "Ընտրել"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Սա դուք եք։ Ձեզ պետք է ուրիշը հեռացնի։"
+
+msgid "Remove {} from this computer?"
+msgstr "Հեռացնե՞լ {} օգտատիրոջն այս համակարգչից։"
+
+msgid "The files stay in {}."
+msgstr "Ֆայլերը կմնան այստեղ՝ {}։"
+
+msgid "Remove"
+msgstr "Հեռացնել"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Այս անունը չի կարող օգտագործվել կամ արդեն զբաղված է"
+
+msgid "{} can log in now"
+msgstr "{}՝ այժմ կարող է մուտք գործել"
+
+msgid "This password does not open the backup"
+msgstr "Այս գաղտնաբառը չի բացում պահուստը"
+
+msgid "Plug the disk in, then try again"
+msgstr "Միացրեք սկավառակը և նորից փորձեք"
+
+msgid "More languages"
+msgstr "Այլ լեզուներ"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} — պատրաստ է։ Կօգտագործվի նորից մուտք գործելուց հետո։"
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Ո՞ր սկավառակում պահել պահուստը։ Դրանից ոչինչ չի ջնջվի։"
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Ֆայլերը պահուստավորվում են։ Մի անջատեք սկավառակը։"
+
+msgid "Your files are backed up"
+msgstr "Ձեր ֆայլերը պահուստավորված են"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Պահուստը ստեղծվեց, բայց որոշ ֆայլեր չկարդացվեցին և դրանում չեն"
+
+msgid "Back up now"
+msgstr "Պահուստավորել հիմա"
+
+msgid "Bring files back from the backup"
+msgstr "Վերադարձնել ֆայլերը պահուստից"
+
+msgid "Stop backing up to this disk"
+msgstr "Դադարեցնել պահուստավորումն այս սկավառակին"
+
+msgid "Backup"
+msgstr "Պահուստ"
+
+msgid "Everything"
+msgstr "Ամեն ինչ"
+
+msgid "Bring files from Windows"
+msgstr "Բերել ֆայլեր Windows-ից"
+
+msgid "From Windows"
+msgstr "Windows-ից"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Այս համակարգչի Windows-ում օգտատիրոջ ֆայլեր չգտնվեցին"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows-ի սկավառակը գաղտնագրված է BitLocker-ով։ Անջատեք BitLocker-ը Windows-ում և նորից փորձեք։"
+
+msgid "Whose files?"
+msgstr "Ո՞ւմ ֆայլերը։"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Ի՞նչ պատճենել։ Windows-ը կմնա անփոփոխ։"
+
+msgid "Copy"
+msgstr "Պատճենել"
+
+msgid "Bookmarks"
+msgstr "Էջանիշեր"
+
+msgid "Copying to {} …"
+msgstr "Պատճենվում է այստեղ՝ {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Ազատ տեղը չի բավարարում՝ {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Պատճենումն ավարտվեց։ Փնտրեք «{}» թղթապանակը Փաստաթղթերում, Նկարներում և այլն։"
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "Չկարդացված ֆայլերի քանակը՝ {}, օրինակ՝ որովհետև դրանք միայն OneDrive-ում են"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Էջանիշերը Փաստաթղթերի նույն թղթապանակում են։ Firefox-ում սեղմեք Ctrl+Shift+O, ապա ընտրեք «Ներմուծում և պահուստ», «Ներմուծել էջանիշեր HTML-ից»։"
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Այս ծրագրերն անում են այն, ինչ անում էին ձեր Windows-ի ծրագրերը։ Տեղադրե՞լ։"
+
+msgid "Guest login"
+msgstr "Հյուրի մուտք"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Այնուհետև ցանկացածը կարող է մուտք գործել որպես հյուր՝ առանց գաղտնաբառի։ Հյուրը չի տեսնում ձեր ֆայլերը, իսկ նրա պահած ամեն ինչ ջնջվում է դուրս գալիս։"
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Դուք հյուր եք։ Այս համակարգչում պահած ամեն ինչ կջնջվի, երբ դուրս գաք։"
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI-ն խնդրում է սա անել ձեր համակարգչում՝\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Նրա նշած պատճառը՝ {}"
+
+msgid "What will happen:\n{}"
+msgstr "Ինչ տեղի կունենա՝\n{}"
+
+msgid "Allow"
+msgstr "Թույլատրել"
+
+msgid "Done: {}"
+msgstr "Արված է՝ {}"
+
+msgid "install {}"
+msgstr "տեղադրել {}"
+
+msgid "remove {}"
+msgstr "հեռացնել {}"
+
+msgid "make a restore point: {}"
+msgstr "ստեղծել վերականգնման կետ՝ {}"
+
+msgid "go back to restore point {}"
+msgstr "վերադառնալ {} վերականգնման կետին"
+
+msgid "install all updates"
+msgstr "տեղադրել բոլոր թարմացումները"
+
+msgid "open {}"
+msgstr "բացել {}"
+
+msgid "see which windows are open"
+msgstr "տեսնել, թե որ պատուհաններն են բաց"
+
+msgid "bring {} to the front"
+msgstr "առաջ բերել {}"
+
+msgid "put {} away"
+msgstr "ծալել {}"
+
+msgid "arrange the windows"
+msgstr "դասավորել պատուհանները"
+
+msgid "set the volume to {}"
+msgstr "ձայնը դնել {}"
+
+msgid "set the brightness to {}"
+msgstr "պայծառությունը դնել {}"
+
+msgid "change to the dark look"
+msgstr "անցնել մուգ տեսքի"
+
+msgid "change to the light look"
+msgstr "անցնել լուսավոր տեսքի"
+
+msgid "start a timer: {}"
+msgstr "միացնել ժամաչափ՝ {}"
+
+msgid "look for files named {}"
+msgstr "որոնել {} անունով ֆայլեր"
+
+msgid "close {}"
+msgstr "փակել {}"
+
+msgid "look at {}"
+msgstr "նայել {}"
+
+msgid "change this setting: {}"
+msgstr "փոխել այս կարգավորումը՝ {}"
+
+msgid "connect to {}"
+msgstr "միանալ՝ {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "սա դնել սեղմատախտակին՝ {}"
+
+msgid "end the program {}"
+msgstr "ավարտել {} ծրագիրը"
+
+msgid "move {} to the trash"
+msgstr "նետել {} աղբարկղ"
+
+msgid "move or rename {}"
+msgstr "տեղափոխել կամ վերանվանել {}"
+
+msgid "make the folder {}"
+msgstr "ստեղծել {} թղթապանակը"
+
+msgid "save a picture of the screen"
+msgstr "պահել էկրանի նկարը"
+
+msgid "lock the screen"
+msgstr "կողպել էկրանը"
+
+msgid "put the computer to sleep"
+msgstr "քնեցնել համակարգիչը"
+
+msgid "restart the computer"
+msgstr "վերագործարկել համակարգիչը"
+
+msgid "turn off the computer"
+msgstr "անջատել համակարգիչը"
+
+msgid "back up your files now"
+msgstr "հիմա պահուստավորել ձեր ֆայլերը"
+
+msgid "delete restore point {}"
+msgstr "ջնջել {} վերականգնման կետը"
+
+msgid "load the new lists of programs"
+msgstr "բեռնել ծրագրերի նոր ցանկերը"
+
+msgid "finish an interrupted installation"
+msgstr "ավարտել ընդհատված տեղադրումը"
+
+msgid "clean up what no program needs any more"
+msgstr "մաքրել այն, ինչ ոչ մի ծրագրի այլևս պետք չէ"
+
+msgid "name this computer {}"
+msgstr "համակարգչին տալ {} անունը"
+
+msgid "add the language {}"
+msgstr "ավելացնել լեզու՝ {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Դրանից հետո ոչ ոք չի կարող վերադառնալ դրան։"
+
+msgid "write {}"
+msgstr "գրել {}"
+
+msgid "control what plays: {}"
+msgstr "կառավարել նվագարկումը՝ {}"
+
+msgid "work on: {}"
+msgstr "աշխատել սրա վրա՝ {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "սա անել աշխատասեղանին՝ առանց ամեն անգամ հարցնելու՝ {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Նա կարող է կարդալ, փոխել և աղբարկղ նետել {} թղթապանակի ֆայլերը և փոխանցել դրանք իր ընկերությանը։"
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Առավելագույնը {} րոպե։ Վահանակը ցույց է տալիս, թե ինչ է անում, և կանգնեցնում է։"
+
+msgid "The AI has finished"
+msgstr "AI-ն ավարտեց"
+
+msgid "set the time zone to {}"
+msgstr "դնել {} ժամային գոտին"
+
+msgid "Installs or upgrades {}"
+msgstr "Տեղադրում կամ թարմացնում է՝ {}"
+
+msgid "Removes {}"
+msgstr "Հեռացնում է՝ {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Ներկայիս համակարգը պահվում է։ Ոչինչ չի փոխվում։"
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Համակարգը կդառնա այնպիսին, ինչպիսին էր այստեղ՝ {}։ /home-ի ֆայլերը կմնան անփոփոխ։"
+
+msgid "Try a program out"
+msgstr "Փորձել ծրագիր"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Ո՞ր ծրագիրը։ Այն կաշխատի համակարգի պատճենում, իսկ հետո դուք կորոշեք՝ թողնե՞լ, թե՞ ոչ։"
+
+msgid "Try it"
+msgstr "Փորձել"
+
+msgid "Nothing was found for: {}"
+msgstr "Ոչինչ չգտնվեց՝ {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Պատրաստվում է {} ծրագրի փորձնական տարբերակը…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Սա փորձարկում է։ {} ծրագիրը սկսվում է իր դատարկ թղթապանակով, ուստի այնտեղ կարևոր բան մի պահեք։"
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Թողնե՞լ {}։\n\nԿա՛մ այն կտեղադրվի մշտապես, կա՛մ փորձարկումից ոչինչ չի մնա։"
+
+msgid "Leave nothing"
+msgstr "Ոչինչ չթողնել"
+
+msgid "{} is already installed."
+msgstr "{} — արդեն տեղադրված է։"
+
+msgid "Diary of this computer"
+msgstr "Այս համակարգչի օրագիրը"
+
+msgid "Nothing has changed yet."
+msgstr "Դեռ ոչինչ չի փոխվել։"
+
+msgid "Installed {}"
+msgstr "Տեղադրվեց {}"
+
+msgid "Removed {}"
+msgstr "Հեռացվեց {}"
+
+msgid "Updated {}"
+msgstr "Թարմացվեց {}"
+
+msgid "Went back to: {}"
+msgstr "Վերադարձ՝ {}"
+
+msgid "Go back to before this"
+msgstr "Վերադառնալ մինչ այս վիճակը"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Վերադառնա՞լ {} վիճակից առաջ։\n\nԾրագրերն ու համակարգը կվերադառնան, ձեր ֆայլերը կմնան անփոփոխ։ Սա կարելի է հետարկել։"
+
+msgid "This takes a moment…"
+msgstr "Սա մի փոքր ժամանակ է պահանջում…"
+
+msgid "Restart the computer to go back."
+msgstr "Վերադառնալու համար վերագործարկեք համակարգիչը։"
+
+msgid "The restore point from before this no longer exists."
+msgstr "Դրանից առաջվա վերականգնման կետն այլևս չկա։"
+
+msgid "The time zone is now {}."
+msgstr "Ժամային գոտին այժմ {} է։"
+
+msgid "What"
+msgstr "Ինչ"
+
+msgid "Now"
+msgstr "Հիմա"
+
+msgid "After"
+msgstr "Հետո"
+
+msgid "Usual"
+msgstr "Սովորական"
+
+msgid "Your own"
+msgstr "Ձերը"
+
+msgid "From the folder"
+msgstr "Թղթապանակից"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Փոխարինվածի պատճենը պահվում է։"
+
+msgid "Dark mode"
+msgstr "Մուգ ռեժիմ"
+
+msgid "Time zone"
+msgstr "Ժամային գոտի"
+
+msgid "Desktop"
+msgstr "Աշխատասեղան"
+
+msgid "Bar"
+msgstr "Վահանակ"
+
+msgid "Mouse and touchpad"
+msgstr "Մկնիկ և հպահարթակ"
+
+msgid "Keyboard"
+msgstr "Ստեղնաշար"
+
+msgid "Shortcuts"
+msgstr "Դյուրանցումներ"
+
+msgid "Animations"
+msgstr "Շարժապատկերում"
+
+msgid "Notifications"
+msgstr "Ծանուցումներ"
+
+msgid "Language"
+msgstr "Լեզու"
+
+msgid "Terminal"
+msgstr "Տերմինալ"
+
+msgid "Apps"
+msgstr "Հավելվածներ"
+
+msgid "Files"
+msgstr "Ֆայլեր"
+
+msgid "turn the firewall on"
+msgstr "միացնել հրապատը"
+
+msgid "turn the firewall off"
+msgstr "անջատել հրապատը"
+
+msgid "let the network reach port {}"
+msgstr "բացել {} պորտը ցանցի համար"
+
+msgid "close port {} to the network"
+msgstr "փակել {} պորտը ցանցի համար"
+
+msgid "start {}"
+msgstr "գործարկել {}"
+
+msgid "stop {}"
+msgstr "կանգնեցնել {}"
+
+msgid "restart {}"
+msgstr "վերագործարկել {}"
+
+msgid "start {} with the computer"
+msgstr "համակարգչի հետ միասին գործարկել {}"
+
+msgid "no longer start {} with the computer"
+msgstr "այլևս չգործարկել {} համակարգչի հետ"
+
+msgid "set the clock by the network"
+msgstr "ժամացույցը կարգել ցանցից"
+
+msgid "no longer set the clock by the network"
+msgstr "այլևս չկարգել ժամացույցը ցանցից"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Համակարգը պահվում է ներկա վիճակով, ուստի սա կարելի է հետարկել օրագրից։"
+
+msgid "Parts that come with it"
+msgstr "Հետը եկող մասերը"
+
+msgid "Make these changes"
+msgstr "Կատարել փոփոխությունները"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Պատրաստ է։ Այս համակարգիչն այժմ ունի թղթապանակի ծրագրերն ու կարգավորումները։"
+
+msgid "Choose the folder"
+msgstr "Ընտրել թղթապանակը"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Խանութն այլևս չի ցուցադրի Flathub-ի ծրագրերը։ Տեղադրվածները կմնան։"
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Այս համակարգիչն այլևս այդպիսի ծրագրեր չի տեղադրի։ Եղածները կմնան, բայց թարմացումներ չեն ստանա։"
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Այդուհետ ֆայլերի նոր տարբերակներ չեն պահվի։ Եղածները կմնան։"
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Այնուհետև ոչ ոք չի կարող մուտք գործել որպես հյուր։ Ձեր ֆայլերը կմնան անփոփոխ։"
+
+msgid "and {} more"
+msgstr "և ևս {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Այլապես համակարգիչը հաջորդ միացումից հետո նորից կհարցնի։"
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Դադարեցնե՞լ պահուստավորումն այս սկավառակին։ Դրա վրա եղած պահուստները կմնան։"
+
+msgid "Name of the program, such as gimp"
+msgstr "Ծրագրի անունը, օրինակ՝ gimp"
+
+msgid "This computer"
+msgstr "Այս համակարգիչը"
+
+msgid "Screen"
+msgstr "Էկրան"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Սկավառակը գաղտնագրված չէ. ում ձեռքն ընկնի համակարգիչը, կկարդա այն։ Դա ընտրվում է համակարգը տեղադրելիս։"
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot-ն անջատված է, ուստի փոփոխված համակարգը կարող է աննկատ գործարկվել։ Այն միացվում է համակարգչի մեկնարկից առաջ բացվող կարգավորումներում (UEFI)։"
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Ցանցի ուրիշները կկարողանան հասնել միացման սպասող ծրագրերին։"
+
+msgid "This is undone"
+msgstr "Սա կհետարկվի"

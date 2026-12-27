@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: kn\n"
+
+msgid "Earlier versions"
+msgstr "ಹಿಂದಿನ ಆವೃತ್ತಿಗಳು"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "ಯಾವುದನ್ನು ಮರಳಿ ತರಬೇಕೆಂದು ಆರಿಸಿ. ಈಗಿರುವುದು ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "“{}” ಗೆ ಇನ್ನೂ ಬೇರೆ ಆವೃತ್ತಿ ಇಲ್ಲ. ಕಂಪ್ಯೂಟರ್ ಪ್ರತಿ ಗಂಟೆಗೆ ಒಂದನ್ನು ಉಳಿಸುತ್ತದೆ."
+
+msgid "Bring back a copy"
+msgstr "ಒಂದು ಪ್ರತಿಯನ್ನು ಮರಳಿ ತನ್ನಿ"
+
+msgid "Show"
+msgstr "ತೋರಿಸಿ"
+
+msgid "It is back as “{}”"
+msgstr "“{}” ಹೆಸರಿನಲ್ಲಿ ಮರಳಿ ಬಂದಿದೆ"
+
+msgid "Install"
+msgstr "ಸ್ಥಾಪಿಸಿ"
+
+msgid "Not now"
+msgstr "ಈಗ ಬೇಡ"
+
+msgid "Installing {} …"
+msgstr "{} ಸ್ಥಾಪನೆಯಾಗುತ್ತಿದೆ …"
+
+msgid "{} is ready"
+msgstr "{} ಸಿದ್ಧವಾಗಿದೆ"
+
+msgid "Computer health"
+msgstr "ಕಂಪ್ಯೂಟರ್‌ನ ಆರೋಗ್ಯ"
+
+msgid "Security"
+msgstr "ಭದ್ರತೆ"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "ಕ್ವಾಂಟಮ್ ಕಂಪ್ಯೂಟರ್‌ಗಳೂ ಭೇದಿಸಲಾಗದ ರೀತಿಯಲ್ಲಿ ವ್ಯವಸ್ಥೆ ಸಂಪರ್ಕಿಸಬಲ್ಲದು"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "ಭವಿಷ್ಯದ ಕ್ವಾಂಟಮ್ ಕಂಪ್ಯೂಟರ್‌ಗಳಿಂದ ಸಂಪರ್ಕಗಳು ಸುರಕ್ಷಿತವಲ್ಲ"
+
+msgid "The disk is encrypted"
+msgstr "ಡಿಸ್ಕ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿದೆ"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "ಡಿಸ್ಕ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿಲ್ಲ: ಕಂಪ್ಯೂಟರ್ ಯಾರ ಬಳಿ ಇದೆಯೋ ಅವರು ಓದಬಹುದು"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "ಬ್ಯಾಕಪ್ ಆನ್ ಆಗಿದೆ, ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿದೆ"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "ಬ್ಯಾಕಪ್ ಆನ್ ಆಗಿದೆ, ಆದರೆ ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ: ಡಿಸ್ಕ್ ಯಾರ ಬಳಿ ಇದೆಯೋ ಅವರು ಓದಬಹುದು"
+
+msgid "There is no backup on another disk"
+msgstr "ಬೇರೆ ಡಿಸ್ಕ್‌ನಲ್ಲಿ ಬ್ಯಾಕಪ್ ಇಲ್ಲ"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot ಆನ್ ಆಗಿದೆ"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot ಆಫ್ ಆಗಿದೆ"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "ಫೈರ್‌ವಾಲ್ ಆನ್ ಆಗಿದೆ: ನೀವು ತೆರೆಯದ ಯಾವ ಪ್ರೋಗ್ರಾಂ ಅನ್ನೂ ನೆಟ್‌ವರ್ಕ್ ತಲುಪದು"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "ಫೈರ್‌ವಾಲ್ ಆಫ್ ಆಗಿದೆ: ಸಂಪರ್ಕಕ್ಕೆ ಕಾಯುವ ಪ್ರೋಗ್ರಾಂಗಳನ್ನು ನೆಟ್‌ವರ್ಕ್ ತಲುಪಬಹುದು"
+
+msgid "Disk space"
+msgstr "ಡಿಸ್ಕ್ ಜಾಗ"
+
+msgid "{} free"
+msgstr "{} ಖಾಲಿ"
+
+msgid "Condition of the disk"
+msgstr "ಡಿಸ್ಕ್‌ನ ಸ್ಥಿತಿ"
+
+msgid "Parts of the system"
+msgstr "ವ್ಯವಸ್ಥೆಯ ಭಾಗಗಳು"
+
+msgid "All of them run"
+msgstr "ಎಲ್ಲವೂ ಚಾಲನೆಯಲ್ಲಿವೆ"
+
+msgid "Programs"
+msgstr "ಪ್ರೋಗ್ರಾಂಗಳು"
+
+msgid "All are installed completely"
+msgstr "ಎಲ್ಲವೂ ಸಂಪೂರ್ಣವಾಗಿ ಸ್ಥಾಪನೆಯಾಗಿವೆ"
+
+msgid "Network"
+msgstr "ನೆಟ್‌ವರ್ಕ್"
+
+msgid "Connected"
+msgstr "ಸಂಪರ್ಕಗೊಂಡಿದೆ"
+
+msgid "Clock"
+msgstr "ಗಡಿಯಾರ"
+
+msgid "Set by the network"
+msgstr "ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ಹೊಂದಿಸಲಾಗಿದೆ"
+
+msgid "Battery"
+msgstr "ಬ್ಯಾಟರಿ"
+
+msgid "Memory"
+msgstr "ಮೆಮೊರಿ"
+
+msgid "Restore points"
+msgstr "ಮರುಸ್ಥಾಪನೆ ಬಿಂದುಗಳು"
+
+msgid "Newest: {}"
+msgstr "ಹೊಸದು: {}"
+
+msgid "There are none yet"
+msgstr "ಇನ್ನೂ ಯಾವುದೂ ಇಲ್ಲ"
+
+msgid "Needs attention: {}"
+msgstr "ಗಮನಿಸಬೇಕಾದವು: {}"
+
+msgid "Needs attention"
+msgstr "ಗಮನ ಬೇಕು"
+
+msgid "In order"
+msgstr "ಸರಿಯಾಗಿದೆ"
+
+msgid "Checked at {}"
+msgstr "ಪರಿಶೀಲಿಸಿದ ಸಮಯ: {}"
+
+msgid "Check again"
+msgstr "ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ"
+
+msgid "Today"
+msgstr "ಇಂದು"
+
+msgid "Yesterday"
+msgstr "ನಿನ್ನೆ"
+
+msgid "Connections"
+msgstr "ಸಂಪರ್ಕಗಳು"
+
+msgid "Firewall"
+msgstr "ಫೈರ್‌ವಾಲ್"
+
+msgid "Encryption of the disk"
+msgstr "ಡಿಸ್ಕ್‌ನ ಎನ್‌ಕ್ರಿಪ್ಶನ್"
+
+msgid "Disk, battery, network and services"
+msgstr "ಡಿಸ್ಕ್, ಬ್ಯಾಟರಿ, ನೆಟ್‌ವರ್ಕ್ ಮತ್ತು ಸೇವೆಗಳು"
+
+msgid "What protects this computer"
+msgstr "ಈ ಕಂಪ್ಯೂಟರ್ ಅನ್ನು ಯಾವುದು ಕಾಪಾಡುತ್ತದೆ"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "ನೀವು ಬಯಸದಿದ್ದರೆ ಏನೂ ಉಳಿಯದು"
+
+msgid "What has changed, and the way back"
+msgstr "ಏನು ಬದಲಾಗಿದೆ, ಹಿಂತಿರುಗುವ ದಾರಿ"
+
+msgid "Take programs and settings along"
+msgstr "ಪ್ರೋಗ್ರಾಂ, ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಜೊತೆಗೆ ಒಯ್ಯಿರಿ"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "ದಾಖಲೆಗಳು, ಚಿತ್ರಗಳು ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು"
+
+msgid "Each time the disk is plugged in"
+msgstr "ಡಿಸ್ಕ್ ಜೋಡಿಸಿದ ಪ್ರತಿ ಬಾರಿ"
+
+msgid "One every hour, to go back to"
+msgstr "ಹಿಂತಿರುಗಲು ಗಂಟೆಗೊಂದು"
+
+msgid "Without a password, and nothing stays"
+msgstr "ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ, ಏನೂ ಉಳಿಯದು"
+
+msgid "A store of its own, from many makers"
+msgstr "ಹಲವು ತಯಾರಕರಿರುವ ಪ್ರತ್ಯೇಕ ಅಂಗಡಿ"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "ಉದಾಹರಣೆಗೆ Steam ಮತ್ತು NVIDIA ಡ್ರೈವರ್"
+
+msgid "Click a point to copy its code"
+msgstr "ಬಣ್ಣದ ಕೋಡ್ ನಕಲಿಸಲು ಒಂದು ಬಿಂದು ಕ್ಲಿಕ್ ಮಾಡಿ"
+
+msgid "Arrows, frames and text on it"
+msgstr "ಅದರ ಮೇಲೆ ಬಾಣ, ಚೌಕಟ್ಟು ಮತ್ತು ಪಠ್ಯ"
+
+msgid "Everything is fine"
+msgstr "ಎಲ್ಲವೂ ಸರಿಯಾಗಿದೆ"
+
+msgid "A part of the system has stopped: {}"
+msgstr "ವ್ಯವಸ್ಥೆಯ ಒಂದು ಭಾಗ ನಿಂತಿದೆ: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "ಕಂಪ್ಯೂಟರ್ ಮರುಪ್ರಾರಂಭಿಸಿ. ಮತ್ತೆ ಹೀಗಾದರೆ, ವ್ಯವಸ್ಥೆ ಅದರ ಬಗ್ಗೆ ಬರೆದದ್ದನ್ನು ಬಟನ್ ತೋರಿಸುತ್ತದೆ."
+
+msgid "Only {} are free"
+msgstr "{} ಮಾತ್ರ ಖಾಲಿ ಇದೆ"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "ಬೇಡವಾದ ಫೈಲ್‌ಗಳನ್ನು ಅಳಿಸಿ. ಬಟನ್ ನಿಮ್ಮ ಫೋಲ್ಡರ್ ತೆರೆಯುತ್ತದೆ."
+
+msgid "The disk has made {} errors"
+msgstr "ಡಿಸ್ಕ್‌ನಲ್ಲಿ ಆದ ದೋಷಗಳು: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ಈಗಲೇ ಬೇರೆ ಡಿಸ್ಕ್‌ಗೆ ನಕಲಿಸಿ"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "ಡಿಸ್ಕ್‌ನ ಕೊನೆಯ ತಪಾಸಣೆ, {}: ಯಾವ ಹಾನಿಯೂ ಕಂಡಿಲ್ಲ"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "ಡಿಸ್ಕ್‌ನ ಕೊನೆಯ ತಪಾಸಣೆ, {}: ಹಾನಿ ಕಂಡುಬಂದಿದೆ"
+
+msgid "The disk is being checked for damage right now"
+msgstr "ಡಿಸ್ಕ್‌ನಲ್ಲಿ ಹಾನಿ ಇದೆಯೇ ಎಂದು ಈಗ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "ಡಿಸ್ಕ್ ಅನ್ನು ಹಾನಿಗಾಗಿ ಇನ್ನೂ ಪೂರ್ತಿ ಪರಿಶೀಲಿಸಿಲ್ಲ. ಇದು ಪ್ರತಿ ತಿಂಗಳು ತಾನಾಗಿ ನಡೆಯುತ್ತದೆ."
+
+msgid "There is no network"
+msgstr "ನೆಟ್‌ವರ್ಕ್ ಇಲ್ಲ"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "ಗಡಿಯಾರದ ಬಳಿಯ ಫಲಕದಲ್ಲಿ ನೆಟ್‌ವರ್ಕ್ ಆರಿಸಿ"
+
+msgid "The clock is not checked against the network"
+msgstr "ಗಡಿಯಾರವನ್ನು ನೆಟ್‌ವರ್ಕ್‌ನೊಂದಿಗೆ ಹೋಲಿಸಿಲ್ಲ"
+
+msgid "This usually takes some minutes after the start."
+msgstr "ಪ್ರಾರಂಭದ ನಂತರ ಇದಕ್ಕೆ ಸಾಮಾನ್ಯವಾಗಿ ಕೆಲವು ನಿಮಿಷ ಬೇಕು."
+
+msgid "A program is only half installed"
+msgstr "ಒಂದು ಪ್ರೋಗ್ರಾಂ ಅರ್ಧ ಮಾತ್ರ ಸ್ಥಾಪನೆಯಾಗಿದೆ"
+
+msgid "The system of {} is running"
+msgstr "{} ರ ವ್ಯವಸ್ಥೆ ಚಾಲನೆಯಲ್ಲಿದೆ"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "ಎಲ್ಲವೂ ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡಿದರೆ ಇದನ್ನೇ ಇರಿಸಿ. ಇಲ್ಲವಾದರೆ ಮರುಪ್ರಾರಂಭದ ನಂತರ ಈಗಿನ ವ್ಯವಸ್ಥೆ ಮತ್ತೆ ಬಳಕೆಯಾಗುತ್ತದೆ."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "ಹೊಸದಾಗಿದ್ದಾಗಿನ ಸಾಮರ್ಥ್ಯದ {} % ಮಾತ್ರ ಬ್ಯಾಟರಿ ಈಗ ಹಿಡಿದಿಡುತ್ತದೆ"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "ಚಾರ್ಜರ್ ಹತ್ತಿರವಿರಲಿ, ಅಥವಾ ಬ್ಯಾಟರಿ ಬದಲಿಸಿ"
+
+msgid "No earlier versions of your files are kept"
+msgstr "ನಿಮ್ಮ ಫೈಲ್‌ಗಳ ಹಿಂದಿನ ಆವೃತ್ತಿಗಳನ್ನು ಉಳಿಸಲಾಗುತ್ತಿಲ್ಲ"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "ಕೊನೆಯ ಬದಲಾವಣೆಯ ನಂತರ ಕಂಪ್ಯೂಟರ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಅದಕ್ಕೂ ಮೊದಲಿನ ವ್ಯವಸ್ಥೆ ಪ್ರಾರಂಭವಾಯಿತು.\n\n{}\n\nಈ ವ್ಯವಸ್ಥೆಯನ್ನೇ ಇರಿಸಬೇಕೆ?"
+
+msgid "Keep it"
+msgstr "ಇರಿಸಿ"
+
+msgid "This system is used from the next start on"
+msgstr "ಮುಂದಿನ ಪ್ರಾರಂಭದಿಂದ ಈ ವ್ಯವಸ್ಥೆ ಬಳಕೆಯಾಗುತ್ತದೆ"
+
+msgid "Pick a color from the screen"
+msgstr "ಪರದೆಯಿಂದ ಬಣ್ಣ ಆರಿಸಿ"
+
+msgid "Draw on a screenshot"
+msgstr "ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಮೇಲೆ ಬಿಡಿಸಿ"
+
+msgid "Move to another computer"
+msgstr "ಬೇರೆ ಕಂಪ್ಯೂಟರ್‌ಗೆ ಸ್ಥಳಾಂತರಗೊಳ್ಳಿ"
+
+msgid "Write down my programs and settings"
+msgstr "ನನ್ನ ಪ್ರೋಗ್ರಾಂ, ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬರೆದಿಡಿ"
+
+msgid "Set up this computer from a folder"
+msgstr "ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವಂತೆ ಈ ಕಂಪ್ಯೂಟರ್ ಹೊಂದಿಸಿ"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "{} ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ. ಈ ಫೋಲ್ಡರ್ ಅನ್ನು ಬೇರೆ ಕಂಪ್ಯೂಟರ್‌ಗೆ ನಕಲಿಸಿ."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "ಹಿಂದಿನ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ Undora ಬರೆದ ಫೋಲ್ಡರ್ ನಿಮ್ಮಲ್ಲಿದೆಯೇ? ಹೊಸ ವ್ಯವಸ್ಥೆ ಅದೇ ಪ್ರೋಗ್ರಾಂ, ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪಡೆಯಬಹುದು. ಏನು ಬದಲಾಗುತ್ತದೆ ಎಂದು ಮೊದಲೇ ನೋಡುವಿರಿ."
+
+msgid "This will change:"
+msgstr "ಬದಲಾಗುವವು:"
+
+msgid "This computer has everything already"
+msgstr "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಎಲ್ಲವೂ ಇದೆ"
+
+msgid "Undora tools"
+msgstr "Undora ಉಪಕರಣಗಳು"
+
+msgid "Keep earlier versions of files"
+msgstr "ಫೈಲ್‌ಗಳ ಹಿಂದಿನ ಆವೃತ್ತಿಗಳನ್ನು ಉಳಿಸಿ"
+
+msgid "More programs from Flathub"
+msgstr "Flathub ನಿಂದ ಇನ್ನಷ್ಟು ಪ್ರೋಗ್ರಾಂಗಳು"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub, Debian ನಿಂದ ಬೇರೆಯಾದ ಪ್ರತ್ಯೇಕ ಅಂಗಡಿ. ಅದರ ಪ್ರೋಗ್ರಾಂಗಳು ಹಲವು ತಯಾರಕರಿಂದ ಬರುತ್ತವೆ ಮತ್ತು ಅವುಗಳಿಗೆ ಹೆಚ್ಚು ಜಾಗ ಬೇಕು.\n\nಅವನ್ನು ಅಂಗಡಿಯಲ್ಲಿ ತೋರಿಸಬೇಕೆ?"
+
+msgid "Non-free programs from Debian"
+msgstr "Debian ನ ಮುಕ್ತವಲ್ಲದ ಪ್ರೋಗ್ರಾಂಗಳು"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Steam, NVIDIA ಡ್ರೈವರ್‌ನಂತಹ ಪ್ರೋಗ್ರಾಂಗಳನ್ನು Debian ಪ್ರತ್ಯೇಕವಾಗಿಡುತ್ತದೆ. ಅವುಗಳ ತಯಾರಕರ ಹೊರತು ಬೇರೆ ಯಾರಿಗೂ ಅವನ್ನು ಪರಿಶೀಲಿಸಲು ಅಥವಾ ಸರಿಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.\n\nಈ ಕಂಪ್ಯೂಟರ್ ಅವನ್ನು ಸ್ಥಾಪಿಸಬಹುದೇ?"
+
+msgid "Turn on"
+msgstr "ಆನ್ ಮಾಡಿ"
+
+msgid "Turn off"
+msgstr "ಆಫ್ ಮಾಡಿ"
+
+msgid "On"
+msgstr "ಆನ್"
+
+msgid "Off"
+msgstr "ಆಫ್"
+
+msgid "Backup to another disk"
+msgstr "ಬೇರೆ ಡಿಸ್ಕ್‌ಗೆ ಬ್ಯಾಕಪ್"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "ನಿಮ್ಮ ಫೈಲ್‌ಗಳ ಬ್ಯಾಕಪ್‌ಗೆ “{}” ಬಳಸಬೇಕೆ? ನಂತರ ಈ ಡಿಸ್ಕ್ ಜೋಡಿಸಿದ ಪ್ರತಿ ಬಾರಿ ಬ್ಯಾಕಪ್ ಆಗುತ್ತದೆ. ಡಿಸ್ಕ್‌ನಲ್ಲಿ ಏನನ್ನೂ ಅಳಿಸುವುದಿಲ್ಲ."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "ಬ್ಯಾಕಪ್‌ಗೆ ಪಾಸ್‌ವರ್ಡ್ ಆರಿಸಿ. ಡಿಸ್ಕ್ ಕಳೆದರೆ ಅದು ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ರಕ್ಷಿಸುತ್ತದೆ; ಅದಿಲ್ಲದೆ ಯಾರಿಗೂ, ನಿಮಗೂ ಸಹ, ಬ್ಯಾಕಪ್ ತೆರೆಯಲಾಗದು. ಪಾಸ್‌ವರ್ಡ್ ಬೇಡವಾದರೆ ಎರಡನ್ನೂ ಖಾಲಿ ಬಿಡಿ."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "ಈ ಡಿಸ್ಕ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಬ್ಯಾಕಪ್ ಇದೆ. ಅದರ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ, ಇಲ್ಲದಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ."
+
+msgid "People"
+msgstr "ಬಳಕೆದಾರರು"
+
+msgid "Add a person"
+msgstr "ಬಳಕೆದಾರರನ್ನು ಸೇರಿಸಿ"
+
+msgid "Name"
+msgstr "ಹೆಸರು"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "ಲಾಗಿನ್ ಹೆಸರು (a-z, ಖಾಲಿ ಬಿಡಬಹುದು)"
+
+msgid "Rights"
+msgstr "ಹಕ್ಕುಗಳು"
+
+msgid "Uses the computer"
+msgstr "ಕಂಪ್ಯೂಟರ್ ಬಳಸುತ್ತಾರೆ"
+
+msgid "Also manages it"
+msgstr "ನಿರ್ವಹಣೆಯನ್ನೂ ಮಾಡುತ್ತಾರೆ"
+
+msgid "Choose"
+msgstr "ಆರಿಸಿ"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "ಅದು ನೀವೇ. ಬೇರೆಯವರು ನಿಮ್ಮನ್ನು ತೆಗೆದುಹಾಕಬೇಕು."
+
+msgid "Remove {} from this computer?"
+msgstr "{} ಅವರನ್ನು ಈ ಕಂಪ್ಯೂಟರ್‌ನಿಂದ ತೆಗೆದುಹಾಕಬೇಕೆ?"
+
+msgid "The files stay in {}."
+msgstr "ಫೈಲ್‌ಗಳು {} ನಲ್ಲಿಯೇ ಉಳಿಯುತ್ತವೆ."
+
+msgid "Remove"
+msgstr "ತೆಗೆದುಹಾಕಿ"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "ಈ ಹೆಸರು ಬಳಸಲಾಗದು, ಅಥವಾ ಅದು ಈಗಾಗಲೇ ಒಬ್ಬರಿಗಿದೆ"
+
+msgid "{} can log in now"
+msgstr "{} ಈಗ ಲಾಗಿನ್ ಆಗಬಹುದು"
+
+msgid "This password does not open the backup"
+msgstr "ಈ ಪಾಸ್‌ವರ್ಡ್ ಬ್ಯಾಕಪ್ ತೆರೆಯುವುದಿಲ್ಲ"
+
+msgid "Plug the disk in, then try again"
+msgstr "ಡಿಸ್ಕ್ ಜೋಡಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+
+msgid "More languages"
+msgstr "ಇನ್ನಷ್ಟು ಭಾಷೆಗಳು"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} ಸಿದ್ಧವಾಗಿದೆ. ಮತ್ತೆ ಲಾಗಿನ್ ಆದ ನಂತರ ಬಳಕೆಯಾಗುತ್ತದೆ."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "ಬ್ಯಾಕಪ್ ಅನ್ನು ಯಾವ ಡಿಸ್ಕ್‌ನಲ್ಲಿ ಇಡಬೇಕು? ಅದರಲ್ಲಿ ಏನನ್ನೂ ಅಳಿಸುವುದಿಲ್ಲ."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "ನಿಮ್ಮ ಫೈಲ್‌ಗಳ ಬ್ಯಾಕಪ್ ಆಗುತ್ತಿದೆ. ಡಿಸ್ಕ್ ತೆಗೆಯಬೇಡಿ."
+
+msgid "Your files are backed up"
+msgstr "ನಿಮ್ಮ ಫೈಲ್‌ಗಳ ಬ್ಯಾಕಪ್ ಆಗಿದೆ"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "ಬ್ಯಾಕಪ್ ಆಗಿದೆ, ಆದರೆ ಕೆಲವು ಫೈಲ್‌ಗಳನ್ನು ಓದಲಾಗದ ಕಾರಣ ಅವು ಅದರಲ್ಲಿಲ್ಲ"
+
+msgid "Back up now"
+msgstr "ಈಗ ಬ್ಯಾಕಪ್ ಮಾಡಿ"
+
+msgid "Bring files back from the backup"
+msgstr "ಬ್ಯಾಕಪ್‌ನಿಂದ ಫೈಲ್‌ಗಳನ್ನು ಮರಳಿ ತನ್ನಿ"
+
+msgid "Stop backing up to this disk"
+msgstr "ಈ ಡಿಸ್ಕ್‌ಗೆ ಬ್ಯಾಕಪ್ ನಿಲ್ಲಿಸಿ"
+
+msgid "Backup"
+msgstr "ಬ್ಯಾಕಪ್"
+
+msgid "Everything"
+msgstr "ಎಲ್ಲವೂ"
+
+msgid "Bring files from Windows"
+msgstr "Windows ನಿಂದ ಫೈಲ್‌ಗಳನ್ನು ತನ್ನಿ"
+
+msgid "From Windows"
+msgstr "Windows ನಿಂದ"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "ಈ ಕಂಪ್ಯೂಟರ್‌ನ Windows ನಲ್ಲಿ ಯಾವ ಬಳಕೆದಾರರ ಫೈಲ್‌ಗಳೂ ಸಿಗಲಿಲ್ಲ"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows ಇರುವ ಡಿಸ್ಕ್ BitLocker ನಿಂದ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿದೆ. Windows ನಲ್ಲಿ BitLocker ಆಫ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+msgid "Whose files?"
+msgstr "ಯಾರ ಫೈಲ್‌ಗಳು?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "ಏನನ್ನು ನಕಲಿಸಬೇಕು? Windows ಹಾಗೆಯೇ ಇರುತ್ತದೆ."
+
+msgid "Copy"
+msgstr "ನಕಲಿಸಿ"
+
+msgid "Bookmarks"
+msgstr "ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು"
+
+msgid "Copying to {} …"
+msgstr "{} ಗೆ ನಕಲಿಸಲಾಗುತ್ತಿದೆ …"
+
+msgid "There is not enough free space for {}"
+msgstr "{} ಗೆ ಸಾಕಷ್ಟು ಖಾಲಿ ಜಾಗವಿಲ್ಲ"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "ನಕಲು ಮುಗಿದಿದೆ. ದಾಖಲೆಗಳು, ಚಿತ್ರಗಳು ಮುಂತಾದವುಗಳಲ್ಲಿ “{}” ಫೋಲ್ಡರ್ ನೋಡಿ."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "ಓದಲಾಗದ ಫೈಲ್‌ಗಳು: {}. ಉದಾಹರಣೆಗೆ, ಅವು OneDrive ನಲ್ಲಿ ಮಾತ್ರ ಇರಬಹುದು"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು ದಾಖಲೆಗಳಲ್ಲಿರುವ ಆ ಫೋಲ್ಡರ್‌ನಲ್ಲಿವೆ. Firefox ನಲ್ಲಿ Ctrl+Shift+O ಒತ್ತಿ, ‘Import and Backup’, ನಂತರ ‘Import Bookmarks from HTML’ ಆರಿಸಿ."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "ನಿಮ್ಮ Windows ನಲ್ಲಿದ್ದ ಪ್ರೋಗ್ರಾಂಗಳು ಮಾಡುತ್ತಿದ್ದ ಕೆಲಸವನ್ನು ಈ ಪ್ರೋಗ್ರಾಂಗಳು ಮಾಡುತ್ತವೆ. ಸ್ಥಾಪಿಸಬೇಕೆ?"
+
+msgid "Guest login"
+msgstr "ಅತಿಥಿ ಲಾಗಿನ್"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "ಆಗ ಯಾರು ಬೇಕಾದರೂ ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲದೆ ಅತಿಥಿಯಾಗಿ ಲಾಗಿನ್ ಆಗಬಹುದು. ಅತಿಥಿ ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ನೋಡಲಾರರು; ಅತಿಥಿ ಉಳಿಸಿದ್ದೆಲ್ಲ ಲಾಗ್ ಔಟ್ ಆದಾಗ ಅಳಿಸಿಹೋಗುತ್ತದೆ."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "ನೀವು ಅತಿಥಿ. ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ನೀವು ಉಳಿಸುವುದೆಲ್ಲ ಲಾಗ್ ಔಟ್ ಆದಾಗ ಅಳಿಸಿಹೋಗುತ್ತದೆ."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "ಒಂದು AI ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಇದನ್ನು ಮಾಡಲು ಕೇಳುತ್ತಿದೆ:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "ಅದು ನೀಡಿದ ಕಾರಣ: {}"
+
+msgid "What will happen:\n{}"
+msgstr "ಏನಾಗುತ್ತದೆ:\n{}"
+
+msgid "Allow"
+msgstr "ಅನುಮತಿಸಿ"
+
+msgid "Done: {}"
+msgstr "ಮುಗಿದಿದೆ: {}"
+
+msgid "install {}"
+msgstr "{} ಸ್ಥಾಪಿಸುವುದು"
+
+msgid "remove {}"
+msgstr "{} ತೆಗೆದುಹಾಕುವುದು"
+
+msgid "make a restore point: {}"
+msgstr "ಮರುಸ್ಥಾಪನೆ ಬಿಂದು ರಚಿಸುವುದು: {}"
+
+msgid "go back to restore point {}"
+msgstr "{} ಎಂಬ ಮರುಸ್ಥಾಪನೆ ಬಿಂದುವಿಗೆ ಹಿಂತಿರುಗುವುದು"
+
+msgid "install all updates"
+msgstr "ಎಲ್ಲ ನವೀಕರಣಗಳನ್ನು ಸ್ಥಾಪಿಸುವುದು"
+
+msgid "open {}"
+msgstr "{} ತೆರೆಯುವುದು"
+
+msgid "see which windows are open"
+msgstr "ತೆರೆದಿರುವ ಕಿಟಕಿಗಳನ್ನು ನೋಡುವುದು"
+
+msgid "bring {} to the front"
+msgstr "{} ಮುಂದೆ ತರುವುದು"
+
+msgid "put {} away"
+msgstr "{} ಬದಿಗಿಡುವುದು"
+
+msgid "arrange the windows"
+msgstr "ಕಿಟಕಿಗಳನ್ನು ಜೋಡಿಸುವುದು"
+
+msgid "set the volume to {}"
+msgstr "ಧ್ವನಿ ಪ್ರಮಾಣವನ್ನು {} ಕ್ಕೆ ಹೊಂದಿಸುವುದು"
+
+msgid "set the brightness to {}"
+msgstr "ಪ್ರಕಾಶವನ್ನು {} ಕ್ಕೆ ಹೊಂದಿಸುವುದು"
+
+msgid "change to the dark look"
+msgstr "ಗಾಢ ನೋಟಕ್ಕೆ ಬದಲಿಸುವುದು"
+
+msgid "change to the light look"
+msgstr "ತಿಳಿ ನೋಟಕ್ಕೆ ಬದಲಿಸುವುದು"
+
+msgid "start a timer: {}"
+msgstr "ಟೈಮರ್ ಪ್ರಾರಂಭಿಸುವುದು: {}"
+
+msgid "look for files named {}"
+msgstr "{} ಹೆಸರಿನ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕುವುದು"
+
+msgid "close {}"
+msgstr "{} ಮುಚ್ಚುವುದು"
+
+msgid "look at {}"
+msgstr "{} ನೋಡುವುದು"
+
+msgid "change this setting: {}"
+msgstr "ಈ ಸೆಟ್ಟಿಂಗ್ ಬದಲಿಸುವುದು: {}"
+
+msgid "connect to {}"
+msgstr "{} ಜೊತೆ ಸಂಪರ್ಕಿಸುವುದು"
+
+msgid "put this on the clipboard: {}"
+msgstr "ಇದನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಹಾಕುವುದು: {}"
+
+msgid "end the program {}"
+msgstr "{} ಎಂಬ ಪ್ರೋಗ್ರಾಂ ಕೊನೆಗೊಳಿಸುವುದು"
+
+msgid "move {} to the trash"
+msgstr "{} ಕಸದ ಬುಟ್ಟಿಗೆ ಸರಿಸುವುದು"
+
+msgid "move or rename {}"
+msgstr "{} ಸ್ಥಳಾಂತರಿಸುವುದು ಅಥವಾ ಮರುಹೆಸರಿಸುವುದು"
+
+msgid "make the folder {}"
+msgstr "{} ಎಂಬ ಫೋಲ್ಡರ್ ರಚಿಸುವುದು"
+
+msgid "save a picture of the screen"
+msgstr "ಪರದೆಯ ಚಿತ್ರ ಉಳಿಸುವುದು"
+
+msgid "lock the screen"
+msgstr "ಪರದೆ ಲಾಕ್ ಮಾಡುವುದು"
+
+msgid "put the computer to sleep"
+msgstr "ಕಂಪ್ಯೂಟರ್ ಅನ್ನು ನಿದ್ರೆಗೆ ಕಳುಹಿಸುವುದು"
+
+msgid "restart the computer"
+msgstr "ಕಂಪ್ಯೂಟರ್ ಮರುಪ್ರಾರಂಭಿಸುವುದು"
+
+msgid "turn off the computer"
+msgstr "ಕಂಪ್ಯೂಟರ್ ಸ್ಥಗಿತಗೊಳಿಸುವುದು"
+
+msgid "back up your files now"
+msgstr "ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ಈಗಲೇ ಬ್ಯಾಕಪ್ ಮಾಡುವುದು"
+
+msgid "delete restore point {}"
+msgstr "{} ಎಂಬ ಮರುಸ್ಥಾಪನೆ ಬಿಂದು ಅಳಿಸುವುದು"
+
+msgid "load the new lists of programs"
+msgstr "ಹೊಸ ಪ್ರೋಗ್ರಾಂ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡುವುದು"
+
+msgid "finish an interrupted installation"
+msgstr "ಅಡ್ಡಿಯಾಗಿದ್ದ ಸ್ಥಾಪನೆ ಪೂರ್ಣಗೊಳಿಸುವುದು"
+
+msgid "clean up what no program needs any more"
+msgstr "ಯಾವ ಪ್ರೋಗ್ರಾಂಗೂ ಬೇಡವಾದುದನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸುವುದು"
+
+msgid "name this computer {}"
+msgstr "ಈ ಕಂಪ್ಯೂಟರ್‌ಗೆ {} ಎಂದು ಹೆಸರಿಡುವುದು"
+
+msgid "add the language {}"
+msgstr "{} ಭಾಷೆ ಸೇರಿಸುವುದು"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "ನಂತರ ಯಾರಿಗೂ ಅದಕ್ಕೆ ಹಿಂತಿರುಗಲಾಗದು."
+
+msgid "write {}"
+msgstr "{} ಬರೆಯುವುದು"
+
+msgid "control what plays: {}"
+msgstr "ಪ್ಲೇ ಆಗುತ್ತಿರುವುದನ್ನು ನಿಯಂತ್ರಿಸುವುದು: {}"
+
+msgid "work on: {}"
+msgstr "ಈ ಕೆಲಸ ಮಾಡುವುದು: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "ಪ್ರತಿ ಬಾರಿ ಕೇಳದೆ ಡೆಸ್ಕ್‌ಟಾಪ್‌ನಲ್ಲಿ ಇದನ್ನು ಮಾಡುವುದು: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "{} ಫೋಲ್ಡರ್‌ನ ಫೈಲ್‌ಗಳನ್ನು ಅದು ಓದಬಲ್ಲದು, ಬದಲಿಸಬಲ್ಲದು, ಕಸಕ್ಕೆ ಹಾಕಬಲ್ಲದು ಮತ್ತು ತನ್ನ ಕಂಪನಿಗೆ ಕಳುಹಿಸಬಲ್ಲದು."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "ಹೆಚ್ಚೆಂದರೆ {} ನಿಮಿಷ. ಅದು ಮಾಡುತ್ತಿರುವುದನ್ನು ಪಟ್ಟಿ ತೋರಿಸುತ್ತದೆ; ಅಲ್ಲಿಂದಲೇ ನಿಲ್ಲಿಸಬಹುದು."
+
+msgid "The AI has finished"
+msgstr "AI ಕೆಲಸ ಮುಗಿಸಿದೆ"
+
+msgid "set the time zone to {}"
+msgstr "ಸಮಯ ವಲಯವನ್ನು {} ಕ್ಕೆ ಹೊಂದಿಸುವುದು"
+
+msgid "Installs or upgrades {}"
+msgstr "{} ಸ್ಥಾಪನೆ ಅಥವಾ ಮೇಲ್ದರ್ಜೆ ಆಗುತ್ತದೆ"
+
+msgid "Removes {}"
+msgstr "{} ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "ಈಗಿನ ವ್ಯವಸ್ಥೆಯನ್ನು ಉಳಿಸಿಡಲಾಗುತ್ತದೆ. ಏನೂ ಬದಲಾಗದು."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "ವ್ಯವಸ್ಥೆ {} ರಂದು ಇದ್ದಂತೆ ಆಗುತ್ತದೆ. /home ನಲ್ಲಿರುವ ಫೈಲ್‌ಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ."
+
+msgid "Try a program out"
+msgstr "ಪ್ರೋಗ್ರಾಂ ಪ್ರಯತ್ನಿಸಿ ನೋಡಿ"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "ಯಾವ ಪ್ರೋಗ್ರಾಂ? ಅದು ವ್ಯವಸ್ಥೆಯ ನಕಲಿನಲ್ಲಿ ನಡೆಯುತ್ತದೆ; ಇರಿಸಬೇಕೆ ಎಂದು ನೀವು ನಂತರ ನಿರ್ಧರಿಸುವಿರಿ."
+
+msgid "Try it"
+msgstr "ಪ್ರಯತ್ನಿಸಿ"
+
+msgid "Nothing was found for: {}"
+msgstr "ಏನೂ ಸಿಗಲಿಲ್ಲ: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} ಪ್ರಯೋಗಕ್ಕೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "ಇದು ಪ್ರಯೋಗ ಮಾತ್ರ. {} ತನ್ನದೇ ಖಾಲಿ ಫೋಲ್ಡರ್‌ನೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ, ಹಾಗಾಗಿ ಮುಖ್ಯವಾದುದನ್ನು ಅಲ್ಲಿ ಉಳಿಸಬೇಡಿ."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} ಇರಿಸಬೇಕೆ?\n\nಅದು ಕಾಯಂ ಆಗಿ ಸ್ಥಾಪನೆಯಾಗುತ್ತದೆ, ಇಲ್ಲವೇ ಪ್ರಯೋಗದ ಯಾವುದೂ ಉಳಿಯದು."
+
+msgid "Leave nothing"
+msgstr "ಏನೂ ಬೇಡ"
+
+msgid "{} is already installed."
+msgstr "{} ಈಗಾಗಲೇ ಸ್ಥಾಪನೆಯಾಗಿದೆ."
+
+msgid "Diary of this computer"
+msgstr "ಈ ಕಂಪ್ಯೂಟರ್‌ನ ದಿನಚರಿ"
+
+msgid "Nothing has changed yet."
+msgstr "ಇನ್ನೂ ಏನೂ ಬದಲಾಗಿಲ್ಲ."
+
+msgid "Installed {}"
+msgstr "{} ಸ್ಥಾಪನೆಯಾಯಿತು"
+
+msgid "Removed {}"
+msgstr "{} ತೆಗೆದುಹಾಕಲಾಯಿತು"
+
+msgid "Updated {}"
+msgstr "{} ನವೀಕರಣವಾಯಿತು"
+
+msgid "Went back to: {}"
+msgstr "ಇದಕ್ಕೆ ಹಿಂತಿರುಗಲಾಯಿತು: {}"
+
+msgid "Go back to before this"
+msgstr "ಇದಕ್ಕಿಂತ ಮೊದಲಿನ ಸ್ಥಿತಿಗೆ ಹಿಂತಿರುಗಿ"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "{} ಕ್ಕಿಂತ ಮೊದಲಿನ ಸ್ಥಿತಿಗೆ ಹಿಂತಿರುಗಬೇಕೆ?\n\nಪ್ರೋಗ್ರಾಂಗಳು ಮತ್ತು ವ್ಯವಸ್ಥೆ ಹಿಂದಕ್ಕೆ ಹೋಗುತ್ತವೆ; ನಿಮ್ಮ ಫೈಲ್‌ಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ. ಇದನ್ನು ರದ್ದುಮಾಡಬಹುದು."
+
+msgid "This takes a moment…"
+msgstr "ಸ್ವಲ್ಪ ಸಮಯ ಬೇಕು…"
+
+msgid "Restart the computer to go back."
+msgstr "ಹಿಂತಿರುಗಲು ಕಂಪ್ಯೂಟರ್ ಮರುಪ್ರಾರಂಭಿಸಿ."
+
+msgid "The restore point from before this no longer exists."
+msgstr "ಇದಕ್ಕೂ ಮೊದಲಿನ ಮರುಸ್ಥಾಪನೆ ಬಿಂದು ಈಗ ಇಲ್ಲ."
+
+msgid "The time zone is now {}."
+msgstr "ಸಮಯ ವಲಯ ಈಗ {}."
+
+msgid "What"
+msgstr "ವಿಷಯ"
+
+msgid "Now"
+msgstr "ಈಗ"
+
+msgid "After"
+msgstr "ನಂತರ"
+
+msgid "Usual"
+msgstr "ಸಾಮಾನ್ಯ"
+
+msgid "Your own"
+msgstr "ನಿಮ್ಮದೇ"
+
+msgid "From the folder"
+msgstr "ಫೋಲ್ಡರ್‌ನಿಂದ"
+
+msgid "A copy of what is replaced is kept."
+msgstr "ಬದಲಾಯಿಸಲಾಗುವುದರ ಒಂದು ಪ್ರತಿ ಉಳಿಸಲಾಗುತ್ತದೆ."
+
+msgid "Dark mode"
+msgstr "ಗಾಢ ಮೋಡ್"
+
+msgid "Time zone"
+msgstr "ಸಮಯ ವಲಯ"
+
+msgid "Desktop"
+msgstr "ಡೆಸ್ಕ್‌ಟಾಪ್"
+
+msgid "Bar"
+msgstr "ಪಟ್ಟಿ"
+
+msgid "Mouse and touchpad"
+msgstr "ಮೌಸ್ ಮತ್ತು ಟಚ್‌ಪ್ಯಾಡ್"
+
+msgid "Keyboard"
+msgstr "ಕೀಲಿಮಣೆ"
+
+msgid "Shortcuts"
+msgstr "ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು"
+
+msgid "Animations"
+msgstr "ಅನಿಮೇಶನ್‌ಗಳು"
+
+msgid "Notifications"
+msgstr "ಅಧಿಸೂಚನೆಗಳು"
+
+msgid "Language"
+msgstr "ಭಾಷೆ"
+
+msgid "Terminal"
+msgstr "ಟರ್ಮಿನಲ್"
+
+msgid "Apps"
+msgstr "ಆ್ಯಪ್‌ಗಳು"
+
+msgid "Files"
+msgstr "ಫೈಲ್‌ಗಳು"
+
+msgid "turn the firewall on"
+msgstr "ಫೈರ್‌ವಾಲ್ ಆನ್ ಮಾಡುವುದು"
+
+msgid "turn the firewall off"
+msgstr "ಫೈರ್‌ವಾಲ್ ಆಫ್ ಮಾಡುವುದು"
+
+msgid "let the network reach port {}"
+msgstr "{} ಪೋರ್ಟ್ ಅನ್ನು ನೆಟ್‌ವರ್ಕ್‌ಗೆ ತೆರೆಯುವುದು"
+
+msgid "close port {} to the network"
+msgstr "{} ಪೋರ್ಟ್ ಅನ್ನು ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಮುಚ್ಚುವುದು"
+
+msgid "start {}"
+msgstr "{} ಪ್ರಾರಂಭಿಸುವುದು"
+
+msgid "stop {}"
+msgstr "{} ನಿಲ್ಲಿಸುವುದು"
+
+msgid "restart {}"
+msgstr "{} ಮರುಪ್ರಾರಂಭಿಸುವುದು"
+
+msgid "start {} with the computer"
+msgstr "{} ಕಂಪ್ಯೂಟರ್ ಜೊತೆಗೆ ಪ್ರಾರಂಭವಾಗುವಂತೆ ಮಾಡುವುದು"
+
+msgid "no longer start {} with the computer"
+msgstr "{} ಇನ್ನು ಕಂಪ್ಯೂಟರ್ ಜೊತೆಗೆ ಪ್ರಾರಂಭವಾಗದಂತೆ ಮಾಡುವುದು"
+
+msgid "set the clock by the network"
+msgstr "ನೆಟ್‌ವರ್ಕ್ ಪ್ರಕಾರ ಗಡಿಯಾರ ಹೊಂದಿಸುವುದು"
+
+msgid "no longer set the clock by the network"
+msgstr "ನೆಟ್‌ವರ್ಕ್ ಪ್ರಕಾರ ಗಡಿಯಾರ ಹೊಂದಿಸುವುದನ್ನು ನಿಲ್ಲಿಸುವುದು"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "ವ್ಯವಸ್ಥೆಯ ಈಗಿನ ಸ್ಥಿತಿಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ, ಹಾಗಾಗಿ ಇದನ್ನು ದಿನಚರಿಯಲ್ಲಿ ರದ್ದುಮಾಡಬಹುದು."
+
+msgid "Parts that come with it"
+msgstr "ಜೊತೆಗೆ ಬರುವ ಭಾಗಗಳು"
+
+msgid "Make these changes"
+msgstr "ಈ ಬದಲಾವಣೆಗಳನ್ನು ಮಾಡಿ"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "ಮುಗಿಯಿತು. ಫೋಲ್ಡರ್‌ನಲ್ಲಿದ್ದ ಪ್ರೋಗ್ರಾಂ, ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಈಗ ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿವೆ."
+
+msgid "Choose the folder"
+msgstr "ಫೋಲ್ಡರ್ ಆರಿಸಿ"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "ಆಗ ಅಂಗಡಿ Flathub ನ ಪ್ರೋಗ್ರಾಂಗಳನ್ನು ತೋರಿಸದು. ನೀವು ಸ್ಥಾಪಿಸಿದವು ಉಳಿಯುತ್ತವೆ."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "ಆಗ ಈ ಕಂಪ್ಯೂಟರ್ ಇಂತಹ ಪ್ರೋಗ್ರಾಂಗಳನ್ನು ಇನ್ನು ಸ್ಥಾಪಿಸದು. ಇರುವವು ಉಳಿಯುತ್ತವೆ, ಆದರೆ ನವೀಕರಣ ಸಿಗದು."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "ಅಂದಿನಿಂದ ನಿಮ್ಮ ಫೈಲ್‌ಗಳ ಹೊಸ ಆವೃತ್ತಿಗಳನ್ನು ಉಳಿಸುವುದಿಲ್ಲ. ಇರುವವು ಉಳಿಯುತ್ತವೆ."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "ಆಗ ಯಾರೂ ಅತಿಥಿಯಾಗಿ ಲಾಗಿನ್ ಆಗಲಾರರು. ನಿಮ್ಮ ಫೈಲ್‌ಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ."
+
+msgid "and {} more"
+msgstr "ಮತ್ತು ಇನ್ನೂ {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "ಇಲ್ಲವಾದರೆ ಮುಂದಿನ ಪ್ರಾರಂಭದ ನಂತರ ಕಂಪ್ಯೂಟರ್ ಮತ್ತೆ ಕೇಳುತ್ತದೆ."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "ಈ ಡಿಸ್ಕ್‌ಗೆ ಬ್ಯಾಕಪ್ ನಿಲ್ಲಿಸಬೇಕೆ? ಅದರಲ್ಲಿರುವ ಬ್ಯಾಕಪ್‌ಗಳು ಉಳಿಯುತ್ತವೆ."
+
+msgid "Name of the program, such as gimp"
+msgstr "ಪ್ರೋಗ್ರಾಂ ಹೆಸರು, ಉದಾಹರಣೆಗೆ gimp"
+
+msgid "This computer"
+msgstr "ಈ ಕಂಪ್ಯೂಟರ್"
+
+msgid "Screen"
+msgstr "ಪರದೆ"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "ಡಿಸ್ಕ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿಲ್ಲ: ಕಂಪ್ಯೂಟರ್ ಯಾರ ಬಳಿ ಇದೆಯೋ ಅವರು ಓದಬಹುದು. ವ್ಯವಸ್ಥೆ ಸ್ಥಾಪಿಸುವಾಗಲೇ ಇದನ್ನು ಆರಿಸಬೇಕು."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot ಆಫ್ ಆಗಿದೆ, ಹಾಗಾಗಿ ಬದಲಿಸಿದ ವ್ಯವಸ್ಥೆ ಗಮನಕ್ಕೆ ಬಾರದೆ ಪ್ರಾರಂಭವಾಗಬಹುದು. ಪ್ರಾರಂಭಕ್ಕೆ ಮೊದಲು ಕಂಪ್ಯೂಟರ್ ತೋರಿಸುವ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ (UEFI) ಅದನ್ನು ಆನ್ ಮಾಡಬಹುದು."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "ಆಗ ಸಂಪರ್ಕಕ್ಕೆ ಕಾಯುವ ಪ್ರೋಗ್ರಾಂಗಳನ್ನು ನೆಟ್‌ವರ್ಕ್‌ನ ಇತರರು ತಲುಪಬಹುದು."
+
+msgid "This is undone"
+msgstr "ರದ್ದಾಗುವುದು"

@@ -1,8 +1,9 @@
 //! The window with all tools, and what it turns on and off for the whole computer.
 
+use crate::requests::Action;
 use crate::run::{home, output, replace, start_alone};
 use crate::words::{Word, of_request};
-use crate::{apt, daemon, dialog, doctor, files, state};
+use crate::{apt, asked, daemon, dialog, doctor, files, state};
 use serde_json::Value;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -100,13 +101,13 @@ fn take_over(folder: &Path) -> Result<(), String> {
     let page = Page {
         columns: [Word::What, Word::Now, Word::Afterwards].map(|word| word.say().to_string()),
         rows,
-        yes: Word::KeepIt.say().to_string(),
+        yes: Word::MakeChanges.say().to_string(),
         no: Word::NotNow.say().to_string(),
         ..dialog::page(title, &text)
     };
     if dialog::compare(page) {
         state::apply(folder, true)?;
-        dialog::tell(title, Word::Same.say());
+        dialog::tell(title, Word::TookOver.say());
     }
     Ok(())
 }
@@ -114,7 +115,7 @@ fn take_over(folder: &Path) -> Result<(), String> {
 /// Before the installation: prints the folder of an earlier computer, if the person has one.
 pub fn choose_state() -> Result<String, String> {
     let title = Word::MoveComputer.say();
-    while dialog::ask(title, Word::StartFrom.say(), Word::TakeOver.say(), Word::NotNow.say()) {
+    while dialog::ask(title, Word::StartFrom.say(), Word::ChooseFolder.say(), Word::NotNow.say()) {
         let Some(folder) = dialog::folder(title) else { continue };
         let folder = inside(&folder);
         match state::changes_as_text(&folder) {
@@ -169,10 +170,10 @@ pub fn guest_hello() -> Result<String, String> {
     Ok(String::new())
 }
 
-/// Turns something of the whole computer on or off, after a question.
-fn switch(title: &str, command: &str, is_on: bool, text: Word) -> Result<(), String> {
-    let (button, way) = if is_on { (Word::TurnOff, "off") } else { (Word::TurnOn, "on") };
-    if dialog::ask(title, text.say(), button.say(), Word::Close.say()) {
+/// Turns something of the whole computer on or off, after a question that says what follows from that.
+fn switch(title: &str, command: &str, is_on: bool, [on, off]: [Word; 2]) -> Result<(), String> {
+    let (text, button, way) = if is_on { (off, Word::TurnOff, "off") } else { (on, Word::TurnOn, "on") };
+    if dialog::ask(title, text.say(), button.say(), Word::NotNow.say()) {
         dialog::wait_for_admin(title, Word::Working.say(), &[command, way])?;
     }
     Ok(())
@@ -183,12 +184,23 @@ fn tool(name: &str) -> Result<String, String> {
     Err(format!("cannot run undora: {}", Command::new("undora").arg(name).exec()))
 }
 
+/// Tools for the same thing stand together.
+fn subject_of(tool: &str) -> Word {
+    match tool {
+        "backup" | "copies" | "windows" => Word::Files,
+        "try" | "flathub" | "non-free" => Word::Programs,
+        "color" | "draw" => Word::Screen,
+        _ => Word::ThisComputer,
+    }
+}
+
 /// One place for the tools that have no button of their own.
 pub fn center() -> Result<String, String> {
     let title = Word::Center.say();
     loop {
         let row = |icon: &str, id: &str, word: Word, about: Word| Row {
             text: about.say().to_string(),
+            group: subject_of(id).say().to_string(),
             ..Row::new(id, icon, word.say())
         };
         let with_state = |on: bool, row: Row| Row {
@@ -201,13 +213,13 @@ pub fn center() -> Result<String, String> {
         let rows = vec![
             row("monitor", "health", Word::Health, Word::AboutHealth),
             row("security", "security", Word::Security, Word::AboutSecurity),
-            row("try", "try", Word::TryOut, Word::AboutTry),
             row("diary", "diary", Word::Diary, Word::AboutDiary),
             row("move", "move", Word::MoveComputer, Word::AboutMove),
-            with_state(crate::backup::is_on(), row("backup", "backup", Word::Backup, Word::AboutBackup)),
-            row("from-windows", "windows", Word::FromWindows, Word::AboutWindows),
-            with_state(copies, row("recent", "copies", Word::FileCopies, Word::AboutCopies)),
             with_state(guest, row("guest", "guest", Word::Guest, Word::AboutGuest)),
+            with_state(crate::backup::is_on(), row("backup", "backup", Word::Backup, Word::AboutBackup)),
+            with_state(copies, row("recent", "copies", Word::FileCopies, Word::AboutCopies)),
+            row("from-windows", "windows", Word::FromWindows, Word::AboutWindows),
+            row("try", "try", Word::TryOut, Word::AboutTry),
             with_state(flathub, row("store", "flathub", Word::Flathub, Word::AboutFlathub)),
             with_state(apart, row("program", "non-free", Word::NonFree, Word::AboutNonFree)),
             row("palette", "color", Word::PickColor, Word::AboutColor),
@@ -231,16 +243,18 @@ pub fn center() -> Result<String, String> {
             "try" => crate::trial::window("").map(|_| ()),
             "diary" => crate::diary::window().map(|_| ()),
             "move" => move_computer(),
-            "backup" => crate::backup::window(),
+            // Over the folder with the files that came back this window would only stand in the way.
+            "backup" => match crate::backup::window() {
+                Ok(true) => return Ok(String::new()),
+                result => result.map(|_| ()),
+            },
             "windows" => crate::windows::window().map(|_| ()),
-            "guest" => switch(title, "guest", guest, Word::GuestAsk),
-            "copies" => switch(title, "files", copies, Word::FileCopies),
+            "guest" => switch(Word::Guest.say(), "guest", guest, [Word::GuestAsk, Word::GuestOff]),
+            "copies" => switch(Word::FileCopies.say(), "files", copies, [Word::AboutCopies, Word::CopiesOff]),
             "non-free" => {
-                switch(title, "non-free", apart, if apart { Word::NonFree } else { Word::NonFreeAsk })
+                switch(Word::NonFree.say(), "non-free", apart, [Word::NonFreeAsk, Word::NonFreeOff])
             }
-            _ => {
-                switch("Flathub", "flathub", flathub, if flathub { Word::Flathub } else { Word::FlathubAsk })
-            }
+            _ => switch("Flathub", "flathub", flathub, [Word::FlathubAsk, Word::FlathubOff]),
         };
         if let Err(error) = result {
             dialog::fail(title, &error);
@@ -266,18 +280,30 @@ pub fn ai_window() -> Result<String, String> {
         let part = |name: &str| request[name].as_str().unwrap_or_default();
         // The reason is what the AI wrote; the rest comes from the service.
         let (action, effect) = (of_request(part("action")), of_request(part("effect")));
-        let (heading, first) = ai_asks(&action);
-        let mut text = vec![first];
+        let mut text = vec![action.clone()];
         for (word, value) in [(Word::AiReason, part("why")), (Word::AiEffect, &effect)] {
             if !value.is_empty() {
                 text.push(word.with(value));
             }
         }
+        let text = text.join("\n\n");
+        let names = |part: &str| -> Vec<String> {
+            let all = request[part].as_array().into_iter().flatten();
+            all.filter_map(|name| name.as_str().map(str::to_string)).collect()
+        };
+        // A service from before an update tells only the text.
+        let page = match Action::from_json(&request["asked"]) {
+            Ok(asked) => asked::page(&asked, &names("new"), &names("gone"), part("why")),
+            Err(_) => dialog::page(&asked::heading(), &text),
+        };
+        let heading = page.title.clone();
+        let words = [Word::Allow, Word::NotNow].map(|word| word.say().to_string());
         let _ = start_alone("undora", &["sound", "dialog-question"]);
-        if !dialog::ask(&heading, &text.join("\n\n"), Word::Allow.say(), Word::NotNow.say()) {
+        if !dialog::ask_for_ai(0, page, &text, words) {
             continue;
         }
-        match dialog::wait_for_admin(&heading, Word::Working.say(), &["ai", "approve", &number.to_string()]) {
+        let (number, time) = (number.to_string(), request["time"].to_string());
+        match dialog::wait_for_admin(&heading, Word::Working.say(), &["ai", "approve", &number, &time]) {
             Ok(None) => {}
             Ok(Some(())) => dialog::notify("Undora OS", &Word::AiDone.with(&action)),
             Err(error) => dialog::fail("Undora OS", &error),
@@ -303,13 +329,6 @@ fn next_request<'a>(all: &'a Value, asked: &str) -> (Option<(u64, &'a Value)>, S
         known += &format!("{line}\n");
     }
     (next, known)
-}
-
-/// The question of an AI for something: the heading of the window, and what is below.
-pub fn ai_asks(what: &str) -> (String, String) {
-    let asks = Word::AiAsks.with(what);
-    let (heading, text) = asks.split_once("\n\n").unwrap_or(("Undora OS", &asks));
-    (heading.trim_end_matches([':', '：', ' ', '\u{a0}']).to_string(), text.to_string())
 }
 
 #[cfg(test)]

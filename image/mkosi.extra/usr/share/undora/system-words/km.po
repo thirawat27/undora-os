@@ -22,9 +22,6 @@ msgstr "បង្ហាញ"
 msgid "It is back as “{}”"
 msgstr "វា​បាន​ត្រឡប់​មក​វិញ​ក្នុង​ឈ្មោះ «{}»"
 
-msgid "Close"
-msgstr "បិទ"
-
 msgid "Install"
 msgstr "ដំឡើង"
 
@@ -199,14 +196,14 @@ msgstr "អ្វីៗទាំងអស់ល្អ"
 msgid "A part of the system has stopped: {}"
 msgstr "ផ្នែក​មួយ​នៃ​ប្រព័ន្ធ​បាន​ឈប់​ដំណើរការ៖ {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "ចាប់ផ្ដើម​ឡើងវិញ។ បើ​នៅតែ​កើត​មាន៖ journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "ចាប់ផ្ដើមកុំព្យូទ័រឡើងវិញ។ បើកើតឡើងទៀត ប៊ូតុងបង្ហាញអ្វីដែលប្រព័ន្ធបានកត់ត្រា។"
 
 msgid "Only {} are free"
 msgstr "នៅសល់​ទំហំ​ទំនេរ​តែ {}"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "លុប​ឯកសារ ឬ​ចំណុចស្ដារ​ចាស់ៗ៖ undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "លុបឯកសារដែលលែងត្រូវការ។ ប៊ូតុងបើកថតរបស់អ្នក។"
 
 msgid "The disk has made {} errors"
 msgstr "ថាស​មាន​កំហុស {} ដង"
@@ -235,8 +232,8 @@ msgstr "ជ្រើសរើស​បណ្ដាញ​ក្នុង​បន
 msgid "The clock is not checked against the network"
 msgstr "នាឡិកា​មិន​បាន​ផ្ទៀងផ្ទាត់​ជាមួយ​បណ្ដាញ​ទេ"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "រង់ចាំ​ពីរបី​នាទី ឬ៖ timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "ជាធម្មតាចំណាយពេលពីរបីនាទីក្រោយបើក។"
 
 msgid "A program is only half installed"
 msgstr "កម្មវិធី​មួយ​ដំឡើង​មិនទាន់​ចប់"
@@ -244,8 +241,8 @@ msgstr "កម្មវិធី​មួយ​ដំឡើង​មិនទា
 msgid "The system of {} is running"
 msgstr "កំពុង​ប្រើ​ប្រព័ន្ធ​នៃ {}"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "រក្សា​វា​ទុក​ជារៀងរហូត៖ sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "រក្សាវាបើអ្វីៗដំណើរការល្អ។ បើមិនដូច្នោះ ប្រព័ន្ធបច្ចុប្បន្ននឹងត្រឡប់មកក្រោយចាប់ផ្ដើមឡើងវិញ។"
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "ថ្ម​ផ្ទុក​បាន {} % នៃ​ពេល​វា​នៅ​ថ្មី"
@@ -277,7 +274,7 @@ msgstr "ផ្លាស់​ទៅ​កុំព្យូទ័រ​ផ្ស
 msgid "Write down my programs and settings"
 msgstr "កត់ត្រា​កម្មវិធី​និង​ការកំណត់​របស់​ខ្ញុំ"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "ធ្វើ​ឱ្យ​កុំព្យូទ័រ​នេះ​ដូច​ក្នុង​ថត​ដែល​បាន​កត់ត្រា"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "ឈ្មោះ​នេះ​ប្រើ​មិន​បាន​ទ
 
 msgid "{} can log in now"
 msgstr "{} អាចចូលបានហើយ"
-
-msgid "The two passwords are not the same"
-msgstr "ពាក្យសម្ងាត់​ទាំងពីរ​មិន​ដូច​គ្នា​ទេ"
 
 msgid "This password does not open the backup"
 msgstr "ពាក្យសម្ងាត់​នេះ​មិន​អាច​បើក​ការបម្រុងទុក​បាន​ទេ"
@@ -589,14 +583,8 @@ msgstr "បញ្ចប់​ការដំឡើង​ដែល​នៅ​ព
 msgid "clean up what no program needs any more"
 msgstr "សម្អាត​អ្វី​ដែល​គ្មាន​កម្មវិធី​ណា​ត្រូវការ​ទៀត"
 
-msgid "change the service {}"
-msgstr "ប្ដូរសេវា {}"
-
 msgid "name this computer {}"
 msgstr "ដាក់​ឈ្មោះ​កុំព្យូទ័រ​នេះ​ថា {}"
-
-msgid "change the firewall: {}"
-msgstr "ប្ដូរជញ្ជាំងភ្លើង៖ {}"
 
 msgid "add the language {}"
 msgstr "បន្ថែមភាសា {}"
@@ -762,3 +750,93 @@ msgstr "កម្មវិធី"
 
 msgid "Files"
 msgstr "ឯកសារ"
+
+msgid "turn the firewall on"
+msgstr "បើកជញ្ជាំងភ្លើង"
+
+msgid "turn the firewall off"
+msgstr "បិទជញ្ជាំងភ្លើង"
+
+msgid "let the network reach port {}"
+msgstr "បើកច្រក {} ឱ្យបណ្ដាញ"
+
+msgid "close port {} to the network"
+msgstr "បិទច្រក {} ពីបណ្ដាញ"
+
+msgid "start {}"
+msgstr "ចាប់ផ្ដើម {}"
+
+msgid "stop {}"
+msgstr "បញ្ឈប់ {}"
+
+msgid "restart {}"
+msgstr "ចាប់ផ្ដើម {} ឡើងវិញ"
+
+msgid "start {} with the computer"
+msgstr "ចាប់ផ្ដើម {} ជាមួយកុំព្យូទ័រ"
+
+msgid "no longer start {} with the computer"
+msgstr "លែងចាប់ផ្ដើម {} ជាមួយកុំព្យូទ័រ"
+
+msgid "set the clock by the network"
+msgstr "កំណត់នាឡិកាតាមបណ្ដាញ"
+
+msgid "no longer set the clock by the network"
+msgstr "លែងកំណត់នាឡិកាតាមបណ្ដាញ"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "ប្រព័ន្ធត្រូវបានរក្សាទុកដូចឥឡូវ ដូច្នេះអាចត្រឡប់វិញពីកំណត់ហេតុ។"
+
+msgid "Parts that come with it"
+msgstr "ផ្នែកដែលមកជាមួយ"
+
+msgid "Make these changes"
+msgstr "ធ្វើការផ្លាស់ប្ដូរទាំងនេះ"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "រួចរាល់។ កុំព្យូទ័រនេះមានកម្មវិធី និងការកំណត់ពីថតហើយ។"
+
+msgid "Choose the folder"
+msgstr "ជ្រើសថត"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "ហាងនឹងលែងបង្ហាញកម្មវិធី Flathub។ អ្វីដែលបានដំឡើងនៅដដែល។"
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "កុំព្យូទ័រនេះនឹងលែងដំឡើងកម្មវិធីបែបនេះទៀត។ អ្វីដែលមាននៅដដែល តែមិនទទួលបច្ចុប្បន្នភាព។"
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "ចាប់ពីពេលនោះ កំណែថ្មីនៃឯកសារលែងត្រូវបានរក្សាទុក។ អ្វីដែលមាននៅដដែល។"
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "គ្មាននរណាអាចចូលជាភ្ញៀវទៀតទេ។ ឯកសាររបស់អ្នកនៅដដែល។"
+
+msgid "and {} more"
+msgstr "និង {} ទៀត"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "បើមិនដូច្នោះទេ កុំព្យូទ័រនឹងសួរម្ដងទៀតក្រោយបើកលើកក្រោយ។"
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "ឈប់បម្រុងទុកទៅថាសនេះឬ? អ្វីដែលបានបម្រុងទុកនៅដដែល។"
+
+msgid "Name of the program, such as gimp"
+msgstr "ឈ្មោះកម្មវិធី ដូចជា gimp"
+
+msgid "This computer"
+msgstr "កុំព្យូទ័រនេះ"
+
+msgid "Screen"
+msgstr "អេក្រង់"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "ថាសមិនបានអ៊ិនគ្រីបទេ៖ អ្នកមានកុំព្យូទ័រអាចអានបាន។ ជ្រើសរើសវានៅពេលដំឡើងប្រព័ន្ធ។"
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot បិទ ដូច្នេះប្រព័ន្ធដែលត្រូវបានកែអាចចាប់ផ្ដើមដោយមិនដឹង។ បើកវាក្នុងការកំណត់មុនចាប់ផ្ដើម (UEFI)។"
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "បន្ទាប់មក អ្នកដទៃក្នុងបណ្ដាញអាចចូលដល់កម្មវិធីដែលរង់ចាំការតភ្ជាប់។"
+
+msgid "This is undone"
+msgstr "អ្វីដែលនឹងត្រូវត្រឡប់វិញ"

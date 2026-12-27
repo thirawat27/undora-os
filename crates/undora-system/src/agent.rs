@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
+use undora_shared::page::Page;
 
 const FILE: &str = "undora-task.json";
 const MOST_STEPS: usize = 12;
@@ -90,7 +91,16 @@ impl Task {
         })
     }
 
-    /// What the person reads before the yes.
+    fn minutes(&self) -> String {
+        self.until.saturating_sub(now()).div_ceil(60).to_string()
+    }
+
+    fn page(&self) -> Page {
+        let folder = self.folder.as_deref().map(crate::hands::shown);
+        crate::asked::task(&self.goal, folder.as_deref(), &self.steps, &self.minutes())
+    }
+
+    /// The same as `page` where only a text can be shown.
     fn question(&self) -> String {
         let steps = self.steps.iter().enumerate().map(|(index, step)| format!("{}. {step}", index + 1));
         let mut parts = vec![Word::TaskAsks.with(&self.goal)];
@@ -99,7 +109,7 @@ impl Task {
             parts.push(Word::TaskFolder.with(&crate::hands::shown(folder)));
         }
         parts.push(steps.collect::<Vec<_>>().join("\n"));
-        parts.push(Word::TaskEnds.with(&self.until.saturating_sub(now()).div_ceil(60).to_string()));
+        parts.push(Word::TaskEnds.with(&self.minutes()));
         parts.join("\n\n")
     }
 
@@ -176,7 +186,7 @@ pub fn begin(arguments: &Value, free: bool) -> Result<String, String> {
     is_free()?;
     let mut task = Task::read(arguments)?;
     if !free || task.folder.is_some() {
-        crate::hands::allow(&task.question())?;
+        crate::hands::allow_page(task.page(), &task.question())?;
         task.allowed = true;
         // Another one may have begun while the person was reading.
         is_free()?;

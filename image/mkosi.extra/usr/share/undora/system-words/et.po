@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: et\n"
+
+msgid "Earlier versions"
+msgstr "Varasemad versioonid"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Valige, mida tagasi tuua. See, mis teil praegu on, jääb nagu on."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Failist „{}“ pole veel teist versiooni. Arvuti salvestab iga tund ühe."
+
+msgid "Bring back a copy"
+msgstr "Too koopia tagasi"
+
+msgid "Show"
+msgstr "Näita"
+
+msgid "It is back as “{}”"
+msgstr "Tagasi toodud nimega „{}“"
+
+msgid "Install"
+msgstr "Paigalda"
+
+msgid "Not now"
+msgstr "Mitte praegu"
+
+msgid "Installing {} …"
+msgstr "Paigaldamine: {} …"
+
+msgid "{} is ready"
+msgstr "{}: valmis"
+
+msgid "Computer health"
+msgstr "Arvuti seisund"
+
+msgid "Security"
+msgstr "Turvalisus"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Süsteem suudab ühenduda nii, et kvantarvutid seda murda ei suuda"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Ühendused pole tulevaste kvantarvutite eest kaitstud"
+
+msgid "The disk is encrypted"
+msgstr "Ketas on krüptitud"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Ketas pole krüptitud: kellel on arvuti, saab seda lugeda"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Varundamine on sees ja krüptitud teie parooliga"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Varundamine on sees, kuid paroolita: kellel on ketas, saab koopiaid lugeda"
+
+msgid "There is no backup on another disk"
+msgstr "Teisel kettal varukoopiat pole"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot on sees"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot on väljas"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Tulemüür on sees: võrk ei pääse ühegi programmini, mida te pole avanud"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Tulemüür on väljas: võrk pääseb ühendust ootavate programmideni"
+
+msgid "Disk space"
+msgstr "Kettaruum"
+
+msgid "{} free"
+msgstr "Vaba: {}"
+
+msgid "Condition of the disk"
+msgstr "Ketta seisund"
+
+msgid "Parts of the system"
+msgstr "Süsteemi osad"
+
+msgid "All of them run"
+msgstr "Kõik töötavad"
+
+msgid "Programs"
+msgstr "Programmid"
+
+msgid "All are installed completely"
+msgstr "Kõik on täielikult paigaldatud"
+
+msgid "Network"
+msgstr "Võrk"
+
+msgid "Connected"
+msgstr "Ühendatud"
+
+msgid "Clock"
+msgstr "Kell"
+
+msgid "Set by the network"
+msgstr "Seatud võrgu järgi"
+
+msgid "Battery"
+msgstr "Aku"
+
+msgid "Memory"
+msgstr "Mälu"
+
+msgid "Restore points"
+msgstr "Taastepunktid"
+
+msgid "Newest: {}"
+msgstr "Uusim: {}"
+
+msgid "There are none yet"
+msgstr "Ühtki veel pole"
+
+msgid "Needs attention: {}"
+msgstr "Vajab tähelepanu: {}"
+
+msgid "Needs attention"
+msgstr "Vajab tähelepanu"
+
+msgid "In order"
+msgstr "Korras"
+
+msgid "Checked at {}"
+msgstr "Kontrollitud kell {}"
+
+msgid "Check again"
+msgstr "Kontrolli uuesti"
+
+msgid "Today"
+msgstr "Täna"
+
+msgid "Yesterday"
+msgstr "Eile"
+
+msgid "Connections"
+msgstr "Ühendused"
+
+msgid "Firewall"
+msgstr "Tulemüür"
+
+msgid "Encryption of the disk"
+msgstr "Ketta krüptimine"
+
+msgid "Disk, battery, network and services"
+msgstr "Ketas, aku, võrk ja teenused"
+
+msgid "What protects this computer"
+msgstr "Mis kaitseb seda arvutit"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Midagi ei jää, kui te seda ei soovi"
+
+msgid "What has changed, and the way back"
+msgstr "Mis on muutunud ja kuidas tagasi minna"
+
+msgid "Take programs and settings along"
+msgstr "Võtke programmid ja seaded kaasa"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Dokumendid, pildid ja järjehoidjad"
+
+msgid "Each time the disk is plugged in"
+msgstr "Iga kord, kui ketas ühendatakse"
+
+msgid "One every hour, to go back to"
+msgstr "Iga tund üks, mille juurde naasta"
+
+msgid "Without a password, and nothing stays"
+msgstr "Ilma paroolita ja midagi ei jää"
+
+msgid "A store of its own, from many makers"
+msgstr "Eraldi pood, palju tegijaid"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Näiteks Steam ja NVIDIA draiver"
+
+msgid "Click a point to copy its code"
+msgstr "Koodi kopeerimiseks klõpsake punktil"
+
+msgid "Arrows, frames and text on it"
+msgstr "Nooled, raamid ja tekst sellel"
+
+msgid "Everything is fine"
+msgstr "Kõik on korras"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Üks süsteemi osa on seiskunud: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Taaskäivitage arvuti. Kui see kordub, näitab nupp, mida süsteem selle kohta kirja pani."
+
+msgid "Only {} are free"
+msgstr "Vaba on ainult {}"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Kustutage failid, mida enam ei vaja. Nupp avab teie kausta."
+
+msgid "The disk has made {} errors"
+msgstr "Ketta vigade arv: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Kopeerige failid kohe teisele kettale"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Ketta viimane kontroll, {}: kahjustusi ei leitud"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Ketta viimane kontroll, {}: leiti kahjustusi"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Praegu kontrollitakse, kas ketas on kahjustatud"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Ketast pole veel täielikult kontrollitud. See toimub iseenesest iga kuu."
+
+msgid "There is no network"
+msgstr "Võrku pole"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Valige võrk kella juures olevalt paneelilt"
+
+msgid "The clock is not checked against the network"
+msgstr "Kella pole võrguga võrreldud"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Pärast käivitamist võtab see tavaliselt mõne minuti."
+
+msgid "A program is only half installed"
+msgstr "Üks programm on ainult pooleldi paigaldatud"
+
+msgid "The system of {} is running"
+msgstr "Töötab süsteem seisuga {}"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Säilitage see, kui kõik töötab. Muidu kasutatakse pärast taaskäivitust jälle praegust süsteemi."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Aku mahutab {} % sellest, mida mahutas uuena"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Hoidke laadija käepärast või laske aku vahetada"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Teie failide varasemaid versioone ei säilitata"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Pärast viimast muudatust ei saanud arvuti käivituda, seega käivitas ta sellele eelnenud süsteemi.\n\n{}\n\nKas säilitada see süsteem?"
+
+msgid "Keep it"
+msgstr "Säilita"
+
+msgid "This system is used from the next start on"
+msgstr "Järgmisest käivitusest alates kasutatakse seda süsteemi"
+
+msgid "Pick a color from the screen"
+msgstr "Võta ekraanilt värv"
+
+msgid "Draw on a screenshot"
+msgstr "Joonista kuvatõmmisele"
+
+msgid "Move to another computer"
+msgstr "Koli teise arvutisse"
+
+msgid "Write down my programs and settings"
+msgstr "Kirjuta mu programmid ja seaded üles"
+
+msgid "Set up this computer from a folder"
+msgstr "Sea arvuti kausta järgi"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Kirjutatud asukohta {}. Kopeerige see kaust teise arvutisse."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Kas teil on kaust, mille Undora varasemas arvutis kirjutas? Uus süsteem võib saada samad programmid ja seaded. Muudatusi näete enne nende tegemist."
+
+msgid "This will change:"
+msgstr "See muutub:"
+
+msgid "This computer has everything already"
+msgstr "Selles arvutis on juba kõik olemas"
+
+msgid "Undora tools"
+msgstr "Undora tööriistad"
+
+msgid "Keep earlier versions of files"
+msgstr "Säilita failide varasemaid versioone"
+
+msgid "More programs from Flathub"
+msgstr "Rohkem programme Flathubist"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub on Debianist eraldi pood. Selle programmid on paljudelt tegijatelt ja vajavad rohkem ruumi.\n\nKas näidata neid poes?"
+
+msgid "Non-free programs from Debian"
+msgstr "Mittevabad programmid Debianist"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian hoiab neid programme eraldi, näiteks Steami ja NVIDIA draiverit. Peale nende tegijate ei saa keegi neid kontrollida ega parandada.\n\nKas lubada sellel arvutil neid paigaldada?"
+
+msgid "Turn on"
+msgstr "Lülita sisse"
+
+msgid "Turn off"
+msgstr "Lülita välja"
+
+msgid "On"
+msgstr "Sees"
+
+msgid "Off"
+msgstr "Väljas"
+
+msgid "Backup to another disk"
+msgstr "Varundamine teisele kettale"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Kas kasutada „{}“ teie failide varundamiseks? Siis toimub see iga kord, kui selle ketta ühendate. Kettal midagi ei kustutata."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Valige varukoopia parool. See kaitseb faile, kui ketas kaob, ja ilma selleta ei ava koopiat keegi, isegi mitte teie. Kui parooli ei soovi, jätke mõlemad väljad tühjaks."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Sellel kettal on juba varukoopia. Sisestage selle parool või jätke tühjaks, kui seda pole."
+
+msgid "People"
+msgstr "Kasutajad"
+
+msgid "Add a person"
+msgstr "Lisa kasutaja"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Kasutajanimi (a-z, võib jääda tühjaks)"
+
+msgid "Rights"
+msgstr "Õigused"
+
+msgid "Uses the computer"
+msgstr "Kasutab arvutit"
+
+msgid "Also manages it"
+msgstr "Ka haldab seda"
+
+msgid "Choose"
+msgstr "Vali"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "See olete teie. Teid peab eemaldama keegi teine."
+
+msgid "Remove {} from this computer?"
+msgstr "Kas eemaldada {} sellest arvutist?"
+
+msgid "The files stay in {}."
+msgstr "Failid jäävad kausta {}."
+
+msgid "Remove"
+msgstr "Eemalda"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Seda nime ei saa kasutada või on see juba kellelgi"
+
+msgid "{} can log in now"
+msgstr "{}: nüüd saab sisse logida"
+
+msgid "This password does not open the backup"
+msgstr "See parool ei ava varukoopiat"
+
+msgid "Plug the disk in, then try again"
+msgstr "Ühendage ketas ja proovige uuesti"
+
+msgid "More languages"
+msgstr "Veel keeli"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{}: valmis. Seda kasutatakse pärast uuesti sisselogimist."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Millisele kettale varukoopia teha? Sellel midagi ei kustutata."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Teie faile varundatakse. Ärge ketast eemaldage."
+
+msgid "Your files are backed up"
+msgstr "Teie failid on varundatud"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Varukoopia on tehtud, kuid mõnda faili ei saanud lugeda ja neid selles pole"
+
+msgid "Back up now"
+msgstr "Varunda kohe"
+
+msgid "Bring files back from the backup"
+msgstr "Too failid varukoopiast tagasi"
+
+msgid "Stop backing up to this disk"
+msgstr "Lõpeta sellele kettale varundamine"
+
+msgid "Backup"
+msgstr "Varukoopia"
+
+msgid "Everything"
+msgstr "Kõik"
+
+msgid "Bring files from Windows"
+msgstr "Too failid Windowsist"
+
+msgid "From Windows"
+msgstr "Windowsist"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Selle arvuti Windowsist kasutajate faile ei leitud"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windowsiga ketas on BitLockeriga krüptitud. Lülitage BitLocker Windowsis välja ja proovige uuesti."
+
+msgid "Whose files?"
+msgstr "Kelle failid?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Mida kopeerida? Windows jääb nagu on."
+
+msgid "Copy"
+msgstr "Kopeeri"
+
+msgid "Bookmarks"
+msgstr "Järjehoidjad"
+
+msgid "Copying to {} …"
+msgstr "Kopeerimine asukohta {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Vaba ruumi pole piisavalt: {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Kopeerimine on valmis. Otsige kausta „{}“ kaustadest Dokumendid, Pildid ja nii edasi."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "Loetamatuid faile: {}, näiteks kuna need on ainult OneDrive'is"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Järjehoidjad on selles kaustas, mis asub kaustas Dokumendid. Vajutage Firefoxis Ctrl+Shift+O, seejärel valige „Importimine ja varundamine“, „Impordi järjehoidjad HTML-failist“."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Need programmid teevad sama, mida tegid teie Windowsi omad. Kas paigaldada?"
+
+msgid "Guest login"
+msgstr "Külalise sisselogimine"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Siis saab igaüks ilma paroolita külalisena sisse logida. Külaline teie faile ei näe ja kõik, mille ta salvestab, kustutatakse väljalogimisel."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Olete külaline. Kõik, mille sellesse arvutisse salvestate, kustutatakse väljalogimisel."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI palub luba teha teie arvutis seda:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Tema põhjus: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Mis juhtub:\n{}"
+
+msgid "Allow"
+msgstr "Luba"
+
+msgid "Done: {}"
+msgstr "Tehtud: {}"
+
+msgid "install {}"
+msgstr "paigaldada {}"
+
+msgid "remove {}"
+msgstr "eemaldada {}"
+
+msgid "make a restore point: {}"
+msgstr "luua taastepunkt: {}"
+
+msgid "go back to restore point {}"
+msgstr "naasta taastepunkti {} juurde"
+
+msgid "install all updates"
+msgstr "paigaldada kõik uuendused"
+
+msgid "open {}"
+msgstr "avada {}"
+
+msgid "see which windows are open"
+msgstr "vaadata, millised aknad on avatud"
+
+msgid "bring {} to the front"
+msgstr "tuua esiplaanile: {}"
+
+msgid "put {} away"
+msgstr "minimeerida {}"
+
+msgid "arrange the windows"
+msgstr "paigutada aknad"
+
+msgid "set the volume to {}"
+msgstr "seada helitugevuseks {}"
+
+msgid "set the brightness to {}"
+msgstr "seada ekraani heleduseks {}"
+
+msgid "change to the dark look"
+msgstr "minna üle tumedale välimusele"
+
+msgid "change to the light look"
+msgstr "minna üle heledale välimusele"
+
+msgid "start a timer: {}"
+msgstr "käivitada taimer: {}"
+
+msgid "look for files named {}"
+msgstr "otsida faile nimega {}"
+
+msgid "close {}"
+msgstr "sulgeda {}"
+
+msgid "look at {}"
+msgstr "vaadata: {}"
+
+msgid "change this setting: {}"
+msgstr "muuta seda seadet: {}"
+
+msgid "connect to {}"
+msgstr "luua ühendus: {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "panna lõikelauale: {}"
+
+msgid "end the program {}"
+msgstr "lõpetada programm {}"
+
+msgid "move {} to the trash"
+msgstr "liigutada prügikasti: {}"
+
+msgid "move or rename {}"
+msgstr "teisaldada või ümber nimetada {}"
+
+msgid "make the folder {}"
+msgstr "luua kaust {}"
+
+msgid "save a picture of the screen"
+msgstr "salvestada ekraanipilt"
+
+msgid "lock the screen"
+msgstr "lukustada ekraan"
+
+msgid "put the computer to sleep"
+msgstr "panna arvuti unerežiimi"
+
+msgid "restart the computer"
+msgstr "taaskäivitada arvuti"
+
+msgid "turn off the computer"
+msgstr "lülitada arvuti välja"
+
+msgid "back up your files now"
+msgstr "varundada kohe teie failid"
+
+msgid "delete restore point {}"
+msgstr "kustutada taastepunkt {}"
+
+msgid "load the new lists of programs"
+msgstr "laadida uued programmiloendid"
+
+msgid "finish an interrupted installation"
+msgstr "viia katkenud paigaldus lõpule"
+
+msgid "clean up what no program needs any more"
+msgstr "koristada ära see, mida ükski programm enam ei vaja"
+
+msgid "name this computer {}"
+msgstr "panna arvuti nimeks {}"
+
+msgid "add the language {}"
+msgstr "lisada keel: {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Pärast seda ei saa enam keegi selle juurde naasta."
+
+msgid "write {}"
+msgstr "kirjutada {}"
+
+msgid "control what plays: {}"
+msgstr "juhtida esitust: {}"
+
+msgid "work on: {}"
+msgstr "töötada ülesandega: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "teha seda töölaual iga kord küsimata: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Ta saab kaustas {} faile lugeda, muuta ja prügikasti visata ning need oma ettevõttele saata."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Kuni {} minutit. Riba näitab, mida ta teeb, ja laseb ta peatada."
+
+msgid "The AI has finished"
+msgstr "AI on lõpetanud"
+
+msgid "set the time zone to {}"
+msgstr "seada ajavööndiks {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Paigaldab või uuendab: {}"
+
+msgid "Removes {}"
+msgstr "Eemaldab: {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Praegune süsteem säilitatakse. Midagi ei muutu."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Süsteem muutub selliseks, nagu see oli {}. Failid kaustas /home jäävad nagu on."
+
+msgid "Try a program out"
+msgstr "Proovi programmi"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Millist programmi? See töötab süsteemi koopias ja pärast otsustate, kas see jääb."
+
+msgid "Try it"
+msgstr "Proovi"
+
+msgid "Nothing was found for: {}"
+msgstr "Midagi ei leitud: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Prooviks valmistamine: {} …"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "See on prooviversioon. {} alustab oma tühja kaustaga, seega ärge salvestage sinna midagi olulist."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Kas säilitada {}?\n\nSee paigaldatakse päriseks või proovist ei jää midagi alles."
+
+msgid "Leave nothing"
+msgstr "Ära säilita midagi"
+
+msgid "{} is already installed."
+msgstr "{}: juba paigaldatud."
+
+msgid "Diary of this computer"
+msgstr "Selle arvuti päevik"
+
+msgid "Nothing has changed yet."
+msgstr "Veel pole midagi muutunud."
+
+msgid "Installed {}"
+msgstr "Paigaldatud: {}"
+
+msgid "Removed {}"
+msgstr "Eemaldatud: {}"
+
+msgid "Updated {}"
+msgstr "Uuendatud: {}"
+
+msgid "Went back to: {}"
+msgstr "Mindi tagasi: {}"
+
+msgid "Go back to before this"
+msgstr "Mine sellest eelmisse seisu"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Kas minna tagasi seisu enne: {}?\n\nProgrammid ja süsteem lähevad tagasi, teie failid jäävad nagu on. Seda saab tagasi võtta."
+
+msgid "This takes a moment…"
+msgstr "See võtab hetke…"
+
+msgid "Restart the computer to go back."
+msgstr "Tagasi minekuks taaskäivitage arvuti."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Sellele eelnenud taastepunkti enam pole."
+
+msgid "The time zone is now {}."
+msgstr "Ajavöönd on nüüd {}."
+
+msgid "What"
+msgstr "Mis"
+
+msgid "Now"
+msgstr "Praegu"
+
+msgid "After"
+msgstr "Pärast"
+
+msgid "Usual"
+msgstr "Tavaline"
+
+msgid "Your own"
+msgstr "Teie oma"
+
+msgid "From the folder"
+msgstr "Kaustast"
+
+msgid "A copy of what is replaced is kept."
+msgstr "Asendatavast säilitatakse koopia."
+
+msgid "Dark mode"
+msgstr "Tume režiim"
+
+msgid "Time zone"
+msgstr "Ajavöönd"
+
+msgid "Desktop"
+msgstr "Töölaud"
+
+msgid "Bar"
+msgstr "Riba"
+
+msgid "Mouse and touchpad"
+msgstr "Hiir ja puuteplaat"
+
+msgid "Keyboard"
+msgstr "Klaviatuur"
+
+msgid "Shortcuts"
+msgstr "Kiirklahvid"
+
+msgid "Animations"
+msgstr "Animatsioonid"
+
+msgid "Notifications"
+msgstr "Märguanded"
+
+msgid "Language"
+msgstr "Keel"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Apps"
+msgstr "Rakendused"
+
+msgid "Files"
+msgstr "Failid"
+
+msgid "turn the firewall on"
+msgstr "lülitada tulemüür sisse"
+
+msgid "turn the firewall off"
+msgstr "lülitada tulemüür välja"
+
+msgid "let the network reach port {}"
+msgstr "lubada võrgust ligipääs pordile {}"
+
+msgid "close port {} to the network"
+msgstr "sulgeda port {} võrgu eest"
+
+msgid "start {}"
+msgstr "käivitada {}"
+
+msgid "stop {}"
+msgstr "peatada {}"
+
+msgid "restart {}"
+msgstr "taaskäivitada {}"
+
+msgid "start {} with the computer"
+msgstr "käivitada {} koos arvutiga"
+
+msgid "no longer start {} with the computer"
+msgstr "mitte enam käivitada {} koos arvutiga"
+
+msgid "set the clock by the network"
+msgstr "seada kella võrgu järgi"
+
+msgid "no longer set the clock by the network"
+msgstr "mitte enam seada kella võrgu järgi"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Praegune süsteem säilitatakse, seega saab seda päevikus tagasi võtta."
+
+msgid "Parts that come with it"
+msgstr "Kaasa tulevad osad"
+
+msgid "Make these changes"
+msgstr "Tee need muudatused"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Valmis. Selles arvutis on nüüd kausta programmid ja seaded."
+
+msgid "Choose the folder"
+msgstr "Vali kaust"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Pood ei näita siis enam Flathubi programme. Paigaldatud jäävad alles."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "See arvuti ei paigalda siis enam neid programme. Olemasolevad jäävad, kuid ei saa uuendusi."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Edaspidi teie failide uusi versioone ei säilitata. Olemasolevad jäävad."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Siis ei saa keegi enam külalisena sisse logida. Teie failid jäävad nagu on."
+
+msgid "and {} more"
+msgstr "ja veel {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Muidu küsib arvuti pärast järgmist käivitust uuesti."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Kas lõpetada sellele kettale varundamine? Seal olevad koopiad jäävad alles."
+
+msgid "Name of the program, such as gimp"
+msgstr "Programmi nimi, näiteks gimp"
+
+msgid "This computer"
+msgstr "See arvuti"
+
+msgid "Screen"
+msgstr "Ekraan"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Ketas pole krüptitud: kellel on arvuti, saab seda lugeda. See valitakse süsteemi paigaldamisel."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot on väljas, seega võib muudetud süsteem käivituda märkamatult. Selle saab sisse lülitada seadetes, mida arvuti näitab enne käivitust (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Siis pääsevad teised võrgus ühendust ootavate programmideni."
+
+msgid "This is undone"
+msgstr "See võetakse tagasi"

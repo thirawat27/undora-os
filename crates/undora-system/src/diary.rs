@@ -3,9 +3,9 @@
 use crate::restore::{self, Info};
 use crate::run::output;
 use crate::words::Word;
-use crate::{dialog, files};
+use crate::{asked, dialog, files};
 use std::fs;
-use undora_shared::page::{Page, Row};
+use undora_shared::page::{Mark, Page, Row};
 
 /// apt writes this down by itself.
 const HISTORY: &str = "/var/log/apt/history.log";
@@ -107,6 +107,24 @@ fn summary(all: &[(String, bool)]) -> String {
     names.join(", ") + &if more > 0 { format!(" +{more}") } else { String::new() }
 }
 
+/// What a restore point is from, for people: the hook of apt writes down the command.
+pub fn in_words(reason: &str) -> String {
+    let mut words = reason.split_whitespace();
+    if !words.next().is_some_and(|program| matches!(program, "apt" | "apt-get")) {
+        return reason.to_string();
+    }
+    let words: Vec<&str> = words.filter(|word| !word.starts_with('-') && !word.contains("::")).collect();
+    let Some((verb, names)) = words.split_first() else { return reason.to_string() };
+    let names: Vec<String> = names.iter().map(|name| name.to_string()).collect();
+    match *verb {
+        "install" | "reinstall" if !names.is_empty() => Word::DoInstall.with(&asked::few(&names, 3)),
+        "remove" | "purge" if !names.is_empty() => Word::DoRemove.with(&asked::few(&names, 3)),
+        "upgrade" | "full-upgrade" | "dist-upgrade" => Word::DoUpdate.say().to_string(),
+        "autoremove" | "autopurge" => Word::DoCleanUp.say().to_string(),
+        _ => reason.to_string(),
+    }
+}
+
 /// The restore point that the hook of apt made just before: at most a few minutes earlier.
 fn before(time: &str, points: &[Info]) -> Option<u32> {
     let minutes = |time: &str| -> Option<i64> {
@@ -154,8 +172,9 @@ pub fn window() -> Result<String, String> {
             dialog::tell(title, Word::NoPoint.say());
             continue;
         };
-        let text = Word::GoBeforeAsk.with(&files::local_time(&event.time));
-        if dialog::ask(title, &text, Word::GoBefore.say(), Word::NotNow.say()) {
+        let plain = Word::GoBeforeAsk.with(&files::local_time(&event.time));
+        let index = chosen.unwrap_or_default();
+        if dialog::decide(question(&events[..=index], &plain), &plain) {
             let words = ["restore-point", "restore", &number.to_string()];
             if dialog::wait_for_admin(title, Word::Working.say(), &words)?.is_some() {
                 dialog::tell(title, Word::RestartNow.say());
@@ -165,19 +184,52 @@ pub fn window() -> Result<String, String> {
     }
 }
 
+/// Asks whether to go back, and shows everything since then, because all of it is undone.
+fn question(undone: &[Event], plain: &str) -> Page {
+    let (head, text) = plain.split_once("\n\n").unwrap_or((plain, ""));
+    let rows = undone.iter().map(|event| {
+        let (icon, text) = shown(event);
+        let (value, group) = (files::local_time(&event.time), Word::Undone.say().to_string());
+        Row { value, group, ..Row::new("", icon, &text) }
+    });
+    Page {
+        mark: Mark::Care,
+        head: head.to_string(),
+        text: text.to_string(),
+        rows: rows.collect(),
+        yes: Word::GoBefore.say().to_string(),
+        no: Word::NotNow.say().to_string(),
+        ..dialog::page(Word::Diary.say(), "")
+    }
+}
+
+/// The picture of an event and what it was.
+fn shown(event: &Event) -> (&'static str, String) {
+    let (icon, word) = match event.kind {
+        Kind::Installed => ("install", Word::DiaryInstalled),
+        Kind::Removed => ("trash", Word::DiaryRemoved),
+        Kind::Updated => ("update", Word::DiaryUpdated),
+        Kind::WentBack => ("recent", Word::DiaryWentBack),
+    };
+    let what = match event.what.rsplit_once(" +") {
+        _ if event.kind == Kind::WentBack => in_words(&event.what),
+        Some((names, more)) => format!("{names} {}", Word::AndMore.with(more)),
+        None => event.what.clone(),
+    };
+    (if event.who == "AI" { "ai" } else { icon }, word.with(&what))
+}
+
 fn page(events: &[Event]) -> Page {
     let days = files::days(events.iter().map(|event| event.time.clone()));
     let rows = events.iter().zip(days).enumerate().map(|(index, (event, (day, time)))| {
-        let (icon, word) = match event.kind {
-            Kind::Installed => ("install", Word::DiaryInstalled),
-            Kind::Removed => ("trash", Word::DiaryRemoved),
-            Kind::Updated => ("update", Word::DiaryUpdated),
-            Kind::WentBack => ("recent", Word::DiaryWentBack),
-        };
-        let icon = if event.who == "AI" { "ai" } else { icon };
+        let (icon, name) = shown(event);
         let who = if event.who.is_empty() { "Undora OS" } else { &event.who };
-        let (text, value) = (who.to_string(), time);
-        Row { text, value, group: day, ..Row::new(&index.to_string(), icon, &word.with(&event.what)) }
+        // Without a restore point the button below would only say no.
+        let text = match event.before {
+            Some(_) => who.to_string(),
+            None => format!("{who} · {}", Word::NoPoint.say()),
+        };
+        Row { text, value: time, group: day, ..Row::new(&index.to_string(), icon, &name) }
     });
     let yes = Word::GoBefore.say().to_string();
     Page { rows: rows.collect(), yes, ..dialog::page(Word::Diary.say(), Word::AboutDiary.say()) }
@@ -222,10 +274,10 @@ mod tests {
             kind,
             what: "gimp".to_string(),
             who: who.to_string(),
-            before: None,
+            before: Some(1),
         };
-        let page =
-            page(&[event(Kind::Installed, ""), event(Kind::Removed, "anna"), event(Kind::Updated, "AI")]);
+        let events = [event(Kind::Installed, ""), event(Kind::Removed, "anna"), event(Kind::Updated, "AI")];
+        let page = page(&events);
         let rows: Vec<_> =
             page.rows.iter().map(|row| (&*row.id, &*row.icon, &*row.text, &*row.value)).collect();
         assert_eq!(
@@ -236,6 +288,47 @@ mod tests {
                 ("2", "ai", "AI", "13:37")
             ]
         );
+    }
+
+    #[test]
+    fn a_row_says_when_nobody_can_go_back() {
+        let event = |before| Event {
+            time: "2026-12-26 13:37".to_string(),
+            kind: Kind::Updated,
+            what: "a, b, c, d +80".to_string(),
+            who: String::new(),
+            before,
+        };
+        let page = page(&[event(Some(1)), event(None)]);
+        assert_eq!(page.rows[0].text, "Undora OS");
+        assert!(page.rows[1].text.contains(Word::NoPoint.say()), "{}", page.rows[1].text);
+        assert!(page.rows[0].name.ends_with("a, b, c, d and 80 more"), "{}", page.rows[0].name);
+    }
+
+    #[test]
+    fn everything_since_then_is_undone() {
+        let event = |what: &str| Event {
+            time: "2026-12-26 13:37".to_string(),
+            kind: Kind::Installed,
+            what: what.to_string(),
+            who: String::new(),
+            before: Some(1),
+        };
+        let page = question(&[event("gimp"), event("vlc")], "Go back?\n\nFiles stay.");
+        assert_eq!((page.head.as_str(), page.text.as_str(), page.rows.len()), ("Go back?", "Files stay.", 2));
+    }
+
+    #[test]
+    fn a_command_of_apt_becomes_words() {
+        assert_eq!(in_words("apt-get install vlc"), Word::DoInstall.with("vlc"));
+        assert_eq!(
+            in_words("apt-get -q -o Undora::By=AI -y remove -- vim nano"),
+            Word::DoRemove.with("vim, nano")
+        );
+        assert_eq!(in_words("apt-get -y upgrade"), Word::DoUpdate.say());
+        for reason in ["before the test", "apt", "apt update", ""] {
+            assert_eq!(in_words(reason), reason);
+        }
     }
 
     #[test]

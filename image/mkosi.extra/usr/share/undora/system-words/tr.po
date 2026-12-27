@@ -22,9 +22,6 @@ msgstr "Göster"
 msgid "It is back as “{}”"
 msgstr "“{}” adıyla geri getirildi"
 
-msgid "Close"
-msgstr "Kapat"
-
 msgid "Install"
 msgstr "Yükle"
 
@@ -199,14 +196,14 @@ msgstr "Her şey yolunda"
 msgid "A part of the system has stopped: {}"
 msgstr "Sistemin bir parçası durdu: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "Yeniden başlatın. Sorun yinelenirse: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Bilgisayarı yeniden başlatın. Yine olursa düğme sistemin yazdıklarını gösterir."
 
 msgid "Only {} are free"
 msgstr "Kalan boş alan yalnızca {}"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "Dosyaları veya eski geri yükleme noktalarını silin: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Artık gerekmeyen dosyaları silin. Düğme klasörünüzü açar."
 
 msgid "The disk has made {} errors"
 msgstr "Disk {} hata verdi"
@@ -235,8 +232,8 @@ msgstr "Saatin yanındaki panelden bir ağ seçin"
 msgid "The clock is not checked against the network"
 msgstr "Saat ağ ile eşitlenmemiş"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "Birkaç dakika bekleyin veya: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "Bu, açılıştan sonra genellikle birkaç dakika sürer."
 
 msgid "A program is only half installed"
 msgstr "Bir program yarım yüklenmiş"
@@ -244,8 +241,8 @@ msgstr "Bir program yarım yüklenmiş"
 msgid "The system of {} is running"
 msgstr "Şu tarihteki sistem çalışıyor: {}"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "Kalıcı olarak korumak için: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Her şey çalışıyorsa bunu kullanın. Yoksa yeniden başlatınca şimdiki sistem geri gelir."
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "Pil, yeniykenki kapasitesinin %{} kadarını tutuyor"
@@ -277,7 +274,7 @@ msgstr "Başka bir bilgisayara taşın"
 msgid "Write down my programs and settings"
 msgstr "Programlarımı ve ayarlarımı yaz"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "Bu bilgisayarı bir klasöre göre ayarla"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "Bu ad kullanılamıyor veya başka birine ait"
 
 msgid "{} can log in now"
 msgstr "{} artık oturum açabilir"
-
-msgid "The two passwords are not the same"
-msgstr "İki parola aynı değil"
 
 msgid "This password does not open the backup"
 msgstr "Bu parola yedeği açmıyor"
@@ -589,14 +583,8 @@ msgstr "yarıda kalan yüklemeyi tamamlama"
 msgid "clean up what no program needs any more"
 msgstr "artık hiçbir programın gerek duymadığı şeyleri temizleme"
 
-msgid "change the service {}"
-msgstr "{} hizmetini değiştirme"
-
 msgid "name this computer {}"
 msgstr "bu bilgisayara şu adı verme: {}"
-
-msgid "change the firewall: {}"
-msgstr "güvenlik duvarını değiştirme: {}"
 
 msgid "add the language {}"
 msgstr "{} dilini ekleme"
@@ -762,3 +750,93 @@ msgstr "Uygulamalar"
 
 msgid "Files"
 msgstr "Dosyalar"
+
+msgid "turn the firewall on"
+msgstr "güvenlik duvarını açmak"
+
+msgid "turn the firewall off"
+msgstr "güvenlik duvarını kapatmak"
+
+msgid "let the network reach port {}"
+msgstr "{} bağlantı noktasını ağa açmak"
+
+msgid "close port {} to the network"
+msgstr "{} bağlantı noktasını ağa kapatmak"
+
+msgid "start {}"
+msgstr "{} başlatmak"
+
+msgid "stop {}"
+msgstr "{} durdurmak"
+
+msgid "restart {}"
+msgstr "{} yeniden başlatmak"
+
+msgid "start {} with the computer"
+msgstr "{} bilgisayarla birlikte başlatmak"
+
+msgid "no longer start {} with the computer"
+msgstr "{} artık bilgisayarla birlikte başlatmamak"
+
+msgid "set the clock by the network"
+msgstr "saati ağdan ayarlamak"
+
+msgid "no longer set the clock by the network"
+msgstr "saati artık ağdan ayarlamamak"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Sistem şu anki haliyle saklanır; bu, günlükten geri alınabilir."
+
+msgid "Parts that come with it"
+msgstr "Birlikte gelen parçalar"
+
+msgid "Make these changes"
+msgstr "Değişiklikleri yap"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Tamamlandı. Bu bilgisayarda artık klasördeki programlar ve ayarlar var."
+
+msgid "Choose the folder"
+msgstr "Klasörü seç"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Mağaza artık Flathub programlarını göstermez. Kurulu olanlar kalır."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Bu bilgisayar artık bu tür programlar kurmaz. Var olanlar kalır ama güncellenmez."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Bundan sonra dosyalarınızın yeni sürümleri saklanmaz. Var olanlar kalır."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Artık kimse konuk olarak giriş yapamaz. Kendi dosyalarınız olduğu gibi kalır."
+
+msgid "and {} more"
+msgstr "ve {} tane daha"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Yoksa bilgisayar bir sonraki açılıştan sonra yeniden sorar."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Bu diske yedeklemeyi durdurmak ister misiniz? Üzerindeki yedekler kalır."
+
+msgid "Name of the program, such as gimp"
+msgstr "Programın adı, örneğin gimp"
+
+msgid "This computer"
+msgstr "Bu bilgisayar"
+
+msgid "Screen"
+msgstr "Ekran"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Disk şifreli değil: bilgisayar kimdeyse okuyabilir. Bu, sistem kurulurken seçilir."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot kapalı; değiştirilmiş bir sistem fark edilmeden başlayabilir. Başlangıçtan önceki ayarlarda (UEFI) açılır."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Ağdaki başkaları bağlantı bekleyen programlara ulaşabilir."
+
+msgid "This is undone"
+msgstr "Bunlar geri alınır"

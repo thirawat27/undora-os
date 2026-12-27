@@ -1,0 +1,842 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sv\n"
+
+msgid "Earlier versions"
+msgstr "Tidigare versioner"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Välj vad du vill hämta tillbaka. Det du har nu finns kvar som det är."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Det finns ingen annan version av ”{}” än. Datorn sparar en varje timme."
+
+msgid "Bring back a copy"
+msgstr "Hämta en kopia"
+
+msgid "Show"
+msgstr "Visa"
+
+msgid "It is back as “{}”"
+msgstr "Hämtad tillbaka som ”{}”"
+
+msgid "Install"
+msgstr "Installera"
+
+msgid "Not now"
+msgstr "Inte nu"
+
+msgid "Installing {} …"
+msgstr "Installerar {} …"
+
+msgid "{} is ready"
+msgstr "{} är klart"
+
+msgid "Computer health"
+msgstr "Datorns skick"
+
+msgid "Security"
+msgstr "Säkerhet"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Systemet kan ansluta på ett sätt som kvantdatorer inte kan knäcka"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Anslutningarna är inte säkra mot framtida kvantdatorer"
+
+msgid "The disk is encrypted"
+msgstr "Disken är krypterad"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Disken är inte krypterad: den som har datorn kan läsa den"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Säkerhetskopiering är på och krypterad med ditt lösenord"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Säkerhetskopiering är på men utan lösenord: den som har disken kan läsa kopiorna"
+
+msgid "There is no backup on another disk"
+msgstr "Det finns ingen säkerhetskopia på en annan disk"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot är på"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot är av"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Brandväggen är på: nätverket når inga program som du inte har öppnat"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Brandväggen är av: nätverket kan nå program som väntar på det"
+
+msgid "Disk space"
+msgstr "Diskutrymme"
+
+msgid "{} free"
+msgstr "{} ledigt"
+
+msgid "Condition of the disk"
+msgstr "Diskens skick"
+
+msgid "Parts of the system"
+msgstr "Systemets delar"
+
+msgid "All of them run"
+msgstr "Alla körs"
+
+msgid "Programs"
+msgstr "Program"
+
+msgid "All are installed completely"
+msgstr "Alla är helt installerade"
+
+msgid "Network"
+msgstr "Nätverk"
+
+msgid "Connected"
+msgstr "Ansluten"
+
+msgid "Clock"
+msgstr "Klocka"
+
+msgid "Set by the network"
+msgstr "Ställs av nätverket"
+
+msgid "Battery"
+msgstr "Batteri"
+
+msgid "Memory"
+msgstr "Minne"
+
+msgid "Restore points"
+msgstr "Återställningspunkter"
+
+msgid "Newest: {}"
+msgstr "Senaste: {}"
+
+msgid "There are none yet"
+msgstr "Det finns inga än"
+
+msgid "Needs attention: {}"
+msgstr "Kräver åtgärd: {}"
+
+msgid "Needs attention"
+msgstr "Kräver åtgärd"
+
+msgid "In order"
+msgstr "I ordning"
+
+msgid "Checked at {}"
+msgstr "Kontrollerat {}"
+
+msgid "Check again"
+msgstr "Kontrollera igen"
+
+msgid "Today"
+msgstr "I dag"
+
+msgid "Yesterday"
+msgstr "I går"
+
+msgid "Connections"
+msgstr "Anslutningar"
+
+msgid "Firewall"
+msgstr "Brandvägg"
+
+msgid "Encryption of the disk"
+msgstr "Kryptering av disken"
+
+msgid "Disk, battery, network and services"
+msgstr "Disk, batteri, nätverk och tjänster"
+
+msgid "What protects this computer"
+msgstr "Det som skyddar datorn"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Inget sparas om du inte vill det"
+
+msgid "What has changed, and the way back"
+msgstr "Vad som ändrats och vägen tillbaka"
+
+msgid "Take programs and settings along"
+msgstr "Ta med program och inställningar"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Dokument, bilder och bokmärken"
+
+msgid "Each time the disk is plugged in"
+msgstr "Varje gång disken ansluts"
+
+msgid "One every hour, to go back to"
+msgstr "En i timmen att gå tillbaka till"
+
+msgid "Without a password, and nothing stays"
+msgstr "Utan lösenord, och inget sparas"
+
+msgid "A store of its own, from many makers"
+msgstr "En egen butik med många utgivare"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Till exempel Steam och NVIDIA-drivrutinen"
+
+msgid "Click a point to copy its code"
+msgstr "Klicka på en punkt för att kopiera dess kod"
+
+msgid "Arrows, frames and text on it"
+msgstr "Pilar, ramar och text på den"
+
+msgid "Everything is fine"
+msgstr "Allt är bra"
+
+msgid "A part of the system has stopped: {}"
+msgstr "En del av systemet har stannat: {}"
+
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Starta om datorn. Om det händer igen visar knappen vad systemet har skrivit om det."
+
+msgid "Only {} are free"
+msgstr "Bara {} ledigt"
+
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Ta bort filer du inte längre behöver. Knappen öppnar din mapp."
+
+msgid "The disk has made {} errors"
+msgstr "Antal fel på disken: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Kopiera dina filer till en annan disk nu"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Senaste diskkontrollen, {}: inga skador hittades"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Senaste diskkontrollen, {}: skador hittades"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Disken kontrolleras just nu"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Disken har ännu inte kontrollerats helt. Det sker automatiskt varje månad."
+
+msgid "There is no network"
+msgstr "Det finns inget nätverk"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Välj ett nätverk i panelen vid klockan"
+
+msgid "The clock is not checked against the network"
+msgstr "Klockan har inte stämts av mot nätverket"
+
+msgid "This usually takes some minutes after the start."
+msgstr "Det tar oftast några minuter efter starten."
+
+msgid "A program is only half installed"
+msgstr "Ett program är bara halvt installerat"
+
+msgid "The system of {} is running"
+msgstr "Systemet från {} körs"
+
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Behåll det om allt fungerar. Annars används det nuvarande systemet igen efter en omstart."
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Batteriet rymmer {} % av vad det rymde som nytt"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Ha laddaren nära eller låt byta batteriet"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Inga tidigare versioner av dina filer sparas"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Datorn kunde inte starta efter den senaste ändringen och har därför startat systemet från före den.\n\n{}\n\nBehålla det här systemet?"
+
+msgid "Keep it"
+msgstr "Behåll det"
+
+msgid "This system is used from the next start on"
+msgstr "Det här systemet används från nästa start"
+
+msgid "Pick a color from the screen"
+msgstr "Hämta en färg från skärmen"
+
+msgid "Draw on a screenshot"
+msgstr "Rita på en skärmbild"
+
+msgid "Move to another computer"
+msgstr "Flytta till en annan dator"
+
+msgid "Write down my programs and settings"
+msgstr "Skriv ned mina program och inställningar"
+
+msgid "Set up this computer from a folder"
+msgstr "Ställ in datorn efter en mapp"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Sparat i {}. Kopiera mappen till den andra datorn."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Har du mappen som Undora sparade på en tidigare dator? Det nya systemet kan få samma program och inställningar. Du får se vad som ändras innan det sker."
+
+msgid "This will change:"
+msgstr "Detta kommer att ändras:"
+
+msgid "This computer has everything already"
+msgstr "Den här datorn har redan allt"
+
+msgid "Undora tools"
+msgstr "Undoras verktyg"
+
+msgid "Keep earlier versions of files"
+msgstr "Spara tidigare versioner av filer"
+
+msgid "More programs from Flathub"
+msgstr "Fler program från Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub är en egen butik, skild från Debian. Programmen kommer från många utgivare och tar mer plats.\n\nVisa dem i butiken?"
+
+msgid "Non-free programs from Debian"
+msgstr "Ofria program från Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian håller dessa program åtskilda, till exempel Steam och NVIDIA-drivrutinen. Ingen utom tillverkaren kan granska eller laga dem.\n\nTillåta att datorn installerar dem?"
+
+msgid "Turn on"
+msgstr "Slå på"
+
+msgid "Turn off"
+msgstr "Stäng av"
+
+msgid "On"
+msgstr "På"
+
+msgid "Off"
+msgstr "Av"
+
+msgid "Backup to another disk"
+msgstr "Säkerhetskopiering till en annan disk"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Använda ”{}” för säkerhetskopiering av dina filer? Den görs sedan varje gång du ansluter disken. Inget på disken raderas."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Välj ett lösenord för säkerhetskopian. Det skyddar dina filer om disken tappas bort, och ingen kan öppna kopian utan det, inte ens du. Lämna båda tomma för att vara utan."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Det finns redan en säkerhetskopia på disken. Skriv dess lösenord, eller lämna tomt om den inte har något."
+
+msgid "People"
+msgstr "Användare"
+
+msgid "Add a person"
+msgstr "Lägg till en användare"
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Inloggningsnamn (a-z, får vara tomt)"
+
+msgid "Rights"
+msgstr "Behörighet"
+
+msgid "Uses the computer"
+msgstr "Använder datorn"
+
+msgid "Also manages it"
+msgstr "Sköter den också"
+
+msgid "Choose"
+msgstr "Välj"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Det är du. Någon annan måste ta bort dig."
+
+msgid "Remove {} from this computer?"
+msgstr "Ta bort {} från den här datorn?"
+
+msgid "The files stay in {}."
+msgstr "Filerna finns kvar i {}."
+
+msgid "Remove"
+msgstr "Ta bort"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Namnet kan inte användas, eller så har någon det redan"
+
+msgid "{} can log in now"
+msgstr "{} kan nu logga in"
+
+msgid "This password does not open the backup"
+msgstr "Lösenordet öppnar inte säkerhetskopian"
+
+msgid "Plug the disk in, then try again"
+msgstr "Anslut disken och försök igen"
+
+msgid "More languages"
+msgstr "Fler språk"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} är klart. Det används när du har loggat in igen."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Vilken disk ska ha säkerhetskopian? Inget på den raderas."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Dina filer säkerhetskopieras. Låt disken sitta i."
+
+msgid "Your files are backed up"
+msgstr "Dina filer är säkerhetskopierade"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Säkerhetskopian är gjord, men vissa filer kunde inte läsas och finns inte med"
+
+msgid "Back up now"
+msgstr "Säkerhetskopiera nu"
+
+msgid "Bring files back from the backup"
+msgstr "Hämta tillbaka filer från säkerhetskopian"
+
+msgid "Stop backing up to this disk"
+msgstr "Sluta säkerhetskopiera till disken"
+
+msgid "Backup"
+msgstr "Säkerhetskopia"
+
+msgid "Everything"
+msgstr "Allt"
+
+msgid "Bring files from Windows"
+msgstr "Hämta filer från Windows"
+
+msgid "From Windows"
+msgstr "Från Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Inga personliga filer hittades i något Windows på den här datorn"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Disken med Windows är krypterad med BitLocker. Stäng av BitLocker i Windows och försök igen."
+
+msgid "Whose files?"
+msgstr "Vems filer?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Vad ska kopieras? Windows förblir som det är."
+
+msgid "Copy"
+msgstr "Kopiera"
+
+msgid "Bookmarks"
+msgstr "Bokmärken"
+
+msgid "Copying to {} …"
+msgstr "Kopierar till {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Det finns inte tillräckligt med ledigt utrymme för {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Kopieringen är klar. Leta efter mappen ”{}” i Dokument, Bilder och så vidare."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} filer kunde inte läsas, till exempel för att de bara finns i OneDrive"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Bokmärkena finns i den mappen i Dokument. Tryck Ctrl+Shift+O i Firefox och välj sedan Importera och säkerhetskopiera, Importera bokmärken från HTML."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Dessa program gör samma sak som de i ditt Windows. Installera dem?"
+
+msgid "Guest login"
+msgstr "Gästinloggning"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Vem som helst kan då logga in som gäst utan lösenord. En gäst ser inte dina filer, och allt en gäst sparar raderas vid utloggningen."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Du är gäst. Allt du sparar på datorn raderas när du loggar ut."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "En AI ber att få göra detta på din dator:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Dess skäl: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Detta kommer att hända:\n{}"
+
+msgid "Allow"
+msgstr "Tillåt"
+
+msgid "Done: {}"
+msgstr "Klart: {}"
+
+msgid "install {}"
+msgstr "installera {}"
+
+msgid "remove {}"
+msgstr "ta bort {}"
+
+msgid "make a restore point: {}"
+msgstr "skapa en återställningspunkt: {}"
+
+msgid "go back to restore point {}"
+msgstr "gå tillbaka till återställningspunkt {}"
+
+msgid "install all updates"
+msgstr "installera alla uppdateringar"
+
+msgid "open {}"
+msgstr "öppna {}"
+
+msgid "see which windows are open"
+msgstr "se vilka fönster som är öppna"
+
+msgid "bring {} to the front"
+msgstr "ta fram {}"
+
+msgid "put {} away"
+msgstr "lägga undan {}"
+
+msgid "arrange the windows"
+msgstr "ordna fönstren"
+
+msgid "set the volume to {}"
+msgstr "ställa volymen på {}"
+
+msgid "set the brightness to {}"
+msgstr "ställa ljusstyrkan på {}"
+
+msgid "change to the dark look"
+msgstr "byta till mörkt utseende"
+
+msgid "change to the light look"
+msgstr "byta till ljust utseende"
+
+msgid "start a timer: {}"
+msgstr "starta en timer: {}"
+
+msgid "look for files named {}"
+msgstr "söka efter filer med namnet {}"
+
+msgid "close {}"
+msgstr "stänga {}"
+
+msgid "look at {}"
+msgstr "titta på {}"
+
+msgid "change this setting: {}"
+msgstr "ändra den här inställningen: {}"
+
+msgid "connect to {}"
+msgstr "ansluta till {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "lägga detta i urklipp: {}"
+
+msgid "end the program {}"
+msgstr "avsluta programmet {}"
+
+msgid "move {} to the trash"
+msgstr "lägga {} i papperskorgen"
+
+msgid "move or rename {}"
+msgstr "flytta eller byta namn på {}"
+
+msgid "make the folder {}"
+msgstr "skapa mappen {}"
+
+msgid "save a picture of the screen"
+msgstr "spara en bild av skärmen"
+
+msgid "lock the screen"
+msgstr "låsa skärmen"
+
+msgid "put the computer to sleep"
+msgstr "försätta datorn i strömsparläge"
+
+msgid "restart the computer"
+msgstr "starta om datorn"
+
+msgid "turn off the computer"
+msgstr "stänga av datorn"
+
+msgid "back up your files now"
+msgstr "säkerhetskopiera dina filer nu"
+
+msgid "delete restore point {}"
+msgstr "radera återställningspunkt {}"
+
+msgid "load the new lists of programs"
+msgstr "hämta de nya programlistorna"
+
+msgid "finish an interrupted installation"
+msgstr "slutföra en avbruten installation"
+
+msgid "clean up what no program needs any more"
+msgstr "städa bort det som inget program längre behöver"
+
+msgid "name this computer {}"
+msgstr "döpa datorn till {}"
+
+msgid "add the language {}"
+msgstr "lägga till språket {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Efteråt kan ingen gå tillbaka till den."
+
+msgid "write {}"
+msgstr "skriva {}"
+
+msgid "control what plays: {}"
+msgstr "styra det som spelas upp: {}"
+
+msgid "work on: {}"
+msgstr "arbeta med: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "göra detta på skrivbordet utan att fråga varje gång: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Den kan läsa, ändra och kasta filerna i {} och skicka dem till sitt företag."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "I högst {} minuter. Panelen visar vad den gör och kan stoppa den."
+
+msgid "The AI has finished"
+msgstr "AI:n är klar"
+
+msgid "set the time zone to {}"
+msgstr "ställa tidszonen till {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Installerar eller uppgraderar {}"
+
+msgid "Removes {}"
+msgstr "Tar bort {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Det nuvarande systemet sparas. Inget ändras."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Systemet blir som det var {}. Filerna i /home förblir som de är."
+
+msgid "Try a program out"
+msgstr "Prova ett program"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Vilket program? Det körs i en kopia av systemet, och efteråt bestämmer du om det får stanna."
+
+msgid "Try it"
+msgstr "Prova"
+
+msgid "Nothing was found for: {}"
+msgstr "Inget hittades för: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Förbereder ett test av {}…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Det här är ett test. {} börjar med en egen tom mapp, så spara inget viktigt där."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Behålla {}?\n\nAntingen installeras det på riktigt, eller så blir inget kvar av testet."
+
+msgid "Leave nothing"
+msgstr "Lämna inget kvar"
+
+msgid "{} is already installed."
+msgstr "{} är redan installerat."
+
+msgid "Diary of this computer"
+msgstr "Datorns dagbok"
+
+msgid "Nothing has changed yet."
+msgstr "Inget har ändrats än."
+
+msgid "Installed {}"
+msgstr "Installerade {}"
+
+msgid "Removed {}"
+msgstr "Tog bort {}"
+
+msgid "Updated {}"
+msgstr "Uppdaterade {}"
+
+msgid "Went back to: {}"
+msgstr "Gick tillbaka till: {}"
+
+msgid "Go back to before this"
+msgstr "Gå tillbaka till före detta"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Gå tillbaka till före {}?\n\nProgrammen och systemet går tillbaka, dina filer förblir som de är. Det går att ångra."
+
+msgid "This takes a moment…"
+msgstr "Det tar en liten stund…"
+
+msgid "Restart the computer to go back."
+msgstr "Starta om datorn för att gå tillbaka."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Återställningspunkten från före detta finns inte längre."
+
+msgid "The time zone is now {}."
+msgstr "Tidszonen är nu {}."
+
+msgid "What"
+msgstr "Vad"
+
+msgid "Now"
+msgstr "Nu"
+
+msgid "After"
+msgstr "Efter"
+
+msgid "Usual"
+msgstr "Standard"
+
+msgid "Your own"
+msgstr "Dina egna"
+
+msgid "From the folder"
+msgstr "Från mappen"
+
+msgid "A copy of what is replaced is kept."
+msgstr "En kopia av det som ersätts sparas."
+
+msgid "Dark mode"
+msgstr "Mörkt läge"
+
+msgid "Time zone"
+msgstr "Tidszon"
+
+msgid "Desktop"
+msgstr "Skrivbord"
+
+msgid "Bar"
+msgstr "Panel"
+
+msgid "Mouse and touchpad"
+msgstr "Mus och styrplatta"
+
+msgid "Keyboard"
+msgstr "Tangentbord"
+
+msgid "Shortcuts"
+msgstr "Kortkommandon"
+
+msgid "Animations"
+msgstr "Animeringar"
+
+msgid "Notifications"
+msgstr "Aviseringar"
+
+msgid "Language"
+msgstr "Språk"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Apps"
+msgstr "Appar"
+
+msgid "Files"
+msgstr "Filer"
+
+msgid "turn the firewall on"
+msgstr "slå på brandväggen"
+
+msgid "turn the firewall off"
+msgstr "stänga av brandväggen"
+
+msgid "let the network reach port {}"
+msgstr "låta nätverket nå port {}"
+
+msgid "close port {} to the network"
+msgstr "stänga port {} för nätverket"
+
+msgid "start {}"
+msgstr "starta {}"
+
+msgid "stop {}"
+msgstr "stoppa {}"
+
+msgid "restart {}"
+msgstr "starta om {}"
+
+msgid "start {} with the computer"
+msgstr "starta {} när datorn startar"
+
+msgid "no longer start {} with the computer"
+msgstr "inte längre starta {} när datorn startar"
+
+msgid "set the clock by the network"
+msgstr "ställa klockan efter nätverket"
+
+msgid "no longer set the clock by the network"
+msgstr "sluta ställa klockan efter nätverket"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Systemet sparas som det är nu, så att detta kan ångras i dagboken."
+
+msgid "Parts that come with it"
+msgstr "Delar som följer med"
+
+msgid "Make these changes"
+msgstr "Gör ändringarna"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Klart. Datorn har nu programmen och inställningarna från mappen."
+
+msgid "Choose the folder"
+msgstr "Välj mappen"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Butiken visar då inte längre programmen från Flathub. De du har installerat finns kvar."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Datorn installerar då inga fler av dessa program. De som finns är kvar men får inga uppdateringar."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Därefter sparas inga nya versioner av dina filer. De som finns är kvar."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Då kan ingen längre logga in som gäst. Dina egna filer förblir som de är."
+
+msgid "and {} more"
+msgstr "och {} till"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Annars frågar datorn igen efter nästa start."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Sluta säkerhetskopiera till disken? Säkerhetskopiorna på den finns kvar."
+
+msgid "Name of the program, such as gimp"
+msgstr "Programmets namn, till exempel gimp"
+
+msgid "This computer"
+msgstr "Den här datorn"
+
+msgid "Screen"
+msgstr "Skärm"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Disken är inte krypterad: den som har datorn kan läsa den. Detta väljs när systemet installeras."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot är av, så ett ändrat system kan starta obemärkt. Det slås på i inställningarna som datorn visar före starten (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Andra i nätverket kan då nå program som väntar på anslutningar."
+
+msgid "This is undone"
+msgstr "Detta ångras"

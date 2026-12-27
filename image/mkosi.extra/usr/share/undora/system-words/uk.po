@@ -22,9 +22,6 @@ msgstr "Показати"
 msgid "It is back as “{}”"
 msgstr "Повернено як «{}»"
 
-msgid "Close"
-msgstr "Закрити"
-
 msgid "Install"
 msgstr "Установити"
 
@@ -199,14 +196,14 @@ msgstr "Усе гаразд"
 msgid "A part of the system has stopped: {}"
 msgstr "Частина системи зупинилася: {}"
 
-msgid "Restart. If it comes back: journalctl -b -u {}"
-msgstr "Перезапустіть. Якщо повториться: journalctl -b -u {}"
+msgid "Restart the computer. If this comes back, the button shows what the system wrote about it."
+msgstr "Перезавантажте комп’ютер. Якщо це повториться, кнопка покаже записи системи."
 
 msgid "Only {} are free"
 msgstr "Вільно лише {}"
 
-msgid "Delete files, or old restore points: undora restore-point list"
-msgstr "Видаліть файли або старі точки відновлення: undora restore-point list"
+msgid "Delete files that you no longer need. The button opens your folder."
+msgstr "Видаліть непотрібні файли. Кнопка відкриє вашу папку."
 
 msgid "The disk has made {} errors"
 msgstr "Помилок диска: {}"
@@ -235,8 +232,8 @@ msgstr "Виберіть мережу на панелі біля годинни�
 msgid "The clock is not checked against the network"
 msgstr "Годинник не звірено з мережею"
 
-msgid "Wait some minutes, or: timedatectl set-ntp true"
-msgstr "Зачекайте кілька хвилин або: timedatectl set-ntp true"
+msgid "This usually takes some minutes after the start."
+msgstr "Після ввімкнення це зазвичай триває кілька хвилин."
 
 msgid "A program is only half installed"
 msgstr "Програму встановлено лише частково"
@@ -244,8 +241,8 @@ msgstr "Програму встановлено лише частково"
 msgid "The system of {} is running"
 msgstr "Працює система від {}"
 
-msgid "Keep it for good: sudo undora restore-point restore {}"
-msgstr "Залишити назавжди: sudo undora restore-point restore {}"
+msgid "Keep it if everything works. Otherwise the present system is used again after a restart."
+msgstr "Залиште її, якщо все працює. Інакше після перезавантаження повернеться теперішня система."
 
 msgid "The battery holds {} % of what it held when it was new"
 msgstr "Батарея тримає {} % від того, що тримала новою"
@@ -277,7 +274,7 @@ msgstr "Перейти на інший комп’ютер"
 msgid "Write down my programs and settings"
 msgstr "Записати мої програми та налаштування"
 
-msgid "Make this computer like a folder says"
+msgid "Set up this computer from a folder"
 msgstr "Налаштувати цей комп’ютер за папкою"
 
 msgid "Written to {}. Copy this folder to the other computer."
@@ -375,9 +372,6 @@ msgstr "Це ім’я не можна використати, або його �
 
 msgid "{} can log in now"
 msgstr "{} тепер може ввійти"
-
-msgid "The two passwords are not the same"
-msgstr "Паролі не збігаються"
 
 msgid "This password does not open the backup"
 msgstr "Цей пароль не відкриває резервну копію"
@@ -589,14 +583,8 @@ msgstr "завершити перерване встановлення"
 msgid "clean up what no program needs any more"
 msgstr "прибрати те, що вже не потрібне жодній програмі"
 
-msgid "change the service {}"
-msgstr "змінити службу {}"
-
 msgid "name this computer {}"
 msgstr "назвати цей комп’ютер {}"
-
-msgid "change the firewall: {}"
-msgstr "змінити брандмауер: {}"
 
 msgid "add the language {}"
 msgstr "додати мову {}"
@@ -762,3 +750,93 @@ msgstr "Застосунки"
 
 msgid "Files"
 msgstr "Файли"
+
+msgid "turn the firewall on"
+msgstr "увімкнути брандмауер"
+
+msgid "turn the firewall off"
+msgstr "вимкнути брандмауер"
+
+msgid "let the network reach port {}"
+msgstr "відкрити порт {} для мережі"
+
+msgid "close port {} to the network"
+msgstr "закрити порт {} для мережі"
+
+msgid "start {}"
+msgstr "запустити {}"
+
+msgid "stop {}"
+msgstr "зупинити {}"
+
+msgid "restart {}"
+msgstr "перезапустити {}"
+
+msgid "start {} with the computer"
+msgstr "запускати {} разом із комп’ютером"
+
+msgid "no longer start {} with the computer"
+msgstr "більше не запускати {} разом із комп’ютером"
+
+msgid "set the clock by the network"
+msgstr "звіряти годинник за мережею"
+
+msgid "no longer set the clock by the network"
+msgstr "більше не звіряти годинник за мережею"
+
+msgid "The system is kept as it is now, so this can be undone in the diary."
+msgstr "Теперішня система збережеться, це можна скасувати в щоденнику."
+
+msgid "Parts that come with it"
+msgstr "Частини, що йдуть разом"
+
+msgid "Make these changes"
+msgstr "Внести ці зміни"
+
+msgid "Done. This computer now has the programs and settings from the folder."
+msgstr "Готово. Тепер на цьому комп’ютері програми й налаштування з папки."
+
+msgid "Choose the folder"
+msgstr "Вибрати папку"
+
+msgid "The store then no longer shows the programs of Flathub. Those that you have installed stay."
+msgstr "Магазин більше не показуватиме програми Flathub. Установлені залишаться."
+
+msgid "This computer then installs no more of these programs. Those that are there stay, but get no updates."
+msgstr "Комп’ютер більше не встановлюватиме таких програм. Наявні залишаться, але без оновлень."
+
+msgid "No new versions of your files are kept from then on. Those that are there stay."
+msgstr "Нові версії ваших файлів більше не зберігатимуться. Наявні залишаться."
+
+msgid "Nobody can then log in as a guest. Your own files stay as they are."
+msgstr "Ніхто більше не зможе увійти як гість. Ваші файли залишаться як є."
+
+msgid "and {} more"
+msgstr "і ще {}"
+
+msgid "Otherwise the computer asks again after the next start."
+msgstr "Інакше комп’ютер запитає знову після наступного ввімкнення."
+
+msgid "Stop backing up to this disk? The backups that are on it stay."
+msgstr "Більше не копіювати на цей диск? Копії на ньому залишаться."
+
+msgid "Name of the program, such as gimp"
+msgstr "Назва програми, наприклад gimp"
+
+msgid "This computer"
+msgstr "Цей комп’ютер"
+
+msgid "Screen"
+msgstr "Екран"
+
+msgid "The disk is not encrypted: whoever has the computer can read it. This is chosen when the system is installed."
+msgstr "Диск не зашифровано: його прочитає кожен, у кого комп’ютер. Це обирають під час установлення системи."
+
+msgid "Secure Boot is off, so a changed system could start unnoticed. It is turned on in the settings that the computer shows before the start (UEFI)."
+msgstr "Secure Boot вимкнено: змінена система може запуститися непомітно. Його вмикають у налаштуваннях до запуску системи (UEFI)."
+
+msgid "Others in the network can then reach programs that wait for connections."
+msgstr "Інші в мережі зможуть тоді звертатися до програм, що чекають на з’єднання."
+
+msgid "This is undone"
+msgstr "Це буде скасовано"

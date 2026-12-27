@@ -417,7 +417,7 @@ fn decide_on(requests: &Shared, message: &Value, _: u32) -> Result<Value, String
     let approve = message["approve"].as_bool().ok_or("a decision is missing")?;
     let action = {
         let mut requests = requests.lock().unwrap();
-        let action = requests.decide(number, approve)?;
+        let action = requests.decide(number, message["time"].as_u64(), approve)?;
         requests.publish();
         action
     };
@@ -504,10 +504,14 @@ impl Requests {
         self.last
     }
 
-    /// Takes the decision once: a second one finds the request no longer waiting.
-    fn decide(&mut self, number: u64, approve: bool) -> Result<Action, String> {
+    /// Takes the decision once: a second one finds the request no longer waiting. A window that is still open
+    /// from before the service started again shows another request with the same number, so it names the time.
+    fn decide(&mut self, number: u64, time: Option<u64>, approve: bool) -> Result<Action, String> {
         self.expire();
         let request = self.all.get_mut(&number).ok_or_else(|| format!("there is no request {number}"))?;
+        if time.is_some_and(|time| time != request.time) {
+            return Err(CHANGED.to_string());
+        }
         if request.state != State::Waiting {
             return Err(format!("request {number} is not waiting for a decision"));
         }
@@ -573,6 +577,10 @@ fn describe(number: u64, request: &Request) -> Value {
     json!({
         "number": number,
         "action": request.action.title(),
+        // For the window, which shows it in the language of the person.
+        "asked": request.action.to_json(),
+        "new": request.effect.new,
+        "gone": request.effect.gone,
         "why": request.why,
         "effect": request.effect.text,
         "state": state,
@@ -605,10 +613,20 @@ mod tests {
     fn a_request_is_decided_only_once() {
         let mut requests = Requests::default();
         let number = requests.add(waiting());
-        assert!(requests.decide(number + 1, true).is_err());
-        assert_eq!(requests.decide(number, false), Ok(Action::Restore(1)));
-        assert!(requests.decide(number, true).is_err());
+        assert!(requests.decide(number + 1, None, true).is_err());
+        assert_eq!(requests.decide(number, None, false), Ok(Action::Restore(1)));
+        assert!(requests.decide(number, None, true).is_err());
         assert_eq!(requests.all[&number].state, State::Denied);
+    }
+
+    #[test]
+    fn a_window_from_before_decides_nothing_else() {
+        let mut requests = Requests::default();
+        let number = requests.add(waiting());
+        let time = requests.all[&number].time;
+        assert!(requests.decide(number, Some(time - 5), true).is_err());
+        assert_eq!(requests.all[&number].state, State::Waiting);
+        assert_eq!(requests.decide(number, Some(time), true), Ok(Action::Restore(1)));
     }
 
     #[test]
@@ -667,7 +685,7 @@ mod tests {
         let mut requests = Requests::default();
         let Some(since) = Instant::now().checked_sub(PATIENCE) else { return };
         let number = requests.add(Request { since, ..waiting() });
-        assert!(requests.decide(number, true).is_err());
+        assert!(requests.decide(number, None, true).is_err());
         assert_eq!(requests.all[&number].state, State::Expired);
     }
 
@@ -691,7 +709,7 @@ mod tests {
         assert_eq!(requests.describe_level()["level"], "helper");
         requests.stop();
         assert_eq!(requests.describe_level(), json!({ "level": "ask", "until": null }));
-        assert!(requests.decide(number, true).is_err());
+        assert!(requests.decide(number, None, true).is_err());
     }
 
     #[test]
