@@ -30,7 +30,7 @@ Without it:
   the power button, the Undora tools and the health of the computer. The panel hides the health too.
 - The settings offer the languages that the computer has already, and no others of Debian.
 - The start menu does not offer to try a program out that is not installed.
-- There are no icons on the desktop, because the wallpaper of Xfce would cover ours.
+- The icons on the desktop are always our own. Those of Xfce cannot be chosen, because its wallpaper would cover ours.
 - A command of the system that is called all the same, such as "Earlier versions" in the file manager, ends with 1 and
   "… needs the package `undora`". After a click this is a message on the screen.
 
