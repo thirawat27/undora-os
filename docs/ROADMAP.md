@@ -133,7 +133,8 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - One window for all settings, with a search. [The desktop](desktop.md) describes its 24 pages.
 - For languages written from the right, such as Arabic, the bar, the menu and the panels are mirrored.
 - Names of days and months come from the locale of the system. Thai uses the Buddhist calendar, with weeks from Monday.
-- To add a language: copy `crates/undora-words/new-language.po` to `image/mkosi.extra/usr/share/undora/words` under its code.
+- To add a language: copy `crates/undora-words/new-language.po` to `image/mkosi.extra/usr/share/undora/words` under its code,
+  and `crates/undora-system/new-language.po`, the texts of the rest of the system, to `system-words` beside it.
   `cargo undora words` brings these files up to date after a text in the code has changed. The 14 that the image has from
   the start are in the code.
 - After choosing Chinese, Japanese or Korean, the system offers to install the input method (`fcitx5`).

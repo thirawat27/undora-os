@@ -25,14 +25,58 @@ mod state;
 mod tools;
 mod trial;
 mod windows;
+mod words;
 
 use serde_json::json;
 use std::path::Path;
 use std::process::ExitCode;
 use undora_shared::dialog::or_tell;
-use undora_shared::{apt, command, dialog, layout, run, words};
+use undora_shared::{apt, command, dialog, layout, run};
+
+/// What this program does, for a person.
+const COMMANDS: &str = "  restore-point create [reason]   keeps the system as it is now
+  restore-point list              shows what you can go back to
+  restore-point restore <number>  goes back, with the next start
+  restore-point delete <number>
+  state export <folder> [file...] writes the programs, the settings and these dotfiles down
+  state diff <folder>             shows what this computer lacks
+  state apply <folder> [--yes]    makes this computer the same
+  ai on | off                     lets an AI ask for changes, or stops that (off at first)
+  ai serve                        the connection for an AI: the Model Context Protocol
+  ai requests                     shows what the AI asks for
+  ai approve <number>             does what was asked
+  ai deny <number>
+  ai level [ask | helper | automatic] [hours]
+                                  how much an AI may do by itself, for 8 hours or as long as you say
+  ai stop                         takes all of that back at once
+  files list                      the earlier versions of /home
+  files restore <file> <time>     puts a version beside the present file
+  files on | off                  keeps a version every hour, or no new ones
+  backup use <folder>             backs up your files to that disk; asks for a password
+  backup now | list | off
+  backup restore <id> [name]      brings a backup, or a part of it, into a new folder
+  from-windows                    copies files from a Windows on this computer
+  guest on | off                  lets anyone in without a password; nothing they save stays
+  try <package>                   runs a program in a copy of the system, before you install it
+  diary                           what has changed, when, by whom, and the way back
+  doctor                          says what is wrong with this computer, and what helps
+  security                        what protects this computer, and what does not
+  people                          lists who uses this computer; --window adds and removes somebody
+  people add | add-administrator <name> <full name>
+                                  makes an account; the password is the first line of the input
+  people remove <name>            takes an account away; the files stay
+  auto-login on <name> | off      lets somebody in without a password after the start
+  button lid | power <action>     what the lid and the power button do: suspend, lock, poweroff, ignore
+  language                        lists all languages of Debian
+  language use <name>             speaks one after the next login
+  language add <name>             builds one, with the words of the programs, such as: he_IL.UTF-8
+  firewall [on | off]             shows the firewall, or turns it on or off
+  firewall open | close <port>    lets the network reach a port, such as 22/tcp, or stops that
+  flathub on | off                shows the programs of Flathub in the store
+  non-free on | off               lets apt install what Debian keeps apart, such as Steam";
 
 fn main() -> ExitCode {
+    dialog::add_pictures(words::PICTURES);
     command::run(command)
 }
 
@@ -177,8 +221,14 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["non-free", "off"] => tools::non_free(false),
         ["ai", "window"] => or_tell(tools::ai_window()),
         ["tools"] => or_tell(tools::center()),
-        _ => command::unknown(),
+        _ => unknown(),
     }
+}
+
+/// For a person all of it is one command, so the tools of the desktop are in the list too.
+fn unknown() -> Result<String, String> {
+    let tools = run::output("undora", &["commands"]).unwrap_or_default();
+    command::unknown(format!("{COMMANDS}\n{tools}").trim_end())
 }
 
 /// One line of the input; a terminal does not show it.
@@ -242,7 +292,19 @@ mod tests {
     fn the_tools_of_the_desktop_are_not_known_here() {
         for words in [&["picture"][..], &["people", "face", "--window"], &["as-admin", "people"], &["x"], &[]]
         {
-            assert_eq!(super::command(words), super::command::unknown(), "{words:?}");
+            assert_eq!(super::command(words), super::unknown(), "{words:?}");
+        }
+    }
+
+    #[test]
+    fn every_command_of_the_help_is_known() {
+        let code = include_str!("main.rs");
+        let lines = super::COMMANDS.lines().filter_map(|line| line.strip_prefix("  "));
+        let verbs: Vec<&str> =
+            lines.filter(|line| !line.starts_with(' ')).filter_map(|line| line.split(' ').next()).collect();
+        assert!(verbs.len() > 30, "{verbs:?}");
+        for verb in verbs {
+            assert!(code.contains(&format!("\n        [\"{verb}\"")), "{verb}");
         }
     }
 

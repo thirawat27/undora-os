@@ -1,0 +1,599 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tr\n"
+
+msgid "Earlier versions"
+msgstr "Önceki sürümler"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Neyi geri getireceğinizi seçin. Şu anki hâli olduğu gibi kalır."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "“{}” için henüz başka bir sürüm yok. Bilgisayar her saat bir sürüm saklar."
+
+msgid "Time"
+msgstr "Zaman"
+
+msgid "Size"
+msgstr "Boyut"
+
+msgid "Bring back a copy"
+msgstr "Bir kopyasını geri getir"
+
+msgid "Show"
+msgstr "Göster"
+
+msgid "It is back as “{}”"
+msgstr "“{}” adıyla geri getirildi"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Install"
+msgstr "Yükle"
+
+msgid "Not now"
+msgstr "Şimdi değil"
+
+msgid "Installing {} …"
+msgstr "{} yükleniyor …"
+
+msgid "{} is ready"
+msgstr "{} hazır"
+
+msgid "Computer health"
+msgstr "Bilgisayarın sağlığı"
+
+msgid "Security"
+msgstr "Güvenlik"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Sistem, kuantum bilgisayarların kıramayacağı biçimde bağlanabiliyor"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Bağlantılar gelecekteki kuantum bilgisayarlara karşı güvenli değil"
+
+msgid "The disk is encrypted"
+msgstr "Disk şifreli"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Disk şifreli değil: bilgisayarı ele geçiren herkes onu okuyabilir"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Yedekleme açık ve parolanızla şifreleniyor"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Yedekleme açık ama parolasız: diski ele geçiren herkes yedekleri okuyabilir"
+
+msgid "There is no backup on another disk"
+msgstr "Başka bir diskte yedek yok"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot açık"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot kapalı"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Güvenlik duvarı açık: ağ, sizin açmadığınız hiçbir programa erişemez"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Güvenlik duvarı kapalı: ağ, bağlantı bekleyen programlara erişebilir"
+
+msgid "Everything is fine"
+msgstr "Her şey yolunda"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Sistemin bir parçası durdu: {}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "Yeniden başlatın. Sorun yinelenirse: journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "Kalan boş alan yalnızca {}"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "Dosyaları veya eski geri yükleme noktalarını silin: undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "Disk {} hata verdi"
+
+msgid "Copy your files to another disk now"
+msgstr "Dosyalarınızı hemen başka bir diske kopyalayın"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Son disk denetimi, {}: hasar bulunmadı"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Son disk denetimi, {}: hasar bulundu"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Disk şu anda hasara karşı denetleniyor"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Disk henüz hasara karşı tam olarak denetlenmedi. Bu, her ay kendiliğinden yapılır."
+
+msgid "There is no network"
+msgstr "Ağ yok"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Saatin yanındaki panelden bir ağ seçin"
+
+msgid "The clock is not checked against the network"
+msgstr "Saat ağ ile eşitlenmemiş"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "Birkaç dakika bekleyin veya: timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "Bir program yarım yüklenmiş"
+
+msgid "The system of {} is running"
+msgstr "Şu tarihteki sistem çalışıyor: {}"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "Kalıcı olarak korumak için: sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Pil, yeniykenki kapasitesinin %{} kadarını tutuyor"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Şarj aletini yakında tutun veya pili değiştirtin"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Dosyalarınızın önceki sürümleri saklanmıyor"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Bilgisayar son değişiklikten sonra açılamadı, bu yüzden değişiklikten önceki sistemi başlattı.\n\n{}\n\nBu sistem korunsun mu?"
+
+msgid "Keep it"
+msgstr "Koru"
+
+msgid "This system is used from the next start on"
+msgstr "Bir sonraki açılıştan itibaren bu sistem kullanılacak"
+
+msgid "Pick a color from the screen"
+msgstr "Ekrandan renk seç"
+
+msgid "Draw on a screenshot"
+msgstr "Ekran görüntüsüne çizim yap"
+
+msgid "Move to another computer"
+msgstr "Başka bir bilgisayara taşın"
+
+msgid "Write down my programs and settings"
+msgstr "Programlarımı ve ayarlarımı yaz"
+
+msgid "Make this computer like a folder says"
+msgstr "Bu bilgisayarı bir klasöre göre ayarla"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Şuraya yazıldı: {}. Bu klasörü diğer bilgisayara kopyalayın."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Undora’nın önceki bir bilgisayarda yazdığı klasör sizde var mı? Yeni sistem aynı programları ve ayarları alabilir. Nelerin değişeceğini önceden görürsünüz."
+
+msgid "This will change:"
+msgstr "Şunlar değişecek:"
+
+msgid "This computer has everything already"
+msgstr "Bu bilgisayarda zaten her şey var"
+
+msgid "Undora tools"
+msgstr "Undora araçları"
+
+msgid "Keep earlier versions of files"
+msgstr "Dosyaların önceki sürümlerini sakla"
+
+msgid "More programs from Flathub"
+msgstr "Flathub’dan daha fazla program"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub, Debian’dan ayrı bir mağazadır. Programları birçok farklı yapımcıdan gelir ve daha fazla yer kaplar.\n\nMağazada gösterilsin mi?"
+
+msgid "Programs that are not free, from Debian"
+msgstr "Debian’dan özgür olmayan programlar"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian, Steam ve NVIDIA sürücüsü gibi programları ayrı tutar. Bunları yapımcılarından başka kimse denetleyemez veya onaramaz.\n\nBu bilgisayara yüklenmelerine izin verilsin mi?"
+
+msgid "Turn on"
+msgstr "Aç"
+
+msgid "Turn off"
+msgstr "Kapat"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Backup to another disk"
+msgstr "Başka bir diske yedekleme"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Dosyalarınızı yedeklemek için “{}” kullanılsın mı? Bu diski her taktığınızda yedekleme yapılır. Diskteki hiçbir şey silinmez."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Yedek için bir parola seçin. Disk kaybolursa dosyalarınızı korur; parola olmadan yedeği hiç kimse açamaz, siz bile. Parola istemiyorsanız iki alanı da boş bırakın."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Bu diskte zaten bir yedek var. Parolasını yazın veya parolası yoksa boş bırakın."
+
+msgid "People"
+msgstr "Kişiler"
+
+msgid "Add a person"
+msgstr "Kişi ekle"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Oturum açma adı (a-z, boş kalabilir)"
+
+msgid "Rights"
+msgstr "Yetkiler"
+
+msgid "Uses the computer"
+msgstr "Bilgisayarı kullanır"
+
+msgid "Also manages it"
+msgstr "Ayrıca yönetir"
+
+msgid "Choose"
+msgstr "Seç"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Bu sizsiniz. Sizi başka birinin kaldırması gerekir."
+
+msgid "Remove {} from this computer?"
+msgstr "{} bu bilgisayardan kaldırılsın mı?"
+
+msgid "The files stay in {}."
+msgstr "Dosyalar şurada kalır: {}."
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Bu ad kullanılamıyor veya başka birine ait"
+
+msgid "{} can log in now"
+msgstr "{} artık oturum açabilir"
+
+msgid "The two passwords are not the same"
+msgstr "İki parola aynı değil"
+
+msgid "This password does not open the backup"
+msgstr "Bu parola yedeği açmıyor"
+
+msgid "Plug the disk in, then try again"
+msgstr "Diski takın, sonra yeniden deneyin"
+
+msgid "More languages"
+msgstr "Diğer diller"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} hazır. Yeniden oturum açtığınızda kullanılır."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Yedek hangi diskte tutulsun? Üzerindeki hiçbir şey silinmez."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Dosyalarınız yedekleniyor. Diski takılı bırakın."
+
+msgid "Your files are backed up"
+msgstr "Dosyalarınız yedeklendi"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Yedek alındı, ancak bazı dosyalar okunamadı ve yedekte yok"
+
+msgid "Back up now"
+msgstr "Şimdi yedekle"
+
+msgid "Bring files back from the backup"
+msgstr "Dosyaları yedekten geri getir"
+
+msgid "Stop backing up to this disk"
+msgstr "Bu diske yedeklemeyi durdur"
+
+msgid "Backup"
+msgstr "Yedek"
+
+msgid "Everything"
+msgstr "Her şey"
+
+msgid "Bring files from Windows"
+msgstr "Windows’tan dosya getir"
+
+msgid "From Windows"
+msgstr "Windows’tan"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Bu bilgisayardaki Windows’ta kişisel dosya bulunamadı"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows diski BitLocker ile şifrelenmiş. Windows’ta BitLocker’ı kapatın, sonra yeniden deneyin."
+
+msgid "Whose files?"
+msgstr "Kimin dosyaları?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Neler kopyalansın? Windows olduğu gibi kalır."
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Bookmarks"
+msgstr "Yer imleri"
+
+msgid "Copying to {} …"
+msgstr "Şuraya kopyalanıyor: {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Şunun için yeterli boş alan yok: {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Kopyalama tamamlandı. Belgeler, Resimler ve diğerlerinin içindeki “{}” klasörüne bakın."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} dosya okunamadı; örneğin yalnızca OneDrive’da oldukları için"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Yer imleri Belgeler’deki o klasörde. Firefox’ta Ctrl+Shift+O tuşlarına basın, ardından İçe aktar ve yedekle, Yer imlerini HTML’den içe aktar seçeneğini seçin."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Bu programlar Windows’unuzdakilerin yaptığı işi yapar. Yüklensin mi?"
+
+msgid "Guest login"
+msgstr "Konuk oturumu"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Herkes parolasız olarak konuk oturumu açabilir. Konuk, dosyalarınızı göremez ve kaydettiği her şey oturum kapanınca silinir."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Konuk olarak oturum açtınız. Bu bilgisayara kaydettiğiniz her şey oturumu kapattığınızda silinir."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "Bir yapay zekâ bilgisayarınızda şunu yapmak istiyor:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Nedeni: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Şunlar olacak:\n{}"
+
+msgid "Allow"
+msgstr "İzin ver"
+
+msgid "Done: {}"
+msgstr "Tamamlandı: {}"
+
+msgid "install {}"
+msgstr "{} yükleme"
+
+msgid "remove {}"
+msgstr "{} kaldırma"
+
+msgid "make a restore point: {}"
+msgstr "geri yükleme noktası oluşturma: {}"
+
+msgid "go back to restore point {}"
+msgstr "geri yükleme noktasına dönme: {}"
+
+msgid "install all updates"
+msgstr "tüm güncellemeleri yükleme"
+
+msgid "open {}"
+msgstr "{} açma"
+
+msgid "see which windows are open"
+msgstr "hangi pencerelerin açık olduğunu görme"
+
+msgid "bring {} to the front"
+msgstr "{} penceresini öne getirme"
+
+msgid "put {} away"
+msgstr "{} penceresini simge durumuna küçültme"
+
+msgid "arrange the windows"
+msgstr "pencereleri düzenleme"
+
+msgid "set the volume to {}"
+msgstr "ses düzeyini ayarlama: {}"
+
+msgid "set the brightness to {}"
+msgstr "parlaklığı ayarlama: {}"
+
+msgid "change to the dark look"
+msgstr "koyu görünüme geçme"
+
+msgid "change to the light look"
+msgstr "açık görünüme geçme"
+
+msgid "start a timer: {}"
+msgstr "zamanlayıcı başlatma: {}"
+
+msgid "look for files named {}"
+msgstr "şu adlı dosyaları arama: {}"
+
+msgid "close {}"
+msgstr "{} kapatma"
+
+msgid "look at {}"
+msgstr "şuna bakma: {}"
+
+msgid "change this setting: {}"
+msgstr "şu ayarı değiştirme: {}"
+
+msgid "connect to {}"
+msgstr "şuna bağlanma: {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "şunu panoya koyma: {}"
+
+msgid "end the program {}"
+msgstr "{} programını sonlandırma"
+
+msgid "move {} to the trash"
+msgstr "çöp kutusuna taşıma: {}"
+
+msgid "move or rename {}"
+msgstr "taşıma veya yeniden adlandırma: {}"
+
+msgid "make the folder {}"
+msgstr "{} klasörünü oluşturma"
+
+msgid "save a picture of the screen"
+msgstr "ekranın resmini kaydetme"
+
+msgid "lock the screen"
+msgstr "ekranı kilitleme"
+
+msgid "put the computer to sleep"
+msgstr "bilgisayarı uyku moduna alma"
+
+msgid "restart the computer"
+msgstr "bilgisayarı yeniden başlatma"
+
+msgid "turn off the computer"
+msgstr "bilgisayarı kapatma"
+
+msgid "back up your files now"
+msgstr "dosyalarınızı şimdi yedekleme"
+
+msgid "delete restore point {}"
+msgstr "geri yükleme noktasını silme: {}"
+
+msgid "load the new lists of programs"
+msgstr "yeni program listelerini indirme"
+
+msgid "finish an interrupted installation"
+msgstr "yarıda kalan yüklemeyi tamamlama"
+
+msgid "clean up what no program needs any more"
+msgstr "artık hiçbir programın gerek duymadığı şeyleri temizleme"
+
+msgid "change the service {}"
+msgstr "{} hizmetini değiştirme"
+
+msgid "name this computer {}"
+msgstr "bu bilgisayara şu adı verme: {}"
+
+msgid "change the firewall: {}"
+msgstr "güvenlik duvarını değiştirme: {}"
+
+msgid "add the language {}"
+msgstr "{} dilini ekleme"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Sonrasında hiç kimse ona geri dönemez."
+
+msgid "write {}"
+msgstr "şunu yazma: {}"
+
+msgid "control what plays: {}"
+msgstr "çalınanı denetleme: {}"
+
+msgid "work on: {}"
+msgstr "şunun üzerinde çalışma: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "masaüstünde her seferinde sormadan şunu yapma: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Şuradaki dosyaları okuyabilir, değiştirebilir, çöpe atabilir ve kendi şirketine verebilir: {}."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "En fazla {} dakika. Çubuk ne yaptığını gösterir ve oradan durdurulabilir."
+
+msgid "The AI has finished"
+msgstr "Yapay zekâ işini bitirdi"
+
+msgid "set the time zone to {}"
+msgstr "saat dilimini ayarlama: {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Yüklenecek veya yükseltilecek: {}"
+
+msgid "Removes {}"
+msgstr "Kaldırılacak: {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Şu anki sistem saklanır. Hiçbir şey değişmez."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Sistem şu andaki hâline döner: {}. /home içindeki dosyalar olduğu gibi kalır."
+
+msgid "Try a program out"
+msgstr "Bir program dene"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Hangi program? Sistemin bir kopyasında çalışır, kalıp kalmayacağına sonra siz karar verirsiniz."
+
+msgid "Try it"
+msgstr "Dene"
+
+msgid "Nothing was found for: {}"
+msgstr "Şunun için hiçbir şey bulunamadı: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} denemesi hazırlanıyor…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Bu bir deneme. {} kendine ait boş bir klasörle başlar, bu yüzden oraya önemli bir şey kaydetmeyin."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} kalsın mı?\n\nYa kalıcı olarak yüklenir ya da denemeden geriye hiçbir şey kalmaz."
+
+msgid "Leave nothing"
+msgstr "Hiçbir şey bırakma"
+
+msgid "{} is already installed."
+msgstr "{} zaten yüklü."
+
+msgid "Diary of this computer"
+msgstr "Bu bilgisayarın günlüğü"
+
+msgid "Nothing has changed yet."
+msgstr "Henüz hiçbir şey değişmedi."
+
+msgid "Installed {}"
+msgstr "{} yüklendi"
+
+msgid "Removed {}"
+msgstr "{} kaldırıldı"
+
+msgid "Updated {}"
+msgstr "{} güncellendi"
+
+msgid "Went back to: {}"
+msgstr "Şuna geri dönüldü: {}"
+
+msgid "What"
+msgstr "Ne"
+
+msgid "Who"
+msgstr "Kim"
+
+msgid "Go back to before this"
+msgstr "Bundan öncesine dön"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Şundan öncesine dönülsün mü: {}?\n\nProgramlar ve sistem geri döner; dosyalarınız olduğu gibi kalır. Bu işlem geri alınabilir."
+
+msgid "This takes a moment…"
+msgstr "Bu biraz sürebilir…"
+
+msgid "Restart the computer to go back."
+msgstr "Geri dönmek için bilgisayarı yeniden başlatın."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Bundan önceki geri yükleme noktası artık yok."
+
+msgid "The time zone is now {}."
+msgstr "Saat dilimi artık {}."

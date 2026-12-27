@@ -1,0 +1,599 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_TW\n"
+
+msgid "Earlier versions"
+msgstr "先前的版本"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "選擇要還原的內容。目前的內容會維持不變。"
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "「{}」還沒有其他版本。電腦每小時會保留一個版本。"
+
+msgid "Time"
+msgstr "時間"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Bring back a copy"
+msgstr "還原副本"
+
+msgid "Show"
+msgstr "顯示"
+
+msgid "It is back as “{}”"
+msgstr "已還原為「{}」"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "Install"
+msgstr "安裝"
+
+msgid "Not now"
+msgstr "暫時不要"
+
+msgid "Installing {} …"
+msgstr "正在安裝 {} …"
+
+msgid "{} is ready"
+msgstr "{} 已就緒"
+
+msgid "Computer health"
+msgstr "電腦健康狀態"
+
+msgid "Security"
+msgstr "安全性"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "系統可以用量子電腦無法破解的方式連線"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "連線無法抵禦未來的量子電腦"
+
+msgid "The disk is encrypted"
+msgstr "磁碟已加密"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "磁碟未加密：拿到電腦的人都能讀取"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "備份已開啟，並以您的密碼加密"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "備份已開啟，但沒有密碼：拿到磁碟的人都能讀取"
+
+msgid "There is no backup on another disk"
+msgstr "其他磁碟上沒有備份"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot 已開啟"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot 已關閉"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "防火牆已開啟：網路無法連到您未開放的程式"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "防火牆已關閉：網路可以連到正在等待連線的程式"
+
+msgid "Everything is fine"
+msgstr "一切正常"
+
+msgid "A part of the system has stopped: {}"
+msgstr "系統的一部分已停止：{}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "請重新啟動。若再次發生：journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "只剩 {} 可用"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "請刪除檔案或舊的還原點：undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "磁碟發生了 {} 個錯誤"
+
+msgid "Copy your files to another disk now"
+msgstr "請立即將檔案複製到其他磁碟"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "上次檢查磁碟（{}）：未發現損壞"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "上次檢查磁碟（{}）：發現損壞"
+
+msgid "The disk is being checked for damage right now"
+msgstr "正在檢查磁碟是否損壞"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "磁碟尚未完整檢查是否損壞。系統每個月會自動檢查。"
+
+msgid "There is no network"
+msgstr "沒有網路"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "請在時鐘旁的面板中選擇網路"
+
+msgid "The clock is not checked against the network"
+msgstr "時鐘尚未與網路校時"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "請稍候幾分鐘，或執行：timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "有程式只安裝了一半"
+
+msgid "The system of {} is running"
+msgstr "正在執行 {} 的系統"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "永久保留：sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "電池容量只有全新時的 {} %"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "請將充電器放在手邊，或更換電池"
+
+msgid "No earlier versions of your files are kept"
+msgstr "沒有保留檔案先前的版本"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "上次變更後電腦無法啟動，因此改為啟動變更前的系統。\n\n{}\n\n要保留這個系統嗎？"
+
+msgid "Keep it"
+msgstr "保留"
+
+msgid "This system is used from the next start on"
+msgstr "從下次啟動開始使用這個系統"
+
+msgid "Pick a color from the screen"
+msgstr "從螢幕挑選顏色"
+
+msgid "Draw on a screenshot"
+msgstr "在螢幕截圖上繪圖"
+
+msgid "Move to another computer"
+msgstr "移到另一台電腦"
+
+msgid "Write down my programs and settings"
+msgstr "記下我的程式和設定"
+
+msgid "Make this computer like a folder says"
+msgstr "依照資料夾設定這台電腦"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "已寫入 {}。請將這個資料夾複製到另一台電腦。"
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "您有 Undora 在之前的電腦上寫出的資料夾嗎？新系統可以取得相同的程式和設定。變更之前，您會先看到內容。"
+
+msgid "This will change:"
+msgstr "將會變更："
+
+msgid "This computer has everything already"
+msgstr "這台電腦已具備所有項目"
+
+msgid "Undora tools"
+msgstr "Undora 工具"
+
+msgid "Keep earlier versions of files"
+msgstr "保留檔案先前的版本"
+
+msgid "More programs from Flathub"
+msgstr "來自 Flathub 的更多程式"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub 是獨立於 Debian 的商店，程式來自許多開發者，需要較多空間。\n\n要在商店中顯示這些程式嗎？"
+
+msgid "Programs that are not free, from Debian"
+msgstr "來自 Debian 的非自由程式"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian 將這些程式分開存放，例如 Steam 和 NVIDIA 的驅動程式。只有開發者本身能檢查或修復它們。\n\n要允許這台電腦安裝它們嗎？"
+
+msgid "Turn on"
+msgstr "開啟"
+
+msgid "Turn off"
+msgstr "關閉"
+
+msgid "On"
+msgstr "開啟"
+
+msgid "Off"
+msgstr "關閉"
+
+msgid "Backup to another disk"
+msgstr "備份到其他磁碟"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "要使用「{}」備份您的檔案嗎？之後每次接上這個磁碟都會備份。磁碟上的內容不會被刪除。"
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "請為備份選擇密碼。磁碟遺失時，密碼能保護您的檔案；沒有密碼，任何人都無法開啟備份，連您也不行。若不要使用密碼，請將兩欄都留空。"
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "這個磁碟上已經有備份。請輸入備份的密碼；若沒有密碼，請留空。"
+
+msgid "People"
+msgstr "使用者"
+
+msgid "Add a person"
+msgstr "新增使用者"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "登入名稱（a-z，可留空）"
+
+msgid "Rights"
+msgstr "權限"
+
+msgid "Uses the computer"
+msgstr "使用電腦"
+
+msgid "Also manages it"
+msgstr "也能管理電腦"
+
+msgid "Choose"
+msgstr "選擇"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "這是您自己，必須由其他人移除。"
+
+msgid "Remove {} from this computer?"
+msgstr "要從這台電腦移除 {} 嗎？"
+
+msgid "The files stay in {}."
+msgstr "檔案會保留在 {}。"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "這個名稱無法使用，或已經有人使用"
+
+msgid "{} can log in now"
+msgstr "{} 現在可以登入了"
+
+msgid "The two passwords are not the same"
+msgstr "兩次輸入的密碼不同"
+
+msgid "This password does not open the backup"
+msgstr "這個密碼無法開啟備份"
+
+msgid "Plug the disk in, then try again"
+msgstr "請接上磁碟，然後再試一次"
+
+msgid "More languages"
+msgstr "更多語言"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} 已就緒，重新登入後就會使用。"
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "要將備份放在哪個磁碟？上面的內容不會被刪除。"
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "正在備份您的檔案，請勿拔除磁碟。"
+
+msgid "Your files are backed up"
+msgstr "您的檔案已備份"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "備份已完成，但有些檔案無法讀取，未包含在內"
+
+msgid "Back up now"
+msgstr "立即備份"
+
+msgid "Bring files back from the backup"
+msgstr "從備份還原檔案"
+
+msgid "Stop backing up to this disk"
+msgstr "停止備份到這個磁碟"
+
+msgid "Backup"
+msgstr "備份"
+
+msgid "Everything"
+msgstr "全部"
+
+msgid "Bring files from Windows"
+msgstr "從 Windows 匯入檔案"
+
+msgid "From Windows"
+msgstr "來自 Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "在這台電腦的 Windows 中找不到任何使用者的檔案"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Windows 所在的磁碟已用 BitLocker 加密。請在 Windows 中關閉 BitLocker，然後再試一次。"
+
+msgid "Whose files?"
+msgstr "誰的檔案？"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "要複製哪些內容？Windows 會維持原樣。"
+
+msgid "Copy"
+msgstr "複製"
+
+msgid "Bookmarks"
+msgstr "書籤"
+
+msgid "Copying to {} …"
+msgstr "正在複製到 {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "可用空間不足以容納 {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "複製完成。請在「文件」、「圖片」等資料夾中尋找「{}」資料夾。"
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "有 {} 個檔案無法讀取，例如只存在 OneDrive 上的檔案"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "書籤位於「文件」中的該資料夾。請在 Firefox 中按 Ctrl+Shift+O，然後選擇「匯入及備份」、「從 HTML 匯入書籤」。"
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "這些程式可以取代您 Windows 中的程式。要安裝嗎？"
+
+msgid "Guest login"
+msgstr "訪客登入"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "之後任何人都能以訪客身分登入，不需要密碼。訪客看不到您的檔案，而訪客儲存的所有內容都會在登出時刪除。"
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "您目前是訪客。您在這台電腦上儲存的所有內容，都會在登出時刪除。"
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI 要求在您的電腦上執行：\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "它的理由：{}"
+
+msgid "What will happen:\n{}"
+msgstr "將會發生：\n{}"
+
+msgid "Allow"
+msgstr "允許"
+
+msgid "Done: {}"
+msgstr "已完成：{}"
+
+msgid "install {}"
+msgstr "安裝 {}"
+
+msgid "remove {}"
+msgstr "移除 {}"
+
+msgid "make a restore point: {}"
+msgstr "建立還原點：{}"
+
+msgid "go back to restore point {}"
+msgstr "回到還原點 {}"
+
+msgid "install all updates"
+msgstr "安裝所有更新"
+
+msgid "open {}"
+msgstr "開啟 {}"
+
+msgid "see which windows are open"
+msgstr "查看開啟的視窗"
+
+msgid "bring {} to the front"
+msgstr "將 {} 移到最前面"
+
+msgid "put {} away"
+msgstr "最小化 {}"
+
+msgid "arrange the windows"
+msgstr "排列視窗"
+
+msgid "set the volume to {}"
+msgstr "將音量設為 {}"
+
+msgid "set the brightness to {}"
+msgstr "將亮度設為 {}"
+
+msgid "change to the dark look"
+msgstr "切換到深色外觀"
+
+msgid "change to the light look"
+msgstr "切換到淺色外觀"
+
+msgid "start a timer: {}"
+msgstr "啟動計時器：{}"
+
+msgid "look for files named {}"
+msgstr "尋找名為 {} 的檔案"
+
+msgid "close {}"
+msgstr "關閉 {}"
+
+msgid "look at {}"
+msgstr "查看 {}"
+
+msgid "change this setting: {}"
+msgstr "變更這項設定：{}"
+
+msgid "connect to {}"
+msgstr "連線到 {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "放到剪貼簿：{}"
+
+msgid "end the program {}"
+msgstr "結束程式 {}"
+
+msgid "move {} to the trash"
+msgstr "將 {} 移到垃圾桶"
+
+msgid "move or rename {}"
+msgstr "移動或重新命名 {}"
+
+msgid "make the folder {}"
+msgstr "建立資料夾 {}"
+
+msgid "save a picture of the screen"
+msgstr "儲存螢幕畫面"
+
+msgid "lock the screen"
+msgstr "鎖定螢幕"
+
+msgid "put the computer to sleep"
+msgstr "讓電腦睡眠"
+
+msgid "restart the computer"
+msgstr "重新啟動電腦"
+
+msgid "turn off the computer"
+msgstr "將電腦關機"
+
+msgid "back up your files now"
+msgstr "立即備份您的檔案"
+
+msgid "delete restore point {}"
+msgstr "刪除還原點 {}"
+
+msgid "load the new lists of programs"
+msgstr "載入新的程式清單"
+
+msgid "finish an interrupted installation"
+msgstr "完成中斷的安裝"
+
+msgid "clean up what no program needs any more"
+msgstr "清理不再有程式需要的項目"
+
+msgid "change the service {}"
+msgstr "變更服務 {}"
+
+msgid "name this computer {}"
+msgstr "將這台電腦命名為 {}"
+
+msgid "change the firewall: {}"
+msgstr "變更防火牆：{}"
+
+msgid "add the language {}"
+msgstr "新增語言 {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "之後任何人都無法再回到這個還原點。"
+
+msgid "write {}"
+msgstr "寫入 {}"
+
+msgid "control what plays: {}"
+msgstr "控制播放：{}"
+
+msgid "work on: {}"
+msgstr "處理：{}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "在桌面上執行這項工作，不必每次詢問：{}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "它可以讀取、變更 {} 中的檔案、將檔案移到垃圾桶，並提供給它的公司。"
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "最多 {} 分鐘。工作列會顯示它在做什麼，也能讓它停止。"
+
+msgid "The AI has finished"
+msgstr "AI 已完成"
+
+msgid "set the time zone to {}"
+msgstr "將時區設為 {}"
+
+msgid "Installs or upgrades {}"
+msgstr "安裝或升級 {}"
+
+msgid "Removes {}"
+msgstr "移除 {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "保留目前的系統，不做任何變更。"
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "系統會恢復到 {} 時的狀態。/home 中的檔案維持不變。"
+
+msgid "Try a program out"
+msgstr "試用程式"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "要試用哪個程式？它會在系統的副本中執行，之後再由您決定是否保留。"
+
+msgid "Try it"
+msgstr "試用"
+
+msgid "Nothing was found for: {}"
+msgstr "找不到：{}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "正在準備試用 {}…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "這是試用。{} 會使用自己的空資料夾，請不要在其中儲存重要內容。"
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "要保留 {} 嗎？\n\n選擇保留會正式安裝，否則不會留下任何試用內容。"
+
+msgid "Leave nothing"
+msgstr "不保留"
+
+msgid "{} is already installed."
+msgstr "{} 已經安裝。"
+
+msgid "Diary of this computer"
+msgstr "這台電腦的日誌"
+
+msgid "Nothing has changed yet."
+msgstr "尚無任何變更。"
+
+msgid "Installed {}"
+msgstr "已安裝 {}"
+
+msgid "Removed {}"
+msgstr "已移除 {}"
+
+msgid "Updated {}"
+msgstr "已更新 {}"
+
+msgid "Went back to: {}"
+msgstr "已回到：{}"
+
+msgid "What"
+msgstr "內容"
+
+msgid "Who"
+msgstr "誰"
+
+msgid "Go back to before this"
+msgstr "回到這之前"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "要回到 {} 之前嗎？\n\n程式和系統會恢復，您的檔案維持不變。這項操作可以復原。"
+
+msgid "This takes a moment…"
+msgstr "請稍候…"
+
+msgid "Restart the computer to go back."
+msgstr "請重新啟動電腦，以回到先前的狀態。"
+
+msgid "The restore point from before this no longer exists."
+msgstr "在這之前的還原點已不存在。"
+
+msgid "The time zone is now {}."
+msgstr "時區現在是 {}。"

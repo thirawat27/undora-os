@@ -1,0 +1,599 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lo\n"
+
+msgid "Earlier versions"
+msgstr "ເວີຊັນກ່ອນໜ້າ"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "ເລືອກສິ່ງທີ່ຈະເອົາກັບມາ ສິ່ງທີ່ມີຢູ່ຕອນນີ້ຈະຄົງຢູ່ຄືເກົ່າ"
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "ຍັງບໍ່ມີເວີຊັນອື່ນຂອງ “{}” ຄອມພິວເຕີຈະເກັບໄວ້ໃຫ້ທຸກໆຊົ່ວໂມງ"
+
+msgid "Time"
+msgstr "ເວລາ"
+
+msgid "Size"
+msgstr "ຂະໜາດ"
+
+msgid "Bring back a copy"
+msgstr "ເອົາສຳເນົາກັບມາ"
+
+msgid "Show"
+msgstr "ສະແດງ"
+
+msgid "It is back as “{}”"
+msgstr "ກັບມາແລ້ວໃນຊື່ “{}”"
+
+msgid "Close"
+msgstr "ປິດ"
+
+msgid "Install"
+msgstr "ຕິດຕັ້ງ"
+
+msgid "Not now"
+msgstr "ບໍ່ແມ່ນຕອນນີ້"
+
+msgid "Installing {} …"
+msgstr "ກຳລັງຕິດຕັ້ງ {} …"
+
+msgid "{} is ready"
+msgstr "{} ພ້ອມໃຊ້ແລ້ວ"
+
+msgid "Computer health"
+msgstr "ສຸຂະພາບຄອມພິວເຕີ"
+
+msgid "Security"
+msgstr "ຄວາມປອດໄພ"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "ລະບົບເຊື່ອມຕໍ່ໄດ້ດ້ວຍວິທີທີ່ຄອມພິວເຕີຄວອນຕຳເຈາະບໍ່ໄດ້"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "ການເຊື່ອມຕໍ່ຍັງບໍ່ປອດໄພຈາກຄອມພິວເຕີຄວອນຕຳໃນອະນາຄົດ"
+
+msgid "The disk is encrypted"
+msgstr "ດິສເຂົ້າລະຫັດໄວ້ແລ້ວ"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "ດິສບໍ່ໄດ້ເຂົ້າລະຫັດ: ໃຜທີ່ໄດ້ຄອມພິວເຕີໄປກໍອ່ານໄດ້"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "ການສຳຮອງຂໍ້ມູນເປີດຢູ່ ແລະ ເຂົ້າລະຫັດດ້ວຍລະຫັດຜ່ານຂອງທ່ານ"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "ການສຳຮອງຂໍ້ມູນເປີດຢູ່ ແຕ່ບໍ່ມີລະຫັດຜ່ານ: ໃຜທີ່ໄດ້ດິສໄປກໍອ່ານໄດ້"
+
+msgid "There is no backup on another disk"
+msgstr "ຍັງບໍ່ມີຂໍ້ມູນສຳຮອງໃນດິສອື່ນ"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot ເປີດຢູ່"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot ປິດຢູ່"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "ໄຟວໍເປີດຢູ່: ເຄືອຂ່າຍເຂົ້າເຖິງໂປຣແກຣມທີ່ທ່ານບໍ່ໄດ້ເປີດໃຫ້ບໍ່ໄດ້"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "ໄຟວໍປິດຢູ່: ເຄືອຂ່າຍເຂົ້າເຖິງໂປຣແກຣມທີ່ລໍຖ້າການເຊື່ອມຕໍ່ໄດ້"
+
+msgid "Everything is fine"
+msgstr "ທຸກຢ່າງປົກກະຕິດີ"
+
+msgid "A part of the system has stopped: {}"
+msgstr "ສ່ວນໜຶ່ງຂອງລະບົບຢຸດເຮັດວຽກ: {}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "ເລີ່ມເຄື່ອງໃໝ່ ຖ້າຍັງເປັນອີກ: journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "ເຫຼືອບ່ອນຫວ່າງພຽງ {}"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "ລຶບໄຟລ໌ ຫຼື ຈຸດກູ້ຄືນເກົ່າ: undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "ດິສມີຂໍ້ຜິດພາດ {} ຄັ້ງ"
+
+msgid "Copy your files to another disk now"
+msgstr "ສຳເນົາໄຟລ໌ຂອງທ່ານໄປໃສ່ດິສອື່ນດຽວນີ້"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "ກວດດິສຫຼ້າສຸດ {}: ບໍ່ພົບຄວາມເສຍຫາຍ"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "ກວດດິສຫຼ້າສຸດ {}: ພົບຄວາມເສຍຫາຍ"
+
+msgid "The disk is being checked for damage right now"
+msgstr "ກຳລັງກວດຫາຄວາມເສຍຫາຍໃນດິສ"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "ຍັງບໍ່ໄດ້ກວດຫາຄວາມເສຍຫາຍໃນດິສຈົນຄົບ ເຄື່ອງຈະກວດເອງທຸກໆເດືອນ"
+
+msgid "There is no network"
+msgstr "ບໍ່ມີເຄືອຂ່າຍ"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "ເລືອກເຄືອຂ່າຍໃນແຜງທີ່ໂມງ"
+
+msgid "The clock is not checked against the network"
+msgstr "ໂມງຍັງບໍ່ໄດ້ທຽບກັບເຄືອຂ່າຍ"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "ລໍຖ້າຈັກນາທີ ຫຼື ສັ່ງ: timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "ມີໂປຣແກຣມທີ່ຕິດຕັ້ງຄ້າງໄວ້"
+
+msgid "The system of {} is running"
+msgstr "ກຳລັງໃຊ້ລະບົບຂອງ {}"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "ໃຊ້ມັນຕະຫຼອດໄປ: sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "ແບັດເຕີຣີເກັບໄຟໄດ້ {} % ຂອງຕອນທີ່ຍັງໃໝ່"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "ເອົາສາຍສາກໄວ້ໃກ້ໆ ຫຼື ປ່ຽນແບັດເຕີຣີ"
+
+msgid "No earlier versions of your files are kept"
+msgstr "ບໍ່ໄດ້ເກັບເວີຊັນກ່ອນໜ້າຂອງໄຟລ໌ຂອງທ່ານໄວ້"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "ຄອມພິວເຕີເປີດບໍ່ຂຶ້ນຫຼັງການປ່ຽນແປງຄັ້ງຫຼ້າສຸດ ຈຶ່ງເປີດດ້ວຍລະບົບກ່ອນໜ້ານັ້ນ\n\n{}\n\nໃຊ້ລະບົບນີ້ຕໍ່ໄປບໍ?"
+
+msgid "Keep it"
+msgstr "ໃຊ້ລະບົບນີ້"
+
+msgid "This system is used from the next start on"
+msgstr "ຈະໃຊ້ລະບົບນີ້ຕັ້ງແຕ່ການເປີດເຄື່ອງຄັ້ງຕໍ່ໄປ"
+
+msgid "Pick a color from the screen"
+msgstr "ເລືອກສີຈາກໜ້າຈໍ"
+
+msgid "Draw on a screenshot"
+msgstr "ແຕ້ມໃສ່ພາບໜ້າຈໍ"
+
+msgid "Move to another computer"
+msgstr "ຍ້າຍໄປຄອມພິວເຕີເຄື່ອງອື່ນ"
+
+msgid "Write down my programs and settings"
+msgstr "ຈົດໂປຣແກຣມ ແລະ ການຕັ້ງຄ່າຂອງຂ້ອຍໄວ້"
+
+msgid "Make this computer like a folder says"
+msgstr "ເຮັດໃຫ້ຄອມພິວເຕີເຄື່ອງນີ້ຄືກັບທີ່ໂຟນເດີບອກໄວ້"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "ຂຽນໄວ້ທີ່ {} ແລ້ວ ສຳເນົາໂຟນເດີນີ້ໄປໃສ່ຄອມພິວເຕີອີກເຄື່ອງ"
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "ທ່ານມີໂຟນເດີທີ່ Undora ຂຽນໄວ້ໃນຄອມພິວເຕີເຄື່ອງກ່ອນບໍ? ລະບົບໃໝ່ຈະມີໂປຣແກຣມ ແລະ ການຕັ້ງຄ່າຄືເກົ່າໄດ້ ທ່ານຈະເຫັນສິ່ງທີ່ຈະປ່ຽນກ່ອນທີ່ມັນຈະເກີດຂຶ້ນ"
+
+msgid "This will change:"
+msgstr "ສິ່ງນີ້ຈະປ່ຽນ:"
+
+msgid "This computer has everything already"
+msgstr "ຄອມພິວເຕີເຄື່ອງນີ້ມີຄົບທຸກຢ່າງແລ້ວ"
+
+msgid "Undora tools"
+msgstr "ເຄື່ອງມື Undora"
+
+msgid "Keep earlier versions of files"
+msgstr "ເກັບເວີຊັນກ່ອນໜ້າຂອງໄຟລ໌"
+
+msgid "More programs from Flathub"
+msgstr "ໂປຣແກຣມເພີ່ມເຕີມຈາກ Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub ເປັນຮ້ານຂອງມັນເອງ ແຍກຈາກ Debian ໂປຣແກຣມມາຈາກຜູ້ພັດທະນາຫຼາຍຄົນ ແລະ ໃຊ້ບ່ອນຫວ່າງຫຼາຍກວ່າ\n\nສະແດງໃນຮ້ານແອັບບໍ?"
+
+msgid "Programs that are not free, from Debian"
+msgstr "ໂປຣແກຣມທີ່ບໍ່ເສລີ ຈາກ Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian ແຍກໂປຣແກຣມກຸ່ມນີ້ໄວ້ຕ່າງຫາກ ເຊັ່ນ Steam ແລະ ໄດຣເວີຂອງ NVIDIA ມີແຕ່ຜູ້ສ້າງເທົ່ານັ້ນທີ່ກວດສອບ ຫຼື ແກ້ໄຂໄດ້\n\nໃຫ້ຄອມພິວເຕີເຄື່ອງນີ້ຕິດຕັ້ງໄດ້ບໍ?"
+
+msgid "Turn on"
+msgstr "ເປີດໃຊ້"
+
+msgid "Turn off"
+msgstr "ປິດໃຊ້"
+
+msgid "On"
+msgstr "ເປີດ"
+
+msgid "Off"
+msgstr "ປິດ"
+
+msgid "Backup to another disk"
+msgstr "ສຳຮອງຂໍ້ມູນໃສ່ດິສອື່ນ"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "ໃຊ້ “{}” ສຳຮອງໄຟລ໌ຂອງທ່ານບໍ? ມັນຈະສຳຮອງທຸກຄັ້ງທີ່ທ່ານສຽບດິສນີ້ ບໍ່ມີຫຍັງໃນດິສຖືກລຶບ"
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "ຕັ້ງລະຫັດຜ່ານໃຫ້ຂໍ້ມູນສຳຮອງ ມັນຈະປົກປ້ອງໄຟລ໌ຂອງທ່ານຖ້າດິສຫາຍ ແຕ່ຖ້າບໍ່ຮູ້ລະຫັດຜ່ານ ບໍ່ມີໃຜເປີດຂໍ້ມູນສຳຮອງໄດ້ ແມ່ນແຕ່ທ່ານເອງ ຖ້າບໍ່ຕ້ອງການລະຫັດຜ່ານ ໃຫ້ປະຫວ່າງໄວ້ທັງສອງຊ່ອງ"
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "ດິສນີ້ມີຂໍ້ມູນສຳຮອງຢູ່ແລ້ວ ພິມລະຫັດຜ່ານຂອງມັນ ຫຼື ປະຫວ່າງໄວ້ຖ້າບໍ່ມີ"
+
+msgid "People"
+msgstr "ຜູ້ໃຊ້"
+
+msgid "Add a person"
+msgstr "ເພີ່ມຜູ້ໃຊ້"
+
+msgid "Name"
+msgstr "ຊື່"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "ຊື່ສຳລັບເຂົ້າສູ່ລະບົບ (a-z, ປະຫວ່າງໄວ້ໄດ້)"
+
+msgid "Rights"
+msgstr "ສິດ"
+
+msgid "Uses the computer"
+msgstr "ໃຊ້ຄອມພິວເຕີ"
+
+msgid "Also manages it"
+msgstr "ຈັດການເຄື່ອງໄດ້ນຳ"
+
+msgid "Choose"
+msgstr "ເລືອກ"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "ນັ້ນແມ່ນທ່ານເອງ ຕ້ອງໃຫ້ຄົນອື່ນລຶບທ່ານອອກ"
+
+msgid "Remove {} from this computer?"
+msgstr "ລຶບ {} ອອກຈາກຄອມພິວເຕີເຄື່ອງນີ້ບໍ?"
+
+msgid "The files stay in {}."
+msgstr "ໄຟລ໌ຍັງຢູ່ໃນ {}"
+
+msgid "Remove"
+msgstr "ລຶບອອກ"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "ໃຊ້ຊື່ນີ້ບໍ່ໄດ້ ຫຼື ມີຄົນໃຊ້ແລ້ວ"
+
+msgid "{} can log in now"
+msgstr "{} ເຂົ້າສູ່ລະບົບໄດ້ແລ້ວ"
+
+msgid "The two passwords are not the same"
+msgstr "ລະຫັດຜ່ານສອງອັນບໍ່ຄືກັນ"
+
+msgid "This password does not open the backup"
+msgstr "ລະຫັດຜ່ານນີ້ເປີດຂໍ້ມູນສຳຮອງບໍ່ໄດ້"
+
+msgid "Plug the disk in, then try again"
+msgstr "ສຽບດິສກ່ອນ ແລ້ວລອງອີກຄັ້ງ"
+
+msgid "More languages"
+msgstr "ພາສາເພີ່ມເຕີມ"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} ພ້ອມໃຊ້ແລ້ວ ຈະເລີ່ມໃຊ້ຫຼັງຈາກທ່ານເຂົ້າສູ່ລະບົບອີກຄັ້ງ"
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "ຈະເກັບຂໍ້ມູນສຳຮອງໄວ້ໃນດິສໃດ? ບໍ່ມີຫຍັງໃນດິສຖືກລຶບ"
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "ກຳລັງສຳຮອງໄຟລ໌ຂອງທ່ານ ຢ່າຟ້າວຖອດດິສອອກ"
+
+msgid "Your files are backed up"
+msgstr "ສຳຮອງໄຟລ໌ຂອງທ່ານແລ້ວ"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "ສຳຮອງຂໍ້ມູນແລ້ວ ແຕ່ບາງໄຟລ໌ອ່ານບໍ່ໄດ້ ແລະ ບໍ່ໄດ້ຢູ່ໃນນັ້ນ"
+
+msgid "Back up now"
+msgstr "ສຳຮອງດຽວນີ້"
+
+msgid "Bring files back from the backup"
+msgstr "ເອົາໄຟລ໌ກັບມາຈາກຂໍ້ມູນສຳຮອງ"
+
+msgid "Stop backing up to this disk"
+msgstr "ເຊົາສຳຮອງໃສ່ດິສນີ້"
+
+msgid "Backup"
+msgstr "ຂໍ້ມູນສຳຮອງ"
+
+msgid "Everything"
+msgstr "ທຸກຢ່າງ"
+
+msgid "Bring files from Windows"
+msgstr "ເອົາໄຟລ໌ມາຈາກ Windows"
+
+msgid "From Windows"
+msgstr "ຈາກ Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "ບໍ່ພົບໄຟລ໌ຂອງຜູ້ໃຊ້ໃນ Windows ຢູ່ຄອມພິວເຕີເຄື່ອງນີ້"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "ດິສຂອງ Windows ເຂົ້າລະຫັດດ້ວຍ BitLocker ໃຫ້ປິດ BitLocker ໃນ Windows ກ່ອນ ແລ້ວລອງອີກຄັ້ງ"
+
+msgid "Whose files?"
+msgstr "ໄຟລ໌ຂອງໃຜ?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "ຈະສຳເນົາຫຍັງແດ່? Windows ຈະຄົງຢູ່ຄືເກົ່າ"
+
+msgid "Copy"
+msgstr "ສຳເນົາ"
+
+msgid "Bookmarks"
+msgstr "ບຸກມາກ"
+
+msgid "Copying to {} …"
+msgstr "ກຳລັງສຳເນົາໄປ {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "ບ່ອນຫວ່າງບໍ່ພໍສຳລັບ {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "ສຳເນົາສຳເລັດແລ້ວ ເບິ່ງໂຟນເດີ “{}” ໃນເອກະສານ, ຮູບພາບ ແລະ ອື່ນໆ"
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "ອ່ານບໍ່ໄດ້ {} ໄຟລ໌ ຕົວຢ່າງ ເພາະມັນຢູ່ໃນ OneDrive ເທົ່ານັ້ນ"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "ບຸກມາກຢູ່ໃນໂຟນເດີນັ້ນໃນເອກະສານ ໃນ Firefox ໃຫ້ກົດ Ctrl+Shift+O ແລ້ວເລືອກ ນຳເຂົ້າ ແລະ ສຳຮອງ (Import and Backup), ນຳເຂົ້າບຸກມາກຈາກ HTML (Import Bookmarks from HTML)"
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "ໂປຣແກຣມເຫຼົ່ານີ້ເຮັດວຽກແທນໂຕທີ່ຢູ່ໃນ Windows ຂອງທ່ານໄດ້ ຕິດຕັ້ງບໍ?"
+
+msgid "Guest login"
+msgstr "ການເຂົ້າໃຊ້ຂອງແຂກ"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "ຫຼັງຈາກນັ້ນ ໃຜກໍເຂົ້າສູ່ລະບົບເປັນແຂກໄດ້ໂດຍບໍ່ໃຊ້ລະຫັດຜ່ານ ແຂກເບິ່ງໄຟລ໌ຂອງທ່ານບໍ່ໄດ້ ແລະ ທຸກຢ່າງທີ່ແຂກບັນທຶກໄວ້ ຈະຖືກລຶບເມື່ອອອກຈາກລະບົບ"
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "ທ່ານເປັນແຂກ ທຸກຢ່າງທີ່ທ່ານບັນທຶກໄວ້ໃນຄອມພິວເຕີເຄື່ອງນີ້ ຈະຖືກລຶບເມື່ອທ່ານອອກຈາກລະບົບ"
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI ຂໍເຮັດສິ່ງນີ້ໃນຄອມພິວເຕີຂອງທ່ານ:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "ເຫດຜົນຂອງມັນ: {}"
+
+msgid "What will happen:\n{}"
+msgstr "ສິ່ງທີ່ຈະເກີດຂຶ້ນ:\n{}"
+
+msgid "Allow"
+msgstr "ອະນຸຍາດ"
+
+msgid "Done: {}"
+msgstr "ເຮັດແລ້ວ: {}"
+
+msgid "install {}"
+msgstr "ຕິດຕັ້ງ {}"
+
+msgid "remove {}"
+msgstr "ລຶບ {} ອອກ"
+
+msgid "make a restore point: {}"
+msgstr "ສ້າງຈຸດກູ້ຄືນ: {}"
+
+msgid "go back to restore point {}"
+msgstr "ກັບໄປຈຸດກູ້ຄືນ {}"
+
+msgid "install all updates"
+msgstr "ຕິດຕັ້ງການອັບເດດທັງໝົດ"
+
+msgid "open {}"
+msgstr "ເປີດ {}"
+
+msgid "see which windows are open"
+msgstr "ເບິ່ງວ່າມີໜ້າຕ່າງໃດເປີດຢູ່"
+
+msgid "bring {} to the front"
+msgstr "ເອົາ {} ມາໄວ້ດ້ານໜ້າ"
+
+msgid "put {} away"
+msgstr "ເກັບ {} ໄວ້ກ່ອນ"
+
+msgid "arrange the windows"
+msgstr "ຈັດລຽງໜ້າຕ່າງ"
+
+msgid "set the volume to {}"
+msgstr "ຕັ້ງລະດັບສຽງເປັນ {}"
+
+msgid "set the brightness to {}"
+msgstr "ຕັ້ງຄວາມສະຫວ່າງເປັນ {}"
+
+msgid "change to the dark look"
+msgstr "ປ່ຽນເປັນໂໝດມືດ"
+
+msgid "change to the light look"
+msgstr "ປ່ຽນເປັນໂໝດສະຫວ່າງ"
+
+msgid "start a timer: {}"
+msgstr "ເລີ່ມໂມງນັບຖອຍຫຼັງ: {}"
+
+msgid "look for files named {}"
+msgstr "ຊອກຫາໄຟລ໌ຊື່ {}"
+
+msgid "close {}"
+msgstr "ປິດ {}"
+
+msgid "look at {}"
+msgstr "ເບິ່ງ {}"
+
+msgid "change this setting: {}"
+msgstr "ປ່ຽນການຕັ້ງຄ່ານີ້: {}"
+
+msgid "connect to {}"
+msgstr "ເຊື່ອມຕໍ່ກັບ {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "ເອົາສິ່ງນີ້ໃສ່ຄລິບບອດ: {}"
+
+msgid "end the program {}"
+msgstr "ບັງຄັບປິດໂປຣແກຣມ {}"
+
+msgid "move {} to the trash"
+msgstr "ຍ້າຍ {} ໄປຖັງຂີ້ເຫຍື້ອ"
+
+msgid "move or rename {}"
+msgstr "ຍ້າຍ ຫຼື ປ່ຽນຊື່ {}"
+
+msgid "make the folder {}"
+msgstr "ສ້າງໂຟນເດີ {}"
+
+msgid "save a picture of the screen"
+msgstr "ບັນທຶກພາບໜ້າຈໍ"
+
+msgid "lock the screen"
+msgstr "ລັອກໜ້າຈໍ"
+
+msgid "put the computer to sleep"
+msgstr "ໃຫ້ຄອມພິວເຕີພັກເຄື່ອງ"
+
+msgid "restart the computer"
+msgstr "ເລີ່ມຄອມພິວເຕີໃໝ່"
+
+msgid "turn off the computer"
+msgstr "ປິດຄອມພິວເຕີ"
+
+msgid "back up your files now"
+msgstr "ສຳຮອງໄຟລ໌ຂອງທ່ານດຽວນີ້"
+
+msgid "delete restore point {}"
+msgstr "ລຶບຈຸດກູ້ຄືນ {}"
+
+msgid "load the new lists of programs"
+msgstr "ໂຫຼດລາຍການໂປຣແກຣມໃໝ່ຫຼ້າສຸດ"
+
+msgid "finish an interrupted installation"
+msgstr "ເຮັດການຕິດຕັ້ງທີ່ຄ້າງໄວ້ໃຫ້ສຳເລັດ"
+
+msgid "clean up what no program needs any more"
+msgstr "ລ້າງສິ່ງທີ່ບໍ່ມີໂປຣແກຣມໃດຕ້ອງການແລ້ວ"
+
+msgid "change the service {}"
+msgstr "ປ່ຽນບໍລິການ {}"
+
+msgid "name this computer {}"
+msgstr "ຕັ້ງຊື່ຄອມພິວເຕີເຄື່ອງນີ້ວ່າ {}"
+
+msgid "change the firewall: {}"
+msgstr "ປ່ຽນໄຟວໍ: {}"
+
+msgid "add the language {}"
+msgstr "ເພີ່ມພາສາ {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "ຫຼັງຈາກນີ້ ບໍ່ມີໃຜກັບໄປຈຸດນັ້ນໄດ້ອີກ"
+
+msgid "write {}"
+msgstr "ຂຽນ {}"
+
+msgid "control what plays: {}"
+msgstr "ຄວບຄຸມສິ່ງທີ່ກຳລັງຫຼິ້ນ: {}"
+
+msgid "work on: {}"
+msgstr "ເຮັດວຽກ: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "ເຮັດສິ່ງນີ້ໃນເດັສທັອບໂດຍບໍ່ຖາມທຸກຄັ້ງ: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "ມັນອ່ານ, ປ່ຽນ ແລະ ຍ້າຍໄຟລ໌ໃນ {} ໄປຖັງຂີ້ເຫຍື້ອໄດ້ ແລະ ສົ່ງໄຟລ໌ໃຫ້ບໍລິສັດຂອງມັນໄດ້"
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "ບໍ່ເກີນ {} ນາທີ ແຖບໜ້າວຽກຈະສະແດງສິ່ງທີ່ມັນເຮັດ ແລະ ສັ່ງຢຸດໄດ້"
+
+msgid "The AI has finished"
+msgstr "AI ເຮັດວຽກສຳເລັດແລ້ວ"
+
+msgid "set the time zone to {}"
+msgstr "ຕັ້ງເຂດເວລາເປັນ {}"
+
+msgid "Installs or upgrades {}"
+msgstr "ຕິດຕັ້ງ ຫຼື ອັບເກຣດ {}"
+
+msgid "Removes {}"
+msgstr "ລຶບ {} ອອກ"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "ເກັບລະບົບປັດຈຸບັນໄວ້ ບໍ່ມີຫຍັງປ່ຽນແປງ"
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "ລະບົບຈະກັບໄປເປັນຄືຕອນ {} ໄຟລ໌ໃນ /home ຈະຄົງຢູ່ຄືເກົ່າ"
+
+msgid "Try a program out"
+msgstr "ລອງໃຊ້ໂປຣແກຣມ"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "ໂປຣແກຣມໃດ? ມັນຈະເຮັດວຽກໃນສຳເນົາຂອງລະບົບ ແລ້ວທ່ານຄ່ອຍຕັດສິນໃຈພາຍຫຼັງວ່າຈະເກັບມັນໄວ້ບໍ່"
+
+msgid "Try it"
+msgstr "ລອງເລີຍ"
+
+msgid "Nothing was found for: {}"
+msgstr "ບໍ່ພົບຫຍັງສຳລັບ: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "ກຳລັງກຽມ {} ໃຫ້ລອງໃຊ້…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "ນີ້ແມ່ນການລອງໃຊ້ {} ເລີ່ມດ້ວຍໂຟນເດີຫວ່າງຂອງມັນເອງ ສະນັ້ນຢ່າບັນທຶກສິ່ງສຳຄັນໄວ້ໃນນັ້ນ"
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "ເກັບ {} ໄວ້ບໍ?\n\nຕິດຕັ້ງແທ້ ຫຼື ບໍ່ໃຫ້ມີຫຍັງຂອງການລອງໃຊ້ເຫຼືອຢູ່"
+
+msgid "Leave nothing"
+msgstr "ບໍ່ເກັບໄວ້"
+
+msgid "{} is already installed."
+msgstr "ຕິດຕັ້ງ {} ໄວ້ແລ້ວ"
+
+msgid "Diary of this computer"
+msgstr "ບັນທຶກປະຈຳວັນຂອງຄອມພິວເຕີເຄື່ອງນີ້"
+
+msgid "Nothing has changed yet."
+msgstr "ຍັງບໍ່ມີຫຍັງປ່ຽນແປງ"
+
+msgid "Installed {}"
+msgstr "ຕິດຕັ້ງ {} ແລ້ວ"
+
+msgid "Removed {}"
+msgstr "ລຶບ {} ອອກແລ້ວ"
+
+msgid "Updated {}"
+msgstr "ອັບເດດ {} ແລ້ວ"
+
+msgid "Went back to: {}"
+msgstr "ກັບໄປທີ່: {}"
+
+msgid "What"
+msgstr "ເລື່ອງ"
+
+msgid "Who"
+msgstr "ໂດຍ"
+
+msgid "Go back to before this"
+msgstr "ກັບໄປກ່ອນໜ້ານີ້"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "ກັບໄປກ່ອນ {} ບໍ?\n\nໂປຣແກຣມ ແລະ ລະບົບຈະກັບຄືນ ໄຟລ໌ຂອງທ່ານຈະຄົງຢູ່ຄືເກົ່າ ສິ່ງນີ້ຍົກເລີກພາຍຫຼັງໄດ້"
+
+msgid "This takes a moment…"
+msgstr "ລໍຖ້າບຶດໜຶ່ງ…"
+
+msgid "Restart the computer to go back."
+msgstr "ເລີ່ມຄອມພິວເຕີໃໝ່ເພື່ອກັບໄປ"
+
+msgid "The restore point from before this no longer exists."
+msgstr "ບໍ່ມີຈຸດກູ້ຄືນຈາກກ່ອນໜ້ານີ້ແລ້ວ"
+
+msgid "The time zone is now {}."
+msgstr "ຕອນນີ້ເຂດເວລາແມ່ນ {}"

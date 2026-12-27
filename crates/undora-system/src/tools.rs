@@ -243,7 +243,7 @@ pub fn ai_window() -> Result<String, String> {
         let part = |name: &str| request[name].as_str().unwrap_or_default();
         // The reason is what the AI wrote; the rest comes from the service.
         let (action, effect) = (of_request(part("action")), of_request(part("effect")));
-        let (heading, first) = dialog::ai_asks(&action);
+        let (heading, first) = ai_asks(&action);
         let mut text = vec![first];
         for (word, value) in [(Word::AiReason, part("why")), (Word::AiEffect, &effect)] {
             if !value.is_empty() {
@@ -280,6 +280,13 @@ fn next_request<'a>(all: &'a Value, asked: &str) -> (Option<(u64, &'a Value)>, S
         known += &format!("{line}\n");
     }
     (next, known)
+}
+
+/// The question of an AI for something: the heading of the window, and what is below.
+pub fn ai_asks(what: &str) -> (String, String) {
+    let asks = Word::AiAsks.with(what);
+    let (heading, text) = asks.split_once("\n\n").unwrap_or(("Undora OS", &asks));
+    (heading.trim_end_matches([':', '：', ' ', '\u{a0}']).to_string(), text.to_string())
 }
 
 #[cfg(test)]

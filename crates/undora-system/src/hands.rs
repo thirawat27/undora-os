@@ -104,7 +104,7 @@ pub fn allow(title: &str) -> Result<(), String> {
     if no.is_some_and(|since| since.elapsed() < PAUSE) {
         return Err("the person has just said no; do not ask again now".to_string());
     }
-    let (heading, text) = dialog::ai_asks(title);
+    let (heading, text) = crate::tools::ai_asks(title);
     if dialog::ask_for_ai(QUESTION, &heading, &text, Word::Allow.say(), Word::NotNow.say()) {
         return Ok(());
     }

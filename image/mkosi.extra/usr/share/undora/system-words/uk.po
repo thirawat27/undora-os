@@ -1,0 +1,599 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+
+msgid "Earlier versions"
+msgstr "Попередні версії"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Виберіть, що повернути. Те, що є зараз, не зміниться."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Іншої версії «{}» ще немає. Комп’ютер зберігає її щогодини."
+
+msgid "Time"
+msgstr "Час"
+
+msgid "Size"
+msgstr "Розмір"
+
+msgid "Bring back a copy"
+msgstr "Повернути копію"
+
+msgid "Show"
+msgstr "Показати"
+
+msgid "It is back as “{}”"
+msgstr "Повернено як «{}»"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "Install"
+msgstr "Установити"
+
+msgid "Not now"
+msgstr "Не зараз"
+
+msgid "Installing {} …"
+msgstr "Установлення {} …"
+
+msgid "{} is ready"
+msgstr "{}: готово"
+
+msgid "Computer health"
+msgstr "Стан комп’ютера"
+
+msgid "Security"
+msgstr "Безпека"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Система може з’єднуватися так, що квантові комп’ютери цього не зламають"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "З’єднання не захищені від майбутніх квантових комп’ютерів"
+
+msgid "The disk is encrypted"
+msgstr "Диск зашифровано"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Диск не зашифровано: його прочитає кожен, у кого опиниться комп’ютер"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Резервне копіювання ввімкнено, копії зашифровано вашим паролем"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Резервне копіювання ввімкнено, але без пароля: копії прочитає кожен, у кого опиниться диск"
+
+msgid "There is no backup on another disk"
+msgstr "Немає резервної копії на іншому диску"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot увімкнено"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot вимкнено"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Брандмауер увімкнено: з мережі доступні лише ті програми, які ви відкрили"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Брандмауер вимкнено: з мережі доступні програми, які на неї чекають"
+
+msgid "Everything is fine"
+msgstr "Усе гаразд"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Частина системи зупинилася: {}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "Перезапустіть. Якщо повториться: journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "Вільно лише {}"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "Видаліть файли або старі точки відновлення: undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "Помилок диска: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Скопіюйте зараз файли на інший диск"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Остання перевірка диска, {}: пошкоджень не знайдено"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Остання перевірка диска, {}: знайдено пошкодження"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Диск зараз перевіряється на пошкодження"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Диск ще не було повністю перевірено на пошкодження. Це відбувається автоматично щомісяця."
+
+msgid "There is no network"
+msgstr "Немає мережі"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Виберіть мережу на панелі біля годинника"
+
+msgid "The clock is not checked against the network"
+msgstr "Годинник не звірено з мережею"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "Зачекайте кілька хвилин або: timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "Програму встановлено лише частково"
+
+msgid "The system of {} is running"
+msgstr "Працює система від {}"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "Залишити назавжди: sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Батарея тримає {} % від того, що тримала новою"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Тримайте зарядний пристрій поруч або замініть батарею"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Попередні версії ваших файлів не зберігаються"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Комп’ютер не зміг запуститися після останньої зміни, тому запустив систему, яка була до неї.\n\n{}\n\nЗалишити цю систему?"
+
+msgid "Keep it"
+msgstr "Залишити"
+
+msgid "This system is used from the next start on"
+msgstr "Ця система працюватиме з наступного запуску"
+
+msgid "Pick a color from the screen"
+msgstr "Взяти колір з екрана"
+
+msgid "Draw on a screenshot"
+msgstr "Малювати на знімку екрана"
+
+msgid "Move to another computer"
+msgstr "Перейти на інший комп’ютер"
+
+msgid "Write down my programs and settings"
+msgstr "Записати мої програми та налаштування"
+
+msgid "Make this computer like a folder says"
+msgstr "Налаштувати цей комп’ютер за папкою"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Записано в {}. Скопіюйте цю папку на інший комп’ютер."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Маєте папку, яку Undora записала на попередньому комп’ютері? Нова система може отримати ті самі програми й налаштування. Ви побачите, що зміниться, ще до змін."
+
+msgid "This will change:"
+msgstr "Зміниться:"
+
+msgid "This computer has everything already"
+msgstr "На цьому комп’ютері вже все є"
+
+msgid "Undora tools"
+msgstr "Інструменти Undora"
+
+msgid "Keep earlier versions of files"
+msgstr "Зберігати попередні версії файлів"
+
+msgid "More programs from Flathub"
+msgstr "Більше програм із Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub — це окремий магазин, не пов’язаний із Debian. Його програми створюють багато різних авторів, і вони займають більше місця.\n\nПоказувати їх у магазині?"
+
+msgid "Programs that are not free, from Debian"
+msgstr "Невільні програми з Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian тримає ці програми окремо, наприклад Steam і драйвер NVIDIA. Ніхто, крім їхніх авторів, не може їх перевірити чи виправити.\n\nДозволити цьому комп’ютеру їх установлювати?"
+
+msgid "Turn on"
+msgstr "Увімкнути"
+
+msgid "Turn off"
+msgstr "Вимкнути"
+
+msgid "On"
+msgstr "Увімкнено"
+
+msgid "Off"
+msgstr "Вимкнено"
+
+msgid "Backup to another disk"
+msgstr "Резервна копія на іншому диску"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Використовувати «{}» для резервного копіювання файлів? Тоді воно відбуватиметься щоразу, коли ви підключаєте цей диск. Нічого на диску не буде видалено."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Виберіть пароль для резервної копії. Він захистить ваші файли, якщо диск загубиться, і без нього копію не відкриє ніхто, навіть ви. Залиште обидва поля порожніми, щоб обійтися без пароля."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "На цьому диску вже є резервна копія. Уведіть її пароль або залиште поле порожнім, якщо його немає."
+
+msgid "People"
+msgstr "Користувачі"
+
+msgid "Add a person"
+msgstr "Додати користувача"
+
+msgid "Name"
+msgstr "Ім’я"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Ім’я для входу (a-z, можна не заповнювати)"
+
+msgid "Rights"
+msgstr "Права"
+
+msgid "Uses the computer"
+msgstr "Користується комп’ютером"
+
+msgid "Also manages it"
+msgstr "Також керує ним"
+
+msgid "Choose"
+msgstr "Вибрати"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Це ви. Видалити вас має хтось інший."
+
+msgid "Remove {} from this computer?"
+msgstr "Видалити {} із цього комп’ютера?"
+
+msgid "The files stay in {}."
+msgstr "Файли залишаться в {}."
+
+msgid "Remove"
+msgstr "Видалити"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Це ім’я не можна використати, або його вже хтось має"
+
+msgid "{} can log in now"
+msgstr "{} тепер може ввійти"
+
+msgid "The two passwords are not the same"
+msgstr "Паролі не збігаються"
+
+msgid "This password does not open the backup"
+msgstr "Цей пароль не відкриває резервну копію"
+
+msgid "Plug the disk in, then try again"
+msgstr "Підключіть диск і спробуйте ще раз"
+
+msgid "More languages"
+msgstr "Більше мов"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{}: готово. Мова зміниться після повторного входу."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "На якому диску зберігати резервну копію? Нічого на ньому не буде видалено."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Створюється резервна копія файлів. Не від’єднуйте диск."
+
+msgid "Your files are backed up"
+msgstr "Резервна копія ваших файлів готова"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Резервну копію створено, але деякі файли не вдалося прочитати, і їх у ній немає"
+
+msgid "Back up now"
+msgstr "Створити резервну копію зараз"
+
+msgid "Bring files back from the backup"
+msgstr "Повернути файли з резервної копії"
+
+msgid "Stop backing up to this disk"
+msgstr "Більше не створювати резервні копії на цьому диску"
+
+msgid "Backup"
+msgstr "Резервна копія"
+
+msgid "Everything"
+msgstr "Усе"
+
+msgid "Bring files from Windows"
+msgstr "Перенести файли з Windows"
+
+msgid "From Windows"
+msgstr "З Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "На цьому комп’ютері не знайдено файлів користувачів Windows"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Диск із Windows зашифровано за допомогою BitLocker. Вимкніть BitLocker у Windows і спробуйте ще раз."
+
+msgid "Whose files?"
+msgstr "Чиї файли?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Що скопіювати? Windows залишиться без змін."
+
+msgid "Copy"
+msgstr "Копіювати"
+
+msgid "Bookmarks"
+msgstr "Закладки"
+
+msgid "Copying to {} …"
+msgstr "Копіювання до {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Недостатньо вільного місця для {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Копіювання завершено. Шукайте папку «{}» у Документах, Зображеннях тощо."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "Не вдалося прочитати файлів: {}. Наприклад, вони можуть бути лише в OneDrive."
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Закладки лежать у цій папці в Документах. У Firefox натисніть Ctrl+Shift+O, а потім виберіть «Імпорт та резервне копіювання», «Імпорт закладок з HTML»."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Ці програми роблять те саме, що й програми у вашій Windows. Установити їх?"
+
+msgid "Guest login"
+msgstr "Гостьовий вхід"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Тоді будь-хто зможе ввійти як гість без пароля. Гість не бачить ваших файлів, а все, що він збереже, видаляється під час виходу."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Ви ввійшли як гість. Усе, що ви збережете на цьому комп’ютері, буде видалено після виходу."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "ШІ просить дозволу зробити це на вашому комп’ютері:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Причина: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Що станеться:\n{}"
+
+msgid "Allow"
+msgstr "Дозволити"
+
+msgid "Done: {}"
+msgstr "Готово: {}"
+
+msgid "install {}"
+msgstr "установити {}"
+
+msgid "remove {}"
+msgstr "видалити {}"
+
+msgid "make a restore point: {}"
+msgstr "створити точку відновлення: {}"
+
+msgid "go back to restore point {}"
+msgstr "повернутися до точки відновлення {}"
+
+msgid "install all updates"
+msgstr "установити всі оновлення"
+
+msgid "open {}"
+msgstr "відкрити {}"
+
+msgid "see which windows are open"
+msgstr "подивитися, які вікна відкрито"
+
+msgid "bring {} to the front"
+msgstr "вивести {} на передній план"
+
+msgid "put {} away"
+msgstr "сховати {}"
+
+msgid "arrange the windows"
+msgstr "упорядкувати вікна"
+
+msgid "set the volume to {}"
+msgstr "установити гучність {}"
+
+msgid "set the brightness to {}"
+msgstr "установити яскравість {}"
+
+msgid "change to the dark look"
+msgstr "перейти на темний вигляд"
+
+msgid "change to the light look"
+msgstr "перейти на світлий вигляд"
+
+msgid "start a timer: {}"
+msgstr "запустити таймер: {}"
+
+msgid "look for files named {}"
+msgstr "пошукати файли з назвою {}"
+
+msgid "close {}"
+msgstr "закрити {}"
+
+msgid "look at {}"
+msgstr "переглянути {}"
+
+msgid "change this setting: {}"
+msgstr "змінити це налаштування: {}"
+
+msgid "connect to {}"
+msgstr "підключитися до {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "помістити це в буфер обміну: {}"
+
+msgid "end the program {}"
+msgstr "завершити програму {}"
+
+msgid "move {} to the trash"
+msgstr "перемістити {} до кошика"
+
+msgid "move or rename {}"
+msgstr "перемістити або перейменувати {}"
+
+msgid "make the folder {}"
+msgstr "створити папку {}"
+
+msgid "save a picture of the screen"
+msgstr "зберегти зображення екрана"
+
+msgid "lock the screen"
+msgstr "заблокувати екран"
+
+msgid "put the computer to sleep"
+msgstr "перевести комп’ютер у режим сну"
+
+msgid "restart the computer"
+msgstr "перезапустити комп’ютер"
+
+msgid "turn off the computer"
+msgstr "вимкнути комп’ютер"
+
+msgid "back up your files now"
+msgstr "створити зараз резервну копію ваших файлів"
+
+msgid "delete restore point {}"
+msgstr "видалити точку відновлення {}"
+
+msgid "load the new lists of programs"
+msgstr "завантажити нові списки програм"
+
+msgid "finish an interrupted installation"
+msgstr "завершити перерване встановлення"
+
+msgid "clean up what no program needs any more"
+msgstr "прибрати те, що вже не потрібне жодній програмі"
+
+msgid "change the service {}"
+msgstr "змінити службу {}"
+
+msgid "name this computer {}"
+msgstr "назвати цей комп’ютер {}"
+
+msgid "change the firewall: {}"
+msgstr "змінити брандмауер: {}"
+
+msgid "add the language {}"
+msgstr "додати мову {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Після цього до неї ніхто не зможе повернутися."
+
+msgid "write {}"
+msgstr "записати {}"
+
+msgid "control what plays: {}"
+msgstr "керувати відтворенням: {}"
+
+msgid "work on: {}"
+msgstr "працювати над: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "зробити це на робочому столі, не питаючи щоразу: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Він може читати, змінювати й переміщувати до кошика файли в {} та передавати їх своїй компанії."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Щонайбільше {} хв. Панель завдань показує, що він робить, і дає змогу його зупинити."
+
+msgid "The AI has finished"
+msgstr "ШІ завершив роботу"
+
+msgid "set the time zone to {}"
+msgstr "установити часовий пояс {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Установить або оновить: {}"
+
+msgid "Removes {}"
+msgstr "Видалить: {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Поточну систему буде збережено. Нічого не зміниться."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Система повернеться до стану на {}. Файли в /home залишаться без змін."
+
+msgid "Try a program out"
+msgstr "Спробувати програму"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Яку програму? Вона працює в копії системи, а потім ви вирішуєте, чи залишити її."
+
+msgid "Try it"
+msgstr "Спробувати"
+
+msgid "Nothing was found for: {}"
+msgstr "Нічого не знайдено за запитом: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Підготовка {} до проби…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Це пробний запуск. {} починає з власної порожньої папки, тож не зберігайте там нічого важливого."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Залишити {}?\n\nПрограму буде встановлено назавжди, або від проби нічого не залишиться."
+
+msgid "Leave nothing"
+msgstr "Не залишати"
+
+msgid "{} is already installed."
+msgstr "{}: уже встановлено."
+
+msgid "Diary of this computer"
+msgstr "Щоденник цього комп’ютера"
+
+msgid "Nothing has changed yet."
+msgstr "Ще нічого не змінилося."
+
+msgid "Installed {}"
+msgstr "Установлено {}"
+
+msgid "Removed {}"
+msgstr "Видалено {}"
+
+msgid "Updated {}"
+msgstr "Оновлено {}"
+
+msgid "Went back to: {}"
+msgstr "Повернення до: {}"
+
+msgid "What"
+msgstr "Що"
+
+msgid "Who"
+msgstr "Хто"
+
+msgid "Go back to before this"
+msgstr "Повернутися до стану перед цим"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Повернутися до стану перед {}?\n\nПрограми й система повернуться назад, а ваші файли залишаться без змін. Це можна скасувати."
+
+msgid "This takes a moment…"
+msgstr "Це займе трохи часу…"
+
+msgid "Restart the computer to go back."
+msgstr "Перезапустіть комп’ютер, щоб повернутися."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Точки відновлення, створеної перед цим, уже немає."
+
+msgid "The time zone is now {}."
+msgstr "Тепер часовий пояс: {}."

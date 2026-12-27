@@ -82,3 +82,4 @@ undora usr/share/locale
 undora usr/share/polkit-1/rules.d
 undora usr/share/undora/mcp.json
 undora usr/share/undora/system
+undora usr/share/undora/system-words

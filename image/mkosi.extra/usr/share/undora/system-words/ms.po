@@ -1,0 +1,599 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ms\n"
+
+msgid "Earlier versions"
+msgstr "Versi terdahulu"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Pilih apa yang hendak dibawa kembali. Apa yang anda ada sekarang kekal seperti sedia ada."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Belum ada versi lain bagi “{}”. Komputer menyimpan satu versi setiap jam."
+
+msgid "Time"
+msgstr "Masa"
+
+msgid "Size"
+msgstr "Saiz"
+
+msgid "Bring back a copy"
+msgstr "Bawa kembali satu salinan"
+
+msgid "Show"
+msgstr "Tunjukkan"
+
+msgid "It is back as “{}”"
+msgstr "Dibawa kembali sebagai “{}”"
+
+msgid "Close"
+msgstr "Tutup"
+
+msgid "Install"
+msgstr "Pasang"
+
+msgid "Not now"
+msgstr "Bukan sekarang"
+
+msgid "Installing {} …"
+msgstr "Memasang {} …"
+
+msgid "{} is ready"
+msgstr "{} sudah sedia"
+
+msgid "Computer health"
+msgstr "Kesihatan komputer"
+
+msgid "Security"
+msgstr "Keselamatan"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Sistem boleh bersambung dengan cara yang tidak boleh dipecahkan oleh komputer kuantum"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Sambungan tidak selamat daripada komputer kuantum masa hadapan"
+
+msgid "The disk is encrypted"
+msgstr "Cakera disulitkan"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "Cakera tidak disulitkan: sesiapa yang memegang komputer ini boleh membacanya"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Sandaran hidup dan disulitkan dengan kata laluan anda"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Sandaran hidup, tetapi tanpa kata laluan: sesiapa yang memegang cakera boleh membacanya"
+
+msgid "There is no backup on another disk"
+msgstr "Tiada sandaran pada cakera lain"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot hidup"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot mati"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "Tembok api hidup: rangkaian tidak dapat mencapai program yang belum anda buka"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "Tembok api mati: rangkaian boleh mencapai program yang menunggunya"
+
+msgid "Everything is fine"
+msgstr "Semuanya baik"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Sebahagian sistem telah berhenti: {}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "Mulakan semula. Jika berulang: journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "Ruang kosong hanya tinggal {}"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "Padam fail, atau titik pemulihan lama: undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "Cakera telah menghasilkan {} ralat"
+
+msgid "Copy your files to another disk now"
+msgstr "Salin fail anda ke cakera lain sekarang"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Semakan cakera terakhir, {}: tiada kerosakan ditemukan"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Semakan cakera terakhir, {}: kerosakan ditemukan"
+
+msgid "The disk is being checked for damage right now"
+msgstr "Cakera sedang disemak untuk kerosakan sekarang"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "Cakera belum disemak sepenuhnya untuk kerosakan. Ini berlaku secara automatik setiap bulan."
+
+msgid "There is no network"
+msgstr "Tiada rangkaian"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Pilih rangkaian dalam panel di sebelah jam"
+
+msgid "The clock is not checked against the network"
+msgstr "Jam tidak disegerakkan dengan rangkaian"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "Tunggu beberapa minit, atau: timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "Satu program hanya separuh dipasang"
+
+msgid "The system of {} is running"
+msgstr "Sistem pada {} sedang berjalan"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "Kekalkan terus: sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "Bateri menyimpan {} % daripada kapasitinya semasa baharu"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Pastikan pengecas dekat, atau tukar bateri"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Versi terdahulu fail anda tidak disimpan"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "Komputer tidak dapat dimulakan selepas perubahan terakhir, jadi sistem sebelum perubahan itu dimulakan.\n\n{}\n\nKekalkan sistem ini?"
+
+msgid "Keep it"
+msgstr "Kekalkan"
+
+msgid "This system is used from the next start on"
+msgstr "Sistem ini digunakan mulai permulaan seterusnya"
+
+msgid "Pick a color from the screen"
+msgstr "Pilih warna daripada skrin"
+
+msgid "Draw on a screenshot"
+msgstr "Lukis pada tangkapan skrin"
+
+msgid "Move to another computer"
+msgstr "Pindah ke komputer lain"
+
+msgid "Write down my programs and settings"
+msgstr "Catat program dan tetapan saya"
+
+msgid "Make this computer like a folder says"
+msgstr "Jadikan komputer ini seperti dalam folder"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Ditulis ke {}. Salin folder ini ke komputer yang lain."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Adakah anda mempunyai folder yang ditulis oleh Undora pada komputer terdahulu? Sistem baharu boleh mendapat program dan tetapan yang sama. Anda akan melihat apa yang berubah sebelum ia berlaku."
+
+msgid "This will change:"
+msgstr "Ini akan berubah:"
+
+msgid "This computer has everything already"
+msgstr "Komputer ini sudah ada semuanya"
+
+msgid "Undora tools"
+msgstr "Alat Undora"
+
+msgid "Keep earlier versions of files"
+msgstr "Simpan versi terdahulu fail"
+
+msgid "More programs from Flathub"
+msgstr "Lagi program daripada Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub ialah gedung tersendiri, berasingan daripada Debian. Programnya datang daripada banyak pembuat dan memerlukan lebih banyak ruang.\n\nTunjukkannya dalam gedung?"
+
+msgid "Programs that are not free, from Debian"
+msgstr "Program tidak bebas daripada Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian mengasingkan program ini, seperti Steam dan pemacu NVIDIA. Tiada sesiapa selain pembuatnya boleh memeriksa atau membaikinya.\n\nBenarkan komputer ini memasangnya?"
+
+msgid "Turn on"
+msgstr "Hidupkan"
+
+msgid "Turn off"
+msgstr "Matikan"
+
+msgid "On"
+msgstr "Hidup"
+
+msgid "Off"
+msgstr "Mati"
+
+msgid "Backup to another disk"
+msgstr "Sandaran ke cakera lain"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "Gunakan “{}” untuk menyandarkan fail anda? Sandaran kemudian dibuat setiap kali anda memasang cakera ini. Tiada apa-apa pada cakera dipadamkan."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Pilih kata laluan untuk sandaran. Ia melindungi fail anda jika cakera hilang, dan tiada sesiapa boleh membuka sandaran tanpanya, malah anda sendiri pun tidak. Biarkan kedua-duanya kosong jika tidak mahu kata laluan."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Sudah ada sandaran pada cakera ini. Taip kata laluannya, atau biarkan kosong jika tiada."
+
+msgid "People"
+msgstr "Orang"
+
+msgid "Add a person"
+msgstr "Tambah orang"
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Nama log masuk (a-z, boleh dibiarkan kosong)"
+
+msgid "Rights"
+msgstr "Hak"
+
+msgid "Uses the computer"
+msgstr "Menggunakan komputer"
+
+msgid "Also manages it"
+msgstr "Juga mengurusnya"
+
+msgid "Choose"
+msgstr "Pilih"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Itu anda. Orang lain perlu mengalih keluar anda."
+
+msgid "Remove {} from this computer?"
+msgstr "Alih keluar {} dari komputer ini?"
+
+msgid "The files stay in {}."
+msgstr "Fail kekal di {}."
+
+msgid "Remove"
+msgstr "Alih keluar"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Nama ini tidak boleh digunakan, atau sudah dipakai orang lain"
+
+msgid "{} can log in now"
+msgstr "{} boleh log masuk sekarang"
+
+msgid "The two passwords are not the same"
+msgstr "Kedua-dua kata laluan tidak sama"
+
+msgid "This password does not open the backup"
+msgstr "Kata laluan ini tidak membuka sandaran"
+
+msgid "Plug the disk in, then try again"
+msgstr "Sambungkan cakera, kemudian cuba lagi"
+
+msgid "More languages"
+msgstr "Lagi bahasa"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} sudah sedia. Ia digunakan selepas anda log masuk semula."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Cakera mana yang patut menyimpan sandaran? Tiada apa-apa padanya dipadamkan."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Menyandarkan fail anda. Biarkan cakera disambungkan."
+
+msgid "Your files are backed up"
+msgstr "Fail anda telah disandarkan"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "Sandaran telah dibuat, tetapi sesetengah fail tidak dapat dibaca dan tiada di dalamnya"
+
+msgid "Back up now"
+msgstr "Sandarkan sekarang"
+
+msgid "Bring files back from the backup"
+msgstr "Bawa kembali fail daripada sandaran"
+
+msgid "Stop backing up to this disk"
+msgstr "Berhenti menyandar ke cakera ini"
+
+msgid "Backup"
+msgstr "Sandaran"
+
+msgid "Everything"
+msgstr "Semuanya"
+
+msgid "Bring files from Windows"
+msgstr "Bawa fail daripada Windows"
+
+msgid "From Windows"
+msgstr "Daripada Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Tiada fail peribadi ditemukan dalam Windows pada komputer ini"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "Cakera Windows disulitkan dengan BitLocker. Matikan BitLocker dalam Windows, kemudian cuba lagi."
+
+msgid "Whose files?"
+msgstr "Fail siapa?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Apa yang hendak disalin? Windows kekal seperti sedia ada."
+
+msgid "Copy"
+msgstr "Salin"
+
+msgid "Bookmarks"
+msgstr "Penanda halaman"
+
+msgid "Copying to {} …"
+msgstr "Menyalin ke {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Ruang kosong tidak mencukupi untuk {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Penyalinan selesai. Cari folder “{}” dalam Dokumen, Gambar dan sebagainya."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} fail tidak dapat dibaca, contohnya kerana hanya ada dalam OneDrive"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "Penanda halaman ada dalam folder itu di Dokumen. Dalam Firefox tekan Ctrl+Shift+O, kemudian pilih Import dan Sandaran, Import Penanda Halaman daripada HTML."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Program ini melakukan apa yang dilakukan oleh program dalam Windows anda. Pasang?"
+
+msgid "Guest login"
+msgstr "Log masuk tetamu"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Sesiapa sahaja kemudian boleh log masuk sebagai tetamu tanpa kata laluan. Tetamu tidak boleh melihat fail anda, dan semua yang disimpan tetamu dipadamkan semasa log keluar."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Anda ialah tetamu. Semua yang anda simpan pada komputer ini dipadamkan apabila anda log keluar."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "AI meminta untuk melakukan ini pada komputer anda:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "Sebabnya: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Apa yang akan berlaku:\n{}"
+
+msgid "Allow"
+msgstr "Benarkan"
+
+msgid "Done: {}"
+msgstr "Selesai: {}"
+
+msgid "install {}"
+msgstr "memasang {}"
+
+msgid "remove {}"
+msgstr "mengalih keluar {}"
+
+msgid "make a restore point: {}"
+msgstr "membuat titik pemulihan: {}"
+
+msgid "go back to restore point {}"
+msgstr "kembali ke titik pemulihan {}"
+
+msgid "install all updates"
+msgstr "memasang semua kemas kini"
+
+msgid "open {}"
+msgstr "membuka {}"
+
+msgid "see which windows are open"
+msgstr "melihat tetingkap yang terbuka"
+
+msgid "bring {} to the front"
+msgstr "membawa {} ke hadapan"
+
+msgid "put {} away"
+msgstr "meminimumkan {}"
+
+msgid "arrange the windows"
+msgstr "menyusun tetingkap"
+
+msgid "set the volume to {}"
+msgstr "menetapkan kelantangan kepada {}"
+
+msgid "set the brightness to {}"
+msgstr "menetapkan kecerahan kepada {}"
+
+msgid "change to the dark look"
+msgstr "bertukar kepada rupa gelap"
+
+msgid "change to the light look"
+msgstr "bertukar kepada rupa cerah"
+
+msgid "start a timer: {}"
+msgstr "memulakan pemasa: {}"
+
+msgid "look for files named {}"
+msgstr "mencari fail bernama {}"
+
+msgid "close {}"
+msgstr "menutup {}"
+
+msgid "look at {}"
+msgstr "melihat {}"
+
+msgid "change this setting: {}"
+msgstr "mengubah tetapan ini: {}"
+
+msgid "connect to {}"
+msgstr "menyambung ke {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "meletakkan ini pada papan klip: {}"
+
+msgid "end the program {}"
+msgstr "menamatkan program {}"
+
+msgid "move {} to the trash"
+msgstr "mengalihkan {} ke tong sampah"
+
+msgid "move or rename {}"
+msgstr "mengalihkan atau menamakan semula {}"
+
+msgid "make the folder {}"
+msgstr "membuat folder {}"
+
+msgid "save a picture of the screen"
+msgstr "menyimpan gambar skrin"
+
+msgid "lock the screen"
+msgstr "mengunci skrin"
+
+msgid "put the computer to sleep"
+msgstr "menidurkan komputer"
+
+msgid "restart the computer"
+msgstr "memulakan semula komputer"
+
+msgid "turn off the computer"
+msgstr "mematikan komputer"
+
+msgid "back up your files now"
+msgstr "menyandarkan fail anda sekarang"
+
+msgid "delete restore point {}"
+msgstr "memadam titik pemulihan {}"
+
+msgid "load the new lists of programs"
+msgstr "memuatkan senarai program baharu"
+
+msgid "finish an interrupted installation"
+msgstr "menyelesaikan pemasangan yang terganggu"
+
+msgid "clean up what no program needs any more"
+msgstr "membersihkan apa yang tidak lagi diperlukan oleh mana-mana program"
+
+msgid "change the service {}"
+msgstr "mengubah perkhidmatan {}"
+
+msgid "name this computer {}"
+msgstr "menamakan komputer ini {}"
+
+msgid "change the firewall: {}"
+msgstr "mengubah tembok api: {}"
+
+msgid "add the language {}"
+msgstr "menambah bahasa {}"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Selepas itu tiada sesiapa boleh kembali kepadanya."
+
+msgid "write {}"
+msgstr "menulis {}"
+
+msgid "control what plays: {}"
+msgstr "mengawal apa yang dimainkan: {}"
+
+msgid "work on: {}"
+msgstr "mengusahakan: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "melakukan ini pada desktop tanpa bertanya setiap kali: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "Ia boleh membaca, mengubah dan membuang ke tong sampah fail dalam {}, serta memberikannya kepada syarikatnya."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Selama paling lama {} minit. Bar menunjukkan apa yang dilakukannya, dan boleh menghentikannya."
+
+msgid "The AI has finished"
+msgstr "AI sudah selesai"
+
+msgid "set the time zone to {}"
+msgstr "menetapkan zon waktu kepada {}"
+
+msgid "Installs or upgrades {}"
+msgstr "Memasang atau menaik taraf {}"
+
+msgid "Removes {}"
+msgstr "Mengalih keluar {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Sistem sekarang disimpan. Tiada apa-apa berubah."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Sistem menjadi seperti pada {}. Fail dalam /home kekal seperti sedia ada."
+
+msgid "Try a program out"
+msgstr "Cuba program"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Program yang mana? Ia berjalan dalam salinan sistem, dan anda memutuskan kemudian sama ada ia kekal."
+
+msgid "Try it"
+msgstr "Cuba"
+
+msgid "Nothing was found for: {}"
+msgstr "Tiada apa-apa ditemukan untuk: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "Menyediakan percubaan {}…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Ini percubaan. {} bermula dengan folder kosongnya sendiri, jadi jangan simpan apa-apa yang penting di situ."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "Kekalkan {}?\n\nSama ada ia dipasang terus, atau tiada apa-apa daripada percubaan ini ditinggalkan."
+
+msgid "Leave nothing"
+msgstr "Jangan tinggalkan apa-apa"
+
+msgid "{} is already installed."
+msgstr "{} sudah dipasang."
+
+msgid "Diary of this computer"
+msgstr "Diari komputer ini"
+
+msgid "Nothing has changed yet."
+msgstr "Belum ada apa-apa berubah."
+
+msgid "Installed {}"
+msgstr "{} dipasang"
+
+msgid "Removed {}"
+msgstr "{} dialih keluar"
+
+msgid "Updated {}"
+msgstr "{} dikemas kini"
+
+msgid "Went back to: {}"
+msgstr "Kembali ke: {}"
+
+msgid "What"
+msgstr "Apa"
+
+msgid "Who"
+msgstr "Siapa"
+
+msgid "Go back to before this"
+msgstr "Kembali ke sebelum ini"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Kembali ke sebelum {}?\n\nProgram dan sistem kembali seperti dahulu; fail anda kekal seperti sedia ada. Ini boleh dibuat asal."
+
+msgid "This takes a moment…"
+msgstr "Ini mengambil sedikit masa…"
+
+msgid "Restart the computer to go back."
+msgstr "Mulakan semula komputer untuk kembali."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Titik pemulihan sebelum ini tidak wujud lagi."
+
+msgid "The time zone is now {}."
+msgstr "Zon waktu sekarang ialah {}."

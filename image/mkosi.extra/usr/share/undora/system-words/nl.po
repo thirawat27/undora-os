@@ -1,0 +1,599 @@
+# Translated by a machine and not yet read by a native speaker. Corrections are welcome.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: nl\n"
+
+msgid "Earlier versions"
+msgstr "Eerdere versies"
+
+msgid "Choose what to bring back. What you have now stays as it is."
+msgstr "Kies wat je wilt terughalen. Wat je nu hebt, blijft zoals het is."
+
+msgid "There is no other version of “{}” yet. The computer keeps one every hour."
+msgstr "Er is nog geen andere versie van ‘{}’. De computer bewaart er elk uur een."
+
+msgid "Time"
+msgstr "Tijd"
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "Bring back a copy"
+msgstr "Kopie terughalen"
+
+msgid "Show"
+msgstr "Tonen"
+
+msgid "It is back as “{}”"
+msgstr "Teruggehaald als ‘{}’"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Install"
+msgstr "Installeren"
+
+msgid "Not now"
+msgstr "Niet nu"
+
+msgid "Installing {} …"
+msgstr "{} installeren …"
+
+msgid "{} is ready"
+msgstr "{} is klaar"
+
+msgid "Computer health"
+msgstr "Status van de computer"
+
+msgid "Security"
+msgstr "Beveiliging"
+
+msgid "The system can connect in a way that quantum computers cannot break"
+msgstr "Het systeem kan verbinding maken op een manier die quantumcomputers niet kunnen kraken"
+
+msgid "Connections are not safe from future quantum computers"
+msgstr "Verbindingen zijn niet veilig voor toekomstige quantumcomputers"
+
+msgid "The disk is encrypted"
+msgstr "De schijf is versleuteld"
+
+msgid "The disk is not encrypted: whoever has the computer can read it"
+msgstr "De schijf is niet versleuteld: wie de computer heeft, kan hem lezen"
+
+msgid "Backups are on and encrypted with your password"
+msgstr "Back-ups staan aan en zijn versleuteld met je wachtwoord"
+
+msgid "Backups are on, but without a password: whoever has the disk can read them"
+msgstr "Back-ups staan aan, maar zonder wachtwoord: wie de schijf heeft, kan ze lezen"
+
+msgid "There is no backup on another disk"
+msgstr "Er is geen back-up op een andere schijf"
+
+msgid "Secure Boot is on"
+msgstr "Secure Boot staat aan"
+
+msgid "Secure Boot is off"
+msgstr "Secure Boot staat uit"
+
+msgid "The firewall is on: the network reaches no program that you have not opened"
+msgstr "De firewall staat aan: het netwerk kan niet bij programma’s die je niet hebt opengezet"
+
+msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr "De firewall staat uit: het netwerk kan bij programma’s die erop wachten"
+
+msgid "Everything is fine"
+msgstr "Alles is in orde"
+
+msgid "A part of the system has stopped: {}"
+msgstr "Een deel van het systeem is gestopt: {}"
+
+msgid "Restart. If it comes back: journalctl -b -u {}"
+msgstr "Herstart. Als het terugkomt: journalctl -b -u {}"
+
+msgid "Only {} are free"
+msgstr "Nog maar {} vrij"
+
+msgid "Delete files, or old restore points: undora restore-point list"
+msgstr "Verwijder bestanden of oude herstelpunten: undora restore-point list"
+
+msgid "The disk has made {} errors"
+msgstr "Aantal fouten van de schijf: {}"
+
+msgid "Copy your files to another disk now"
+msgstr "Kopieer je bestanden nu naar een andere schijf"
+
+msgid "Last check of the disk, {}: no damage found"
+msgstr "Laatste controle van de schijf, {}: geen schade gevonden"
+
+msgid "Last check of the disk, {}: damage found"
+msgstr "Laatste controle van de schijf, {}: schade gevonden"
+
+msgid "The disk is being checked for damage right now"
+msgstr "De schijf wordt nu op schade gecontroleerd"
+
+msgid "The disk was not fully checked for damage yet. This happens by itself every month."
+msgstr "De schijf is nog niet volledig op schade gecontroleerd. Dit gebeurt elke maand vanzelf."
+
+msgid "There is no network"
+msgstr "Er is geen netwerk"
+
+msgid "Choose a network in the panel at the clock"
+msgstr "Kies een netwerk in het paneel bij de klok"
+
+msgid "The clock is not checked against the network"
+msgstr "De klok wordt niet met het netwerk vergeleken"
+
+msgid "Wait some minutes, or: timedatectl set-ntp true"
+msgstr "Wacht een paar minuten, of: timedatectl set-ntp true"
+
+msgid "A program is only half installed"
+msgstr "Een programma is maar half geïnstalleerd"
+
+msgid "The system of {} is running"
+msgstr "Het systeem van {} is actief"
+
+msgid "Keep it for good: sudo undora restore-point restore {}"
+msgstr "Voorgoed behouden: sudo undora restore-point restore {}"
+
+msgid "The battery holds {} % of what it held when it was new"
+msgstr "De accu heeft nog {} % van de capaciteit van toen hij nieuw was"
+
+msgid "Keep the charger near, or have the battery changed"
+msgstr "Houd de lader in de buurt of laat de accu vervangen"
+
+msgid "No earlier versions of your files are kept"
+msgstr "Er worden geen eerdere versies van je bestanden bewaard"
+
+msgid "The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?"
+msgstr "De computer kon na de laatste wijziging niet opstarten en heeft daarom het systeem van daarvoor gestart.\n\n{}\n\nDit systeem behouden?"
+
+msgid "Keep it"
+msgstr "Behouden"
+
+msgid "This system is used from the next start on"
+msgstr "Dit systeem wordt vanaf de volgende start gebruikt"
+
+msgid "Pick a color from the screen"
+msgstr "Kleur van het scherm kiezen"
+
+msgid "Draw on a screenshot"
+msgstr "Op een schermafdruk tekenen"
+
+msgid "Move to another computer"
+msgstr "Overstappen naar een andere computer"
+
+msgid "Write down my programs and settings"
+msgstr "Mijn programma’s en instellingen vastleggen"
+
+msgid "Make this computer like a folder says"
+msgstr "Deze computer inrichten volgens een map"
+
+msgid "Written to {}. Copy this folder to the other computer."
+msgstr "Opgeslagen in {}. Kopieer deze map naar de andere computer."
+
+msgid "Do you have the folder that Undora wrote on an earlier computer? The new system can get the same programs and settings. You will see what changes before it happens."
+msgstr "Heb je de map die Undora op een eerdere computer heeft gemaakt? Het nieuwe systeem kan dezelfde programma’s en instellingen krijgen. Je ziet wat er verandert voordat het gebeurt."
+
+msgid "This will change:"
+msgstr "Dit verandert:"
+
+msgid "This computer has everything already"
+msgstr "Deze computer heeft alles al"
+
+msgid "Undora tools"
+msgstr "Undora-tools"
+
+msgid "Keep earlier versions of files"
+msgstr "Eerdere versies van bestanden bewaren"
+
+msgid "More programs from Flathub"
+msgstr "Meer programma’s van Flathub"
+
+msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
+msgstr "Flathub is een eigen winkel, los van Debian. De programma’s komen van veel makers en hebben meer ruimte nodig.\n\nIn de winkel tonen?"
+
+msgid "Programs that are not free, from Debian"
+msgstr "Niet-vrije programma’s van Debian"
+
+msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
+msgstr "Debian houdt deze programma’s apart, zoals Steam en het stuurprogramma van NVIDIA. Alleen de makers kunnen ze controleren of repareren.\n\nMag deze computer ze installeren?"
+
+msgid "Turn on"
+msgstr "Inschakelen"
+
+msgid "Turn off"
+msgstr "Uitschakelen"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "Backup to another disk"
+msgstr "Back-up op een andere schijf"
+
+msgid "Use “{}” to back up your files? It then happens each time you plug this disk in. Nothing on the disk is deleted."
+msgstr "‘{}’ gebruiken om een back-up van je bestanden te maken? Dat gebeurt dan elke keer dat je deze schijf aansluit. Er wordt niets van de schijf verwijderd."
+
+msgid "Choose a password for the backup. It protects your files if the disk is lost, and nobody can open the backup without it, not even you. Leave both empty to do without one."
+msgstr "Kies een wachtwoord voor de back-up. Het beschermt je bestanden als de schijf kwijtraakt, en niemand kan de back-up zonder wachtwoord openen, ook jij niet. Laat beide leeg als je er geen wilt."
+
+msgid "There is a backup on this disk already. Type its password, or leave it empty if it has none."
+msgstr "Er staat al een back-up op deze schijf. Typ het wachtwoord ervan, of laat het leeg als er geen is."
+
+msgid "People"
+msgstr "Gebruikers"
+
+msgid "Add a person"
+msgstr "Gebruiker toevoegen"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Name for the login (a-z, may stay empty)"
+msgstr "Aanmeldnaam (a-z, mag leeg blijven)"
+
+msgid "Rights"
+msgstr "Rechten"
+
+msgid "Uses the computer"
+msgstr "Gebruikt de computer"
+
+msgid "Also manages it"
+msgstr "Beheert hem ook"
+
+msgid "Choose"
+msgstr "Kiezen"
+
+msgid "That is you. Somebody else has to remove you."
+msgstr "Dat ben jij. Iemand anders moet je verwijderen."
+
+msgid "Remove {} from this computer?"
+msgstr "{} van deze computer verwijderen?"
+
+msgid "The files stay in {}."
+msgstr "De bestanden blijven in {}."
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "This name cannot be used, or somebody has it already"
+msgstr "Deze naam kan niet worden gebruikt, of iemand heeft hem al"
+
+msgid "{} can log in now"
+msgstr "{} kan zich nu aanmelden"
+
+msgid "The two passwords are not the same"
+msgstr "De twee wachtwoorden zijn niet gelijk"
+
+msgid "This password does not open the backup"
+msgstr "Dit wachtwoord opent de back-up niet"
+
+msgid "Plug the disk in, then try again"
+msgstr "Sluit de schijf aan en probeer het opnieuw"
+
+msgid "More languages"
+msgstr "Meer talen"
+
+msgid "{} is ready. It is used after you log in again."
+msgstr "{} is klaar. Het wordt gebruikt nadat je opnieuw bent aangemeld."
+
+msgid "Which disk should hold the backup? Nothing on it is deleted."
+msgstr "Op welke schijf moet de back-up komen? Er wordt niets van verwijderd."
+
+msgid "Backing up your files. Leave the disk plugged in."
+msgstr "Er wordt een back-up van je bestanden gemaakt. Laat de schijf aangesloten."
+
+msgid "Your files are backed up"
+msgstr "De back-up van je bestanden is klaar"
+
+msgid "The backup is made, but some files could not be read and are not in it"
+msgstr "De back-up is gemaakt, maar sommige bestanden konden niet worden gelezen en zitten er niet in"
+
+msgid "Back up now"
+msgstr "Nu een back-up maken"
+
+msgid "Bring files back from the backup"
+msgstr "Bestanden uit de back-up terughalen"
+
+msgid "Stop backing up to this disk"
+msgstr "Geen back-ups meer op deze schijf maken"
+
+msgid "Backup"
+msgstr "Back-up"
+
+msgid "Everything"
+msgstr "Alles"
+
+msgid "Bring files from Windows"
+msgstr "Bestanden uit Windows overzetten"
+
+msgid "From Windows"
+msgstr "Uit Windows"
+
+msgid "No files of a person were found in a Windows on this computer"
+msgstr "Er zijn op deze computer geen bestanden van een Windows-gebruiker gevonden"
+
+msgid "The disk with Windows is encrypted with BitLocker. Turn BitLocker off in Windows, then try again."
+msgstr "De schijf met Windows is versleuteld met BitLocker. Schakel BitLocker uit in Windows en probeer het opnieuw."
+
+msgid "Whose files?"
+msgstr "Van wie zijn de bestanden?"
+
+msgid "What should be copied? Windows stays as it is."
+msgstr "Wat moet er worden gekopieerd? Windows blijft zoals het is."
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Bookmarks"
+msgstr "Bladwijzers"
+
+msgid "Copying to {} …"
+msgstr "Kopiëren naar {} …"
+
+msgid "There is not enough free space for {}"
+msgstr "Er is niet genoeg vrije ruimte voor {}"
+
+msgid "The copy is done. Look for the folder “{}” in Documents, Pictures and so on."
+msgstr "Het kopiëren is klaar. Zoek de map ‘{}’ in Documenten, Afbeeldingen enzovoort."
+
+msgid "{} files could not be read, for example because they are only in OneDrive"
+msgstr "{} bestanden konden niet worden gelezen, bijvoorbeeld omdat ze alleen in OneDrive staan"
+
+msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
+msgstr "De bladwijzers staan in die map in Documenten. Druk in Firefox op Ctrl+Shift+O en kies ‘Importeren en reservekopie maken’, ‘Bladwijzers importeren vanuit HTML’."
+
+msgid "These programs do what those in your Windows did. Install them?"
+msgstr "Deze programma’s doen hetzelfde als die in je Windows. Installeren?"
+
+msgid "Guest login"
+msgstr "Aanmelden als gast"
+
+msgid "Anyone can then log in as a guest without a password. A guest cannot see your files, and everything a guest saves is deleted at the logout."
+msgstr "Iedereen kan zich dan zonder wachtwoord als gast aanmelden. Een gast kan je bestanden niet zien, en alles wat een gast opslaat, wordt bij het afmelden verwijderd."
+
+msgid "You are a guest. Everything you save on this computer is deleted when you log out."
+msgstr "Je bent een gast. Alles wat je op deze computer opslaat, wordt verwijderd als je je afmeldt."
+
+msgid "An AI asks to do this on your computer:\n\n{}"
+msgstr "Een AI vraagt om dit op je computer te doen:\n\n{}"
+
+msgid "Its reason: {}"
+msgstr "De reden: {}"
+
+msgid "What will happen:\n{}"
+msgstr "Wat er gebeurt:\n{}"
+
+msgid "Allow"
+msgstr "Toestaan"
+
+msgid "Done: {}"
+msgstr "Klaar: {}"
+
+msgid "install {}"
+msgstr "{} installeren"
+
+msgid "remove {}"
+msgstr "{} verwijderen"
+
+msgid "make a restore point: {}"
+msgstr "een herstelpunt maken: {}"
+
+msgid "go back to restore point {}"
+msgstr "teruggaan naar herstelpunt {}"
+
+msgid "install all updates"
+msgstr "alle updates installeren"
+
+msgid "open {}"
+msgstr "{} openen"
+
+msgid "see which windows are open"
+msgstr "bekijken welke vensters open zijn"
+
+msgid "bring {} to the front"
+msgstr "{} naar voren halen"
+
+msgid "put {} away"
+msgstr "{} verbergen"
+
+msgid "arrange the windows"
+msgstr "de vensters schikken"
+
+msgid "set the volume to {}"
+msgstr "het volume op {} zetten"
+
+msgid "set the brightness to {}"
+msgstr "de helderheid op {} zetten"
+
+msgid "change to the dark look"
+msgstr "overschakelen naar het donkere uiterlijk"
+
+msgid "change to the light look"
+msgstr "overschakelen naar het lichte uiterlijk"
+
+msgid "start a timer: {}"
+msgstr "een timer starten: {}"
+
+msgid "look for files named {}"
+msgstr "bestanden met de naam {} zoeken"
+
+msgid "close {}"
+msgstr "{} sluiten"
+
+msgid "look at {}"
+msgstr "{} bekijken"
+
+msgid "change this setting: {}"
+msgstr "deze instelling wijzigen: {}"
+
+msgid "connect to {}"
+msgstr "verbinding maken met {}"
+
+msgid "put this on the clipboard: {}"
+msgstr "dit op het klembord zetten: {}"
+
+msgid "end the program {}"
+msgstr "het programma {} beëindigen"
+
+msgid "move {} to the trash"
+msgstr "{} naar de prullenbak verplaatsen"
+
+msgid "move or rename {}"
+msgstr "{} verplaatsen of hernoemen"
+
+msgid "make the folder {}"
+msgstr "de map {} maken"
+
+msgid "save a picture of the screen"
+msgstr "een afbeelding van het scherm opslaan"
+
+msgid "lock the screen"
+msgstr "het scherm vergrendelen"
+
+msgid "put the computer to sleep"
+msgstr "de computer in de slaapstand zetten"
+
+msgid "restart the computer"
+msgstr "de computer herstarten"
+
+msgid "turn off the computer"
+msgstr "de computer afsluiten"
+
+msgid "back up your files now"
+msgstr "nu een back-up van je bestanden maken"
+
+msgid "delete restore point {}"
+msgstr "herstelpunt {} verwijderen"
+
+msgid "load the new lists of programs"
+msgstr "de nieuwe programmalijsten laden"
+
+msgid "finish an interrupted installation"
+msgstr "een onderbroken installatie afmaken"
+
+msgid "clean up what no program needs any more"
+msgstr "opruimen wat geen programma meer nodig heeft"
+
+msgid "change the service {}"
+msgstr "de service {} wijzigen"
+
+msgid "name this computer {}"
+msgstr "deze computer {} noemen"
+
+msgid "change the firewall: {}"
+msgstr "de firewall wijzigen: {}"
+
+msgid "add the language {}"
+msgstr "de taal {} toevoegen"
+
+msgid "Nobody can go back to it afterwards."
+msgstr "Daarna kan niemand er meer naar terug."
+
+msgid "write {}"
+msgstr "{} schrijven"
+
+msgid "control what plays: {}"
+msgstr "het afspelen bedienen: {}"
+
+msgid "work on: {}"
+msgstr "werken aan: {}"
+
+msgid "do this on the desktop without asking each time: {}"
+msgstr "dit op het bureaublad doen zonder het elke keer te vragen: {}"
+
+msgid "It can read, change and trash the files in {}, and give them to its company."
+msgstr "De AI kan de bestanden in {} lezen, wijzigen en naar de prullenbak verplaatsen, en ze aan het eigen bedrijf doorgeven."
+
+msgid "For at most {} minutes. The bar shows what it does, and stops it."
+msgstr "Hooguit {} minuten. De taakbalk toont wat de AI doet en laat je dat stoppen."
+
+msgid "The AI has finished"
+msgstr "De AI is klaar"
+
+msgid "set the time zone to {}"
+msgstr "de tijdzone op {} zetten"
+
+msgid "Installs or upgrades {}"
+msgstr "Installeert of werkt bij: {}"
+
+msgid "Removes {}"
+msgstr "Verwijdert {}"
+
+msgid "The present system is kept. Nothing changes."
+msgstr "Het huidige systeem wordt bewaard. Er verandert niets."
+
+msgid "The system becomes what it was at {}. Files in /home stay as they are."
+msgstr "Het systeem wordt weer zoals het was op {}. Bestanden in /home blijven zoals ze zijn."
+
+msgid "Try a program out"
+msgstr "Een programma proberen"
+
+msgid "Which program? It runs in a copy of the system, and you decide afterwards whether it stays."
+msgstr "Welk programma? Het draait in een kopie van het systeem, en jij beslist daarna of het blijft."
+
+msgid "Try it"
+msgstr "Proberen"
+
+msgid "Nothing was found for: {}"
+msgstr "Niets gevonden voor: {}"
+
+msgid "Getting a trial of {} ready…"
+msgstr "{} klaarmaken om te proberen…"
+
+msgid "This is a trial. {} starts with an empty folder of its own, so save nothing important there."
+msgstr "Dit is een proef. {} begint met een eigen lege map, dus sla daar niets belangrijks op."
+
+msgid "Keep {}?\n\nIt is installed for good, or nothing of the trial is left."
+msgstr "{} behouden?\n\nHet wordt voorgoed geïnstalleerd, of er blijft niets van de proef over."
+
+msgid "Leave nothing"
+msgstr "Niets bewaren"
+
+msgid "{} is already installed."
+msgstr "{} is al geïnstalleerd."
+
+msgid "Diary of this computer"
+msgstr "Dagboek van deze computer"
+
+msgid "Nothing has changed yet."
+msgstr "Er is nog niets veranderd."
+
+msgid "Installed {}"
+msgstr "{} geïnstalleerd"
+
+msgid "Removed {}"
+msgstr "{} verwijderd"
+
+msgid "Updated {}"
+msgstr "{} bijgewerkt"
+
+msgid "Went back to: {}"
+msgstr "Teruggegaan naar: {}"
+
+msgid "What"
+msgstr "Wat"
+
+msgid "Who"
+msgstr "Wie"
+
+msgid "Go back to before this"
+msgstr "Terug naar vóór deze wijziging"
+
+msgid "Go back to before {}?\n\nPrograms and the system go back; your files stay as they are. This can be undone."
+msgstr "Teruggaan naar vóór {}?\n\nProgramma’s en het systeem gaan terug; je bestanden blijven zoals ze zijn. Dit kan ongedaan worden gemaakt."
+
+msgid "This takes a moment…"
+msgstr "Dit duurt even…"
+
+msgid "Restart the computer to go back."
+msgstr "Herstart de computer om terug te gaan."
+
+msgid "The restore point from before this no longer exists."
+msgstr "Het herstelpunt van vóór deze wijziging bestaat niet meer."
+
+msgid "The time zone is now {}."
+msgstr "De tijdzone is nu {}."

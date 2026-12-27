@@ -235,7 +235,8 @@ Thai and Vietnamese.
 - **Add a language to Undora, or better a word:** the translations beyond the 14 are files in the form of gettext, which
   programs such as Poedit open. Copy [the empty file](../crates/undora-words/new-language.po) to
   `/usr/local/share/undora/words/` under the code of the language, such as `sw.po`, translate as much as you like, and log
-  in again. Nothing has to be built, and a text without a translation stays English. Send it to the project, and
-  everybody gets it.
+  in again. Nothing has to be built, and a text without a translation stays English. The texts of the rest of Undora OS, such
+  as those about backups, are in [a file of their own](../crates/undora-system/new-language.po); add them at the end of yours.
+  Send it to the project, and everybody gets it.
 - In a terminal the commands speak English on a Thai system, because Thai does not fit its cells well.
   `touch ~/.config/undora-thai-terminal` changes that.

@@ -256,9 +256,11 @@ pub fn window() -> Result<String, String> {
 fn add_window(there: &[Person]) -> Result<(), String> {
     let title = Word::AddPerson.say();
     loop {
-        let entries = [Word::FullName, Word::LoginName];
+        let entries = [Word::FullName, Word::LoginName].map(Word::say);
         let choices = [Word::MayUse, Word::MayManage].map(Word::say);
-        let Some(answers) = dialog::person(title, &entries, &choices) else { return Ok(()) };
+        let Some(answers) = dialog::person(title, &entries, Word::Rights.say(), &choices) else {
+            return Ok(());
+        };
         let [full, name, password, again, rights] = &answers;
         let name = if name.trim().is_empty() { login_name(full) } else { name.trim().to_string() };
         if !is_full_name(full) || !is_name(&name) || there.iter().any(|person| person.name == name) {

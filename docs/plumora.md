@@ -11,14 +11,18 @@ gets, and what it does without it. Whoever changes one side looks here first.
 | `/usr/bin/undora` (`crates/undora`) | `undora-desktop` | The tools of the desktop. It hands over everything else |
 | `/usr/libexec/undora-system` (`crates/undora-system`) | `undora` | Restore points, backups, accounts, AI and all that works on the whole computer |
 
-`crates/undora-shared` has what both need: running other programs, windows, their words, `apt`, and the help.
+`crates/undora-shared` has what both need: running other programs, windows, and `apt`. The words are those of each side: a text
+that only the system says is in `crates/undora-system/src/words.rs`, and its translations beyond the 14 languages are in
+`/usr/share/undora/system-words`, beside those of the desktop in `/usr/share/undora/words`. A file of a person in
+`/usr/local/share/undora/words` counts for both and comes first.
 
 - Everybody calls `undora`: people, the desktop, the services, the hooks of `apt` and polkit. Nobody calls
   `undora-system`, so that a command can change its side without anybody noticing.
 - `undora-system` **takes the place** of `undora` (`exec`). The number of the process, the terminal, the input, the
   signals and the exit code are those of one command.
 - `undora` hands over what it does not know, also commands that are newer than itself. Only then somebody hears
-  "unknown command", with the help of both.
+  "unknown command", with the commands of both: `undora-system` asks `undora commands` for the list of the tools. Without the
+  system, the list has only the tools.
 - `undora as-admin …` prints `allowed` as soon as polkit has let it through, and then does the rest in the same way.
 
 ## How the desktop knows that the system is there

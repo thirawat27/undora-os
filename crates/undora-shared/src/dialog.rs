@@ -1,29 +1,75 @@
 //! Windows and messages of the tools. Zenity draws them, so that they look like other programs.
 
 use crate::run;
-use crate::words::Word;
+use crate::words::{Texts, Word, say};
 use std::process::{Child, Command, Stdio};
+use std::sync::OnceLock;
 
-/// The pictures of the windows, by what is in the title or in the text.
-const PICTURES: [(&str, &[Word]); 17] = [
-    ("monitor", &[Word::Health]),
-    ("security", &[Word::Security]),
-    ("try", &[Word::TryOut]),
-    ("diary", &[Word::Diary]),
-    ("move", &[Word::MoveComputer]),
-    ("backup", &[Word::Backup, Word::FilesBack]),
-    ("from-windows", &[Word::FromWindows]),
-    ("recent", &[Word::FileCopies, Word::Versions]),
-    ("guest", &[Word::Guest, Word::GuestAsk]),
-    ("store", &[Word::Flathub, Word::FlathubAsk]),
-    ("program", &[Word::NonFree, Word::NonFreeAsk]),
-    ("phone", &[Word::Send]),
-    ("password", &[Word::WrongPassword, Word::NotTheSame]),
-    ("update", &[Word::KeptIt]),
-    ("note", &[Word::TextCopied, Word::ColorCopied, Word::NoText, Word::SelectFirst, Word::NothingCopied]),
-    ("language", &[Word::Languages]),
-    ("users", &[Word::People]),
+/// The pictures of windows and messages, by what is in the title or in the text.
+pub type Pictures = &'static [(&'static str, &'static [Texts])];
+
+const PICTURES: Pictures = &[
+    ("phone", &[Word::Send.all()]),
+    ("password", &[Word::NotTheSame.all()]),
+    (
+        "note",
+        &[
+            Word::TextCopied.all(),
+            Word::ColorCopied.all(),
+            Word::NoText.all(),
+            Word::SelectFirst.all(),
+            Word::NothingCopied.all(),
+        ],
+    ),
 ];
+/// Those of the program that uses these windows.
+static MORE: OnceLock<Pictures> = OnceLock::new();
+
+/// All pictures that there are: `assets/notices`.
+pub const NOTICES: [&str; 37] = [
+    "backup",
+    "battery-low",
+    "bluetooth",
+    "calendar",
+    "camera",
+    "diary",
+    "error",
+    "from-windows",
+    "guest",
+    "info",
+    "install",
+    "language",
+    "mail",
+    "media",
+    "message",
+    "monitor",
+    "move",
+    "network",
+    "network-off",
+    "note",
+    "password",
+    "phone",
+    "printer",
+    "program",
+    "recent",
+    "security",
+    "sound",
+    "store",
+    "success",
+    "timer",
+    "tools",
+    "trash",
+    "try",
+    "update",
+    "usb",
+    "users",
+    "warning",
+];
+
+/// Adds the pictures for the words of the program itself. It does this once, before its first window.
+pub fn add_pictures(pictures: Pictures) {
+    let _ = MORE.set(pictures);
+}
 /// The layout of Zenity with the picture above the text, which the package `undora` makes.
 const LAYOUT: (&str, &str) = ("G_RESOURCE_OVERLAYS", "/org/gnome/Zenity=/usr/share/undora/zenity");
 
@@ -61,13 +107,14 @@ pub fn fail(title: &str, error: &str) {
     zenity(title, &["--info", picture, "--no-markup", &format!("--text={text}"), &room(&text), &label]);
 }
 
-fn picture(title: &str, text: &str) -> String {
+pub fn picture(title: &str, text: &str) -> String {
     format!("--icon=undora-{}", subject(title, text).unwrap_or("tools"))
 }
 
 /// The text says more than the title, so it comes first.
 fn subject(title: &str, text: &str) -> Option<&'static str> {
-    let of = |wanted: &str| PICTURES.iter().find(|(_, words)| words.iter().any(|word| word.say() == wanted));
+    let all = || PICTURES.iter().chain(MORE.get().copied().unwrap_or_default());
+    let of = |wanted: &str| all().find(|(_, texts)| texts.iter().any(|text| say(*text) == wanted));
     of(text).or_else(|| of(title)).map(|(name, _)| *name)
 }
 
@@ -192,13 +239,13 @@ pub fn password(title: &str, text: &str, twice: bool) -> Option<Option<String>> 
     Some(same.then_some(first))
 }
 
-/// Asks for a new person: two names, the password twice, and what they may do.
-pub fn person(title: &str, entries: &[Word; 2], rights: &[&str; 2]) -> Option<[String; 5]> {
+/// Asks for a new person: two names, the password twice, and what they may do, with a word before it.
+pub fn person(title: &str, entries: &[&str; 2], may: &str, rights: &[&str; 2]) -> Option<[String; 5]> {
     let mut words = vec!["--forms".to_string(), "--width=440".to_string(), "--separator=\n".to_string()];
     words.push("--text=".to_string());
-    words.extend(entries.iter().map(|entry| format!("--add-entry={}", entry.say())));
+    words.extend(entries.iter().map(|entry| format!("--add-entry={entry}")));
     words.extend([Word::Password, Word::PasswordAgain].map(|word| format!("--add-password={}", word.say())));
-    words.push(format!("--add-combo={}", Word::Rights.say()));
+    words.push(format!("--add-combo={may}"));
     words.push(format!("--combo-values={}", rights.join("|")));
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     let answer = zenity(title, &words)?;
@@ -264,13 +311,6 @@ pub fn no_markup(text: &str) -> String {
     text.replace('\\', "\\\\").replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
-/// The question of an AI for something: the heading of the window, and what is below.
-pub fn ai_asks(what: &str) -> (String, String) {
-    let asks = Word::AiAsks.with(what);
-    let (heading, text) = asks.split_once("\n\n").unwrap_or(("Undora OS", &asks));
-    (heading.trim_end_matches([':', '：', ' ', '\u{a0}']).to_string(), text.to_string())
-}
-
 /// A message in the corner that goes away by itself.
 pub fn notify(title: &str, text: &str) {
     let icon = subject(title, text).map_or("undora".to_string(), |name| format!("undora-{name}"));
@@ -328,15 +368,21 @@ mod tests {
     fn every_message_has_an_icon() {
         // Relative, because the tests run in Linux also when Windows has built them.
         let folder = "../../assets/notices";
+        let mut files: Vec<String> = std::fs::read_dir(folder)
+            .unwrap()
+            .map(|file| file.unwrap().path().file_stem().unwrap().to_string_lossy().into_owned())
+            .collect();
+        files.sort();
+        assert_eq!(files, NOTICES);
         for (name, _) in PICTURES {
-            assert!(std::path::Path::new(folder).join(format!("{name}.svg")).exists(), "{name}");
+            assert!(NOTICES.contains(name), "{name}");
         }
     }
 
     #[test]
     fn windows_have_the_picture_of_their_subject() {
-        assert_eq!(picture(Word::Backup.say(), "text"), "--icon=undora-backup");
-        assert_eq!(picture(Word::Center.say(), Word::GuestAsk.say()), "--icon=undora-guest");
+        assert_eq!(picture(Word::Send.say(), "text"), "--icon=undora-phone");
+        assert_eq!(picture(Word::Center.say(), Word::NoText.say()), "--icon=undora-note");
         assert_eq!(picture("Undora OS", "text"), "--icon=undora-tools");
     }
 

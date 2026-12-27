@@ -27,6 +27,19 @@ struct System<'a> {
 
 const SYSTEM: System = System { mark: "/usr/share/undora/system", program: "/usr/libexec/undora-system" };
 
+/// The tools, for a person. `undora commands` prints them, and `undora-system` shows them below its own.
+const COMMANDS: &str = "  password                        changes your own password
+  contain [--net] [--folder <path>] <program> [argument...]
+                                  runs a program that does not see your files, and no network
+  send <file...>                  shows a QR code with which a phone loads the file, once
+  copy-text                       copies the text in a part of the screen
+  copy-text <picture>             prints the text in a picture
+  picture [all]                   a picture of a part of the screen, or of everything
+  color                           copies the color of a point on the screen
+  draw                            opens a picture of a part of the screen, to draw on it
+  record                          records a part of the screen; the second time ends it
+  fix-layout <text>               repairs text that was typed with the wrong keyboard layout";
+
 /// Whether a command works on the whole system, of which the desktop alone has nothing. The list is only
 /// for saying so: a system that knows more commands gets them all the same.
 fn needs_system(arguments: &[&str]) -> bool {
@@ -85,6 +98,7 @@ type Tool<'a> = Box<dyn FnOnce() -> Result<String, String> + 'a>;
 /// The tool of the desktop that these words ask for, which has not begun yet.
 fn tool<'a>(arguments: &'a [&'a str]) -> Option<Tool<'a>> {
     Some(match arguments {
+        ["commands"] => Box::new(|| Ok(COMMANDS.to_string())),
         ["prompt", status, time, columns] => Box::new(|| Ok(prompt(status, time, columns))),
         ["password"] => Box::new(|| or_tell(tools::change_password())),
         // Of the one who asks. The rules of polkit know these by their first word.
@@ -120,11 +134,11 @@ fn tool<'a>(arguments: &'a [&'a str]) -> Option<Tool<'a>> {
 fn hand_over(arguments: &[&str], system: &System) -> Result<String, String> {
     let is_known = needs_system(arguments);
     if !Path::new(system.mark).exists() {
-        return if is_known { tools::without_system(arguments[0]) } else { command::unknown() };
+        return if is_known { tools::without_system(arguments[0]) } else { command::unknown(COMMANDS) };
     }
     let error = Command::new(system.program).args(arguments).exec();
     if !is_known {
-        return command::unknown();
+        return command::unknown(COMMANDS);
     }
     // The two packages come together, so this is an update that was cut off.
     or_tell(Err(format!(
@@ -220,6 +234,7 @@ mod tests {
             "fix-layout x",
             "fix-typing abc",
             "prompt 0 0 80",
+            "commands",
         ] {
             assert!(!needs_system(&words(line)), "{line}");
             assert!(tool(&words(line)).is_some(), "{line}");
@@ -232,13 +247,13 @@ mod tests {
 
     #[test]
     fn every_command_of_the_help_has_a_program() {
-        let lines = command::USAGE.lines().filter_map(|line| line.strip_prefix("  "));
+        let lines = COMMANDS.lines().filter_map(|line| line.strip_prefix("  "));
         let verbs: Vec<&str> =
             lines.filter(|line| !line.starts_with(' ')).filter_map(|line| line.split(' ').next()).collect();
-        assert!(verbs.len() > 40, "{verbs:?}");
+        assert!(verbs.len() >= 10, "{verbs:?}");
         for verb in verbs {
             let is_tool = [&[verb][..], &[verb, "x"]].iter().any(|words| tool(words).is_some());
-            assert!(is_tool != needs_system(&[verb]), "{verb}");
+            assert!(is_tool && !needs_system(&[verb]), "{verb}");
         }
     }
 
@@ -315,7 +330,7 @@ mod tests {
             error(&["restore-point", "list"], &alone),
             "restore-point needs the package `undora`, the whole Undora OS; only its desktop is installed here\n"
         );
-        let help = format!("{}\n", command::unknown().unwrap_err());
+        let help = format!("{}\n", command::unknown(COMMANDS).unwrap_err());
         assert_eq!(error(&["nonsense"], &alone), help);
         assert_eq!(error(&["people", "face"], &alone), help);
         assert_eq!(error(&[], &alone), help);

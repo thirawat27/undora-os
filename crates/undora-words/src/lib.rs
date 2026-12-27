@@ -6,8 +6,12 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Mutex;
 
-/// Where they are: first what the person who runs the computer has put there.
-const FOLDERS: [&str; 2] = ["/usr/local/share/undora/words", "/usr/share/undora/words"];
+pub mod source;
+
+/// Where they are: first what the person who runs the computer has put there, then those of the desktop
+/// and of the rest of the system.
+const FOLDERS: [&str; 3] =
+    ["/usr/local/share/undora/words", "/usr/share/undora/words", "/usr/share/undora/system-words"];
 
 /// The texts of one language, by the English ones.
 #[derive(Debug, Default, PartialEq)]
@@ -19,7 +23,7 @@ impl Words {
     }
 }
 
-/// The words for a locale such as `pl_PL.UTF-8`, if there is a file with its name. They stay in the
+/// The words for a locale such as `pl_PL.UTF-8`, if there are files with its name. They stay in the
 /// memory, once for each language that was used.
 pub fn of(locale: &str) -> Option<&'static Words> {
     static KNOWN: Mutex<Vec<(String, Option<&'static Words>)>> = Mutex::new(Vec::new());
@@ -27,10 +31,19 @@ pub fn of(locale: &str) -> Option<&'static Words> {
     if let Some((_, words)) = known.iter().find(|(name, _)| name == locale) {
         return *words;
     }
-    let words = FOLDERS.iter().find_map(|folder| read(Path::new(folder), locale));
+    let words = all(&FOLDERS.map(Path::new), locale);
     let words = words.map(|words| &*Box::leak(Box::new(words)));
     known.push((locale.to_string(), words));
     words
+}
+
+/// Of a text that is in more than one folder, the first one counts.
+fn all(folders: &[&Path], locale: &str) -> Option<Words> {
+    let found = folders.iter().rev().filter_map(|folder| read(folder, locale));
+    found.reduce(|mut all, words| {
+        all.0.extend(words.0);
+        all
+    })
 }
 
 /// `zh_TW.po` comes before `zh.po`.
@@ -154,6 +167,21 @@ msgstr "pliki"
             [Some("Zamknij"), None, None]
         );
         assert!(read(&folder, "de_DE.UTF-8").is_none() && read(&folder, "../pl").is_none());
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn the_words_of_a_person_come_first() {
+        let folder = std::env::temp_dir().join(format!("undora-all-words-{}", std::process::id()));
+        let [own, usual, none] = ["own", "usual", "none"].map(|name| folder.join(name));
+        for (folder, close) in [(&own, "A"), (&usual, "B")] {
+            std::fs::create_dir_all(folder).unwrap();
+            let text = format!("msgid \"Close\"\nmsgstr \"{close}\"\n\nmsgid \"{close}\"\nmsgstr \"x\"\n");
+            std::fs::write(folder.join("pl.po"), text).unwrap();
+        }
+        let words = all(&[&none, &own, &usual], "pl_PL").unwrap();
+        assert_eq!([words.get("Close"), words.get("A"), words.get("B")], [Some("A"), Some("x"), Some("x")]);
+        assert!(all(&[&none], "pl_PL").is_none() && all(&[&own, &usual], "de_DE").is_none());
         std::fs::remove_dir_all(&folder).unwrap();
     }
 
