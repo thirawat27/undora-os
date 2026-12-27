@@ -75,21 +75,23 @@ Undora, and without it nobody can update them any more.
 2. Push, and wait until CI is green.
 3. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
 4. GitHub runs all checks again, builds the images for amd64 and arm64 and leaves a **draft** with the images, the
-   packages and `SHA256SUMS`. Only the image for amd64 was started and checked there; try the other one on a computer with
+   ISO for amd64 in a ZIP, the packages and `SHA256SUMS`. Only the image for amd64 was started and checked there; try the other one on a computer with
    ARM64, or at least run `cargo undora test system arm64`, which emulates one.
-5. Try the image. Then publish the draft. Only now do installed systems get the update.
+5. Try the ISO and the image. Then publish the draft. Only now do installed systems get the update.
 6. Wait for "Publish updates" under *Actions*. It puts both packages of the last three releases, for both architectures, into
    the repository, signs it, and then asks `apt` on both architectures for the new version. If it fails, repair the cause and
    start it again with *Run workflow*.
 7. Once, after the first release: take the note away that [installing only the desktop](installing.md#install-only-the-desktop-on-debian-13)
    does not work yet.
 
+To rehearse a release, start "Release" under *Actions* with *Run workflow*. It checks and builds everything, and makes no draft.
+
 A pre-release can be downloaded, but it does not go into the `apt` repository.
 
 ## An ISO
 
 `tools/make-iso.sh` makes an ISO out of the image of `cargo undora release`, for USB sticks and virtual machines. It has
-only been tested in virtual machines, and the release on GitHub does not make one. It runs in Debian (on Windows: in WSL), in the folder
+only been tested in virtual machines. The release on GitHub has the one for amd64, in a ZIP. To make one yourself: it runs in Debian (on Windows: in WSL), in the folder
 of the project, with the rights of root and with a connection to the internet:
 
 ```sh
@@ -130,4 +132,5 @@ python3 -m http.server --directory /tmp/site
 
 - GitHub Pages: 1 GB in total and about 100 GB of downloads a month. The repository keeps the packages of the last three
   releases, for both architectures.
-- GitHub Releases: less than 2 GB for each file, which is why the image is compressed.
+- GitHub Releases: less than 2 GB for each file, which is why the image is compressed. The ISO is packed inside, and the ZIP
+  around it makes it only about 2 % smaller.

@@ -1,10 +1,12 @@
 # A tag such as v0.1.0 builds that version, checks it and leaves a draft on GitHub.
 # Nobody gets it before a person has looked at the draft and published it: see publish.yml.
+# Started by hand, it rehearses: everything is built and checked, and no draft is made.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,21 +14,25 @@ permissions:
 jobs:
   version:
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.compare.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - name: Compare the tag with the version in Cargo.toml and CHANGELOG.md
+      - id: compare
+        name: Compare the tag with the version in Cargo.toml and CHANGELOG.md
         run: |
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
-          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::the tag is $GITHUB_REF_NAME, Cargo.toml says $version"; exit 1; }
+          [ "$GITHUB_REF_TYPE" != tag ] || [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::the tag is $GITHUB_REF_NAME, Cargo.toml says $version"; exit 1; }
           grep -qx "## $version" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section $version"; exit 1; }
           [ -f image/package/undora-archive-keyring.asc ] || { echo "::error::image/package/undora-archive-keyring.asc is missing; see docs/releasing.md"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   checks:
     needs: version
     uses: ./.github/workflows/ci.yml
 
   build:
-    needs: checks
+    needs: [version, checks]
     strategy:
       matrix:
         include:
@@ -34,6 +40,8 @@ jobs:
           - { architecture: arm64, runner: ubuntu-24.04-arm, folder: undora/arm64 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     container:
       image: debian:trixie
       options: --privileged --volume /dev:/dev --volume /usr/local/lib/android:/unused/android --volume /usr/share/dotnet:/unused/dotnet
@@ -47,11 +55,22 @@ jobs:
       - uses: ./.github/actions/tools
       - name: Build the image for a USB stick, with the packages in it
         run: cargo undora release ${{ matrix.architecture }}
+      # The ISO for ARM64 has never been started, so there is none.
+      - name: Make the ISO, in a ZIP that every system opens
+        if: matrix.architecture == 'amd64'
+        run: |
+          apt-get install -y --no-install-recommends dosfstools mtools squashfs-tools xorriso zip
+          mkdir out
+          cd out
+          iso=undora-$VERSION-amd64.iso
+          sh ../tools/make-iso.sh ~/.cache/undora/release/undora.raw "$iso"
+          zip "$iso.zip" "$iso" "$iso.sha256"
+          rm "$iso" "$iso.sha256"
       - name: Collect the files
         run: |
-          mkdir out
+          mkdir -p out
           mv ~/.cache/${{ matrix.folder }}/release/undora.raw.xz \
-            "out/undora-${GITHUB_REF_NAME#v}-${{ matrix.architecture }}.raw.xz"
+            "out/undora-$VERSION-${{ matrix.architecture }}.raw.xz"
           cp ~/.cache/${{ matrix.folder }}/undora_*_${{ matrix.architecture }}.deb \
             ~/.cache/${{ matrix.folder }}/undora-desktop_*_${{ matrix.architecture }}.deb out/
       - uses: actions/upload-artifact@v7
@@ -59,10 +78,12 @@ jobs:
           name: ${{ matrix.architecture }}
           path: out
           compression-level: 0
+          if-no-files-found: error
           retention-days: 1
 
   draft:
     needs: build
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

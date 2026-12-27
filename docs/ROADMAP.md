@@ -4,8 +4,8 @@ Last updated: 2026-12-26. This page gives the overview and the order. Details of
 
 ## What Undora is
 
-A Linux desktop that Thai people can use right away, that comes back when it breaks, and that moves to a new
-computer as a whole.
+A Linux desktop that gets back up by itself when an update breaks it, that lets people try programs before they install
+them, and that moves to a new computer as a whole.
 
 | Selling point | State | Stage |
 |---|---|---|
@@ -16,7 +16,7 @@ computer as a whole.
 | Any AI can control the computer, and a person decides how far | Done | 2 (command), 3 (screen) |
 | Sounds of its own | Done | 3 |
 | Mouse pointers of its own | Done | 3 |
-| Thai works well from the first start | Done | 2 and 3 |
+| Works well in 14 languages from the first start | Done | 2 and 3 |
 | Says in Thai what will happen before something is installed | Proposal | 3 |
 
 ## The stages

@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/logo/undora.svg" width="128" alt="The logo of Undora OS"></p>
 <h1 align="center">Undora OS</h1>
-<p align="center">A Linux desktop that speaks Thai from the start, comes back when it breaks, and moves to a new computer with you.</p>
+<p align="center">A Linux desktop that gets back up by itself after a bad update, lets you try programs before you install them, and moves to a new computer with you.</p>
 <p align="center">Made by <a href="https://github.com/thirawat27">Thirawat27</a></p>
 
 ![Half a minute with Undora OS: the start menu, windows that arrange themselves, the overview, the panel, dark mode and the accent color](docs/screenshots/tour.webp)
@@ -38,8 +38,8 @@ Its own parts are written in Rust: the desktop, the `undora` command, the servic
 - **AI on your terms:** connect any AI program through MCP. Its tools reach programs, windows, sound, network, settings,
   packages and services, and it asks before every change unless you allow it more for some hours. Say yes once to a whole
   task, and the bar shows each step and stops it. Off at first.
-- **Thai from the first start:** the desktop has 14 languages, and the programs all others of Debian. In Thai it uses the
-  Buddhist calendar, with weeks that begin on Monday.
+- **At home in 14 languages:** the whole desktop speaks them, with the calendar, the first day of the week and the
+  direction of writing of each. The programs have all others of Debian.
 
 ## Everything it can do
 

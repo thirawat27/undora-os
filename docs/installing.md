@@ -10,10 +10,14 @@ Last updated: 2026-12-27
 
 - A 64-bit computer (Intel or AMD) that starts with UEFI, not in the old way (BIOS). Secure Boot can stay on
 - A disk with 16 GB or more
-- The ISO. There is none to download yet: [make it yourself](releasing.md#an-iso)
+- The ISO: `undora-…-amd64.iso.zip` from the [releases](https://github.com/thirawat27/undora-os/releases). There is none
+  before the first release; until then [make it yourself](releasing.md#an-iso)
 - A USB stick that is larger than the ISO. **Everything on it will be deleted**
 
 ## Write the stick
+
+Unpack the ZIP first. On Windows, right-click it and choose *Extract All*; on Linux, `unzip undora-…-amd64.iso.zip`. The
+`.iso` in it is what goes onto the stick.
 
 **On Windows**, with [Rufus](https://rufus.ie/): choose the stick and the ISO, and press Start. If Rufus asks for the
 mode, choose **DD**, not ISO: the stick has to be an exact copy.
@@ -22,8 +26,8 @@ mode, choose **DD**, not ISO: the stick has to be an exact copy.
 `dd` does not ask, and a wrong name deletes another disk:
 
 ```sh
-sha256sum -c undora.iso.sha256
-sudo dd if=undora.iso of=/dev/sdX bs=4M conv=fsync status=progress
+sha256sum -c undora-*.iso.sha256
+sudo dd if=undora-0.1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 **In a virtual machine**, put the ISO into the DVD drive and choose UEFI as the firmware.
