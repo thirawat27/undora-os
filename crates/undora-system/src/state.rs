@@ -46,7 +46,7 @@ struct Packages {
 #[serde(deny_unknown_fields)]
 struct System {
     timezone: Option<String>,
-    /// Only written if it is so: Undora 0.1.0 does not know this line and refuses the file.
+    /// Nothing where the desktop has no look, such as on a system without it.
     dark: Option<bool>,
 }
 
@@ -81,7 +81,7 @@ pub fn export<T: AsRef<str>>(folder: &Path, dotfiles: &[T]) -> Result<String, St
         },
         system: System {
             timezone: Some(output("timedatectl", &["show", "-P", "Timezone"])?),
-            dark: is_dark().then_some(true),
+            dark: is_dark(),
         },
         dotfiles: Vec::new(),
     };
@@ -330,7 +330,7 @@ fn changes(folder: &Path, state: &State) -> Result<Vec<Change>, String> {
         changes.push(Change::Timezone(zone.clone()));
     }
     if let Some(dark) = state.system.dark
-        && dark != is_dark()
+        && is_dark().is_some_and(|now| now != dark)
     {
         changes.push(Change::Dark(dark));
     }
@@ -347,8 +347,8 @@ fn changes(folder: &Path, state: &State) -> Result<Vec<Change>, String> {
     Ok(changes)
 }
 
-fn is_dark() -> bool {
-    output("gsettings", &["get", INTERFACE, "color-scheme"]).is_ok_and(|scheme| scheme.contains("dark"))
+fn is_dark() -> Option<bool> {
+    output("gsettings", &["get", INTERFACE, "color-scheme"]).ok().map(|scheme| scheme.contains("dark"))
 }
 
 /// Whether the desktop has to know of it at once.
@@ -373,10 +373,12 @@ fn name_of(target: &str) -> Option<(&'static str, Word)> {
         "plumora/bar" => ("bar", Word::Bar),
         "plumora/hands" => ("mouse", Word::Mouse),
         "plumora/animations" => ("windows-arranged", Word::Animations),
-        "plumora/message-corner" | "plumora/message-time" => ("message", Word::Notifications),
+        "plumora/message-corner" | "plumora/message-time" | "plumora/message-programs" => {
+            ("message", Word::Notifications)
+        }
         "plumora/language" => ("language", Word::Language),
         "labwc/environment" => ("keyboard", Word::Keyboard),
-        "labwc/rc.xml" => ("shortcuts", Word::Shortcuts),
+        "plumora/shortcuts" | "labwc/rc.xml" => ("shortcuts", Word::Shortcuts),
         "foot/foot.ini" => ("terminal", Word::Terminal),
         "mimeapps.list" => ("program", Word::Apps),
         "gtk-3.0/bookmarks" => ("files", Word::Files),
@@ -540,9 +542,10 @@ mod tests {
     }
 
     #[test]
-    fn a_light_look_stays_readable_for_an_older_undora() {
-        let text = toml::to_string(&State { version: 1, ..State::default() }).unwrap();
-        assert!(!text.contains("dark"), "{text}");
+    fn a_light_look_is_written_down_too() {
+        let look = |dark| State { version: 1, system: System { timezone: None, dark }, ..State::default() };
+        assert!(toml::to_string(&look(Some(false))).unwrap().contains("dark = false"));
+        assert!(!toml::to_string(&look(None)).unwrap().contains("dark"));
     }
 
     #[test]

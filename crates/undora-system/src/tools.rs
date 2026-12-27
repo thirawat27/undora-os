@@ -140,12 +140,13 @@ pub fn first_session() -> Result<String, String> {
 
 /// The settings that people change most often, as far as they are there.
 fn usual_dotfiles() -> Vec<String> {
-    const FILES: [&str; 15] = [
+    const FILES: [&str; 17] = [
         ".bashrc",
         ".profile",
         ".gitconfig",
         ".config/foot/foot.ini",
         ".config/labwc/rc.xml",
+        ".config/plumora/shortcuts",
         ".config/labwc/environment",
         ".config/plumora/language",
         ".config/plumora/style",
@@ -154,6 +155,7 @@ fn usual_dotfiles() -> Vec<String> {
         ".config/plumora/animations",
         ".config/plumora/message-corner",
         ".config/plumora/message-time",
+        ".config/plumora/message-programs",
         ".config/mimeapps.list",
         ".config/gtk-3.0/bookmarks",
     ];
