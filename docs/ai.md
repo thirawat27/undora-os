@@ -1,6 +1,6 @@
 # What an AI can do on Undora OS
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 Undora has a server for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) built in.
 Any AI program that can start a local MCP server can use it. The AI gets tools with a fixed meaning.
@@ -148,7 +148,8 @@ In a terminal, `sudo undora ai on` does the same as the first step. Another user
 
 A window opens on the desktop of an administrator. It shows what the AI asks for, the reason it gives, and
 the effect that Undora worked out by itself, such as every package that would be removed.
-Allowing it needs the password. The same works in a terminal:
+Allowing it needs the password. The same works in a terminal, and the window goes away when the request has
+been answered there:
 
 ```sh
 sudo undora ai requests     # what is waiting

@@ -109,4 +109,6 @@ These speak to the desktop that is running, so that you can put them on keys of 
 | `undora-desktop wallpaper <picture>` | The wallpaper |
 | `undora-desktop louder`, `quieter`, `mute`, `brighter`, `darker` | Sound and brightness |
 | `undora-desktop play`, `pause`, `next`, `previous` | What a program plays; `play` also pauses |
+| `undora-desktop page` | A window that a script asks for ([how](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md#questions-from-a-script)) |
+| `undora-desktop read-again` | Takes over what another program has written into the settings of the desktop |
 | `undora-lock` | Locks the screen, with your picture, wallpaper and accent colour |

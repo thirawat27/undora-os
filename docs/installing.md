@@ -85,6 +85,9 @@ desktops, the login screen or the start, and its settings are kept apart from th
 **What you get:** the bar, the start menu, the settings, the tools and the look. **What only the whole system has:** restore
 points before each change, and going back by itself when the computer does not start.
 
+From version 0.2 on, Plumora also has packages for Ubuntu 26.04, Arch, Fedora 44 and openSUSE Tumbleweed: see
+[Installing Plumora](https://github.com/thirawat27/plumora/blob/main/docs/installing.md).
+
 ### What you need
 
 - Debian 13 (trixie), 64-bit, for amd64 or arm64. `cat /etc/debian_version` has to begin with `13`. Other versions of Debian,

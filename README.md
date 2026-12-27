@@ -62,7 +62,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 | **Resources** | The program in front goes first, compressed memory, energy modes, and if the memory is full, only the program that fills it is closed |
 | **Privacy** | Nothing is sent anywhere by itself, a guest login that leaves nothing, a lock screen, and keys that resist quantum computers |
 | **AI** | An MCP server with fixed tools, three levels of what an AI may do by itself, tasks in one folder, and a button that stops it |
-| **Languages** | 26, of which 12 were translated by a machine and wait for native speakers; Arabic, Hebrew and Persian from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
+| **Languages** | 62, of which 48 were translated by a machine and wait for native speakers; Arabic, Hebrew, Persian and Urdu from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
 
 [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) has all keys and every page of the settings, [The tools](docs/tools.md) says how to use each
 tool and how to turn it off, and [The commands](docs/commands.md) lists what works in a terminal.

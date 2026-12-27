@@ -1,6 +1,6 @@
 # Roadmap of Undora OS
 
-Last updated: 2026-12-26. This page gives the overview and the order. Details of a stage are in its design document.
+Last updated: 2026-12-27. This page gives the overview and the order. Details of a stage are in its design document.
 
 ## What Undora is
 
@@ -116,7 +116,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   names and texts are still shown. `touch ~/.config/undora-thai-terminal` brings Thai back there.
 - A click with the other button on a program of the bar opens another window, closes the window, or keeps the program there.
 - The overview shows all windows and the workspaces. Each window is shown as it looks now. The labwc
-  of Debian 13 cannot do that, so the package `undora` brings labwc 0.20.3 with the libraries it needs, built from the sources
+  of Debian 13 cannot do that, so the package `undora-desktop` brings labwc 0.20.3 with the libraries it needs, built from the sources
   of Debian forky (`labwc` in Plumora). **Their security updates are therefore a duty of this project:** a new version goes into
   `labwc/sources` there. If this labwc does not start, the session uses the one of Debian and the overview shows icons.
   labwc does not tell which workspace a window is on.
