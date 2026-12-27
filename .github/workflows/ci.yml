@@ -1,4 +1,5 @@
-# Checks every change: first the code, then an image that is built and started in virtual machines.
+# Checks every change: first the code, then an image that is built and started in virtual machines. The desktop
+# alone, on a plain Debian, is checked in thirawat27/plumora.
 name: CI
 
 on:
@@ -35,7 +36,7 @@ jobs:
           key: code-${{ hashFiles('Cargo.lock') }}
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --exclude undora --exclude undora-shared --exclude undora-system --locked
+      - run: cargo test --workspace --exclude undora-system --locked
       - run: cargo undora unit
 
   image:
@@ -56,8 +57,6 @@ jobs:
       - uses: ./.github/actions/tools
       - name: Build the image
         run: cargo undora build
-      - name: Install the desktop alone on a plain Debian, and remove it
-        run: sh tools/check-desktop-package.sh ~/.cache/undora/undora-desktop_*_amd64.deb ~/plain ~/.cache/undora/packages
       # One at a time: each machine takes 2 GB of the 16 GB of the runner, and the times count.
       - name: Test the image
         run: |

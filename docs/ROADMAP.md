@@ -117,24 +117,24 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - A click with the other button on a program of the bar opens another window, closes the window, or keeps the program there.
 - The overview shows all windows and the workspaces. Each window is shown as it looks now. The labwc
   of Debian 13 cannot do that, so the package `undora` brings labwc 0.20.3 with the libraries it needs, built from the sources
-  of Debian forky (`image/labwc`). **Their security updates are therefore a duty of this project:** a new version goes into
-  `image/labwc/sources`. If this labwc does not start, the session uses the one of Debian and the overview shows icons.
+  of Debian forky (`labwc` in Plumora). **Their security updates are therefore a duty of this project:** a new version goes into
+  `labwc/sources` there. If this labwc does not start, the session uses the one of Debian and the overview shows icons.
   labwc does not tell which workspace a window is on.
 - Every screen has workspaces of its own. For programs, each one is a group of `ext-workspace`, so that other bars
   understand it too. A window that crosses to another screen joins what that screen shows. If a screen is unplugged, its
   windows go to another one, and come back to their workspace with it.
 - That labwc also has what we added to it, modelled on Hyprland: windows that arrange themselves, a stash for windows,
   movement and fading, windows without the focus that are less solid, and a swipe with three fingers. The two patches are
-  in `image/labwc`, and **a new version of labwc or wlroots needs them to be adapted**. There is no blur behind windows:
+  in its folder `labwc`, and **a new version of labwc or wlroots needs them to be adapted**. There is no blur behind windows:
   the renderer of wlroots has none, so the glass of our panels shows a softened copy of the wallpaper. The labwc of Debian leaves these settings out, and the windows stay as they are put.
 - The keys for sound and brightness show for a moment how loud or how bright it is.
 - The start menu also finds files, settings, sums and units, starts a timer, and offers to try a program that is missing. It reads only names, only in the home folder, and
   leaves out hidden files.
-- One window for all settings, with a search. [The desktop](desktop.md) describes its 24 pages.
+- One window for all settings, with a search. [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) describes its 24 pages.
 - For languages written from the right, such as Arabic, the bar, the menu and the panels are mirrored.
 - Names of days and months come from the locale of the system. Thai uses the Buddhist calendar, with weeks from Monday.
-- To add a language: copy `crates/undora-words/new-language.po` to `image/mkosi.extra/usr/share/undora/words` under its code,
-  and `crates/undora-system/new-language.po`, the texts of the rest of the system, to `system-words` beside it.
+- To add a language: copy `crates/undora-system/new-language.po` to `image/mkosi.extra/usr/share/undora/system-words` under its
+  code. The words of the desktop have a file of their own in Plumora.
   `cargo undora words` brings these files up to date after a text in the code has changed. The 14 that the image has from
   the start are in the code.
 - After choosing Chinese, Japanese or Korean, the system offers to install the input method (`fcitx5`).
@@ -151,8 +151,8 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - App icons come in two kinds:
   - Apps with a brand of their own, such as Firefox, and all apps the user adds, keep the real logo from their package. It
     is not redrawn and gets no frame.
-  - Basic tools that Undora names by their job, such as Files and Calculator, use Undora's icons in `assets/icons`.
-- Messages have a set of their own in `assets/notices`: a bubble with one sharp corner, each kind with its color. Red is only for
+  - Basic tools that Undora names by their job, such as Files and Calculator, use Undora's icons in `assets/icons` of Plumora.
+- Messages have a set of their own in `assets/notices` of Plumora: a bubble with one sharp corner, each kind with its color. Red is only for
   errors. The usual names, such as `dialog-warning`, lead to it, so that other programs get it too.
 - No code is copied from a local source of Alovira. What is missing is proposed to Alovira.
 - Alovira cannot place a window at the edge of the screen on Wayland. `undora-desktop` opens the layer-shell surface and
@@ -254,7 +254,7 @@ supports it can work with the system through fixed tools instead of guessing fro
 
 ## Mouse pointers
 
-Rust code in `crates/undora-cursors` draws them. They are orange, across the color circle from the violet of the desktop,
+Rust code in `crates/undora-cursors` of Plumora draws them. They are orange, across the color circle from the violet of the desktop,
 with a dark line and a white one around it, so that they are seen on every ground. The theme is `Undora-Pointer`.
 
 ## Sounds
@@ -346,13 +346,13 @@ plain Debian with GNOME and on one with only a terminal.
 | `undora-desktop` | The desktop, our labwc, the session for the login screen, the `undora` command with the tools of the desktop, the look, and the settings of programs in `/etc/xdg/undora` |
 | `undora` | The other commands of `undora`, in `undora-system`, restore points on Btrfs with the hook of `apt`, the start of the computer and its way back, `undorad`, the login screen (greetd), the console (kmscon), `/etc/os-release`, the firewall and the settings of the memory |
 
-- `image/package/contents` gives each file to one of them.
+- Each has a repository of its own. The build fails if a file is in both.
 - The settings in `/etc/xdg/undora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
   where `XDG_CURRENT_DESKTOP` is `Undora`.
 - `/usr/share/undora/system` is there only on Undora OS. The session asks for it before it takes Thai as the language.
   Without it the settings hide what needs the whole system, such as AI control and the firewall, and the `undora` command
-  says that these things need the package `undora`. [What Plumora asks of the system](plumora.md) lists all of it.
-- `tools/check-desktop-package.sh` installs the desktop on a plain Debian in a folder, removes it, and compares.
+  says that these things need the package `undora`. [What Plumora asks of the system](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md) lists all of it.
+- Plumora checks in its own repository that the desktop can be installed on a plain Debian and removed without a trace.
 
 What is still missing:
 
@@ -361,70 +361,18 @@ What is still missing:
 It is done when a plain Debian 13 can install the desktop, choose it at its own login screen, and remove it without a
 trace in the rest of the system.
 
-### A repository of its own, first thing in 0.2
+### A repository of its own
 
-Decided by the owner on 2026-12-27: Plumora stays here for 0.1 and gets a repository of its own as the first work of 0.2.
-Nothing changes for those who have it: the names of the packages and the address of the `apt` repository stay.
+Since 2026-12-27 Plumora, the desktop, is [thirawat27/plumora](https://github.com/thirawat27/plumora), with its whole history, its own versions and its own checks. The
+owner had decided that it would be the first work of 0.2. Nothing changes for those who have it: the names of the packages and
+the address of the `apt` repository stay.
 
-1. **Done:** the `undora` command is divided. `undora` in the package of the desktop has the tools: pictures, recording, text
-   out of pictures, the clipboard, typing. What it does not know it hands to `undora-system` of the package `undora`:
-   restore points, the diary, languages, `undorad` and all that works on the whole computer.
-2. **Done:** [what Plumora asks of the system](plumora.md) is written down, and what it does without it.
-3. **The repository is there:** [thirawat27/plumora](https://github.com/thirawat27/plumora), public since 2026-12-27, with
-   pictures and without code. Move `crates/undora-desktop`, `crates/undora`, `crates/undora-shared`, `crates/undora-words` and `image/labwc` with their
-   history.
-4. The image takes Plumora as a package with a fixed version. The checks of the whole system stay here; the new repository
-   checks the package on a plain Debian.
-
-## More parts of its own
-
-By the wish of the owner, on 2026-12-27: later versions take fewer parts from other desktops. The bar, the menu, the panel,
-the overview, the settings, the emoji and the keyboard on the screen are our own already, written in Rust with Alovira;
-Plumora itself uses no library of GTK or KDE. These parts come from others today, in the order in which it pays to
-replace them:
-
-| | Part | Today | Why our own |
-|---|---|---|---|
-| 1 | Icons on the desktop | **Our own** since 2026-12-27, see below. `xfdesktop` stays installed on Undora OS | Seen all day, and a plain Debian had none, because `xfdesktop` paints over our wallpaper there |
-| 2 | Lock screen | `gtklock`, with our look | One screen with the login, which is our own already: all languages, the keyboard on the screen, music |
-| 3 | Password of the administrator | `mate-polkit` | The look and the words of the desktop where people must trust what they see |
-| 4 | Questions and progress | `zenity` | The same look as the settings, and no program to start for each question |
-| 5 | Messages | `mako`, with our icons | Answers and several buttons in a message, and one list with the panel |
-| 6 | Clipboard history and other lists | `fuzzel` | Pictures and pinned entries, in the look of the start menu |
-| 7 | Networks and sound in detail | `nm-connection-editor`, `pavucontrol` | Pages of the settings instead of windows of their own |
-| 8 | Pen for screenshots | `swappy`, `slurp` | Choose, draw and save in one step |
-| 9 | Task manager | `xfce4-taskmanager` | Grows out of the page "Resources" |
-| 10 | File manager | `Thunar` of Xfce | The largest of them, and only when all others are done. Restore points and backups could be part of it |
-
-- **One at a time**, each in a version of its own. The old part stays installed until the new one does everything that
-  people use of it, and can be brought back with one setting.
-- **The lock screen and the password** protect the computer. They come only after a security review and tests with a
-  program that crashes, a screen that is unplugged, and wrong passwords.
-- **Memory** is measured before and after. A part that needs more than the one it replaces has to be worth it.
-- **What stays with others:** labwc and wlroots with our patches, Firefox, the store, the installer Calamares, printing,
-  scanning, KDE Connect, and the programs for text, pictures, music and PDF. Others maintain them well, Debian brings
-  their security updates, and none of them is what makes Undora different.
-
-**The icons on the desktop** are drawn by `undora-desktop` in a view of their own (`shell/desk.rs`, `wayland/icons.rs`).
-They can be moved, opened, renamed and thrown away with the pointer and the keys, take the names and pictures of programs,
-and ask before a program starts that nobody has allowed. Thunar does what needs a window: another name, properties, another
-app. In a trial without a graphics card they need 13 MB, and `xfdesktop` 28 MB (PSS, 2026-12-27); what draws them goes back
-one second after the last use. A computer with a graphics card has not been measured yet.
-
-`old-icons=yes` in the settings brings `xfdesktop` back on Undora OS. It can go once ours also does what is missing:
-
-- choose several icons at once, and copy and paste them with the keys
-- take files from the file manager by dragging, and give them to it
-- begin at the right in Arabic, Persian and Hebrew
-- show what finds no room on a small screen
-
-### The next versions of Plumora
-
-[The design of the next Plumora](superpowers/specs/2026-12-27-plumora-next-design.md) has goals that can be measured. All of it
-comes in one version, 0.2, in four stages; labwc stays, and a compositor of our own is tried beside it. How the desktop gets
-[its own repository](superpowers/specs/2026-12-27-plumora-own-repository-design.md):
-the command is divided, and [the repository](https://github.com/thirawat27/plumora) is there with pictures of Plumora. Its code
-moves in the next steps of that plan.
+- **`Cargo.toml` names one commit of Plumora.** `cargo undora build` gets it, builds the package `undora-desktop` from it, and puts
+  it into the image. `undora-system` uses the crate `undora-shared` from the same commit, so the two always fit.
+- **The checks of the whole system stay here.** A new commit of Plumora is tried here before Plumora is released.
+- [What Plumora asks of the system](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md) is the contract between the two, and
+  [how it was divided](superpowers/specs/2026-12-27-plumora-own-repository-design.md) has the reasons and the way back.
+- What comes next for the desktop, also on other distributions, is in [its own plan](https://github.com/thirawat27/plumora/blob/main/docs/ROADMAP.md).
 
 ## The kernels
 

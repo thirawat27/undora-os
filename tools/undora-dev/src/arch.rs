@@ -88,30 +88,15 @@ impl Arch {
         format!("{}-unknown-linux-musl", self.name)
     }
 
-    /// For programs that load the graphics driver, which a static program cannot do.
-    pub fn desktop_target(&self) -> String {
-        format!("{}-unknown-linux-gnu", self.name)
-    }
-
-    /// The variable with which cargo takes another linker for the desktop.
-    pub fn linker_variable(&self) -> String {
-        format!("CARGO_TARGET_{}_UNKNOWN_LINUX_GNU_LINKER", self.name.to_uppercase())
-    }
-
-    /// The folder in `/usr/lib` for the libraries of this architecture.
-    pub fn libraries(&self) -> String {
-        format!("{}-linux-gnu", self.name)
-    }
-
-    /// The target of zig, with the version of glibc in Debian trixie.
-    pub fn glibc(&self) -> String {
-        format!("{}.2.41", self.libraries())
-    }
-
     /// The folder for the image and the caches. That of x86-64 was there first and has no name.
     pub fn cache(&self, home: &str) -> String {
         let folder = if self.debian == "amd64" { String::new() } else { format!("/{}", self.debian) };
         format!("{home}/.cache/undora{folder}")
+    }
+
+    /// The folder in which Plumora leaves its package.
+    pub fn plumora(&self, home: &str) -> String {
+        self.cache(home).replacen("/.cache/undora", "/.cache/plumora", 1)
     }
 
     /// The options of QEMU for a machine, `checked` with Secure Boot.
@@ -166,9 +151,6 @@ mod tests {
     fn names_for_x86_64_stay_as_they_were() {
         let arch = of_computer("x86_64").unwrap();
         assert_eq!(arch.target(), "x86_64-unknown-linux-musl");
-        assert_eq!(arch.desktop_target(), "x86_64-unknown-linux-gnu");
-        assert_eq!(arch.glibc(), "x86_64-linux-gnu.2.41");
-        assert_eq!(arch.linker_variable(), "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER");
         assert_eq!(arch.cache("/root"), "/root/.cache/undora");
         assert_eq!(
             arch.machine_with(false, "kvm:tcg"),
@@ -187,9 +169,8 @@ mod tests {
     fn arm64_has_names_and_a_folder_of_its_own() {
         let arch = of_computer("aarch64").unwrap();
         assert_eq!(arch.target(), "aarch64-unknown-linux-musl");
-        assert_eq!(arch.glibc(), "aarch64-linux-gnu.2.41");
-        assert_eq!(arch.linker_variable(), "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER");
         assert_eq!(arch.cache("/root"), "/root/.cache/undora/arm64");
+        assert_eq!(arch.plumora("/root"), "/root/.cache/plumora/arm64");
         let machine = arch.machine_with(true, "tcg");
         assert!(machine.starts_with("-machine virt,") && machine.contains("accel=tcg "));
         assert!(machine.ends_with("file=/usr/share/AAVMF/AAVMF_CODE.ms.fd"));

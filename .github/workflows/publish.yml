@@ -25,16 +25,17 @@ jobs:
       id-token: write
     outputs:
       newest: ${{ steps.packages.outputs.newest }}
+      desktop: ${{ steps.packages.outputs.desktop }}
     steps:
       - uses: actions/checkout@v7
-      # The three newest ones: enough to go back by one or two versions with apt.
+      # The three newest ones: enough to go back by one or two versions with apt. Two of them can have the same desktop.
       - name: Get the packages of the last releases
         id: packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName' |
-            while read -r tag; do gh release download "$tag" --pattern 'undora*.deb' --dir packages; done
+            while read -r tag; do gh release download "$tag" --pattern 'undora*.deb' --dir packages --skip-existing; done
           mkdir -p packages
           ls -l packages
           # The source code here can be newer than the last release.
@@ -42,13 +43,17 @@ jobs:
           echo "newest=${newest#v}" >> "$GITHUB_OUTPUT"
           # Before the first release the repository is empty. It has to be there, or apt fails in every new image.
           [ -n "$newest" ] || exit 0
-          # Without one of these four, apt could not install the newest version everywhere.
-          for package in undora undora-desktop; do
-            for architecture in amd64 arm64; do
-              file=${package}_${newest#v}_$architecture.deb
-              [ -f "packages/$file" ] || { echo "::error::the release $newest has no $file"; exit 1; }
+          # Without one of these four, apt could not install the newest version everywhere. The desktop has a
+          # version of its own.
+          for architecture in amd64 arm64; do
+            gh release view "$newest" --json assets --jq '.assets[].name' > names
+            for package in "undora_${newest#v}" 'undora-desktop_[^_]*'; do
+              grep -qx "${package}_$architecture.deb" names ||
+                { echo "::error::the release $newest has no ${package}_$architecture.deb"; exit 1; }
             done
           done
+          desktop=$(sed -n 's/^undora-desktop_\([^_]*\)_amd64\.deb$/\1/p' names)
+          echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
       - name: Make and sign the repository
         env:
           SIGNING_KEY: ${{ secrets.UNDORA_SIGNING_KEY }}
@@ -93,6 +98,7 @@ jobs:
       - name: Ask apt for the newest version
         env:
           version: ${{ needs.repository.outputs.newest }}
+          desktop: ${{ needs.repository.outputs.desktop }}
           site: https://thirawat27.github.io/undora-os
         run: |
           offers() { apt-cache madison "$1" | grep -F " $2 "; }
@@ -101,12 +107,12 @@ jobs:
             curl --fail --silent --show-error --remote-name "$site/undora-setup.deb" && dpkg --install undora-setup.deb &&
               apt-get update --error-on=any && apt-cache policy undora-archive-keyring | grep -F "$site" || return 1
             # Without a version there is no release yet: then it is enough that apt accepts the repository.
-            [ -z "$version" ] || { offers undora "$version" && offers undora-desktop "$version"; }
+            [ -z "$version" ] || { offers undora "$version" && offers undora-desktop "$desktop"; }
           }
           # What was there before stays in the caches of GitHub for ten minutes.
           for try in $(seq 15); do
             ready && exit 0
             sleep 60
           done
-          echo "::error::apt does not see undora and undora-desktop $version"
+          echo "::error::apt does not see undora $version and undora-desktop $desktop"
           exit 1

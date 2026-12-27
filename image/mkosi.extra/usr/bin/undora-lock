@@ -1,9 +1,0 @@
-#!/bin/sh
-# Locks the screen. Somebody without a password could not come back, such as in the trial system.
-case $(passwd --status) in *" NP "*) exit 0 ;; esac
-# With the look of the login, and the time and the date as the person has chosen them. Without
-# these files the lock is there all the same.
-if own=$(undora-desktop lock-look "$XDG_RUNTIME_DIR" 2>/dev/null); then
-    gtklock --daemonize --config "$own" && exit 0
-fi
-exec gtklock --daemonize

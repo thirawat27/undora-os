@@ -1,19 +1,18 @@
 #!/bin/sh
-# Makes the files that follow from the drawings and the lists beside this file: generate <root>, which is
-# the folder of the package. This happens while the package is built and not while it is installed, so
-# dpkg knows every file and takes all of them away again.
+# Makes the files that follow from others: generate <root> <desktop>, which are the folder of the package
+# undora and one with the files of undora-desktop. This happens while the package is built and not while it is
+# installed, so dpkg knows every file and takes all of them away again.
 set -eu
 umask 022
-root=$1
-here=$(dirname "$0")
+root=$1 desktop=$2
 share=$root/usr/share
 
 # Our settings for programs count only in our desktop: see undora-session. On Undora OS they are also
 # for programs without its variables, such as those of root.
-sed 's/:Undora\]$/]/' "$share/glib-2.0/schemas/90_undora.gschema.override" \
+mkdir -p "$share/glib-2.0/schemas" "$root/etc/xdg/gtk-3.0"
+sed 's/:Undora\]$/]/' "$desktop/usr/share/glib-2.0/schemas/90_undora.gschema.override" \
     > "$share/glib-2.0/schemas/91_undora-system.gschema.override"
 ln -s undora/mimeapps.list "$root/etc/xdg/mimeapps.list"
-mkdir "$root/etc/xdg/gtk-3.0"
 ln -s ../undora/gtk-3.0/settings.ini "$root/etc/xdg/gtk-3.0/settings.ini"
 
 # GLib leaves a program in English as a whole if it has no words of its own in the language, also
@@ -27,79 +26,4 @@ for language in ar ko th vi; do
         printf '\000\000\000\000\054\000\000\000\000\000\000\000\054\000\000\000\050\000\000\000\055\000\000\000'
         printf '\000Content-Type: text/plain; charset=UTF-8\n\000'
     } > "$share/locale/$language/LC_MESSAGES/xdg-desktop-portal-gtk.mo"
-done
-
-# The pictures come from drawings.
-draw() { rsvg-convert --width "$2" --height "$3" --output "$4" "$1"; }
-for size in 16 24 32 48 64 128 256 512; do
-    folder=/usr/share/icons/hicolor/${size}x${size}/apps
-    mkdir -p "$root$folder"
-    draw "$share/undora/logo/undora.svg" "$size" "$size" "$root$folder/undora.png"
-    ln -s "$folder/undora.png" "$share/undora/logo/undora-$size.png"
-    draw "$share/undora/logo/plumora.svg" "$size" "$size" "$share/undora/logo/plumora-$size.png"
-done
-mkdir -p "$share/undora/pictures"
-for look in light dark; do
-    draw "$share/backgrounds/undora/undora-$look.svg" 2560 1440 "$share/backgrounds/undora/undora-$look.png"
-    draw "$share/backgrounds/undora/undora-$look.svg" 320 180 "$share/undora/papers/undora-$look.png"
-    draw "$share/undora/logo/desk-$look.svg" 640 360 "$share/undora/pictures/desk-$look.png"
-done
-
-# The icons of the basic tools.
-icons=$share/icons/Undora/scalable
-mkdir -p "$icons/apps" "$icons/places" "$icons/status" "$icons/mimetypes" "$icons/devices"
-for drawing in "$share"/undora/icons/*.svg; do
-    name=${drawing##*/}
-    ln -s "/usr/share/undora/icons/$name" "$icons/apps/undora-$name"
-    # The desktop itself reads pictures.
-    draw "$drawing" 96 96 "$share/undora/pictures/${name%.svg}.png"
-done
-grep -v '^#' "$here/icons" | while read -r kind file names; do
-    for name in $names; do
-        ln -sf "/usr/share/undora/icons/$file.svg" "$icons/$kind/$name.svg"
-    done
-done
-ln -s ../Undora/scalable "$share/icons/Undora-Dark/scalable"
-
-# The buttons of the windows: large enough to hit, and red below the pointer where they close.
-button() { # theme, name, color, color behind it, drawing
-    printf '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="26" viewBox="0 0 30 26"><rect x="1" width="28" height="26" rx="8" fill="%s"/><path d="%s" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>\n' \
-        "$4" "$5" "$3" > "$share/themes/$1/openbox-3/$2.svg"
-}
-while read -r theme active inactive below; do
-    while read -r name drawing; do
-        red=$below cross=$active
-        [ "$name" != close ] || red=#E5484D cross=#FFFFFF
-        button "$theme" "$name-active" "$active" none "$drawing"
-        button "$theme" "$name-inactive" "$inactive" none "$drawing"
-        button "$theme" "${name}_hover-active" "$cross" "$red" "$drawing"
-        button "$theme" "${name}_hover-inactive" "$cross" "$red" "$drawing"
-    done <<'DRAWINGS'
-iconify M10.5 13h9
-max M11.5 8.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z
-max_toggled M10.5 11.5h6v6h-6zM13 11.500v-3h6.500v6.500h-3
-close M11 9l8 8M19 9l-8 8
-DRAWINGS
-done <<'THEMES'
-Undora #26272C #6B6E78 #DCDCE4
-Undora-Dark #F7F7FA #C3C5D0 #5A5B68
-THEMES
-
-# Messages have icons of their own. The program that shows them looks only into folders that have a
-# size as their name.
-notices=$share/undora/message-icons/48/notices
-mkdir -p "$notices" "$share/undora/message-icons/other"
-ln -s /usr/share/icons/Undora/scalable "$share/undora/message-icons/other/48"
-for drawing in "$share"/undora/notices/*.svg; do
-    ln -s "/usr/share/undora/notices/${drawing##*/}" "$notices/undora-${drawing##*/}"
-done
-grep -v '^#' "$here/message-icons" | while read -r file names; do
-    for name in $names; do
-        ln -sf "/usr/share/undora/notices/$file.svg" "$notices/$name.svg"
-    done
-done
-
-# A link to a drawing that is not there would be an icon that nobody sees.
-find "$icons" "$share/undora" -type l | while read -r link; do
-    [ -e "$root$(readlink "$link")" ] || { echo "$link leads to nothing" >&2; exit 1; }
 done

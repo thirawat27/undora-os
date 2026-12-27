@@ -1,23 +1,17 @@
 [workspace]
 resolver = "3"
-members = [
-    "crates/undora",
-    "crates/undora-cursors",
-    "crates/undora-desktop",
-    "crates/undora-icons-screen",
-    "crates/undora-shared",
-    "crates/undora-sounds",
-    "crates/undora-system",
-    "crates/undora-wallpapers",
-    "crates/undora-words",
-    "tools/undora-dev",
-]
-# These run on Linux only: `undora`, `undora-shared` and `undora-system`, which `cargo undora unit` tests, and
-# `undora-desktop` and `undora-icons-screen`.
-default-members = ["crates/undora-cursors", "crates/undora-sounds", "crates/undora-wallpapers", "crates/undora-words", "tools/undora-dev"]
+members = ["crates/undora-system", "tools/undora-dev"]
+# `undora-system` runs on Linux only: `cargo undora unit` tests it.
+default-members = ["tools/undora-dev"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0-dev"
 edition = "2024"
 license = "GPL-3.0-only"
 rust-version = "1.92"
+
+# Plumora, the desktop, has a repository of its own. This commit also names the one from which `cargo undora`
+# builds the package `undora-desktop`: see tools/undora-dev/src/plumora.rs. Change both lines together.
+[workspace.dependencies]
+undora-shared = { git = "https://github.com/thirawat27/plumora", rev = "eecff3012b9732a4fc642d82e64f5c196d996290" }
+undora-words = { git = "https://github.com/thirawat27/plumora", rev = "eecff3012b9732a4fc642d82e64f5c196d996290" }

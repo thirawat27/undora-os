@@ -1,6 +1,6 @@
 # The tools of Undora OS
 
-Last updated: 2026-12-27. [The desktop](desktop.md) has the settings and all keys, and [The commands](commands.md) what works
+Last updated: 2026-12-27. [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) has the settings and all keys, and [The commands](commands.md) what works
 in a terminal. Everything runs on your computer and sends nothing anywhere, except where it says so.
 
 | Tool | On the screen | Command | How to turn it off |

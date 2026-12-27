@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Plumora
-Comment=The desktop of Undora OS
-Exec=/usr/bin/undora-session
-TryExec=/usr/bin/undora-session
-DesktopNames=Undora;labwc;wlroots;

@@ -7,7 +7,7 @@ Protected: yes
 Maintainer: Thirawat27 <96830223+thirawat27@users.noreply.github.com>
 Homepage: https://github.com/thirawat27/undora-os
 Installed-Size: @SIZE@
-Depends: undora-desktop (= @VERSION@), btrfs-progs, cryptsetup-initramfs, efibootmgr, flatpak,
+Depends: undora-desktop (>= @DESKTOP@), btrfs-progs, cryptsetup-initramfs, efibootmgr, flatpak,
  fonts-noto-core, fonts-noto-mono, fonts-tlwg-mono-otf, greetd, initramfs-tools, iproute2, kmscon, locales,
  network-manager, nftables, openssl, restic, rsync, shim-signed, sudo, systemd, systemd-boot, systemd-oomd,
  systemd-resolved, systemd-timesyncd, systemd-zram-generator, udisks2, xfdesktop4

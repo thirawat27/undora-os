@@ -1,7 +1,6 @@
 # Plumora in a repository of its own (0.2)
 
-Date: 2026-12-27. State: the owner has chosen way A on 2026-12-27, and steps 1 and 2 are done. The repository is
-there with a page of pictures. Its code, which is steps 3 to 5, has not moved yet.
+Date: 2026-12-27. State: all five steps are done on the branch of 0.2. The checks in virtual machines have not run with it yet.
 
 ## What it is for
 
@@ -36,17 +35,19 @@ So the repository cannot be cut along folders: the cut goes through the command 
 Each one is a commit of its own that passes all checks, so that it can be stopped after any of them.
 
 1. **Done. Cut the command here first**, in way A, as two crates: `undora` with the tools, and `undora-system`. What both
-   need (`run`, `dialog`) becomes a small crate, `undora-shared`. The helps of both are shown together: for now it is one
-   text in that crate, so that not a letter of it changes. With two repositories each side needs its own part.
-2. **Done. Write the contract down** in [docs/plumora.md](../../plumora.md): which commands of the system the desktop calls,
+   need (`run`, `dialog`) becomes a small crate, `undora-shared`. Each side has its own words and its own part of the help:
+   200 texts are only for the system and 29 for the tools or for both, and with one list every change of them would need both repositories.
+2. **Done. Write the contract down** in [docs/plumora.md](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md): which commands of the system the desktop calls,
    what they answer, and what it does without them. `tools/check-desktop-package.sh` calls the command without
    `undora-system`; that is the plain Debian of today.
-3. **Make the new repository** out of a copy of this one with the history of the parts that move (`git filter-repo` on a
-   copy; the history here is not rewritten). It gets its own CI: lints, tests, the package, and an installation on a
+3. **Done. Make the new repository** out of a copy of this one with the history of the parts that move (`git filter-branch` on a
+   copy; the history here is not rewritten). It has its own CI: lints, tests, the package, and an installation on a
    plain Debian.
-4. **The image takes Plumora as a package** with a fixed version and its SHA-256 in `image/plumora`, as it does with the
-   sources of labwc. All 23 checks stay here. For work on both, a local package can be given instead.
-5. **Remove the moved parts here.** The `apt` repository on GitHub Pages stays here and also offers the packages of Plumora.
+4. **Done. The image takes Plumora from one commit**, which `Cargo.toml` names, and builds its package from there. The plan was
+   a finished package with its SHA-256. But then Plumora would have to be released before the checks here can try it, and
+   the crate that both use would have to be fixed in a second place. A commit is as exact as a SHA-256. All 23
+   checks stay here. For work on both, `UNDORA_PLUMORA` names a local folder instead.
+5. **Done. Remove the moved parts here.** The `apt` repository on GitHub Pages stays here and also offers the packages of Plumora.
 
 ## Versions
 
@@ -56,11 +57,11 @@ older ones, never as `Depends`: it has to work without the system.
 ## Way back
 
 - Steps 1 and 2 are good in themselves, also if the repositories stay together.
-- Until step 5 everything is still here. After it, one `git revert` brings the parts back, and `image/plumora` goes away.
+- One `git revert` of the commit that removed the parts brings all of them back here.
 - For installed computers a higher version undoes a bad one, as always.
 
 ## What the owner decides
 
 1. ~~Way A, B or C.~~ A, on 2026-12-27.
 2. ~~The name of the repository.~~ [`thirawat27/plumora`](https://github.com/thirawat27/plumora), public, with the same license, on
-   2026-12-27. It has a page with pictures so far; the code comes with step 3.
+   2026-12-27.

@@ -1104,7 +1104,7 @@ gpg --batch --quiet --passphrase '' --quick-generate-key 'Undora test' ed25519 s
 gpg --batch --armor --export > {folder}/key.asc
 for package in undora undora-desktop; do
     dpkg-deb --raw-extract {cache}/"$package"_*_{debian}.deb "$work/$package"
-    sed -i -e 's/^Version: .*/Version: 99.0/' -e 's/undora-desktop (= [^)]*)/undora-desktop (= 99.0)/' \
+    sed -i -e 's/^Version: .*/Version: 99.0/' -e 's/undora-desktop ([^)]*)/undora-desktop (= 99.0)/' \
         -e 's/undora (<< [^)]*)/undora (<< 99.0)/' \
         "$work/$package/DEBIAN/control"
 done

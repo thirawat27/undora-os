@@ -25,6 +25,9 @@ jobs:
           [ "$GITHUB_REF_TYPE" != tag ] || [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::the tag is $GITHUB_REF_NAME, Cargo.toml says $version"; exit 1; }
           grep -qx "## $version" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section $version"; exit 1; }
           [ -f image/package/undora-archive-keyring.asc ] || { echo "::error::image/package/undora-archive-keyring.asc is missing; see docs/releasing.md"; exit 1; }
+          # The crates of Plumora have its version.
+          desktop=$(sed -n '/^name = "undora-shared"$/{n;s/^version = "\(.*\)"$/\1/p}' Cargo.lock)
+          case $GITHUB_REF_TYPE:$desktop in tag: | tag:*-dev) echo "::error::Plumora is not released yet, its version is '$desktop'"; exit 1 ;; esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   checks:

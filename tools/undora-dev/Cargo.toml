@@ -7,4 +7,4 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-undora-words = { path = "../../crates/undora-words" }
+undora-words.workspace = true

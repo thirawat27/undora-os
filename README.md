@@ -48,7 +48,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 
 | | |
 |---|---|
-| **Plumora, the desktop** | Floating bar with previews of windows, start menu with search, panel, overview, icons, a clock that fits the wallpaper, a sky that follows the time of day ([guide](docs/desktop.md)) |
+| **Plumora, the desktop** | Floating bar with previews of windows, start menu with search, panel, overview, icons, a clock that fits the wallpaper, a sky that follows the time of day ([guide](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md)) |
 | **Windows** | Arranged freely, in halves or quarters, as main and side, in a row or one at a time, up to nine workspaces, a place to put windows aside, swipes with three fingers, movement, and frames in the accent colour |
 | **Several screens** | A desktop for each screen, jumping between them, swapping them, a stage with a held picture, mirroring, and windows that return when a screen is plugged in again |
 | **Your own look** | Light and dark, also by the time of day, any colour for accent, pointer and background, own pictures that change by themselves, the bar above or below, hidden or in the middle, fonts, round corners, solid panels or frosted glass, text size, and contrast |
@@ -65,7 +65,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 | **AI** | An MCP server with fixed tools, three levels of what an AI may do by itself, tasks in one folder, and a button that stops it |
 | **Languages** | 26, of which 12 were translated by a machine and wait for native speakers; Arabic, Hebrew and Persian from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
 
-[The desktop](docs/desktop.md) has all keys and every page of the settings, [The tools](docs/tools.md) says how to use each
+[The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) has all keys and every page of the settings, [The tools](docs/tools.md) says how to use each
 tool and how to turn it off, and [The commands](docs/commands.md) lists what works in a terminal.
 
 ### The keys to know first
@@ -242,14 +242,27 @@ If WSL has more than one system, set `UNDORA_WSL_DISTRO` to the one to use, such
 | `cargo undora package` | Builds only the packages `undora-desktop` and `undora`, with which installed systems are updated |
 | `cargo undora release` | Builds the image for a USB stick, in which nobody can log in as `root` without a password |
 | `sudo sh tools/make-iso.sh <undora.raw> <new file.iso>` | Makes an ISO out of the image of `release`, in Debian ([how](docs/releasing.md#an-iso)) |
-| `sudo sh tools/check-desktop-package.sh <undora-desktop.deb> <new folder>` | Installs the desktop on a plain Debian 13 in a folder, removes it, and compares |
 | `cargo undora run` | Starts the image in the terminal. Changes are gone when it ends |
-| `cargo undora unit` | Runs the unit tests of the `undora` command |
+| `cargo undora unit` | Runs the unit tests of `undora-system` |
 | `cargo undora test` | Starts the image and checks the whole system |
 | `cargo undora test <name>` | Runs one check, such as `rollback` |
 
 The last word can be the architecture, `amd64` or `arm64`, as in `cargo undora build arm64`. Without it, it is that of the
 computer.
+
+**To work on the desktop too,** get [Plumora](https://github.com/thirawat27/plumora) and name its folder:
+
+```sh
+UNDORA_PLUMORA=../plumora cargo undora build
+```
+
+If you also change a crate that both use, add this to `.cargo/config.toml`, and do not commit it or the change it makes in `Cargo.lock`:
+
+```toml
+[patch."https://github.com/thirawat27/plumora"]
+undora-shared = { path = "../plumora/crates/undora-shared" }
+undora-words = { path = "../plumora/crates/undora-words" }
+```
 
 The image is on the Linux side at `~/.cache/undora/output/undora.raw`, and the one for ARM64 at
 `~/.cache/undora/arm64/output/undora.raw`. `run` shows the terminal only.
@@ -274,28 +287,22 @@ For that, plug a USB disk in or see [Backup to another disk](docs/tools.md).
 
 | Folder | What it holds |
 |---|---|
-| `crates/undora` | The `undora` command with the tools of the desktop |
+| [thirawat27/plumora](https://github.com/thirawat27/plumora) | Plumora, the desktop, with the `undora` command, the icons, the sounds and the wallpapers. `Cargo.toml` names the commit that goes into the image |
 | `crates/undora-system` | What the command hands over to the rest of the system: restore points, backups, AI and the `undorad` service |
-| `crates/undora-shared` | What these two both need, such as the windows of the tools and their words |
-| `crates/undora-desktop` | The bar, the menu, the control panel and the login screen |
-| `crates/undora-icons-screen` | A small library that lets the desktop icons of Xfce work with labwc, for those who want them back |
-| `crates/undora-cursors` | Draws the mouse pointers from code |
-| `crates/undora-wallpapers` | Draws the six wallpapers beside the usual one from code |
-| `crates/undora-words` | Reads the translations that are files, one for each language |
-| `crates/undora-sounds` | Makes the sounds of the system from code |
 | `tools/undora-dev` | `cargo undora`, which builds and checks the image |
 | `tools` | The scripts that make the ISO and the `apt` repository |
 | `image` | The settings of `mkosi` and the files that go into the system |
-| `assets` | The logo, the icons, also those of messages, and the wallpapers |
+| `assets` | The logo |
+| `web` | The web page |
 | `docs` | The documents |
 
 ## Documents
 
 - [Install Undora OS](docs/installing.md): the USB stick, both ways to install, and the desktop or the terminal
-- [The desktop](docs/desktop.md): windows, screens, every page of the settings, and all keys
+- [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md): windows, screens, every page of the settings, and all keys
 - [The tools](docs/tools.md): how to use each one and how to turn it off
 - [The commands](docs/commands.md): what works in a terminal
-- [What Plumora asks of the system](docs/plumora.md): the contract between the desktop and the rest, for who changes one
+- [What Plumora asks of the system](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md): the contract between the desktop and the rest, for who changes one
 - [Security](docs/security.md): quantum computers, the network, and what is missing
 - [What an AI can do](docs/ai.md): the MCP tools, the approval and the limits
 - [Updates and releases](docs/releasing.md): the signing key, how a version is made, and the way back

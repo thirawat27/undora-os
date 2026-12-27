@@ -3,8 +3,8 @@
 Installed systems get two kinds of updates through `apt` and the app store, in one step:
 
 - everything from Debian, as before
-- two packages from our own `apt` repository on GitHub Pages, always with the same version:
-  - `undora-desktop`: the desktop, the `undora` command with its tools, the look, and the settings of our session. It must
+- two packages from our own `apt` repository on GitHub Pages, each with versions of its own:
+  - `undora-desktop`: [Plumora](https://github.com/thirawat27/plumora), the desktop, the `undora` command with its tools, the look, and the settings of our session. It must
     not change anything for other desktops, because any Debian 13 can have it.
   - `undora`: the rest, which makes the computer Undora OS: restore points, the start, the login screen, the console, the
     firewall. `apt` does not remove it by accident.
@@ -13,13 +13,12 @@ A plain Debian learns of the repository from a third, small package, `undora-arc
 *Publish updates* makes it with `tools/make-setup-package.sh`, offers it as `undora-setup.deb`, and puts it into the
 repository. When the key or the address changes, raise the version in that script.
 
-The list `image/package/contents` says which file belongs to which package. The build fails if a file is in no line or in
-two. When a file moves from one package to the other after a release, the package that gets it needs
+The build fails if a file is in both packages. When a file moves from one package to the other after a release, the package that gets it needs
 `Replaces: <the other> (<< <this version>)` and the same as `Breaks`. `undora` is protected, and `dpkg` may refuse to
 deconfigure it for a `Breaks`: try such an update with the packages of the last release first.
 
-`undora-desktop` already has `Breaks: undora (<< <this version>)`, so that the command never hands over to a program that
-is not there yet: see [What Plumora asks of the system](plumora.md). `apt` puts the two in the right order by itself. Only
+`undora-desktop` already has `Breaks: undora (<< 0.2.0~)`, so that the command never hands over to a program that
+is not there yet: see [What Plumora asks of the system](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md). `apt` puts the two in the right order by itself. Only
 who updates with `dpkg --install` has to name the file of `undora` first.
 
 Every update makes a restore point first. If the system then does not reach the desktop, it goes back by itself.
@@ -73,20 +72,23 @@ Undora, and without it nobody can update them any more.
 
 ## Each release
 
-1. Set `version` in `Cargo.toml`, and describe the version in `CHANGELOG.md` under the same number.
+1. Release Plumora first, if the desktop has changed. Then write the commit of that release into both lines of `Cargo.toml`
+   that name Plumora, and run `cargo update -p undora-shared -p undora-words`. The release takes the desktop from there.
+   A desktop that is not released yet has a version such as `0.2.0-dev`; do not publish it.
+2. Set `version` in `Cargo.toml`, and describe the version in `CHANGELOG.md` under the same number.
    Write the newest 6.12 of `trixie-security` into `image/package/spare-kernel`, as `apt-cache policy` shows it in the name
    of `linux-image-6.12…`: installed systems get their spare kernel through this.
-2. Run all checks on your own computer, and push. If you could not run them there, wait until CI is green: a tag whose
+3. Run all checks on your own computer, and push. If you could not run them there, wait until CI is green: a tag whose
    checks fail makes no draft, but it has to be taken back.
-3. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
-4. GitHub runs all checks again and builds the images for amd64 and arm64 beside them. If both succeed, it leaves a **draft** with the images, the
+4. Push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
+5. GitHub runs all checks again and builds the images for amd64 and arm64 beside them. If both succeed, it leaves a **draft** with the images, the
    ISO for amd64, the packages and `SHA256SUMS`. Only the image for amd64 was started and checked there; try the other one on a computer with
    ARM64, or at least run `cargo undora test system arm64`, which emulates one.
-5. Try the ISO and the image. Then publish the draft. Only now do installed systems get the update.
-6. Wait for "Publish updates" under *Actions*. It puts both packages of the last three releases, for both architectures, into
+6. Try the ISO and the image. Then publish the draft. Only now do installed systems get the update.
+7. Wait for "Publish updates" under *Actions*. It puts both packages of the last three releases, for both architectures, into
    the repository, signs it, and then asks `apt` on both architectures for the new version. If it fails, repair the cause and
    start it again with *Run workflow*.
-7. Once, after the first release: take the note away that [installing only the desktop](installing.md#install-only-the-desktop-on-debian-13)
+8. Once, after the first release: take the note away that [installing only the desktop](installing.md#install-only-the-desktop-on-debian-13)
    does not work yet.
 
 To rehearse a release, start "Release" under *Actions* with *Run workflow*. It checks and builds everything, and makes no draft.

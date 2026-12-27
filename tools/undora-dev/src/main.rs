@@ -4,6 +4,7 @@ mod arch;
 mod checks;
 mod image;
 mod linux;
+mod plumora;
 mod vm;
 mod words;
 
@@ -14,9 +15,9 @@ const USAGE: &str = "\
 Usage: cargo undora <command> [amd64 | arm64]
 
   build         builds the image
-  package       builds the packages, with which installed systems are updated
+  package       builds the packages, also that of the desktop, with which installed systems are updated
   release       builds the image for a USB stick: nobody gets in as root
-  unit          runs the tests of the programs that need Linux
+  unit          runs the tests of the program that needs Linux
   run           boots the image in this terminal; changes are thrown away
   words         brings the files with translations up to date with the texts in the code
   test [name]   boots the image and checks it, or only the checks with this name
@@ -25,9 +26,6 @@ The last word is the architecture; without it, it is that of this computer.";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
-    if let Ok(target) = std::env::var(image::LINKING) {
-        return finish(image::link(&target, &arguments));
-    }
     let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
     // The words after `exec` belong to another program.
     finish(match arguments[..] {
