@@ -299,7 +299,9 @@ pub fn ai_window() -> Result<String, String> {
         let heading = page.title.clone();
         let words = [Word::Allow, Word::NotNow].map(|word| word.say().to_string());
         let _ = start_alone("undora", &["sound", "dialog-question"]);
-        if !dialog::ask_for_ai(0, page, &text, words) {
+        let is_waiting =
+            || std::fs::read_to_string(daemon::WAITING).is_ok_and(|text| waits(&text, number, request));
+        if !dialog::ask_for_ai(0, page, &text, words, is_waiting) {
             continue;
         }
         let (number, time) = (number.to_string(), request["time"].to_string());
@@ -309,6 +311,13 @@ pub fn ai_window() -> Result<String, String> {
             Err(error) => dialog::fail("Undora OS", &error),
         }
     }
+}
+
+/// Whether a request still waits. A text that cannot be read says nothing about it.
+fn waits(text: &str, number: u64, request: &Value) -> bool {
+    let Ok(all) = serde_json::from_str::<Value>(text) else { return true };
+    let mut requests = all["requests"].as_array().into_iter().flatten();
+    requests.any(|other| other["number"] == number && other["time"] == request["time"])
 }
 
 /// The first request that the person was not asked about yet, and the list with it. Those that no
@@ -353,5 +362,9 @@ mod tests {
         // The first one was answered, and later the service has begun again with the same number.
         assert_eq!(next(&all(&[(2, 60)]), "1 50\n2 60\n"), (None, "2 60\n".to_string()));
         assert_eq!(next(&all(&[(2, 99)]), "2 60\n"), (Some(2), "2 99\n".to_string()));
+        // Its window goes away once somebody has decided it in the terminal.
+        let one = &two["requests"][0];
+        assert!(waits(&two.to_string(), 1, one) && waits("", 1, one));
+        assert!(!waits(&all(&[(2, 60)]).to_string(), 1, one) && !waits(&all(&[(1, 99)]).to_string(), 1, one));
     }
 }

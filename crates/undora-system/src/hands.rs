@@ -112,7 +112,7 @@ pub fn allow_page(page: Page, plain: &str) -> Result<(), String> {
         return Err("the person has just said no; do not ask again now".to_string());
     }
     let words = [Word::Allow, Word::NotNow].map(|word| word.say().to_string());
-    if dialog::ask_for_ai(QUESTION, page, plain, words) {
+    if dialog::ask_for_ai(QUESTION, page, plain, words, || true) {
         return Ok(());
     }
     *no = Some(Instant::now());
