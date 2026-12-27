@@ -32,8 +32,8 @@ them, and that moves to a new computer as a whole.
 7. **The desktop on its own:** packages with which a plain Debian 13 gets only the desktop. They work in virtual machines, but are not finished
    ([details](#the-desktop-on-its-own))
 
-On 2026-12-26, stages 1–4 and 6 work in a virtual machine. The way of updates and releases is written
-([how](releasing.md)), but nothing has been released with it yet. Still missing: tests on real
+On 2026-12-26, stages 1–4 and 6 work in a virtual machine. Version 0.1.0 was the first release
+([how a release is made](releasing.md)). Still missing: tests on real
 computers. The image of `cargo undora build` is for development only. Do not hand it out: `root` and `user` can log in
 without a password.
 

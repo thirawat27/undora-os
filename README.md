@@ -10,9 +10,8 @@ long-term kernel 6.12 stays beside it in the boot menu as a spare one.
 Its own parts are written in Rust: Plumora, which is its desktop, the `undora` command, the services behind it, the mouse pointers and the sounds.
 
 > [!WARNING]
-> **Still in development.** It has been tested in virtual machines only, never on a real computer.
-> The image from `cargo undora build` has the accounts `root` and `user` without a
-> password. **Do not hand it out, and do not use it for real work.**
+> **An early version.** It has been tested in virtual machines only, not yet on a real computer. Try it from a USB stick
+> first, and back up your files before you install it.
 
 ## Highlights
 
@@ -187,17 +186,18 @@ switch turns it off. [What an AI can do](docs/ai.md) describes every tool, the a
 
 ## Install it
 
-There is no version to download yet. [Make the ISO](docs/releasing.md#an-iso) yourself, write it to a USB stick, and
+Download the ISO from the [latest release](https://github.com/thirawat27/undora-os/releases/latest), write it to a USB stick, and
 start the computer from it. You can try the system first, and install it on the desktop or in the terminal.
 [Install Undora OS](docs/installing.md) has the steps. They have only been tested in virtual machines.
 
-**Only Plumora, the desktop, on a Debian 13 that you have already:** after the first release, download one small file, open it to
+**Only Plumora, the desktop, on a Debian 13 that you have already:** download one small file, open it to
 install it, and then install the package `undora-desktop`. Your files and your other desktops stay as they are.
 [The steps](docs/installing.md#install-only-the-desktop-on-debian-13)
 
 ## Build it and try it
 
 You can build it on Windows through WSL2 with Debian, or directly on Debian. Tested: Windows 11 with WSL2.
+The image of `cargo undora build` is for development only: `root` and `user` can log in without a password. Do not hand it out.
 
 ### 1. Prepare
 
