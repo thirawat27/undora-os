@@ -1247,8 +1247,9 @@ fn speed(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     );
     machine
         .run("systemctl is-active systemd-oomd fstrim.timer; swapon --show=NAME --noheadings | grep zram")?;
-    expect(desktop < 100 * 1024, || format!("the desktop takes {} MB", desktop / 1024))?;
-    expect(later < 130 * 1024, || format!("the desktop keeps {} MB after its views", later / 1024))?;
+    // Of these the icons on the desktop are 29 MB: see docs/ROADMAP.md.
+    expect(desktop < 120 * 1024, || format!("the desktop takes {} MB", desktop / 1024))?;
+    expect(later < 150 * 1024, || format!("the desktop keeps {} MB after its views", later / 1024))?;
     expect(used < 700 * 1024, || format!("{} MB are in use without any program", used / 1024))?;
     vm.take().unwrap().power_off()
 }

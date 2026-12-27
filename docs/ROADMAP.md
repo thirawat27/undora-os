@@ -276,6 +276,7 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 | What | Before | After | What was done |
 |---|---|---|---|
 | Memory held by `undora-desktop` | 154 MB | 72–77 MB | The wallpaper goes straight to the compositor, and the C library gives back temporary memory |
+| The same since it draws the icons on the desktop itself, on 2026-12-27 | 76 MB | 105 MB | Accepted: `xfdesktop` does not run any more, and the whole system went from 555 to 516 MB |
 | Memory of the whole system without apps | 610 MB | 438–448 MB | The line above, and services nobody uses yet are not started. With the kernel 7.3 and everything that came later, `speed` measured 571 MB on 2026-12-27 |
 | The same with Firefox (5 tabs), a PDF, files and a text open | Not measured | 1,048 MB | - |
 | Start of the image | 7.8 s | 7.6–8.3 s | No first `ldconfig`, no `systemd-networkd`. The difference is within the noise: not faster, and the goal of a quarter less is not reached |
@@ -285,7 +286,7 @@ Measured on 2026-12-26 in a virtual machine with 3 GB of memory and no graphics 
 | Idle desktop | Not measured | `undora-desktop` and `labwc` did not wake the processor in 20 seconds | - |
 | Image | 11 GB 2.9 GB used; 13 GB and 4.2 GB with two kernels and the newer firmware | The same | Nothing was cut: 245 MB of languages and 461 MB of icons compress well and are needed by others |
 
-The `speed` check fails when the desktop holds more than 100 MB, or 130 MB after its views were opened and closed, or
+The `speed` check fails when the desktop holds more than 120 MB, or 150 MB after its views were opened and closed, or
 the whole system more than 700 MB.
 
 What was tried after the settings, the overview and the screens were added, one at a time, measured twice or more. The
