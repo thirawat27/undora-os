@@ -5,7 +5,7 @@
 
 use crate::dialog;
 use crate::disk::{self, Place};
-use crate::files::local_times;
+use crate::files::{days, local_times};
 use crate::run::{home, now as seconds, output, start_alone};
 use crate::words::Word;
 use serde_json::Value;
@@ -14,6 +14,7 @@ use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use undora_shared::page::{Page, Row, drawing_of};
 use undora_shared::readable;
 
 const FOLDER: &str = "Undora backup";
@@ -431,15 +432,19 @@ pub fn window() -> Result<(), String> {
             dialog::tell(title, Word::PlugIn.say());
             return Ok(());
         }
-        let rows: Vec<_> = disks.iter().map(|disk| vec![disk.id.clone(), disk.name.clone()]).collect();
-        let Some(id) = dialog::choose(title, Word::WhichDisk.say(), Word::TurnOn.say(), &[""], &rows) else {
-            return Ok(());
-        };
-        return disks.iter().find(|disk| disk.id == id).map_or(Ok(()), set_up);
+        let rows = disks.iter().map(|disk| Row::new(&disk.id, "usb", &disk.name)).collect();
+        let yes = Word::TurnOn.say().to_string();
+        let page = Page { rows, yes, ..dialog::page(title, Word::WhichDisk.say()) };
+        let Some(answer) = dialog::choose(page) else { return Ok(()) };
+        return disks.iter().find(|disk| answer.rows.contains(&disk.id)).map_or(Ok(()), set_up);
     }
-    let row = |key: &str, word: Word| vec![key.to_string(), word.say().to_string()];
-    let rows = [row("now", Word::BackUpNow), row("restore", Word::FilesBack), row("off", Word::StopBackup)];
-    match dialog::choose(title, "", Word::Show.say(), &[""], &rows).as_deref() {
+    let row = |id: &str, icon: &str, word: Word| Row::new(id, icon, word.say());
+    let rows = vec![
+        row("now", "backup", Word::BackUpNow),
+        row("restore", "recent", Word::FilesBack),
+        row("off", "trash", Word::StopBackup),
+    ];
+    match dialog::menu(title, Word::Show.say(), rows).as_deref() {
         Some("now") => now_with_messages(),
         Some("restore") => return restore_window(),
         Some("off") if dialog::ask(title, Word::StopBackup.say(), Word::TurnOff.say(), Word::Close.say()) => {
@@ -455,21 +460,25 @@ fn restore_window() -> Result<(), String> {
     let choice = choice().ok_or(Word::PlugIn.say())?;
     let place = find(&choice)?.ok_or(Word::PlugIn.say())?;
     let all = backups(&place.path, &choice.password)?;
-    let times = local_times(all.iter().map(|one| one.time.as_str()));
-    let rows = all.iter().zip(times).map(|(one, time)| vec![one.id.clone(), time, one.host.clone()]);
-    let rows: Vec<_> = rows.collect();
-    let Some(id) = dialog::choose(title, "", Word::Show.say(), &[Word::Time.say(), ""], &rows) else {
-        return Ok(());
-    };
-    let Some(one) = all.iter().find(|one| one.id == id) else { return Ok(()) };
-    let (text, _) = restic(&place.path, &choice.password, &["ls", "--no-lock", "--json", &id, &one.path])?;
-    let mut rows = vec![vec!["/".to_string(), Word::Everything.say().to_string()]];
-    rows.extend(names(&text, &one.path).into_iter().map(|name| vec![name.clone(), name]));
-    let Some(part) = dialog::choose(title, "", Word::BringBack.say(), &[""], &rows) else {
-        return Ok(());
-    };
+    let rows = all.iter().zip(days(all.iter().map(|one| one.time.clone()))).map(|(one, (day, time))| Row {
+        value: one.host.clone(),
+        group: day,
+        ..Row::new(&one.id, "backup", &time)
+    });
+    let page =
+        |rows: Vec<Row>, yes: Word| Page { rows, yes: yes.say().to_string(), ..dialog::page(title, "") };
+    let Some(answer) = dialog::choose(page(rows.collect(), Word::Show)) else { return Ok(()) };
+    let Some(one) = all.iter().find(|one| answer.rows.contains(&one.id)) else { return Ok(()) };
+    let (text, _) =
+        restic(&place.path, &choice.password, &["ls", "--no-lock", "--json", &one.id, &one.path])?;
+    let mut rows = vec![Row::new("/", "home", Word::Everything.say())];
+    rows.extend(names(&text, &one.path).into_iter().map(|(name, is_folder)| {
+        Row::new(&name, if is_folder { "folder" } else { drawing_of(&name) }, &name)
+    }));
+    let Some(answer) = dialog::choose(page(rows, Word::BringBack)) else { return Ok(()) };
+    let Some(part) = answer.rows.into_iter().next() else { return Ok(()) };
     let mut window = dialog::wait(title, &part);
-    let result = bring_back(&place.path, &choice.password, &id, part.trim_start_matches('/'));
+    let result = bring_back(&place.path, &choice.password, &one.id, part.trim_start_matches('/'));
     dialog::done(&mut window);
     let target = result?;
     let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
@@ -477,16 +486,18 @@ fn restore_window() -> Result<(), String> {
     start_alone("thunar", &[&target.to_string_lossy()])
 }
 
-/// What is directly in a folder, from the JSON lines of `restic ls`.
-fn names(text: &str, folder: &str) -> Vec<String> {
+/// What is directly in a folder, and whether it is one, from the JSON lines of `restic ls`.
+fn names(text: &str, folder: &str) -> Vec<(String, bool)> {
     let entries = text.lines().filter_map(|line| serde_json::from_str::<Value>(line).ok());
-    let paths = entries.filter_map(|entry| Some(entry["path"].as_str()?.to_string()));
-    let mut names: Vec<String> = paths
-        .filter_map(|path| Some(path.strip_prefix(folder)?.strip_prefix('/')?.to_string()))
-        .filter(|name| !name.is_empty() && !name.contains('/'))
+    let mut names: Vec<(String, bool)> = entries
+        .filter_map(|entry| {
+            let name = entry["path"].as_str()?.strip_prefix(folder)?.strip_prefix('/')?;
+            Some((name.to_string(), entry["type"] == "dir"))
+        })
+        .filter(|(name, _)| !name.is_empty() && !name.contains('/'))
         .collect();
     // Settings, which few people look for, come last.
-    names.sort_by_key(|name| (name.starts_with('.'), name.to_lowercase()));
+    names.sort_by_key(|(name, _)| (name.starts_with('.'), name.to_lowercase()));
     names
 }
 
@@ -532,9 +543,11 @@ mod tests {
 
     #[test]
     fn the_top_of_a_backup_is_listed() {
-        let text = "{\"struct_type\":\"snapshot\"}\n{\"path\":\"/home/a\"}\n{\"path\":\"/home/a/.config\"}\n\
-                    {\"path\":\"/home/a/เอกสาร\"}\n{\"path\":\"/home/a/B/c\"}\n{\"path\":\"/home/ab\"}\n{\"path\":\"/home/a/B\"}";
-        assert_eq!(names(text, "/home/a"), ["B", "เอกสาร", ".config"]);
+        let text = "{\"struct_type\":\"snapshot\"}\n{\"path\":\"/home/a\"}\n{\"path\":\"/home/a/.config\",\"type\":\"dir\"}\n\
+                    {\"path\":\"/home/a/เอกสาร\"}\n{\"path\":\"/home/a/B/c\"}\n{\"path\":\"/home/ab\"}\n{\"path\":\"/home/a/B\",\"type\":\"dir\"}";
+        let names = names(text, "/home/a");
+        let names: Vec<_> = names.iter().map(|(name, is_folder)| (&**name, *is_folder)).collect();
+        assert_eq!(names, [("B", true), ("เอกสาร", false), (".config", true)]);
         assert_eq!(literal("a[1]*"), "a\\[1\\]\\*");
     }
 }

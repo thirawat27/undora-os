@@ -13,12 +13,6 @@ msgstr "יש לבחור מה להחזיר. מה שיש לך עכשיו נשאר 
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "עדיין אין גרסה אחרת של „{}”. המחשב שומר אחת בכל שעה."
 
-msgid "Time"
-msgstr "שעה"
-
-msgid "Size"
-msgstr "גודל"
-
 msgid "Bring back a copy"
 msgstr "החזרת עותק"
 
@@ -81,6 +75,123 @@ msgstr "חומת האש פעילה: הרשת לא מגיעה לאף תוכנה �
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "חומת האש כבויה: הרשת יכולה להגיע לתוכנות שממתינות לה"
+
+msgid "Disk space"
+msgstr "שטח בדיסק"
+
+msgid "{} free"
+msgstr "{} פנויים"
+
+msgid "Condition of the disk"
+msgstr "מצב הדיסק"
+
+msgid "Parts of the system"
+msgstr "חלקי המערכת"
+
+msgid "All of them run"
+msgstr "כולם פועלים"
+
+msgid "Programs"
+msgstr "תוכניות"
+
+msgid "All are installed completely"
+msgstr "כולן מותקנות במלואן"
+
+msgid "Network"
+msgstr "רשת"
+
+msgid "Connected"
+msgstr "מחובר"
+
+msgid "Clock"
+msgstr "שעון"
+
+msgid "Set by the network"
+msgstr "מכוון לפי הרשת"
+
+msgid "Battery"
+msgstr "סוללה"
+
+msgid "Memory"
+msgstr "זיכרון"
+
+msgid "Restore points"
+msgstr "נקודות שחזור"
+
+msgid "Newest: {}"
+msgstr "האחרון: {}"
+
+msgid "There are none yet"
+msgstr "אין עדיין"
+
+msgid "Needs attention: {}"
+msgstr "דורש תשומת לב: {}"
+
+msgid "Needs attention"
+msgstr "דורש תשומת לב"
+
+msgid "In order"
+msgstr "תקין"
+
+msgid "Checked at {}"
+msgstr "נבדק בשעה {}"
+
+msgid "Check again"
+msgstr "בדיקה חוזרת"
+
+msgid "Today"
+msgstr "היום"
+
+msgid "Yesterday"
+msgstr "אתמול"
+
+msgid "Connections"
+msgstr "חיבורים"
+
+msgid "Firewall"
+msgstr "חומת אש"
+
+msgid "Encryption of the disk"
+msgstr "הצפנת הדיסק"
+
+msgid "Disk, battery, network and services"
+msgstr "דיסק, סוללה, רשת ושירותים"
+
+msgid "What protects this computer"
+msgstr "מה מגן על המחשב הזה"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "לא נשאר ממנה דבר אלא אם תרצו"
+
+msgid "What has changed, and the way back"
+msgstr "מה השתנה, והדרך חזרה"
+
+msgid "Take programs and settings along"
+msgstr "לקחת תוכניות והגדרות"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "מסמכים, תמונות וסימניות"
+
+msgid "Each time the disk is plugged in"
+msgstr "בכל פעם שהדיסק מחובר"
+
+msgid "One every hour, to go back to"
+msgstr "אחת בכל שעה, לחזור אליה"
+
+msgid "Without a password, and nothing stays"
+msgstr "בלי סיסמה, ודבר לא נשאר"
+
+msgid "A store of its own, from many makers"
+msgstr "חנות נפרדת, מיוצרים רבים"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "כמו Steam ומנהל ההתקן של NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "לחיצה על נקודה מעתיקה את הקוד"
+
+msgid "Arrows, frames and text on it"
+msgstr "חצים, מסגרות וטקסט עליה"
 
 msgid "Everything is fine"
 msgstr "הכול תקין"
@@ -193,7 +304,7 @@ msgstr "תוכנות נוספות מ־Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub היא חנות בפני עצמה, נפרדת מ־Debian. התוכנות שלה מגיעות מיוצרים רבים ודורשות יותר מקום.\n\nלהציג אותן בחנות?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "תוכנות לא חופשיות מ־Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "עודכן {}"
 
 msgid "Went back to: {}"
 msgstr "חזרה אל: {}"
-
-msgid "What"
-msgstr "מה"
-
-msgid "Who"
-msgstr "מי"
 
 msgid "Go back to before this"
 msgstr "חזרה למצב שלפני זה"

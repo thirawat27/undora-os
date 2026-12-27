@@ -12,6 +12,7 @@ use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
+use undora_shared::page::{Page, Row};
 
 /// Beside the restore points, whose folders have numbers. tmpfiles.d deletes what a crash has left.
 const FOLDER: &str = "/.snapshots/try";
@@ -50,9 +51,13 @@ pub fn window(text: &str) -> Result<String, String> {
         dialog::tell(title, &Word::TryNothing.with(&asked));
         return Ok(String::new());
     } else {
-        let rows: Vec<Vec<String>> =
-            found.into_iter().map(|[name, about]| vec![name.clone(), name, about]).collect();
-        match dialog::choose(title, "", Word::TryIt.say(), &["", ""], &rows) {
+        let rows = found
+            .into_iter()
+            .map(|[name, text]| Row { text, ..Row::new(&name, "file-package", &name) })
+            .collect();
+        let yes = Word::TryIt.say().to_string();
+        let answer = dialog::choose(Page { rows, yes, ..dialog::page(title, Word::AboutTry.say()) });
+        match answer.and_then(|answer| answer.rows.into_iter().next()) {
             Some(name) => name,
             None => return Ok(String::new()),
         }

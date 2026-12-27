@@ -13,12 +13,6 @@ msgstr "Виберіть, що повернути. Те, що є зараз, н�
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "Іншої версії «{}» ще немає. Комп’ютер зберігає її щогодини."
 
-msgid "Time"
-msgstr "Час"
-
-msgid "Size"
-msgstr "Розмір"
-
 msgid "Bring back a copy"
 msgstr "Повернути копію"
 
@@ -81,6 +75,123 @@ msgstr "Брандмауер увімкнено: з мережі доступн�
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "Брандмауер вимкнено: з мережі доступні програми, які на неї чекають"
+
+msgid "Disk space"
+msgstr "Місце на диску"
+
+msgid "{} free"
+msgstr "вільно {}"
+
+msgid "Condition of the disk"
+msgstr "Стан диска"
+
+msgid "Parts of the system"
+msgstr "Частини системи"
+
+msgid "All of them run"
+msgstr "Усі працюють"
+
+msgid "Programs"
+msgstr "Програми"
+
+msgid "All are installed completely"
+msgstr "Усі встановлено повністю"
+
+msgid "Network"
+msgstr "Мережа"
+
+msgid "Connected"
+msgstr "З’єднано"
+
+msgid "Clock"
+msgstr "Годинник"
+
+msgid "Set by the network"
+msgstr "Звіряється з мережею"
+
+msgid "Battery"
+msgstr "Акумулятор"
+
+msgid "Memory"
+msgstr "Пам’ять"
+
+msgid "Restore points"
+msgstr "Точки відновлення"
+
+msgid "Newest: {}"
+msgstr "Найновіша: {}"
+
+msgid "There are none yet"
+msgstr "Поки немає"
+
+msgid "Needs attention: {}"
+msgstr "Потребує уваги: {}"
+
+msgid "Needs attention"
+msgstr "Потребує уваги"
+
+msgid "In order"
+msgstr "Гаразд"
+
+msgid "Checked at {}"
+msgstr "Перевірено о {}"
+
+msgid "Check again"
+msgstr "Перевірити ще раз"
+
+msgid "Today"
+msgstr "Сьогодні"
+
+msgid "Yesterday"
+msgstr "Учора"
+
+msgid "Connections"
+msgstr "З’єднання"
+
+msgid "Firewall"
+msgstr "Брандмауер"
+
+msgid "Encryption of the disk"
+msgstr "Шифрування диска"
+
+msgid "Disk, battery, network and services"
+msgstr "Диск, акумулятор, мережа та служби"
+
+msgid "What protects this computer"
+msgstr "Що захищає цей комп’ютер"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Нічого не лишається, якщо не захочете"
+
+msgid "What has changed, and the way back"
+msgstr "Що змінилося і як повернути"
+
+msgid "Take programs and settings along"
+msgstr "Візьміть із собою програми й налаштування"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Документи, зображення й закладки"
+
+msgid "Each time the disk is plugged in"
+msgstr "Щоразу, коли під’єднано диск"
+
+msgid "One every hour, to go back to"
+msgstr "Щогодини одна, щоб повернутися"
+
+msgid "Without a password, and nothing stays"
+msgstr "Без пароля, і нічого не лишається"
+
+msgid "A store of its own, from many makers"
+msgstr "Окрема крамниця багатьох авторів"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Наприклад, Steam і драйвер NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "Клацніть точку, щоб скопіювати код"
+
+msgid "Arrows, frames and text on it"
+msgstr "Стрілки, рамки й текст"
 
 msgid "Everything is fine"
 msgstr "Усе гаразд"
@@ -193,7 +304,7 @@ msgstr "Більше програм із Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub — це окремий магазин, не пов’язаний із Debian. Його програми створюють багато різних авторів, і вони займають більше місця.\n\nПоказувати їх у магазині?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "Невільні програми з Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "Оновлено {}"
 
 msgid "Went back to: {}"
 msgstr "Повернення до: {}"
-
-msgid "What"
-msgstr "Що"
-
-msgid "Who"
-msgstr "Хто"
 
 msgid "Go back to before this"
 msgstr "Повернутися до стану перед цим"

@@ -9,6 +9,7 @@ use crate::{apt, dialog, doctor, state};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
+use undora_shared::page::{Page, Row};
 use undora_shared::readable;
 
 /// The folder in Windows, and its name for `xdg-user-dir`.
@@ -19,6 +20,15 @@ const FOLDERS: [(&str, &str); 6] = [
     ("Music", "MUSIC"),
     ("Pictures", "PICTURES"),
     ("Videos", "VIDEOS"),
+];
+/// Their drawings.
+const ICONS: [&str; 6] = [
+    "folder-desktop",
+    "folder-documents",
+    "folder-download",
+    "folder-music",
+    "folder-pictures",
+    "folder-videos",
 ];
 
 const BROWSERS: [(&str, &str); 3] = [
@@ -282,7 +292,7 @@ pub fn window() -> Result<String, String> {
     let sizes: Vec<u64> = kinds.iter().map(|(_, _, from)| size(from)).collect();
     let pages = all_bookmarks(&person);
     dialog::done(&mut wait);
-    let mut rows: Vec<Vec<String>> = kinds
+    let mut rows: Vec<Row> = kinds
         .iter()
         .zip(&sizes)
         .map(|((name, kind, _), size)| {
@@ -291,17 +301,20 @@ pub fn window() -> Result<String, String> {
             let here = Path::new(&here)
                 .file_name()
                 .map_or(name.to_string(), |here| here.to_string_lossy().into_owned());
-            vec![kind.to_string(), here, readable(*size)]
+            let icon =
+                FOLDERS.iter().zip(ICONS).find(|((_, known), _)| known == kind).map_or("folder", |it| it.1);
+            Row { value: readable(*size), ..Row::new(kind, icon, &here) }
         })
         .collect();
     if !pages.is_empty() {
-        rows.push(vec!["bookmarks".to_string(), Word::Bookmarks.say().to_string(), pages.len().to_string()]);
+        let value = pages.len().to_string();
+        rows.push(Row { value, ..Row::new("bookmarks", "book", Word::Bookmarks.say()) });
     }
     if rows.is_empty() {
         dialog::tell(title, Word::NoWindows.say());
         return Ok(String::new());
     }
-    let Some(chosen) = dialog::check(title, Word::WhichFolders.say(), Word::CopyFiles.say(), &rows) else {
+    let Some(chosen) = dialog::check(title, Word::WhichFolders.say(), Word::CopyFiles.say(), rows) else {
         return Ok(String::new());
     };
     let wanted: u64 = kinds
@@ -350,11 +363,12 @@ fn whose(disks: &[Place]) -> Option<(&Path, String)> {
     let chosen = if all.len() == 1 {
         0
     } else {
-        let rows: Vec<_> =
-            all.iter().enumerate().map(|(index, (_, name))| vec![index.to_string(), name.clone()]).collect();
-        let title = Word::FromWindows.say();
-        let index = dialog::choose(title, Word::WhosePerson.say(), Word::Show.say(), &[""], &rows)?;
-        index.parse::<usize>().unwrap_or(0)
+        let row = |(index, (_, name)): (usize, &(&Path, String))| Row::new(&index.to_string(), "guest", name);
+        let rows = all.iter().enumerate().map(row).collect();
+        let yes = Word::Show.say().to_string();
+        let page = dialog::page(Word::FromWindows.say(), Word::WhosePerson.say());
+        let answer = dialog::choose(Page { rows, yes, ..page })?;
+        answer.rows[0].parse::<usize>().unwrap_or(0)
     };
     Some(all.swap_remove(chosen))
 }
@@ -365,11 +379,12 @@ fn offer(programs: &[(&str, &[&str])]) -> Result<(), String> {
     if programs.is_empty() {
         return Ok(());
     }
-    let rows: Vec<_> = programs
-        .iter()
-        .map(|(name, packages)| vec![name.to_string(), name.to_string(), packages[0].to_string()])
-        .collect();
-    let Some(chosen) = dialog::check(title, Word::SimilarPrograms.say(), Word::Install.say(), &rows) else {
+    let row = |(name, packages): &(&str, &[&str])| Row {
+        value: packages[0].to_string(),
+        ..Row::new(name, "program", name)
+    };
+    let rows = programs.iter().map(row).collect();
+    let Some(chosen) = dialog::check(title, Word::SimilarPrograms.say(), Word::Install.say(), rows) else {
         return Ok(());
     };
     let packages: Vec<String> = programs

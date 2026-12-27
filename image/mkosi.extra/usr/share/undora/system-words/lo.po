@@ -13,12 +13,6 @@ msgstr "ເລືອກສິ່ງທີ່ຈະເອົາກັບມາ �
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "ຍັງບໍ່ມີເວີຊັນອື່ນຂອງ “{}” ຄອມພິວເຕີຈະເກັບໄວ້ໃຫ້ທຸກໆຊົ່ວໂມງ"
 
-msgid "Time"
-msgstr "ເວລາ"
-
-msgid "Size"
-msgstr "ຂະໜາດ"
-
 msgid "Bring back a copy"
 msgstr "ເອົາສຳເນົາກັບມາ"
 
@@ -81,6 +75,123 @@ msgstr "ໄຟວໍເປີດຢູ່: ເຄືອຂ່າຍເຂົ້�
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "ໄຟວໍປິດຢູ່: ເຄືອຂ່າຍເຂົ້າເຖິງໂປຣແກຣມທີ່ລໍຖ້າການເຊື່ອມຕໍ່ໄດ້"
+
+msgid "Disk space"
+msgstr "ພື້ນທີ່ດິສກ໌"
+
+msgid "{} free"
+msgstr "ຫວ່າງ {}"
+
+msgid "Condition of the disk"
+msgstr "ສະພາບດິສກ໌"
+
+msgid "Parts of the system"
+msgstr "ສ່ວນຕ່າງໆຂອງລະບົບ"
+
+msgid "All of them run"
+msgstr "ເຮັດວຽກທັງໝົດ"
+
+msgid "Programs"
+msgstr "ໂປຣແກຣມ"
+
+msgid "All are installed completely"
+msgstr "ຕິດຕັ້ງຄົບທຸກໂຕ"
+
+msgid "Network"
+msgstr "ເຄືອຂ່າຍ"
+
+msgid "Connected"
+msgstr "ເຊື່ອມຕໍ່ແລ້ວ"
+
+msgid "Clock"
+msgstr "ໂມງ"
+
+msgid "Set by the network"
+msgstr "ຕັ້ງຕາມເຄືອຂ່າຍ"
+
+msgid "Battery"
+msgstr "ແບັດເຕີຣີ"
+
+msgid "Memory"
+msgstr "ໜ່ວຍຄວາມຈຳ"
+
+msgid "Restore points"
+msgstr "ຈຸດກູ້ຄືນ"
+
+msgid "Newest: {}"
+msgstr "ຫຼ້າສຸດ: {}"
+
+msgid "There are none yet"
+msgstr "ຍັງບໍ່ມີ"
+
+msgid "Needs attention: {}"
+msgstr "ຄວນເບິ່ງ: {}"
+
+msgid "Needs attention"
+msgstr "ຄວນເບິ່ງ"
+
+msgid "In order"
+msgstr "ຮຽບຮ້ອຍດີ"
+
+msgid "Checked at {}"
+msgstr "ກວດເມື່ອ {}"
+
+msgid "Check again"
+msgstr "ກວດອີກຄັ້ງ"
+
+msgid "Today"
+msgstr "ມື້ນີ້"
+
+msgid "Yesterday"
+msgstr "ມື້ວານ"
+
+msgid "Connections"
+msgstr "ການເຊື່ອມຕໍ່"
+
+msgid "Firewall"
+msgstr "ໄຟວໍ"
+
+msgid "Encryption of the disk"
+msgstr "ການເຂົ້າລະຫັດດິສກ໌"
+
+msgid "Disk, battery, network and services"
+msgstr "ດິສກ໌ ແບັດເຕີຣີ ເຄືອຂ່າຍ ແລະບໍລິການ"
+
+msgid "What protects this computer"
+msgstr "ສິ່ງທີ່ປົກປ້ອງເຄື່ອງນີ້"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "ບໍ່ມີຫຍັງເຫຼືອ ຖ້າທ່ານບໍ່ຕ້ອງການ"
+
+msgid "What has changed, and the way back"
+msgstr "ມີຫຍັງປ່ຽນໄປ ແລະທາງກັບຄືນ"
+
+msgid "Take programs and settings along"
+msgstr "ເອົາໂປຣແກຣມ ແລະການຕັ້ງຄ່າໄປນຳ"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "ເອກະສານ ຮູບພາບ ແລະບຸກມາກ"
+
+msgid "Each time the disk is plugged in"
+msgstr "ທຸກຄັ້ງທີ່ສຽບດິສກ໌"
+
+msgid "One every hour, to go back to"
+msgstr "ທຸກຊົ່ວໂມງ ເພື່ອກັບຄືນໄປຫາ"
+
+msgid "Without a password, and nothing stays"
+msgstr "ບໍ່ໃຊ້ລະຫັດຜ່ານ ແລະບໍ່ເຫຼືອຫຍັງ"
+
+msgid "A store of its own, from many makers"
+msgstr "ຮ້ານແຍກຕ່າງຫາກ ຈາກຜູ້ສ້າງຫຼາຍຄົນ"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "ເຊັ່ນ Steam ແລະໄດຣເວີຂອງ NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "ຄລິກຈຸດເພື່ອສຳເນົາລະຫັດສີ"
+
+msgid "Arrows, frames and text on it"
+msgstr "ໃສ່ລູກສອນ ກອບ ແລະຂໍ້ຄວາມ"
 
 msgid "Everything is fine"
 msgstr "ທຸກຢ່າງປົກກະຕິດີ"
@@ -193,7 +304,7 @@ msgstr "ໂປຣແກຣມເພີ່ມເຕີມຈາກ Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub ເປັນຮ້ານຂອງມັນເອງ ແຍກຈາກ Debian ໂປຣແກຣມມາຈາກຜູ້ພັດທະນາຫຼາຍຄົນ ແລະ ໃຊ້ບ່ອນຫວ່າງຫຼາຍກວ່າ\n\nສະແດງໃນຮ້ານແອັບບໍ?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "ໂປຣແກຣມທີ່ບໍ່ເສລີ ຈາກ Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "ອັບເດດ {} ແລ້ວ"
 
 msgid "Went back to: {}"
 msgstr "ກັບໄປທີ່: {}"
-
-msgid "What"
-msgstr "ເລື່ອງ"
-
-msgid "Who"
-msgstr "ໂດຍ"
 
 msgid "Go back to before this"
 msgstr "ກັບໄປກ່ອນໜ້ານີ້"

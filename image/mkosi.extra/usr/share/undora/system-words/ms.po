@@ -13,12 +13,6 @@ msgstr "Pilih apa yang hendak dibawa kembali. Apa yang anda ada sekarang kekal s
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "Belum ada versi lain bagi “{}”. Komputer menyimpan satu versi setiap jam."
 
-msgid "Time"
-msgstr "Masa"
-
-msgid "Size"
-msgstr "Saiz"
-
 msgid "Bring back a copy"
 msgstr "Bawa kembali satu salinan"
 
@@ -81,6 +75,123 @@ msgstr "Tembok api hidup: rangkaian tidak dapat mencapai program yang belum anda
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "Tembok api mati: rangkaian boleh mencapai program yang menunggunya"
+
+msgid "Disk space"
+msgstr "Ruang cakera"
+
+msgid "{} free"
+msgstr "{} kosong"
+
+msgid "Condition of the disk"
+msgstr "Keadaan cakera"
+
+msgid "Parts of the system"
+msgstr "Bahagian sistem"
+
+msgid "All of them run"
+msgstr "Semuanya berjalan"
+
+msgid "Programs"
+msgstr "Program"
+
+msgid "All are installed completely"
+msgstr "Semuanya dipasang sepenuhnya"
+
+msgid "Network"
+msgstr "Rangkaian"
+
+msgid "Connected"
+msgstr "Bersambung"
+
+msgid "Clock"
+msgstr "Jam"
+
+msgid "Set by the network"
+msgstr "Ditetapkan oleh rangkaian"
+
+msgid "Battery"
+msgstr "Bateri"
+
+msgid "Memory"
+msgstr "Ingatan"
+
+msgid "Restore points"
+msgstr "Titik pemulihan"
+
+msgid "Newest: {}"
+msgstr "Terbaharu: {}"
+
+msgid "There are none yet"
+msgstr "Belum ada"
+
+msgid "Needs attention: {}"
+msgstr "Perlu perhatian: {}"
+
+msgid "Needs attention"
+msgstr "Perlu perhatian"
+
+msgid "In order"
+msgstr "Baik"
+
+msgid "Checked at {}"
+msgstr "Diperiksa pada {}"
+
+msgid "Check again"
+msgstr "Periksa lagi"
+
+msgid "Today"
+msgstr "Hari ini"
+
+msgid "Yesterday"
+msgstr "Semalam"
+
+msgid "Connections"
+msgstr "Sambungan"
+
+msgid "Firewall"
+msgstr "Tembok api"
+
+msgid "Encryption of the disk"
+msgstr "Penyulitan cakera"
+
+msgid "Disk, battery, network and services"
+msgstr "Cakera, bateri, rangkaian dan perkhidmatan"
+
+msgid "What protects this computer"
+msgstr "Apa yang melindungi komputer ini"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Tiada yang tinggal melainkan anda mahu"
+
+msgid "What has changed, and the way back"
+msgstr "Apa yang berubah, dan jalan kembali"
+
+msgid "Take programs and settings along"
+msgstr "Bawa program dan tetapan bersama"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Dokumen, gambar dan penanda buku"
+
+msgid "Each time the disk is plugged in"
+msgstr "Setiap kali cakera dipasang"
+
+msgid "One every hour, to go back to"
+msgstr "Satu setiap jam, untuk kembali"
+
+msgid "Without a password, and nothing stays"
+msgstr "Tanpa kata laluan, dan tiada yang tinggal"
+
+msgid "A store of its own, from many makers"
+msgstr "Kedai tersendiri, daripada ramai pembuat"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Seperti Steam dan pemacu NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "Klik satu titik untuk menyalin kodnya"
+
+msgid "Arrows, frames and text on it"
+msgstr "Anak panah, bingkai dan teks"
 
 msgid "Everything is fine"
 msgstr "Semuanya baik"
@@ -193,7 +304,7 @@ msgstr "Lagi program daripada Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub ialah gedung tersendiri, berasingan daripada Debian. Programnya datang daripada banyak pembuat dan memerlukan lebih banyak ruang.\n\nTunjukkannya dalam gedung?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "Program tidak bebas daripada Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "{} dikemas kini"
 
 msgid "Went back to: {}"
 msgstr "Kembali ke: {}"
-
-msgid "What"
-msgstr "Apa"
-
-msgid "Who"
-msgstr "Siapa"
 
 msgid "Go back to before this"
 msgstr "Kembali ke sebelum ini"

@@ -13,12 +13,6 @@ msgstr "選擇要還原的內容。目前的內容會維持不變。"
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "「{}」還沒有其他版本。電腦每小時會保留一個版本。"
 
-msgid "Time"
-msgstr "時間"
-
-msgid "Size"
-msgstr "大小"
-
 msgid "Bring back a copy"
 msgstr "還原副本"
 
@@ -81,6 +75,123 @@ msgstr "防火牆已開啟：網路無法連到您未開放的程式"
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "防火牆已關閉：網路可以連到正在等待連線的程式"
+
+msgid "Disk space"
+msgstr "磁碟空間"
+
+msgid "{} free"
+msgstr "剩餘 {}"
+
+msgid "Condition of the disk"
+msgstr "磁碟狀況"
+
+msgid "Parts of the system"
+msgstr "系統元件"
+
+msgid "All of them run"
+msgstr "全部正常運作"
+
+msgid "Programs"
+msgstr "程式"
+
+msgid "All are installed completely"
+msgstr "全部安裝完整"
+
+msgid "Network"
+msgstr "網路"
+
+msgid "Connected"
+msgstr "已連線"
+
+msgid "Clock"
+msgstr "時鐘"
+
+msgid "Set by the network"
+msgstr "依網路校時"
+
+msgid "Battery"
+msgstr "電池"
+
+msgid "Memory"
+msgstr "記憶體"
+
+msgid "Restore points"
+msgstr "還原點"
+
+msgid "Newest: {}"
+msgstr "最新：{}"
+
+msgid "There are none yet"
+msgstr "尚無"
+
+msgid "Needs attention: {}"
+msgstr "需要注意：{} 項"
+
+msgid "Needs attention"
+msgstr "需要注意"
+
+msgid "In order"
+msgstr "正常"
+
+msgid "Checked at {}"
+msgstr "檢查時間：{}"
+
+msgid "Check again"
+msgstr "重新檢查"
+
+msgid "Today"
+msgstr "今天"
+
+msgid "Yesterday"
+msgstr "昨天"
+
+msgid "Connections"
+msgstr "連線"
+
+msgid "Firewall"
+msgstr "防火牆"
+
+msgid "Encryption of the disk"
+msgstr "磁碟加密"
+
+msgid "Disk, battery, network and services"
+msgstr "磁碟、電池、網路與服務"
+
+msgid "What protects this computer"
+msgstr "保護這台電腦的措施"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "不想保留就不留痕跡"
+
+msgid "What has changed, and the way back"
+msgstr "變更紀錄，可隨時退回"
+
+msgid "Take programs and settings along"
+msgstr "帶走程式與設定"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "文件、圖片與書籤"
+
+msgid "Each time the disk is plugged in"
+msgstr "每次插入磁碟時"
+
+msgid "One every hour, to go back to"
+msgstr "每小時一份，隨時可退回"
+
+msgid "Without a password, and nothing stays"
+msgstr "免密碼，不留痕跡"
+
+msgid "A store of its own, from many makers"
+msgstr "獨立商店，來自眾多開發者"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "例如 Steam 與 NVIDIA 驅動程式"
+
+msgid "Click a point to copy its code"
+msgstr "點擊即可複製顏色代碼"
+
+msgid "Arrows, frames and text on it"
+msgstr "可加箭頭、方框與文字"
 
 msgid "Everything is fine"
 msgstr "一切正常"
@@ -193,7 +304,7 @@ msgstr "來自 Flathub 的更多程式"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub 是獨立於 Debian 的商店，程式來自許多開發者，需要較多空間。\n\n要在商店中顯示這些程式嗎？"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "來自 Debian 的非自由程式"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "已更新 {}"
 
 msgid "Went back to: {}"
 msgstr "已回到：{}"
-
-msgid "What"
-msgstr "內容"
-
-msgid "Who"
-msgstr "誰"
 
 msgid "Go back to before this"
 msgstr "回到這之前"

@@ -13,12 +13,6 @@ msgstr "चुनें कि क्या वापस लाना है। 
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "“{}” का अभी कोई दूसरा संस्करण नहीं है। कंप्यूटर हर घंटे एक संस्करण रखता है।"
 
-msgid "Time"
-msgstr "समय"
-
-msgid "Size"
-msgstr "आकार"
-
 msgid "Bring back a copy"
 msgstr "एक कॉपी वापस लाएँ"
 
@@ -81,6 +75,123 @@ msgstr "फ़ायरवॉल चालू है: नेटवर्क ऐ�
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "फ़ायरवॉल बंद है: नेटवर्क उन प्रोग्राम तक पहुँच सकता है जो उसका इंतज़ार करते हैं"
+
+msgid "Disk space"
+msgstr "डिस्क में जगह"
+
+msgid "{} free"
+msgstr "{} खाली"
+
+msgid "Condition of the disk"
+msgstr "डिस्क की हालत"
+
+msgid "Parts of the system"
+msgstr "सिस्टम के हिस्से"
+
+msgid "All of them run"
+msgstr "सभी चल रहे हैं"
+
+msgid "Programs"
+msgstr "प्रोग्राम"
+
+msgid "All are installed completely"
+msgstr "सभी पूरी तरह इंस्टॉल हैं"
+
+msgid "Network"
+msgstr "नेटवर्क"
+
+msgid "Connected"
+msgstr "जुड़ा हुआ"
+
+msgid "Clock"
+msgstr "घड़ी"
+
+msgid "Set by the network"
+msgstr "नेटवर्क से मिलाई जाती है"
+
+msgid "Battery"
+msgstr "बैटरी"
+
+msgid "Memory"
+msgstr "मेमोरी"
+
+msgid "Restore points"
+msgstr "रिस्टोर पॉइंट"
+
+msgid "Newest: {}"
+msgstr "सबसे नया: {}"
+
+msgid "There are none yet"
+msgstr "अभी कोई नहीं है"
+
+msgid "Needs attention: {}"
+msgstr "ध्यान चाहिए: {}"
+
+msgid "Needs attention"
+msgstr "ध्यान चाहिए"
+
+msgid "In order"
+msgstr "ठीक है"
+
+msgid "Checked at {}"
+msgstr "{} बजे जाँचा गया"
+
+msgid "Check again"
+msgstr "फिर से जाँचें"
+
+msgid "Today"
+msgstr "आज"
+
+msgid "Yesterday"
+msgstr "कल"
+
+msgid "Connections"
+msgstr "कनेक्शन"
+
+msgid "Firewall"
+msgstr "फ़ायरवॉल"
+
+msgid "Encryption of the disk"
+msgstr "डिस्क का एन्क्रिप्शन"
+
+msgid "Disk, battery, network and services"
+msgstr "डिस्क, बैटरी, नेटवर्क और सेवाएँ"
+
+msgid "What protects this computer"
+msgstr "इस कंप्यूटर की रक्षा क्या करता है"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "जब तक आप न चाहें, कुछ नहीं बचता"
+
+msgid "What has changed, and the way back"
+msgstr "क्या बदला, और वापस जाने का रास्ता"
+
+msgid "Take programs and settings along"
+msgstr "प्रोग्राम और सेटिंग साथ ले जाएँ"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "दस्तावेज़, चित्र और बुकमार्क"
+
+msgid "Each time the disk is plugged in"
+msgstr "हर बार जब डिस्क लगाई जाए"
+
+msgid "One every hour, to go back to"
+msgstr "हर घंटे एक, वापस जाने के लिए"
+
+msgid "Without a password, and nothing stays"
+msgstr "बिना पासवर्ड, और कुछ नहीं बचता"
+
+msgid "A store of its own, from many makers"
+msgstr "अलग स्टोर, कई निर्माताओं से"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "जैसे Steam और NVIDIA का ड्राइवर"
+
+msgid "Click a point to copy its code"
+msgstr "कोड कॉपी करने के लिए बिंदु पर क्लिक करें"
+
+msgid "Arrows, frames and text on it"
+msgstr "उस पर तीर, फ़्रेम और टेक्स्ट"
 
 msgid "Everything is fine"
 msgstr "सब कुछ ठीक है"
@@ -193,7 +304,7 @@ msgstr "Flathub से और प्रोग्राम"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub Debian से अलग, अपना एक स्टोर है। इसके प्रोग्राम कई निर्माताओं से आते हैं और ज़्यादा जगह लेते हैं।\n\nउन्हें स्टोर में दिखाएँ?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "Debian के गैर-मुक्त प्रोग्राम"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "{} अपडेट किया गया"
 
 msgid "Went back to: {}"
 msgstr "इस पर वापस गए: {}"
-
-msgid "What"
-msgstr "क्या"
-
-msgid "Who"
-msgstr "कौन"
 
 msgid "Go back to before this"
 msgstr "इससे पहले पर लौटें"

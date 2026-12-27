@@ -2,8 +2,9 @@
 
 use crate::run::output;
 use crate::words::Word;
-use crate::{backup, dialog, firewall};
+use crate::{backup, dialog, files, firewall};
 use std::fs;
+use undora_shared::page::{Mark, Page, Row};
 
 /// Whether each part is in order, and what it is.
 fn examine() -> Vec<(bool, Word)> {
@@ -47,13 +48,78 @@ pub fn report() -> String {
 }
 
 pub fn window() {
-    let line = |(fine, word): &(bool, Word)| format!("{} {}", if *fine { "✓" } else { "✗" }, word.say());
-    dialog::tell(Word::Security.say(), &examine().iter().map(line).collect::<Vec<_>>().join("\n\n"));
+    let title = Word::Security.say();
+    loop {
+        let parts = examine();
+        let Some(answer) = dialog::show(&page(&parts)) else {
+            let line =
+                |(fine, word): &(bool, Word)| format!("{} {}", if *fine { "✓" } else { "✗" }, word.say());
+            return dialog::tell(title, &parts.iter().map(line).collect::<Vec<_>>().join("\n\n"));
+        };
+        let Some(answer) = answer else { return };
+        let result = match answer.rows.first().map(String::as_str) {
+            Some("firewall") => {
+                dialog::wait_for_admin(title, Word::Working.say(), &["firewall", "on"]).map(|_| ())
+            }
+            Some("backup") => backup::window(),
+            _ => Ok(()),
+        };
+        if let Err(error) = result {
+            dialog::fail(title, &error);
+        }
+    }
+}
+
+fn page(parts: &[(bool, Word)]) -> Page {
+    let row = |(fine, word): &(bool, Word)| {
+        let (icon, name, fix) = match word {
+            Word::QuantumSafe | Word::NotQuantumSafe => ("network", Word::Connections.say(), ""),
+            Word::FirewallOn => ("security", Word::Firewall.say(), ""),
+            Word::FirewallOff => ("security", Word::Firewall.say(), "firewall"),
+            Word::DiskLocked | Word::DiskOpen => ("disk", Word::DiskLock.say(), ""),
+            Word::NoBackup => ("backup", Word::Backup.say(), "backup"),
+            Word::BackupLocked | Word::BackupOpen => ("backup", Word::Backup.say(), ""),
+            _ => ("computer", "Secure Boot", ""),
+        };
+        Row {
+            id: fix.to_string(),
+            icon: icon.to_string(),
+            mark: if *fine { Mark::Good } else { Mark::Care },
+            name: name.to_string(),
+            text: word.say().to_string(),
+            action: if fix.is_empty() { "" } else { Word::TurnOn.say() }.to_string(),
+            ..Row::default()
+        }
+    };
+    let open = parts.iter().filter(|(fine, _)| !fine).count();
+    // What can be better comes first.
+    let mut rows: Vec<Row> = parts.iter().map(row).collect();
+    rows.sort_by_key(|row| row.mark == Mark::Good);
+    Page {
+        mark: if open == 0 { Mark::Good } else { Mark::Care },
+        head: if open == 0 {
+            Word::AllWell.say().to_string()
+        } else {
+            Word::NeedsCare.with(&open.to_string())
+        },
+        text: Word::CheckedAt.with(&files::clock_now()),
+        rows,
+        more: vec![("again".to_string(), Word::CheckAgain.say().to_string())],
+        ..dialog::page(Word::Security.say(), "")
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_can_be_better_has_a_button_where_it_can_help() {
+        let page = page(&[(true, Word::DiskLocked), (false, Word::FirewallOff), (false, Word::StartOpen)]);
+        let rows: Vec<_> = page.rows.iter().map(|row| (&*row.id, row.mark, !row.action.is_empty())).collect();
+        assert_eq!(rows, [("firewall", Mark::Care, true), ("", Mark::Care, false), ("", Mark::Good, false)]);
+        assert_eq!((page.mark, page.head), (Mark::Care, Word::NeedsCare.with("2")));
+    }
 
     #[test]
     fn only_the_mixed_group_counts() {

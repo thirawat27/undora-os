@@ -13,12 +13,6 @@ msgstr "Wybierz, co przywrócić. To, co masz teraz, pozostanie bez zmian."
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "Nie ma jeszcze innej wersji „{}”. Komputer zapisuje ją co godzinę."
 
-msgid "Time"
-msgstr "Czas"
-
-msgid "Size"
-msgstr "Rozmiar"
-
 msgid "Bring back a copy"
 msgstr "Przywróć kopię"
 
@@ -81,6 +75,123 @@ msgstr "Zapora sieciowa jest włączona: z sieci można dotrzeć tylko do progra
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "Zapora sieciowa jest wyłączona: z sieci można dotrzeć do programów, które na to czekają"
+
+msgid "Disk space"
+msgstr "Miejsce na dysku"
+
+msgid "{} free"
+msgstr "wolne: {}"
+
+msgid "Condition of the disk"
+msgstr "Stan dysku"
+
+msgid "Parts of the system"
+msgstr "Części systemu"
+
+msgid "All of them run"
+msgstr "Wszystkie działają"
+
+msgid "Programs"
+msgstr "Programy"
+
+msgid "All are installed completely"
+msgstr "Wszystkie są w pełni zainstalowane"
+
+msgid "Network"
+msgstr "Sieć"
+
+msgid "Connected"
+msgstr "Połączono"
+
+msgid "Clock"
+msgstr "Zegar"
+
+msgid "Set by the network"
+msgstr "Ustawiany przez sieć"
+
+msgid "Battery"
+msgstr "Bateria"
+
+msgid "Memory"
+msgstr "Pamięć"
+
+msgid "Restore points"
+msgstr "Punkty przywracania"
+
+msgid "Newest: {}"
+msgstr "Najnowszy: {}"
+
+msgid "There are none yet"
+msgstr "Jeszcze żadnych nie ma"
+
+msgid "Needs attention: {}"
+msgstr "Wymaga uwagi: {}"
+
+msgid "Needs attention"
+msgstr "Wymaga uwagi"
+
+msgid "In order"
+msgstr "W porządku"
+
+msgid "Checked at {}"
+msgstr "Sprawdzono o {}"
+
+msgid "Check again"
+msgstr "Sprawdź ponownie"
+
+msgid "Today"
+msgstr "Dzisiaj"
+
+msgid "Yesterday"
+msgstr "Wczoraj"
+
+msgid "Connections"
+msgstr "Połączenia"
+
+msgid "Firewall"
+msgstr "Zapora sieciowa"
+
+msgid "Encryption of the disk"
+msgstr "Szyfrowanie dysku"
+
+msgid "Disk, battery, network and services"
+msgstr "Dysk, bateria, sieć i usługi"
+
+msgid "What protects this computer"
+msgstr "Co chroni ten komputer"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Nic nie zostaje, chyba że zechcesz"
+
+msgid "What has changed, and the way back"
+msgstr "Co się zmieniło i jak wrócić"
+
+msgid "Take programs and settings along"
+msgstr "Zabierz programy i ustawienia"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Dokumenty, obrazy i zakładki"
+
+msgid "Each time the disk is plugged in"
+msgstr "Za każdym podłączeniem dysku"
+
+msgid "One every hour, to go back to"
+msgstr "Co godzinę jedna, by móc wrócić"
+
+msgid "Without a password, and nothing stays"
+msgstr "Bez hasła i nic nie zostaje"
+
+msgid "A store of its own, from many makers"
+msgstr "Osobny sklep wielu twórców"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Na przykład Steam i sterownik NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "Kliknij punkt, aby skopiować kod"
+
+msgid "Arrows, frames and text on it"
+msgstr "Strzałki, ramki i tekst"
 
 msgid "Everything is fine"
 msgstr "Wszystko w porządku"
@@ -193,7 +304,7 @@ msgstr "Więcej programów z Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub to osobny sklep, niezależny od systemu Debian. Jego programy pochodzą od wielu twórców i zajmują więcej miejsca.\n\nPokazywać je w sklepie?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "Programy niewolne z systemu Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "Zaktualizowano {}"
 
 msgid "Went back to: {}"
 msgstr "Przywrócono: {}"
-
-msgid "What"
-msgstr "Co"
-
-msgid "Who"
-msgstr "Kto"
 
 msgid "Go back to before this"
 msgstr "Wróć do stanu sprzed tej zmiany"

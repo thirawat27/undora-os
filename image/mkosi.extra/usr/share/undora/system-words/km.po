@@ -13,12 +13,6 @@ msgstr "ជ្រើសរើស​អ្វី​ដែល​ត្រូវ​
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "មិនទាន់​មាន​កំណែ​ផ្សេង​នៃ «{}» នៅឡើយ​ទេ។ កុំព្យូទ័រ​រក្សាទុក​មួយ​រៀងរាល់​ម៉ោង។"
 
-msgid "Time"
-msgstr "ម៉ោង"
-
-msgid "Size"
-msgstr "ទំហំ"
-
 msgid "Bring back a copy"
 msgstr "យកច្បាប់ចម្លងមកវិញ"
 
@@ -81,6 +75,123 @@ msgstr "ជញ្ជាំងភ្លើង​កំពុង​បើក៖ �
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "ជញ្ជាំងភ្លើង​បាន​បិទ៖ បណ្ដាញ​អាច​ចូល​ដល់​កម្មវិធី​ដែល​រង់ចាំ​ការតភ្ជាប់"
+
+msgid "Disk space"
+msgstr "ទំហំថាស"
+
+msgid "{} free"
+msgstr "នៅសល់ {}"
+
+msgid "Condition of the disk"
+msgstr "ស្ថានភាពថាស"
+
+msgid "Parts of the system"
+msgstr "ផ្នែកនៃប្រព័ន្ធ"
+
+msgid "All of them run"
+msgstr "ដំណើរការទាំងអស់"
+
+msgid "Programs"
+msgstr "កម្មវិធី"
+
+msgid "All are installed completely"
+msgstr "បានដំឡើងពេញលេញទាំងអស់"
+
+msgid "Network"
+msgstr "បណ្ដាញ"
+
+msgid "Connected"
+msgstr "បានភ្ជាប់"
+
+msgid "Clock"
+msgstr "នាឡិកា"
+
+msgid "Set by the network"
+msgstr "កំណត់តាមបណ្ដាញ"
+
+msgid "Battery"
+msgstr "ថ្ម"
+
+msgid "Memory"
+msgstr "អង្គចងចាំ"
+
+msgid "Restore points"
+msgstr "ចំណុចស្ដារ"
+
+msgid "Newest: {}"
+msgstr "ថ្មីបំផុត៖ {}"
+
+msgid "There are none yet"
+msgstr "មិនទាន់មានទេ"
+
+msgid "Needs attention: {}"
+msgstr "ត្រូវការការយកចិត្តទុកដាក់៖ {}"
+
+msgid "Needs attention"
+msgstr "ត្រូវការការយកចិត្តទុកដាក់"
+
+msgid "In order"
+msgstr "ល្អប្រក្រតី"
+
+msgid "Checked at {}"
+msgstr "បានពិនិត្យនៅម៉ោង {}"
+
+msgid "Check again"
+msgstr "ពិនិត្យម្ដងទៀត"
+
+msgid "Today"
+msgstr "ថ្ងៃនេះ"
+
+msgid "Yesterday"
+msgstr "ម្សិលមិញ"
+
+msgid "Connections"
+msgstr "ការភ្ជាប់"
+
+msgid "Firewall"
+msgstr "ជញ្ជាំងភ្លើង"
+
+msgid "Encryption of the disk"
+msgstr "ការអ៊ិនគ្រីបថាស"
+
+msgid "Disk, battery, network and services"
+msgstr "ថាស ថ្ម បណ្ដាញ និងសេវា"
+
+msgid "What protects this computer"
+msgstr "អ្វីការពារកុំព្យូទ័រនេះ"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "គ្មានអ្វីនៅសល់ទេ លុះត្រាតែអ្នកចង់បាន"
+
+msgid "What has changed, and the way back"
+msgstr "អ្វីបានផ្លាស់ប្ដូរ និងផ្លូវត្រឡប់"
+
+msgid "Take programs and settings along"
+msgstr "យកកម្មវិធី និងការកំណត់ទៅជាមួយ"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "ឯកសារ រូបភាព និងចំណាំ"
+
+msgid "Each time the disk is plugged in"
+msgstr "រាល់ពេលដោតថាស"
+
+msgid "One every hour, to go back to"
+msgstr "មួយរៀងរាល់ម៉ោង សម្រាប់ត្រឡប់ទៅវិញ"
+
+msgid "Without a password, and nothing stays"
+msgstr "គ្មានពាក្យសម្ងាត់ ហើយគ្មានអ្វីនៅសល់"
+
+msgid "A store of its own, from many makers"
+msgstr "ហាងដាច់ដោយឡែក ពីអ្នកបង្កើតជាច្រើន"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "ដូចជា Steam និងកម្មវិធីបញ្ជារបស់ NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "ចុចចំណុចមួយដើម្បីចម្លងកូដ"
+
+msgid "Arrows, frames and text on it"
+msgstr "ព្រួញ ស៊ុម និងអក្សរនៅលើវា"
 
 msgid "Everything is fine"
 msgstr "អ្វីៗទាំងអស់ល្អ"
@@ -193,7 +304,7 @@ msgstr "កម្មវិធី​ច្រើនទៀត​ពី Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub គឺជា​ហាង​មួយ​ដាច់ដោយឡែក​ពី Debian។ កម្មវិធី​របស់​វា​មក​ពី​អ្នក​បង្កើត​ជាច្រើន ហើយ​ត្រូវការ​ទំហំ​ច្រើន​ជាង។\n\nបង្ហាញ​វា​ក្នុង​ហាង​កម្មវិធី​ឬ?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "កម្មវិធី​មិន​សេរី​ពី Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "បានធ្វើបច្ចុប្បន្នភាព {}"
 
 msgid "Went back to: {}"
 msgstr "បានត្រឡប់ទៅ៖ {}"
-
-msgid "What"
-msgstr "អ្វី"
-
-msgid "Who"
-msgstr "អ្នកណា"
 
 msgid "Go back to before this"
 msgstr "ត្រឡប់ទៅមុនពេលនេះ"

@@ -29,7 +29,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Move to another computer | Undora tools | `undora state export`, `undora state apply` | Runs only when you call it |
 | Type Chinese, Japanese and Korean | Choose the language in the settings, then "Install" | `undora input ja`, `ko`, `zh` | Remove `fcitx5` |
 | Flathub | Undora tools | `sudo undora flathub on` | `sudo undora flathub off` |
-| Programs that are not free, from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
+| Non-free programs from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
 | Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |
 | All open windows, and the workspaces | The button beside the start menu, or Super+Tab. Super+1 to 9 changes the workspace, with Shift the window goes along; so does a swipe with three fingers | `undora-desktop overview` | Remove the shortcuts from `~/.config/labwc/rc.xml` |
 | Windows that arrange themselves | Super+T: freely, in halves, a large one with the others beside it, in a row that goes on beside the screen, or one at a time. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `undora-desktop tiling` | Super+T again, or "Windows and workspaces" in the settings |
@@ -59,6 +59,10 @@ It keeps the last 24 versions, the last one of each of 14 days, and the last one
 When the disk is more than 90 % full, it keeps 6 versions and 3 days.
 An old version always comes back as a new file next to the present one. Nothing is written over.
 The copies are on the same disk, so they are no backup when the disk fails.
+The window shows what is different between the version you choose and the file of today, before you bring anything back.
+
+**Computer health** and **Security** begin with what needs your attention, each with a button where one can help: it
+turns something on, keeps a restore point, or shows the files or the log. Below stands what is in order.
 
 **Updates that cannot break the computer:** after `apt` has changed packages, the next start gets two tries,
 and one more with the older kernel that is there as a spare. If the login screen or the desktop is not reached, the computer starts the restore point from before
@@ -129,7 +133,7 @@ ends after 10 minutes, unless a phone is still loading the file. It uses HTTP wi
 **Clipboard history** keeps the last 200 entries in `~/.cache/cliphist`. It leaves out what a password manager
 marks as secret.
 
-**Programs that are not free** turns on the parts `contrib` and `non-free` of Debian, for programs such as Steam and the
+**Non-free programs** turns on the parts `contrib` and `non-free` of Debian, for programs such as Steam and the
 driver of NVIDIA. Firmware for Wi-Fi and graphics cards is there from the start.
 
 **Flathub, Wine and the input methods** are downloaded from the internet only after a person has agreed.

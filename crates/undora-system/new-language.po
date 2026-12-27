@@ -14,12 +14,6 @@ msgstr ""
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr ""
 
-msgid "Time"
-msgstr ""
-
-msgid "Size"
-msgstr ""
-
 msgid "Bring back a copy"
 msgstr ""
 
@@ -81,6 +75,123 @@ msgid "The firewall is on: the network reaches no program that you have not open
 msgstr ""
 
 msgid "The firewall is off: the network can reach programs that wait for it"
+msgstr ""
+
+msgid "Disk space"
+msgstr ""
+
+msgid "{} free"
+msgstr ""
+
+msgid "Condition of the disk"
+msgstr ""
+
+msgid "Parts of the system"
+msgstr ""
+
+msgid "All of them run"
+msgstr ""
+
+msgid "Programs"
+msgstr ""
+
+msgid "All are installed completely"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Clock"
+msgstr ""
+
+msgid "Set by the network"
+msgstr ""
+
+msgid "Battery"
+msgstr ""
+
+msgid "Memory"
+msgstr ""
+
+msgid "Restore points"
+msgstr ""
+
+msgid "Newest: {}"
+msgstr ""
+
+msgid "There are none yet"
+msgstr ""
+
+msgid "Needs attention: {}"
+msgstr ""
+
+msgid "Needs attention"
+msgstr ""
+
+msgid "In order"
+msgstr ""
+
+msgid "Checked at {}"
+msgstr ""
+
+msgid "Check again"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Yesterday"
+msgstr ""
+
+msgid "Connections"
+msgstr ""
+
+msgid "Firewall"
+msgstr ""
+
+msgid "Encryption of the disk"
+msgstr ""
+
+msgid "Disk, battery, network and services"
+msgstr ""
+
+msgid "What protects this computer"
+msgstr ""
+
+msgid "Nothing of it stays unless you want it"
+msgstr ""
+
+msgid "What has changed, and the way back"
+msgstr ""
+
+msgid "Take programs and settings along"
+msgstr ""
+
+msgid "Documents, pictures and bookmarks"
+msgstr ""
+
+msgid "Each time the disk is plugged in"
+msgstr ""
+
+msgid "One every hour, to go back to"
+msgstr ""
+
+msgid "Without a password, and nothing stays"
+msgstr ""
+
+msgid "A store of its own, from many makers"
+msgstr ""
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr ""
+
+msgid "Click a point to copy its code"
+msgstr ""
+
+msgid "Arrows, frames and text on it"
 msgstr ""
 
 msgid "Everything is fine"
@@ -194,7 +305,7 @@ msgstr ""
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr ""
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr ""
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgid "Updated {}"
 msgstr ""
 
 msgid "Went back to: {}"
-msgstr ""
-
-msgid "What"
-msgstr ""
-
-msgid "Who"
 msgstr ""
 
 msgid "Go back to before this"

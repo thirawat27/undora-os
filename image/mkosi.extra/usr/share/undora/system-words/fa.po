@@ -13,12 +13,6 @@ msgstr "انتخاب کنید چه چیزی برگردد. آنچه اکنون د
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "هنوز نسخهٔ دیگری از «{}» وجود ندارد. رایانه هر ساعت یکی نگه می‌دارد."
 
-msgid "Time"
-msgstr "زمان"
-
-msgid "Size"
-msgstr "اندازه"
-
 msgid "Bring back a copy"
 msgstr "برگرداندن یک کپی"
 
@@ -81,6 +75,123 @@ msgstr "فایروال روشن است: شبکه به هیچ برنامه‌ای
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "فایروال خاموش است: شبکه می‌تواند به برنامه‌هایی که منتظر آن هستند دسترسی پیدا کند"
+
+msgid "Disk space"
+msgstr "فضای دیسک"
+
+msgid "{} free"
+msgstr "{} آزاد"
+
+msgid "Condition of the disk"
+msgstr "وضعیت دیسک"
+
+msgid "Parts of the system"
+msgstr "بخش‌های سامانه"
+
+msgid "All of them run"
+msgstr "همه کار می‌کنند"
+
+msgid "Programs"
+msgstr "برنامه‌ها"
+
+msgid "All are installed completely"
+msgstr "همه کامل نصب شده‌اند"
+
+msgid "Network"
+msgstr "شبکه"
+
+msgid "Connected"
+msgstr "وصل است"
+
+msgid "Clock"
+msgstr "ساعت"
+
+msgid "Set by the network"
+msgstr "از شبکه تنظیم می‌شود"
+
+msgid "Battery"
+msgstr "باتری"
+
+msgid "Memory"
+msgstr "حافظه"
+
+msgid "Restore points"
+msgstr "نقطه‌های بازگشت"
+
+msgid "Newest: {}"
+msgstr "تازه‌ترین: {}"
+
+msgid "There are none yet"
+msgstr "هنوز چیزی نیست"
+
+msgid "Needs attention: {}"
+msgstr "نیازمند توجه: {}"
+
+msgid "Needs attention"
+msgstr "نیازمند توجه"
+
+msgid "In order"
+msgstr "روبه‌راه"
+
+msgid "Checked at {}"
+msgstr "بررسی‌شده در {}"
+
+msgid "Check again"
+msgstr "بررسی دوباره"
+
+msgid "Today"
+msgstr "امروز"
+
+msgid "Yesterday"
+msgstr "دیروز"
+
+msgid "Connections"
+msgstr "اتصال‌ها"
+
+msgid "Firewall"
+msgstr "دیوار آتش"
+
+msgid "Encryption of the disk"
+msgstr "رمزنگاری دیسک"
+
+msgid "Disk, battery, network and services"
+msgstr "دیسک، باتری، شبکه و سرویس‌ها"
+
+msgid "What protects this computer"
+msgstr "آنچه از این رایانه محافظت می‌کند"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "چیزی از آن نمی‌ماند مگر بخواهید"
+
+msgid "What has changed, and the way back"
+msgstr "چه تغییر کرده، و راه بازگشت"
+
+msgid "Take programs and settings along"
+msgstr "بردن برنامه‌ها و تنظیمات با خود"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "سندها، تصویرها و نشانک‌ها"
+
+msgid "Each time the disk is plugged in"
+msgstr "هر بار که دیسک وصل شود"
+
+msgid "One every hour, to go back to"
+msgstr "هر ساعت یکی، برای بازگشت"
+
+msgid "Without a password, and nothing stays"
+msgstr "بدون گذرواژه، و چیزی نمی‌ماند"
+
+msgid "A store of its own, from many makers"
+msgstr "فروشگاهی جدا، از سازندگان بسیار"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "مانند Steam و راه‌انداز NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "برای رونوشت کد، روی نقطه‌ای کلیک کنید"
+
+msgid "Arrows, frames and text on it"
+msgstr "پیکان، قاب و نوشته روی آن"
 
 msgid "Everything is fine"
 msgstr "همه‌چیز خوب است"
@@ -193,7 +304,7 @@ msgstr "برنامه‌های بیشتر از Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub فروشگاهی مستقل و جدا از Debian است. برنامه‌هایش از سازندگان زیادی می‌آیند و فضای بیشتری می‌خواهند.\n\nدر فروشگاه نشان داده شوند؟"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "برنامه‌های غیرآزاد از Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "{} به‌روزرسانی شد"
 
 msgid "Went back to: {}"
 msgstr "بازگشت به: {}"
-
-msgid "What"
-msgstr "چه چیزی"
-
-msgid "Who"
-msgstr "چه کسی"
 
 msgid "Go back to before this"
 msgstr "بازگشت به پیش از این"

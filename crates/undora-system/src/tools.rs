@@ -7,6 +7,7 @@ use serde_json::Value;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use undora_shared::page::{Mark, Row};
 
 const FLATHUB: &str = "https://dl.flathub.org/repo/flathub.flatpakrepo";
 
@@ -66,9 +67,9 @@ pub fn non_free(on: bool) -> Result<String, String> {
 /// Moves the programs and settings of a person to another computer, or takes them over.
 fn move_computer() -> Result<(), String> {
     let title = Word::MoveComputer.say();
-    let row = |key: &str, word: Word| vec![key.to_string(), word.say().to_string()];
-    let rows = [row("write", Word::WriteDown), row("take", Word::TakeOver)];
-    let Some(way) = dialog::choose(title, "", Word::Show.say(), &[""], &rows) else { return Ok(()) };
+    let rows = [("write", "documents", Word::WriteDown), ("take", "computer", Word::TakeOver)];
+    let rows = rows.map(|(id, icon, word)| Row::new(id, icon, word.say())).to_vec();
+    let Some(way) = dialog::menu(title, Word::Show.say(), rows) else { return Ok(()) };
     let Some(folder) = dialog::folder(title) else { return Ok(()) };
     if way == "write" {
         let folder = Path::new(&folder).join("undora");
@@ -169,28 +170,33 @@ fn tool(name: &str) -> Result<String, String> {
 pub fn center() -> Result<String, String> {
     let title = Word::Center.say();
     loop {
-        let state = |on: bool| if on { Word::On } else { Word::Off }.say().to_string();
-        let row = |icon: &str, key: &str, word: Word, state: String| {
-            [icon.to_string(), key.to_string(), word.say().to_string(), state]
+        let row = |icon: &str, id: &str, word: Word, about: Word| Row {
+            text: about.say().to_string(),
+            ..Row::new(id, icon, word.say())
+        };
+        let with_state = |on: bool, row: Row| Row {
+            value: if on { Word::On } else { Word::Off }.say().to_string(),
+            mark: if on { Mark::Good } else { Mark::None },
+            ..row
         };
         let (copies, flathub, apart) = (files::is_on(), has_flathub(), Path::new(NON_FREE).exists());
         let guest = crate::guest::is_on();
-        let rows = [
-            row("monitor", "health", Word::Health, String::new()),
-            row("security", "security", Word::Security, String::new()),
-            row("try", "try", Word::TryOut, String::new()),
-            row("diary", "diary", Word::Diary, String::new()),
-            row("move", "move", Word::MoveComputer, String::new()),
-            row("backup", "backup", Word::Backup, state(crate::backup::is_on())),
-            row("from-windows", "windows", Word::FromWindows, String::new()),
-            row("recent", "copies", Word::FileCopies, state(copies)),
-            row("guest", "guest", Word::Guest, state(guest)),
-            row("store", "flathub", Word::Flathub, state(flathub)),
-            row("program", "non-free", Word::NonFree, state(apart)),
-            row("palette", "color", Word::PickColor, String::new()),
-            row("editor", "draw", Word::DrawOnPicture, String::new()),
+        let rows = vec![
+            row("monitor", "health", Word::Health, Word::AboutHealth),
+            row("security", "security", Word::Security, Word::AboutSecurity),
+            row("try", "try", Word::TryOut, Word::AboutTry),
+            row("diary", "diary", Word::Diary, Word::AboutDiary),
+            row("move", "move", Word::MoveComputer, Word::AboutMove),
+            with_state(crate::backup::is_on(), row("backup", "backup", Word::Backup, Word::AboutBackup)),
+            row("from-windows", "windows", Word::FromWindows, Word::AboutWindows),
+            with_state(copies, row("recent", "copies", Word::FileCopies, Word::AboutCopies)),
+            with_state(guest, row("guest", "guest", Word::Guest, Word::AboutGuest)),
+            with_state(flathub, row("store", "flathub", Word::Flathub, Word::AboutFlathub)),
+            with_state(apart, row("program", "non-free", Word::NonFree, Word::AboutNonFree)),
+            row("palette", "color", Word::PickColor, Word::AboutColor),
+            row("editor", "draw", Word::DrawOnPicture, Word::AboutDraw),
         ];
-        let Some(chosen) = dialog::menu(title, Word::Show.say(), &rows) else {
+        let Some(chosen) = dialog::menu(title, Word::Show.say(), rows) else {
             return Ok(String::new());
         };
         let result = match chosen.as_str() {

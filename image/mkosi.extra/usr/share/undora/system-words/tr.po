@@ -13,12 +13,6 @@ msgstr "Neyi geri getireceğinizi seçin. Şu anki hâli olduğu gibi kalır."
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "“{}” için henüz başka bir sürüm yok. Bilgisayar her saat bir sürüm saklar."
 
-msgid "Time"
-msgstr "Zaman"
-
-msgid "Size"
-msgstr "Boyut"
-
 msgid "Bring back a copy"
 msgstr "Bir kopyasını geri getir"
 
@@ -81,6 +75,123 @@ msgstr "Güvenlik duvarı açık: ağ, sizin açmadığınız hiçbir programa e
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "Güvenlik duvarı kapalı: ağ, bağlantı bekleyen programlara erişebilir"
+
+msgid "Disk space"
+msgstr "Disk alanı"
+
+msgid "{} free"
+msgstr "{} boş"
+
+msgid "Condition of the disk"
+msgstr "Diskin durumu"
+
+msgid "Parts of the system"
+msgstr "Sistemin parçaları"
+
+msgid "All of them run"
+msgstr "Hepsi çalışıyor"
+
+msgid "Programs"
+msgstr "Programlar"
+
+msgid "All are installed completely"
+msgstr "Hepsi eksiksiz kurulu"
+
+msgid "Network"
+msgstr "Ağ"
+
+msgid "Connected"
+msgstr "Bağlı"
+
+msgid "Clock"
+msgstr "Saat"
+
+msgid "Set by the network"
+msgstr "Ağdan ayarlanıyor"
+
+msgid "Battery"
+msgstr "Pil"
+
+msgid "Memory"
+msgstr "Bellek"
+
+msgid "Restore points"
+msgstr "Geri yükleme noktaları"
+
+msgid "Newest: {}"
+msgstr "En yenisi: {}"
+
+msgid "There are none yet"
+msgstr "Henüz yok"
+
+msgid "Needs attention: {}"
+msgstr "İlgi bekliyor: {}"
+
+msgid "Needs attention"
+msgstr "İlgi bekliyor"
+
+msgid "In order"
+msgstr "Yolunda"
+
+msgid "Checked at {}"
+msgstr "Denetlendi: {}"
+
+msgid "Check again"
+msgstr "Yeniden denetle"
+
+msgid "Today"
+msgstr "Bugün"
+
+msgid "Yesterday"
+msgstr "Dün"
+
+msgid "Connections"
+msgstr "Bağlantılar"
+
+msgid "Firewall"
+msgstr "Güvenlik duvarı"
+
+msgid "Encryption of the disk"
+msgstr "Disk şifrelemesi"
+
+msgid "Disk, battery, network and services"
+msgstr "Disk, pil, ağ ve hizmetler"
+
+msgid "What protects this computer"
+msgstr "Bu bilgisayarı neyin koruduğu"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "İstemezseniz hiçbir şey kalmaz"
+
+msgid "What has changed, and the way back"
+msgstr "Neyin değiştiği ve geri dönüş yolu"
+
+msgid "Take programs and settings along"
+msgstr "Programları ve ayarları yanınıza alın"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Belgeler, resimler ve yer imleri"
+
+msgid "Each time the disk is plugged in"
+msgstr "Disk her takıldığında"
+
+msgid "One every hour, to go back to"
+msgstr "Geri dönmek için her saat bir tane"
+
+msgid "Without a password, and nothing stays"
+msgstr "Parolasız, ve hiçbir şey kalmaz"
+
+msgid "A store of its own, from many makers"
+msgstr "Birçok üreticiden ayrı bir mağaza"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Steam ve NVIDIA sürücüsü gibi"
+
+msgid "Click a point to copy its code"
+msgstr "Kodunu kopyalamak için bir noktaya tıklayın"
+
+msgid "Arrows, frames and text on it"
+msgstr "Üzerine oklar, çerçeveler ve metin"
 
 msgid "Everything is fine"
 msgstr "Her şey yolunda"
@@ -193,7 +304,7 @@ msgstr "Flathub’dan daha fazla program"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub, Debian’dan ayrı bir mağazadır. Programları birçok farklı yapımcıdan gelir ve daha fazla yer kaplar.\n\nMağazada gösterilsin mi?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "Debian’dan özgür olmayan programlar"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "{} güncellendi"
 
 msgid "Went back to: {}"
 msgstr "Şuna geri dönüldü: {}"
-
-msgid "What"
-msgstr "Ne"
-
-msgid "Who"
-msgstr "Kim"
 
 msgid "Go back to before this"
 msgstr "Bundan öncesine dön"

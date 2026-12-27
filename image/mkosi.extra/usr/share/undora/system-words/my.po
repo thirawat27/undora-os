@@ -13,12 +13,6 @@ msgstr "ပြန်ယူလိုသည်ကို ရွေးပါ။ ယ�
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "“{}” ၏ အခြား​ဗားရှင်း မရှိသေးပါ။ ကွန်ပျူတာက တစ်နာရီလျှင် တစ်ခု သိမ်းပေးသည်။"
 
-msgid "Time"
-msgstr "အချိန်"
-
-msgid "Size"
-msgstr "အရွယ်အစား"
-
 msgid "Bring back a copy"
 msgstr "မိတ္တူကို ပြန်ယူရန်"
 
@@ -81,6 +75,123 @@ msgstr "ဖိုင်းယားဝေါ ဖွင့်ထားသည်- 
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "ဖိုင်းယားဝေါ ပိတ်ထားသည်- ချိတ်ဆက်မှုကို စောင့်နေသော ပရိုဂရမ်များထံ ကွန်ရက်မှ ရောက်နိုင်သည်"
+
+msgid "Disk space"
+msgstr "ဒစ်နေရာ"
+
+msgid "{} free"
+msgstr "{} လွတ်"
+
+msgid "Condition of the disk"
+msgstr "ဒစ်၏ အခြေအနေ"
+
+msgid "Parts of the system"
+msgstr "စနစ်၏ အစိတ်အပိုင်းများ"
+
+msgid "All of them run"
+msgstr "အားလုံး အလုပ်လုပ်နေသည်"
+
+msgid "Programs"
+msgstr "ပရိုဂရမ်များ"
+
+msgid "All are installed completely"
+msgstr "အားလုံး အပြည့်အစုံ တပ်ဆင်ပြီး"
+
+msgid "Network"
+msgstr "ကွန်ရက်"
+
+msgid "Connected"
+msgstr "ချိတ်ဆက်ထားသည်"
+
+msgid "Clock"
+msgstr "နာရီ"
+
+msgid "Set by the network"
+msgstr "ကွန်ရက်ဖြင့် ချိန်ထားသည်"
+
+msgid "Battery"
+msgstr "ဘက်ထရီ"
+
+msgid "Memory"
+msgstr "မှတ်ဉာဏ်"
+
+msgid "Restore points"
+msgstr "ပြန်လှည့်မှတ်များ"
+
+msgid "Newest: {}"
+msgstr "နောက်ဆုံး: {}"
+
+msgid "There are none yet"
+msgstr "မရှိသေးပါ"
+
+msgid "Needs attention: {}"
+msgstr "ဂရုစိုက်ရန်: {}"
+
+msgid "Needs attention"
+msgstr "ဂရုစိုက်ရန်"
+
+msgid "In order"
+msgstr "အဆင်ပြေသည်"
+
+msgid "Checked at {}"
+msgstr "{} တွင် စစ်ဆေးပြီး"
+
+msgid "Check again"
+msgstr "ထပ်စစ်ရန်"
+
+msgid "Today"
+msgstr "ယနေ့"
+
+msgid "Yesterday"
+msgstr "မနေ့က"
+
+msgid "Connections"
+msgstr "ချိတ်ဆက်မှုများ"
+
+msgid "Firewall"
+msgstr "ဖိုင်းယားဝေါ"
+
+msgid "Encryption of the disk"
+msgstr "ဒစ် ကုဒ်ဝှက်ခြင်း"
+
+msgid "Disk, battery, network and services"
+msgstr "ဒစ်၊ ဘက်ထရီ၊ ကွန်ရက်နှင့် ဝန်ဆောင်မှုများ"
+
+msgid "What protects this computer"
+msgstr "ဤကွန်ပျူတာကို ကာကွယ်ပေးသည်များ"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "သင်မလိုချင်လျှင် ဘာမှ မကျန်ပါ"
+
+msgid "What has changed, and the way back"
+msgstr "ဘာပြောင်းသွားသည်နှင့် ပြန်လှည့်နည်း"
+
+msgid "Take programs and settings along"
+msgstr "ပရိုဂရမ်နှင့် ဆက်တင်များကို ယူသွားရန်"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "စာရွက်စာတမ်း၊ ပုံနှင့် စာမှတ်များ"
+
+msgid "Each time the disk is plugged in"
+msgstr "ဒစ်တပ်တိုင်း"
+
+msgid "One every hour, to go back to"
+msgstr "တစ်နာရီလျှင် တစ်ခု၊ ပြန်လှည့်ရန်"
+
+msgid "Without a password, and nothing stays"
+msgstr "စကားဝှက်မလို၊ ဘာမှ မကျန်"
+
+msgid "A store of its own, from many makers"
+msgstr "ဖန်တီးသူများစွာ၏ သီးခြားစတိုး"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Steam နှင့် NVIDIA ဒရိုက်ဗာ ကဲ့သို့"
+
+msgid "Click a point to copy its code"
+msgstr "ကုဒ်ကူးရန် နေရာတစ်ခုကို နှိပ်ပါ"
+
+msgid "Arrows, frames and text on it"
+msgstr "မြှား၊ ဘောင်နှင့် စာသား ထည့်ရန်"
 
 msgid "Everything is fine"
 msgstr "အားလုံး ကောင်းမွန်သည်"
@@ -193,7 +304,7 @@ msgstr "Flathub မှ နောက်ထပ် ပရိုဂရမ်မျ�
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub သည် Debian နှင့် သီးခြားဖြစ်သော စတိုး ဖြစ်သည်။ ၎င်း၏ ပရိုဂရမ်များကို ပြုလုပ်သူ အများအပြားက ပေးပြီး နေရာ ပိုလိုအပ်သည်။\n\nစတိုးတွင် ပြမလား။"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "Debian မှ လွတ်လပ်ခွင့် မရှိသော ပရိုဂရမ်များ"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "{} ကို အပ်ဒိတ်လုပ်ခဲ့သည်"
 
 msgid "Went back to: {}"
 msgstr "ပြန်သွားခဲ့သည်- {}"
-
-msgid "What"
-msgstr "ဘာကို"
-
-msgid "Who"
-msgstr "ဘယ်သူ"
 
 msgid "Go back to before this"
 msgstr "ဤအရာ မတိုင်မီသို့ ပြန်သွားရန်"

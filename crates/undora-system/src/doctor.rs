@@ -1,19 +1,116 @@
 //! Looks for what goes wrong most often, and says in plain words what helps.
 
 use crate::kernels::ROOM_FOR_NEXT;
-use crate::run::output;
+use crate::run::{home, output, start_alone};
 use crate::scrub::{self, Check};
 use crate::words::Word;
 use crate::{dialog, files, restore};
 use std::fs;
 use std::path::Path;
+use undora_shared::page::{Mark, Page, Row};
 use undora_shared::readable;
 
-/// What was found, and what helps.
-type Finding = (String, String);
+/// What a button beside a finding does.
+#[derive(Clone, Debug, PartialEq)]
+enum Fix {
+    /// Shows why a part of the system has stopped.
+    Log(Vec<String>),
+    /// Shows the files, so that some can be deleted.
+    Files,
+    /// Keeps the restore point that runs.
+    Keep(u32),
+    /// Shows the networks.
+    Networks,
+    SetClock,
+    Copies,
+}
 
-fn examine(check: &Check) -> Vec<Finding> {
-    let mut found = Vec::new();
+/// Something that somebody has to look at.
+struct Finding {
+    icon: &'static str,
+    mark: Mark,
+    what: String,
+    help: String,
+    fix: Option<Fix>,
+}
+
+/// What was found, and how the rest is.
+struct Health {
+    findings: Vec<Finding>,
+    fine: Vec<Row>,
+}
+
+impl Health {
+    fn bad(&mut self, icon: &'static str, mark: Mark, texts: (String, &str), fix: Option<Fix>) {
+        let (what, help) = (texts.0, texts.1.to_string());
+        self.findings.push(Finding { icon, mark, what, help, fix });
+    }
+
+    fn fine(&mut self, icon: &str, name: Word, text: String, value: String) -> &mut Row {
+        let (icon, name) = (icon.to_string(), name.say().to_string());
+        self.fine.push(Row { icon, name, text, value, mark: Mark::Good, ..Row::default() });
+        self.fine.last_mut().expect("it was just added")
+    }
+}
+
+fn examine(check: &Check) -> Health {
+    let mut health = Health { findings: Vec::new(), fine: Vec::new() };
+    disks(&mut health, check);
+    services(&mut health);
+    // Programs that are half installed are listed there; the text itself is for experts.
+    if output("dpkg", &["--audit"]).is_ok_and(|text| !text.is_empty()) {
+        let texts = (Word::HalfInstalled.say().to_string(), Word::RepairPackages.say());
+        health.bad("program", Mark::Bad, texts, None);
+    } else {
+        health.fine("program", Word::Programs, Word::ProgramsWhole.say().to_string(), String::new());
+    }
+    network(&mut health);
+    if let Some((used, whole)) = memory() {
+        let text = format!("{} / {}", readable(used), readable(whole));
+        let free = Word::FreeSpace.with(&readable(whole - used));
+        health.fine("computer", Word::Memory, text, free).share = percent(used, whole);
+    }
+    if let Some(held) = battery() {
+        let text = Word::BatteryWorn.with(&held.to_string());
+        if held < 60 {
+            health.bad("energy", Mark::Care, (text, Word::ChangeBattery.say()), None);
+        } else {
+            let share = held.min(100) as u8;
+            health.fine("energy", Word::Battery, text, String::new()).share = Some(share);
+        }
+    }
+    copies(&mut health);
+    health
+}
+
+fn disks(health: &mut Health, check: &Check) {
+    // /efi needs room for the next kernel, the rest a tenth of the disk.
+    for (place, least) in [("/", None), ("/efi", Some(ROOM_FOR_NEXT))] {
+        let Some((size, free)) = space(place) else { continue };
+        let (room, whole) = (readable(free), readable(size));
+        if free < least.unwrap_or(size / 10) {
+            let what = Word::DiskFull.with(&format!("{room} ({place})"));
+            health.bad("disk", Mark::Bad, (what, Word::MakeRoom.say()), Some(Fix::Files));
+        } else if place == "/" {
+            let used = size.saturating_sub(free);
+            let text = format!("{} / {whole}", readable(used));
+            health.fine("disk", Word::DiskSpace, text, Word::FreeSpace.with(&room)).share =
+                percent(used, size);
+        }
+    }
+    let counted = disk_errors(&error_counts());
+    // The same damage can be in both numbers.
+    let errors = if let Check::Done { errors, .. } = check { counted.max(*errors) } else { counted };
+    if errors > 0 {
+        let what = Word::DiskErrors.with(&errors.to_string());
+        health.bad("disk", Mark::Bad, (what, Word::SaveFiles.say()), None);
+    } else {
+        health.fine("security", Word::DiskHealth, about_disk(check), String::new());
+    }
+}
+
+fn services(health: &mut Health) {
+    let mut all_run = true;
     for user in [false, true] {
         let mut words = vec!["--failed", "--no-legend", "--plain", "--no-pager"];
         if user {
@@ -21,51 +118,63 @@ fn examine(check: &Check) -> Vec<Finding> {
         }
         let failed = output("systemctl", &words).unwrap_or_default();
         for unit in failed.lines().filter_map(|line| line.split_whitespace().next()) {
-            found.push((Word::ServiceStopped.with(unit), Word::SeeLog.with(unit)));
+            all_run = false;
+            let log = if user { "--user-unit" } else { "--unit" };
+            let log = ["journalctl", "--boot", log, unit].map(str::to_string).to_vec();
+            let texts = (Word::ServiceStopped.with(unit), &*Word::SeeLog.with(unit));
+            health.bad("settings", Mark::Bad, texts, Some(Fix::Log(log)));
         }
     }
-    // /efi needs room for the next kernel, the rest a tenth of the disk.
-    for (place, least) in [("/", None), ("/efi", Some(ROOM_FOR_NEXT))] {
-        if let Some((size, free)) = space(place)
-            && free < least.unwrap_or(size / 10)
-        {
-            let what = Word::DiskFull.with(&format!("{} ({place})", readable(free)));
-            found.push((what, Word::MakeRoom.say().to_string()));
-        }
+    if all_run {
+        health.fine("settings", Word::Services, Word::ServicesRun.say().to_string(), String::new());
     }
-    let counted = disk_errors(&error_counts());
-    // The same damage can be in both numbers.
-    let errors = if let Check::Done { errors, .. } = check { counted.max(*errors) } else { counted };
-    if errors > 0 {
-        found.push((Word::DiskErrors.with(&errors.to_string()), Word::SaveFiles.say().to_string()));
-    }
-    // Programs that are half installed are listed there; the text itself is for experts.
-    if output("dpkg", &["--audit"]).is_ok_and(|text| !text.is_empty()) {
-        found.push((Word::HalfInstalled.say().to_string(), Word::RepairPackages.say().to_string()));
-    }
-    if let Ok(Some(number)) = restore::running() {
-        let point = restore::list().unwrap_or_default().into_iter().find(|point| point.number == number);
-        let time = point.map_or(String::new(), |point| files::local_time(&point.created));
-        found.push((Word::OldSystem.with(&time), Word::KeepOld.with(&number.to_string())));
-    }
+}
+
+fn network(health: &mut Health) {
     if !has_network() {
-        found.push((Word::NoNetwork.say().to_string(), Word::OpenNetwork.say().to_string()));
-    } else if output("timedatectl", &["show", "-P", "NTPSynchronized"]).is_ok_and(|answer| answer == "no") {
-        found.push((Word::ClockWrong.say().to_string(), Word::WaitClock.say().to_string()));
+        let texts = (Word::NoNetwork.say().to_string(), Word::OpenNetwork.say());
+        return health.bad("network", Mark::Care, texts, Some(Fix::Networks));
     }
-    if let Some(percent) = battery().filter(|percent| *percent < 60) {
-        found.push((Word::BatteryWorn.with(&percent.to_string()), Word::ChangeBattery.say().to_string()));
+    let known = output("nmcli", &["--terse", "--fields", "NAME", "connection", "show", "--active"]);
+    let name = known.ok().and_then(|text| text.lines().next().map(|name| name.replace("\\:", ":")));
+    health.fine("network", Word::Network, Word::Connected.say().to_string(), name.unwrap_or_default());
+    let is = |name: &str| output("timedatectl", &["show", "-P", name]).unwrap_or_default();
+    if is("NTPSynchronized") == "no" {
+        let texts = (Word::ClockWrong.say().to_string(), Word::WaitClock.say());
+        health.bad("clock", Mark::Care, texts, (is("NTP") == "no").then_some(Fix::SetClock));
+    } else {
+        health.fine("clock", Word::Clock, Word::ClockRight.say().to_string(), String::new());
     }
-    if !files::is_on() {
-        found.push((Word::NoFileCopies.say().to_string(), Word::TurnOnCopies.say().to_string()));
+}
+
+/// The earlier versions of files and of the system.
+fn copies(health: &mut Health) {
+    if files::is_on() {
+        let newest = files::newest().map_or(Word::NoneYet.say().to_string(), |time| Word::Newest.with(&time));
+        health.fine("recent", Word::Versions, newest, String::new());
+    } else {
+        let texts = (Word::NoFileCopies.say().to_string(), Word::TurnOnCopies.say());
+        health.bad("recent", Mark::Care, texts, Some(Fix::Copies));
     }
-    found
+    let points = restore::list().unwrap_or_default();
+    let time = |point: &restore::Info| files::local_time(&point.created);
+    if let Ok(Some(number)) = restore::running() {
+        let made = points.iter().find(|point| point.number == number).map_or(String::new(), time);
+        let texts = (Word::OldSystem.with(&made), &*Word::KeepOld.with(&number.to_string()));
+        health.bad("update", Mark::Care, texts, Some(Fix::Keep(number)));
+    } else {
+        let newest = points.iter().max_by(|a, b| a.created.cmp(&b.created)).map(time);
+        let text = newest.map_or(Word::NoneYet.say().to_string(), |time| Word::Newest.with(&time));
+        let count = if points.is_empty() { String::new() } else { points.len().to_string() };
+        health.fine("update", Word::RestorePoints, text, count);
+    }
 }
 
 pub fn report() -> String {
     let check = scrub::last();
-    let found = examine(&check);
-    let mut lines: Vec<String> = found.iter().map(|(what, help)| format!("! {what}\n  {help}")).collect();
+    let found = examine(&check).findings;
+    let mut lines: Vec<String> =
+        found.iter().map(|finding| format!("! {}\n  {}", finding.what, finding.help)).collect();
     if lines.is_empty() {
         lines.push(Word::AllWell.say().to_string());
     }
@@ -87,14 +196,99 @@ fn about_disk(check: &Check) -> String {
 
 pub fn window() {
     let title = Word::Health.say();
-    let check = scrub::last();
-    let found = examine(&check);
-    let mut text: Vec<String> = found.iter().map(|(what, help)| format!("• {what}\n    {help}")).collect();
-    if text.is_empty() {
-        text.push(Word::AllWell.say().to_string());
+    loop {
+        let check = scrub::last();
+        let health = examine(&check);
+        let Some(answer) = dialog::show(&page(&health)) else {
+            // Without the desktop, as in the terminal.
+            return dialog::tell(title, &report());
+        };
+        let Some(answer) = answer else { return };
+        let chosen = answer.rows.first().and_then(|index| index.parse::<usize>().ok());
+        let Some(finding) = chosen.and_then(|index| health.findings.get(index)) else { continue };
+        if let Some(Err(error)) = finding.fix.as_ref().map(repair) {
+            dialog::fail(title, &error);
+        }
+        // What was opened needs the screen for itself.
+        if matches!(finding.fix, Some(Fix::Log(_) | Fix::Files | Fix::Networks)) {
+            return;
+        }
     }
-    text.push(about_disk(&check));
-    dialog::tell(title, &text.join("\n\n"));
+}
+
+fn page(health: &Health) -> Page {
+    let count = health.findings.len();
+    let worst = health.findings.iter().map(|finding| finding.mark);
+    let mark = if count == 0 {
+        Mark::Good
+    } else if worst.clone().any(|mark| mark == Mark::Bad) {
+        Mark::Bad
+    } else {
+        Mark::Care
+    };
+    let found = health.findings.iter().enumerate().map(|(index, finding)| Row {
+        id: index.to_string(),
+        icon: finding.icon.to_string(),
+        mark: finding.mark,
+        name: finding.what.clone(),
+        text: finding.help.clone(),
+        group: Word::ToLookAt.say().to_string(),
+        action: finding.fix.as_ref().map_or("", |fix| fix.word().say()).to_string(),
+        ..Row::default()
+    });
+    // With nothing to look at there is no need to say that the rest is in order.
+    let group = if count == 0 { "" } else { Word::InOrder.say() };
+    let fine = health.fine.iter().map(|row| Row { group: group.to_string(), ..row.clone() });
+    let rows = found.chain(fine).collect();
+    let head =
+        if count == 0 { Word::AllWell.say().to_string() } else { Word::NeedsCare.with(&count.to_string()) };
+    Page {
+        mark,
+        head,
+        text: Word::CheckedAt.with(&files::clock_now()),
+        rows,
+        more: vec![("again".to_string(), Word::CheckAgain.say().to_string())],
+        ..dialog::page(Word::Health.say(), "")
+    }
+}
+
+impl Fix {
+    fn word(&self) -> Word {
+        match self {
+            Self::Log(_) | Self::Files | Self::Networks => Word::Show,
+            Self::Keep(_) => Word::KeepIt,
+            Self::SetClock | Self::Copies => Word::TurnOn,
+        }
+    }
+}
+
+fn repair(fix: &Fix) -> Result<(), String> {
+    let title = Word::Health.say();
+    let as_admin = |words: &[&str]| dialog::wait_for_admin(title, Word::Working.say(), words).map(|_| ());
+    match fix {
+        Fix::Log(log) => start_alone("foot", &log.iter().map(String::as_str).collect::<Vec<_>>()),
+        Fix::Files => start_alone("thunar", &[&home()?.to_string_lossy()]),
+        Fix::Keep(number) => as_admin(&["restore-point", "restore", &number.to_string()]),
+        Fix::Networks => start_alone("undora-desktop", &["panel"]),
+        // The system asks for the password.
+        Fix::SetClock => output("timedatectl", &["set-ntp", "true"]).map(|_| ()),
+        Fix::Copies => as_admin(&["files", "on"]),
+    }
+}
+
+fn percent(part: u64, whole: u64) -> Option<u8> {
+    (whole > 0).then(|| (part as f64 * 100.0 / whole as f64).round() as u8)
+}
+
+/// The memory that is in use, and all of it, in bytes.
+fn memory() -> Option<(u64, u64)> {
+    let text = fs::read_to_string("/proc/meminfo").ok()?;
+    let number = |name: &str| -> Option<u64> {
+        let line = text.lines().find_map(|line| line.strip_prefix(name))?;
+        Some(line.split_whitespace().next()?.parse::<u64>().ok()? * 1024)
+    };
+    let (whole, free) = (number("MemTotal:")?, number("MemAvailable:")?);
+    Some((whole.saturating_sub(free), whole))
 }
 
 /// The size of a file system and what is free, in bytes.
@@ -148,6 +342,30 @@ fn battery() -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_needs_somebody_comes_first() {
+        let mut health = Health { findings: Vec::new(), fine: Vec::new() };
+        health.fine("disk", Word::DiskSpace, "1 GB / 2 GB".to_string(), String::new()).share = percent(1, 2);
+        let fine = page(&health);
+        assert_eq!((fine.mark, fine.rows[0].share, &*fine.rows[0].group), (Mark::Good, Some(50), ""));
+        health.bad("recent", Mark::Care, ("what".to_string(), "help"), Some(Fix::Copies));
+        assert_eq!(page(&health).mark, Mark::Care);
+        health.bad("disk", Mark::Bad, ("disk".to_string(), "help"), None);
+        let bad = page(&health);
+        let rows: Vec<_> = bad.rows.iter().map(|row| (&*row.id, row.mark, !row.action.is_empty())).collect();
+        assert_eq!(rows, [("0", Mark::Care, true), ("1", Mark::Bad, false), ("", Mark::Good, false)]);
+        assert_eq!((bad.mark, bad.head), (Mark::Bad, Word::NeedsCare.with("2")));
+    }
+
+    #[test]
+    fn a_part_is_a_percentage() {
+        assert_eq!(
+            [percent(1, 3), percent(5, 5), percent(0, 9), percent(1, 0)],
+            [Some(33), Some(100), Some(0), None]
+        );
+        assert!(memory().is_some_and(|(used, whole)| used > 0 && used < whole));
+    }
 
     #[test]
     fn errors_of_the_disk_are_added_up() {

@@ -7,6 +7,7 @@ use crate::run::{need_root, output, replace, who_asks, with_rights};
 use crate::words::Word;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
+use undora_shared::page::{Page, Row};
 use undora_shared::people::{NUMBERS, PICTURES, read_password, set_password};
 
 /// Printers, the network and Bluetooth without the password each time, as the installer does it.
@@ -229,13 +230,19 @@ pub fn window() -> Result<String, String> {
         let all = all()?;
         let row = |person: &Person| {
             let rights = if person.manages { Word::MayManage } else { Word::MayUse };
-            [&person.name, &person.full, &person.name, rights.say()].map(ToString::to_string).to_vec()
+            let icon = if person.manages { "contacts" } else { "guest" };
+            Row {
+                // Many people have only one name.
+                text: if person.name == person.full { String::new() } else { person.name.clone() },
+                value: rights.say().to_string(),
+                ..Row::new(&person.name, icon, &person.full)
+            }
         };
-        let mut rows =
-            vec![vec!["+".to_string(), Word::AddPerson.say().to_string(), String::new(), String::new()]];
-        rows.extend(all.iter().map(row));
-        let columns = ["", "", ""];
-        let Some(chosen) = dialog::choose(title, "", Word::Choose.say(), &columns, &rows) else {
+        let mut rows: Vec<Row> = all.iter().map(row).collect();
+        rows.push(Row::new("+", "users", Word::AddPerson.say()));
+        let yes = Word::Choose.say().to_string();
+        let answer = dialog::choose(Page { rows, yes, ..dialog::page(title, "") });
+        let Some(chosen) = answer.and_then(|answer| answer.rows.into_iter().next()) else {
             return Ok(String::new());
         };
         if chosen == "+" {

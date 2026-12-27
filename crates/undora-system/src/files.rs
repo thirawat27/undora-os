@@ -9,6 +9,7 @@ use crate::words::Word;
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use undora_shared::page::{Page, Row, drawing_of};
 use undora_shared::readable;
 
 const HOME: &str = "/home";
@@ -203,35 +204,17 @@ pub fn window(path: &str) -> Result<String, String> {
         dialog::tell(title, &Word::NoVersion.with(&name));
         return Ok(String::new());
     };
-    let is_folder = first.is_folder;
-    let times = versions.iter().map(|version| {
-        // The time of a folder says little; that of the copy says how old its contents are.
-        if is_folder {
-            version.copy.replacen('_', " ", 1).replace('.', ":")
-        } else {
-            format!("@{}", version.changed)
-        }
-    });
-    let rows: Vec<Vec<String>> = versions
-        .iter()
-        .zip(local_times(times))
-        .map(|(version, time)| {
-            let size = if is_folder { String::new() } else { readable(version.size) };
-            vec![version.copy.clone(), time, size]
-        })
-        .collect();
-    let button = if is_folder { Word::Show } else { Word::BringBack };
-    let columns = [Word::Time.say(), Word::Size.say()];
-    let Some(copy) = dialog::choose(title, Word::ChooseVersion.say(), button.say(), &columns, &rows) else {
+    let page = page(&path, &versions, first.is_folder);
+    let Some(answer) = dialog::choose(page) else { return Ok(String::new()) };
+    let Some(version) = versions.iter().find(|version| answer.rows.contains(&version.copy)) else {
         return Ok(String::new());
     };
-    let Some(version) = versions.iter().find(|version| version.copy == copy) else {
-        return Ok(String::new());
-    };
-    if is_folder {
+    if version.is_folder {
         run::start_alone("thunar", &[&version.path.to_string_lossy()])?;
+    } else if answer.button == "show" {
+        run::start_alone("xdg-open", &[&version.path.to_string_lossy()])?;
     } else {
-        match bring_back(&path.to_string_lossy(), &copy) {
+        match bring_back(&path.to_string_lossy(), &version.copy) {
             Ok(target) => {
                 let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
                 dialog::notify(title, &Word::BroughtBack.with(&name));
@@ -242,25 +225,96 @@ pub fn window(path: &str) -> Result<String, String> {
     Ok(String::new())
 }
 
+fn page(path: &Path, versions: &[Version], is_folder: bool) -> Page {
+    let name = path.file_name().map_or("/home".into(), |name| name.to_string_lossy());
+    let icon = if is_folder { "folder" } else { drawing_of(&name) };
+    // The time of a folder says little; that of the copy says how old its contents are.
+    let time = |version: &Version| {
+        if is_folder { time_of(&version.copy) } else { format!("@{}", version.changed) }
+    };
+    let rows = versions.iter().zip(days(versions.iter().map(time))).map(|(version, (day, time))| Row {
+        value: if is_folder { String::new() } else { readable(version.size) },
+        group: day,
+        file: if is_folder { String::new() } else { version.path.to_string_lossy().into_owned() },
+        ..Row::new(&version.copy, "", &time)
+    });
+    let button = if is_folder { Word::Show } else { Word::BringBack };
+    let show = ("show".to_string(), Word::Show.say().to_string());
+    Page {
+        title: name.to_string(),
+        icon: icon.to_string(),
+        rows: rows.collect(),
+        yes: button.say().to_string(),
+        more: if is_folder { Vec::new() } else { vec![show] },
+        beside: if is_folder { String::new() } else { path.to_string_lossy().into_owned() },
+        ..dialog::page(Word::Versions.say(), Word::ChooseVersion.say())
+    }
+}
+
+/// When a copy was made, as `date` reads it.
+fn time_of(copy: &str) -> String {
+    copy.replacen('_', " ", 1).replace('.', ":")
+}
+
+/// When the last copy was made.
+pub fn newest() -> Option<String> {
+    Some(local_time(&time_of(copies().ok()?.last()?)))
+}
+
+/// The time of day, as people in the language of the session write it.
+pub fn clock_now() -> String {
+    run::output_for_person("date", &["+%H:%M"]).unwrap_or_default()
+}
+
+/// Each time as a heading for its day and the time of that day.
+pub fn days(times: impl Iterator<Item = String>) -> Vec<(String, String)> {
+    let now = ["today", "yesterday"].map(str::to_string);
+    // One program for all of them, so that midnight cannot come in between.
+    let mut lines = printed(now.into_iter().chain(times), "+%F\t%A %x\t%H:%M").into_iter().map(|line| {
+        let mut parts = line.split('\t').map(str::to_string);
+        std::array::from_fn::<String, 3, _>(|_| parts.next().unwrap_or_default())
+    });
+    let mut next_day = || lines.next().unwrap_or_default()[0].clone();
+    let (today, yesterday) = (next_day(), next_day());
+    let named = lines.map(|[day, name, time]| {
+        let name = match () {
+            () if day == today => Word::Today.say().to_string(),
+            () if day == yesterday => Word::Yesterday.say().to_string(),
+            () => name,
+        };
+        (name, time)
+    });
+    named.collect()
+}
+
 /// A time as people in the language of the session write it.
 pub fn local_time(time: &str) -> String {
-    run::output_for_person("date", &[&format!("--date={time}"), LOCAL_TIME]).unwrap_or(time.to_string())
+    one_time(time, LOCAL_TIME)
+}
+
+fn one_time(time: &str, form: &str) -> String {
+    run::output_for_person("date", &[&format!("--date={time}"), form]).unwrap_or(time.to_string())
 }
 
 const LOCAL_TIME: &str = "+%x %H:%M";
 
-/// The same for a whole list, with one program for all.
+/// The same for a whole list.
 pub fn local_times<T: AsRef<str>>(times: impl Iterator<Item = T>) -> Vec<String> {
+    printed(times, LOCAL_TIME)
+}
+
+/// Prints many times with one program.
+fn printed<T: AsRef<str>>(times: impl Iterator<Item = T>, form: &str) -> Vec<String> {
     let times: Vec<T> = times.collect();
     let lines: String = times.iter().map(|time| format!("{}\n", time.as_ref())).collect();
-    let printed = run::give("date", &["--file=-", LOCAL_TIME], lines.as_bytes());
+    let printed = run::give("date", &["--file=-", form], lines.as_bytes());
     let printed =
         printed.map_or(String::new(), |output| String::from_utf8_lossy(&output.stdout).into_owned());
     // It leaves out what is no time, and then the lines do not belong to the times any more.
     if printed.lines().count() == times.len() {
         printed.lines().map(str::to_string).collect()
     } else {
-        times.iter().map(|time| local_time(time.as_ref())).collect()
+        times.iter().map(|time| one_time(time.as_ref(), form)).collect()
     }
 }
 
@@ -303,6 +357,36 @@ mod tests {
         assert_eq!(local_times(times.iter()), times.map(local_time));
         let wrong = local_times(["2026-12-26 13:37", "nonsense"].iter());
         assert_eq!(wrong, [local_time("2026-12-26 13:37"), "nonsense".to_string()]);
+    }
+
+    #[test]
+    fn times_stand_below_their_day() {
+        let days =
+            days(["today 13:37", "yesterday 00:00", "2020-02-03 04:05"].map(str::to_string).into_iter());
+        assert_eq!(days[0], (Word::Today.say().to_string(), "13:37".to_string()));
+        assert_eq!(days[1], (Word::Yesterday.say().to_string(), "00:00".to_string()));
+        assert!(days[2].0.contains("20") && days[2].1 == "04:05", "{:?}", days[2]);
+        assert_eq!(super::days(std::iter::empty()), []);
+    }
+
+    #[test]
+    fn a_version_of_a_file_can_be_compared_and_one_of_a_folder_opened() {
+        let version = |is_folder| Version {
+            copy: "2026-12-26_10.00.00".to_string(),
+            path: PathBuf::from("/copy/a.pdf"),
+            changed: 0,
+            size: 2000,
+            is_folder,
+        };
+        let file = page(Path::new("/home/a.pdf"), &[version(false)], false);
+        assert_eq!(
+            (&*file.icon, &*file.beside, &*file.rows[0].file),
+            ("file-pdf", "/home/a.pdf", "/copy/a.pdf")
+        );
+        assert_eq!((file.more.len(), &*file.rows[0].id), (1, "2026-12-26_10.00.00"));
+        let folder = page(Path::new("/home/a"), &[version(true)], true);
+        assert_eq!((&*folder.icon, &*folder.beside, &*folder.rows[0].file), ("folder", "", ""));
+        assert_eq!((folder.more.len(), &*folder.rows[0].name), (0, "10:00"));
     }
 
     #[test]

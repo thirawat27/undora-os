@@ -5,6 +5,7 @@ use crate::run::output;
 use crate::words::Word;
 use crate::{dialog, files};
 use std::fs;
+use undora_shared::page::{Page, Row};
 
 /// apt writes this down by itself.
 const HISTORY: &str = "/var/log/apt/history.log";
@@ -145,30 +146,10 @@ pub fn window() -> Result<String, String> {
         dialog::tell(title, Word::DiaryNothing.say());
         return Ok(String::new());
     }
-    let times = files::local_times(events.iter().map(|event| event.time.as_str()));
-    let rows: Vec<Vec<String>> = events
-        .iter()
-        .zip(times)
-        .enumerate()
-        .map(|(index, (event, time))| {
-            let word = match event.kind {
-                Kind::Installed => Word::DiaryInstalled,
-                Kind::Removed => Word::DiaryRemoved,
-                Kind::Updated => Word::DiaryUpdated,
-                Kind::WentBack => Word::DiaryWentBack,
-            };
-            let who = if event.who.is_empty() { "Undora OS" } else { &event.who };
-            vec![index.to_string(), time, word.with(&event.what), who.to_string()]
-        })
-        .collect();
     loop {
-        let heads = [Word::Time, Word::What, Word::Who].map(Word::say);
-        let Some(chosen) = dialog::choose(title, "", Word::GoBefore.say(), &heads, &rows) else {
-            return Ok(String::new());
-        };
-        let Some(event) = chosen.parse().ok().and_then(|index: usize| events.get(index)) else {
-            return Ok(String::new());
-        };
+        let Some(answer) = dialog::choose(page(&events)) else { return Ok(String::new()) };
+        let chosen = answer.rows.first().and_then(|index| index.parse::<usize>().ok());
+        let Some(event) = chosen.and_then(|index| events.get(index)) else { return Ok(String::new()) };
         let Some(number) = event.before else {
             dialog::tell(title, Word::NoPoint.say());
             continue;
@@ -182,6 +163,24 @@ pub fn window() -> Result<String, String> {
             return Ok(String::new());
         }
     }
+}
+
+fn page(events: &[Event]) -> Page {
+    let days = files::days(events.iter().map(|event| event.time.clone()));
+    let rows = events.iter().zip(days).enumerate().map(|(index, (event, (day, time)))| {
+        let (icon, word) = match event.kind {
+            Kind::Installed => ("install", Word::DiaryInstalled),
+            Kind::Removed => ("trash", Word::DiaryRemoved),
+            Kind::Updated => ("update", Word::DiaryUpdated),
+            Kind::WentBack => ("recent", Word::DiaryWentBack),
+        };
+        let icon = if event.who == "AI" { "ai" } else { icon };
+        let who = if event.who.is_empty() { "Undora OS" } else { &event.who };
+        let (text, value) = (who.to_string(), time);
+        Row { text, value, group: day, ..Row::new(&index.to_string(), icon, &word.with(&event.what)) }
+    });
+    let yes = Word::GoBefore.say().to_string();
+    Page { rows: rows.collect(), yes, ..dialog::page(Word::Diary.say(), Word::AboutDiary.say()) }
 }
 
 #[cfg(test)]
@@ -214,6 +213,29 @@ mod tests {
             ]
         );
         assert_eq!(events[0].time, "2026-12-26 13:02");
+    }
+
+    #[test]
+    fn every_kind_of_change_has_a_picture() {
+        let event = |kind, who: &str| Event {
+            time: "2026-12-26 13:37".to_string(),
+            kind,
+            what: "gimp".to_string(),
+            who: who.to_string(),
+            before: None,
+        };
+        let page =
+            page(&[event(Kind::Installed, ""), event(Kind::Removed, "anna"), event(Kind::Updated, "AI")]);
+        let rows: Vec<_> =
+            page.rows.iter().map(|row| (&*row.id, &*row.icon, &*row.text, &*row.value)).collect();
+        assert_eq!(
+            rows,
+            [
+                ("0", "install", "Undora OS", "13:37"),
+                ("1", "trash", "anna", "13:37"),
+                ("2", "ai", "AI", "13:37")
+            ]
+        );
     }
 
     #[test]

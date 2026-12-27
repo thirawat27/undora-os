@@ -13,12 +13,6 @@ msgstr "Kies wat je wilt terughalen. Wat je nu hebt, blijft zoals het is."
 msgid "There is no other version of “{}” yet. The computer keeps one every hour."
 msgstr "Er is nog geen andere versie van ‘{}’. De computer bewaart er elk uur een."
 
-msgid "Time"
-msgstr "Tijd"
-
-msgid "Size"
-msgstr "Grootte"
-
 msgid "Bring back a copy"
 msgstr "Kopie terughalen"
 
@@ -81,6 +75,123 @@ msgstr "De firewall staat aan: het netwerk kan niet bij programma’s die je nie
 
 msgid "The firewall is off: the network can reach programs that wait for it"
 msgstr "De firewall staat uit: het netwerk kan bij programma’s die erop wachten"
+
+msgid "Disk space"
+msgstr "Schijfruimte"
+
+msgid "{} free"
+msgstr "{} vrij"
+
+msgid "Condition of the disk"
+msgstr "Toestand van de schijf"
+
+msgid "Parts of the system"
+msgstr "Onderdelen van het systeem"
+
+msgid "All of them run"
+msgstr "Ze werken allemaal"
+
+msgid "Programs"
+msgstr "Programma’s"
+
+msgid "All are installed completely"
+msgstr "Alle zijn volledig geïnstalleerd"
+
+msgid "Network"
+msgstr "Netwerk"
+
+msgid "Connected"
+msgstr "Verbonden"
+
+msgid "Clock"
+msgstr "Klok"
+
+msgid "Set by the network"
+msgstr "Gelijkgezet via het netwerk"
+
+msgid "Battery"
+msgstr "Accu"
+
+msgid "Memory"
+msgstr "Geheugen"
+
+msgid "Restore points"
+msgstr "Herstelpunten"
+
+msgid "Newest: {}"
+msgstr "Nieuwste: {}"
+
+msgid "There are none yet"
+msgstr "Er zijn er nog geen"
+
+msgid "Needs attention: {}"
+msgstr "Vraagt aandacht: {}"
+
+msgid "Needs attention"
+msgstr "Vraagt aandacht"
+
+msgid "In order"
+msgstr "In orde"
+
+msgid "Checked at {}"
+msgstr "Gecontroleerd om {}"
+
+msgid "Check again"
+msgstr "Opnieuw controleren"
+
+msgid "Today"
+msgstr "Vandaag"
+
+msgid "Yesterday"
+msgstr "Gisteren"
+
+msgid "Connections"
+msgstr "Verbindingen"
+
+msgid "Firewall"
+msgstr "Firewall"
+
+msgid "Encryption of the disk"
+msgstr "Versleuteling van de schijf"
+
+msgid "Disk, battery, network and services"
+msgstr "Schijf, accu, netwerk en diensten"
+
+msgid "What protects this computer"
+msgstr "Wat deze computer beschermt"
+
+msgid "Nothing of it stays unless you want it"
+msgstr "Er blijft niets achter, tenzij u dat wilt"
+
+msgid "What has changed, and the way back"
+msgstr "Wat er is veranderd, en de weg terug"
+
+msgid "Take programs and settings along"
+msgstr "Programma’s en instellingen meenemen"
+
+msgid "Documents, pictures and bookmarks"
+msgstr "Documenten, afbeeldingen en bladwijzers"
+
+msgid "Each time the disk is plugged in"
+msgstr "Telkens als de schijf wordt aangesloten"
+
+msgid "One every hour, to go back to"
+msgstr "Elk uur een, om naar terug te gaan"
+
+msgid "Without a password, and nothing stays"
+msgstr "Zonder wachtwoord, en er blijft niets achter"
+
+msgid "A store of its own, from many makers"
+msgstr "Een eigen winkel, van veel makers"
+
+msgid "Such as Steam and the driver of NVIDIA"
+msgstr "Zoals Steam en het stuurprogramma van NVIDIA"
+
+msgid "Click a point to copy its code"
+msgstr "Klik op een punt om de code te kopiëren"
+
+msgid "Arrows, frames and text on it"
+msgstr "Pijlen, kaders en tekst erop"
 
 msgid "Everything is fine"
 msgstr "Alles is in orde"
@@ -193,7 +304,7 @@ msgstr "Meer programma’s van Flathub"
 msgid "Flathub is a store of its own, apart from Debian. Its programs come from many makers and need more space.\n\nShow them in the store?"
 msgstr "Flathub is een eigen winkel, los van Debian. De programma’s komen van veel makers en hebben meer ruimte nodig.\n\nIn de winkel tonen?"
 
-msgid "Programs that are not free, from Debian"
+msgid "Non-free programs from Debian"
 msgstr "Niet-vrije programma’s van Debian"
 
 msgid "Debian keeps these programs apart, such as Steam and the driver of NVIDIA. Nobody but their makers can check or repair them.\n\nLet this computer install them?"
@@ -573,12 +684,6 @@ msgstr "{} bijgewerkt"
 
 msgid "Went back to: {}"
 msgstr "Teruggegaan naar: {}"
-
-msgid "What"
-msgstr "Wat"
-
-msgid "Who"
-msgstr "Wie"
 
 msgid "Go back to before this"
 msgstr "Terug naar vóór deze wijziging"
