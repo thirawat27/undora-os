@@ -305,6 +305,21 @@ fn message(program: &str, icon: &str, title: &str, text: &str) {
     }
 }
 
+/// Whether a tool was started by a click, where nobody sees a terminal.
+pub fn is_clicked() -> bool {
+    !std::io::IsTerminal::is_terminal(&std::io::stderr()) && std::env::var_os("WAYLAND_DISPLAY").is_some()
+}
+
+/// Shows an error of a tool that was started by a click.
+pub fn or_tell(result: Result<String, String>) -> Result<String, String> {
+    if let Err(error) = &result
+        && is_clicked()
+    {
+        notify_as("error", Word::Center.say(), &Word::Failed.with(error));
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

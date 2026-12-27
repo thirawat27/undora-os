@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use undora_words::{entries, fits, quoted};
 
-const SOURCES: [&str; 2] = ["crates/undora-desktop/src/words.rs", "crates/undora/src/words.rs"];
+const SOURCES: [&str; 2] = ["crates/undora-desktop/src/words.rs", "crates/undora-shared/src/words.rs"];
 const FOLDER: &str = "image/mkosi.extra/usr/share/undora/words";
 /// For a new language: an empty file with all texts.
 const TEMPLATE: &str = "crates/undora-words/new-language.po";

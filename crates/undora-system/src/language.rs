@@ -3,7 +3,7 @@
 
 use crate::run::{home, output, replace, start_alone};
 use crate::words::Word;
-use crate::{apt, dialog, tools};
+use crate::{apt, dialog};
 use std::path::Path;
 
 const KNOWN: &str = "/usr/share/i18n/SUPPORTED";
@@ -190,7 +190,7 @@ pub fn choose(name: &str) -> Result<String, String> {
     dialog::notify(title, &Word::LanguageLater.with(&it.own));
     // Chinese, Japanese and Korean need more than a keyboard.
     let _ = start_alone("undora", &["input", &parts(name).0]);
-    tools::sound("complete");
+    let _ = output("undora", &["sound", "complete"]);
     Ok(String::new())
 }
 

@@ -3,13 +3,13 @@
 //! The disk of Windows is only read. Passwords that a browser has kept are left alone.
 
 use crate::disk::Place;
-use crate::files::readable;
 use crate::run::{home, output};
 use crate::words::Word;
 use crate::{apt, dialog, doctor, state};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
+use undora_shared::readable;
 
 /// The folder in Windows, and its name for `xdg-user-dir`.
 const FOLDERS: [(&str, &str); 6] = [

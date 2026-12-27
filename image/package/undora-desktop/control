@@ -18,6 +18,7 @@ Recommends: 7zip, atril, brightnessctl, bubblewrap, celluloid, firefox-esr, font
  nm-connection-editor, pavucontrol, power-profiles-daemon, qrencode, qt6-gtk-platformtheme, qt6-wayland,
  ristretto, rtkit, swappy, tesseract-ocr, thunar-volman, tumbler, wf-recorder, wl-mirror, xarchiver,
  xfce4-taskmanager
+Breaks: undora (<< @VERSION@)
 Suggests: blueman, gnome-software, kdeconnect, simple-scan, system-config-printer
 Description: Plumora, the desktop of Undora OS
  A bar, a start menu, settings and tools around labwc, with a look of their own. The login screen

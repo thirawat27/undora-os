@@ -4,8 +4,8 @@ Installed systems get two kinds of updates through `apt` and the app store, in o
 
 - everything from Debian, as before
 - two packages from our own `apt` repository on GitHub Pages, always with the same version:
-  - `undora-desktop`: the desktop, the `undora` command, the look, and the settings of our session. It must not change
-    anything for other desktops, because any Debian 13 can have it.
+  - `undora-desktop`: the desktop, the `undora` command with its tools, the look, and the settings of our session. It must
+    not change anything for other desktops, because any Debian 13 can have it.
   - `undora`: the rest, which makes the computer Undora OS: restore points, the start, the login screen, the console, the
     firewall. `apt` does not remove it by accident.
 
@@ -17,6 +17,10 @@ The list `image/package/contents` says which file belongs to which package. The 
 two. When a file moves from one package to the other after a release, the package that gets it needs
 `Replaces: <the other> (<< <this version>)` and the same as `Breaks`. `undora` is protected, and `dpkg` may refuse to
 deconfigure it for a `Breaks`: try such an update with the packages of the last release first.
+
+`undora-desktop` already has `Breaks: undora (<< <this version>)`, so that the command never hands over to a program that
+is not there yet: see [What Plumora asks of the system](plumora.md). `apt` puts the two in the right order by itself. Only
+who updates with `dpkg --install` has to name the file of `undora` first.
 
 Every update makes a restore point first. If the system then does not reach the desktop, it goes back by itself.
 

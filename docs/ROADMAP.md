@@ -341,15 +341,15 @@ plain Debian with GNOME and on one with only a terminal.
 
 | Package | What belongs to it |
 |---|---|
-| `undora-desktop` | The desktop, our labwc, the session for the login screen, the `undora` command, the look, and the settings of programs in `/etc/xdg/undora` |
-| `undora` | Restore points on Btrfs with the hook of `apt`, the start of the computer and its way back, `undorad`, the login screen (greetd), the console (kmscon), `/etc/os-release`, the firewall and the settings of the memory |
+| `undora-desktop` | The desktop, our labwc, the session for the login screen, the `undora` command with the tools of the desktop, the look, and the settings of programs in `/etc/xdg/undora` |
+| `undora` | The other commands of `undora`, in `undora-system`, restore points on Btrfs with the hook of `apt`, the start of the computer and its way back, `undorad`, the login screen (greetd), the console (kmscon), `/etc/os-release`, the firewall and the settings of the memory |
 
 - `image/package/contents` gives each file to one of them.
 - The settings in `/etc/xdg/undora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
   where `XDG_CURRENT_DESKTOP` is `Undora`.
 - `/usr/share/undora/system` is there only on Undora OS. The session asks for it before it takes Thai as the language.
   Without it the settings hide what needs the whole system, such as AI control and the firewall, and the `undora` command
-  says that these things need the package `undora`.
+  says that these things need the package `undora`. [What Plumora asks of the system](plumora.md) lists all of it.
 - `tools/check-desktop-package.sh` installs the desktop on a plain Debian in a folder, removes it, and compares.
 
 What is still missing:
@@ -366,11 +366,12 @@ trace in the rest of the system.
 Decided by the owner on 2026-12-27: Plumora stays here for 0.1 and gets a repository of its own as the first work of 0.2.
 Nothing changes for those who have it: the names of the packages and the address of the `apt` repository stay.
 
-1. Divide the `undora` command first. The package `undora-desktop` has all of it today, but only a part belongs to a
-   desktop: pictures, recording, text out of pictures, the clipboard, languages. Restore points, the diary, `undorad` and
-   what needs Btrfs belong to the system.
-2. Write down what Plumora asks of the system, such as `undora try` and `undora doctor`, and what it does without it.
-3. Move `crates/undora-desktop`, `crates/undora-words`, `image/labwc` and the part of the command with their history.
+1. **Done:** the `undora` command is divided. `undora` in the package of the desktop has the tools: pictures, recording, text
+   out of pictures, the clipboard, typing. What it does not know it hands to `undora-system` of the package `undora`:
+   restore points, the diary, languages, `undorad` and all that works on the whole computer.
+2. **Done:** [what Plumora asks of the system](plumora.md) is written down, and what it does without it.
+3. Move `crates/undora-desktop`, `crates/undora`, `crates/undora-shared`, `crates/undora-words` and `image/labwc` with their
+   history. This step and the next one wait for the owner.
 4. The image takes Plumora as a package with a fixed version. The checks of the whole system stay here; the new repository
    checks the package on a plain Debian.
 
@@ -407,7 +408,8 @@ replace them:
 
 [The design of the next Plumora](superpowers/specs/2026-12-27-plumora-next-design.md) has goals that can be measured. All of it
 comes in one version, 0.2, in four stages; labwc stays, and a compositor of our own is tried beside it. How the desktop gets
-[its own repository](superpowers/specs/2026-12-27-plumora-own-repository-design.md) is still a proposal.
+[its own repository](superpowers/specs/2026-12-27-plumora-own-repository-design.md):
+the command is divided, and the repository itself is not decided yet.
 
 ## The kernels
 

@@ -3,18 +3,14 @@
 //! `pkexec`, which asks for the password.
 
 use crate::dialog;
-use crate::run::{filter, need_root, output, replace, who_asks, with_rights};
+use crate::run::{need_root, output, replace, who_asks, with_rights};
 use crate::words::Word;
-use std::io::{BufRead, Read};
-use std::ops::Range;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
+use undora_shared::people::{NUMBERS, PICTURES, read_password, set_password};
 
 /// Printers, the network and Bluetooth without the password each time, as the installer does it.
 const GROUPS: &str = "users,audio,video,lpadmin,netdev,bluetooth,plugdev";
-const PICTURES: &str = "/var/lib/AccountsService/icons";
-/// No picture of a face is larger than this.
-const MOST: u64 = 2 << 20;
 
 /// greetd reads this file in the place of its own while somebody comes in without being asked.
 const GREETER: &str = "/etc/undora/greetd.toml";
@@ -22,8 +18,6 @@ const GREETER_SERVICE: &str = "/etc/systemd/system/greetd.service.d/undora-auto-
 const BUTTONS: &str = "/etc/systemd/logind.conf.d/undora-buttons.conf";
 
 const HOMES: &str = "/home";
-/// The numbers of people. The guest has the first one after them.
-const NUMBERS: Range<u32> = 1000..60_000;
 /// The highest number that somebody had who was removed. Their files can be anywhere, also in the
 /// earlier versions of /home, and belong to whoever has the number.
 const LAST_NUMBER: &str = "/var/lib/undora/last-number";
@@ -109,19 +103,6 @@ pub fn add(name: &str, full: &str, manages: bool) -> Result<String, String> {
         return Err(error);
     }
     Ok(format!("{name} can log in now"))
-}
-
-fn read_password() -> Result<String, String> {
-    let mut line = String::new();
-    std::io::stdin().lock().read_line(&mut line).map_err(|error| error.to_string())?;
-    match line.strip_suffix('\n').unwrap_or(&line) {
-        "" => Err("there is no password in the first line of the input".to_string()),
-        password => Ok(password.to_string()),
-    }
-}
-
-fn set_password(name: &str, password: &str) -> Result<(), String> {
-    filter("chpasswd", &[], format!("{name}:{password}\n").as_bytes()).map(|_| ())
 }
 
 /// The numbers in the text of /etc/passwd.
@@ -238,36 +219,6 @@ fn with_button(text: &str, button: &str, action: &str) -> Result<String, String>
     Ok(format!("[Login]\n{}\n", lines.join("\n")))
 }
 
-/// Who asks through `pkexec`. This cannot be the guest, whose account has no password for others.
-fn own_name() -> Result<String, String> {
-    need_root()?;
-    let number = who_asks().filter(|number| NUMBERS.contains(number));
-    let number = number.ok_or("this is only for a person who asks for it with pkexec")?;
-    output("id", &["-un", &number.to_string()])
-}
-
-/// Takes the password of the one who asks from the input. Nobody else can be named, so the system
-/// can allow it to everybody who knows their present one.
-pub fn set_own_password() -> Result<String, String> {
-    let name = own_name()?;
-    set_password(&name, &read_password()?)?;
-    Ok(format!("{name} has a new password"))
-}
-
-/// Takes the picture of the one who asks from the input.
-pub fn set_face() -> Result<String, String> {
-    let name = own_name()?;
-    let mut picture = Vec::new();
-    std::io::stdin().take(MOST + 1).read_to_end(&mut picture).map_err(|error| error.to_string())?;
-    if picture.len() as u64 > MOST || !picture.starts_with(b"\x89PNG\r\n\x1a\n") {
-        return Err("this is not a small PNG picture".to_string());
-    }
-    std::fs::create_dir_all(PICTURES).map_err(|error| format!("{PICTURES}: {error}"))?;
-    let file = Path::new(PICTURES).join(&name);
-    std::fs::write(&file, picture).map_err(|error| format!("{}: {error}", file.display()))?;
-    Ok(format!("{name} has a new picture"))
-}
-
 // ---- The dialogs
 
 /// Shows everybody, and adds or removes somebody.
@@ -329,29 +280,6 @@ fn add_window(there: &[Person]) -> Result<(), String> {
 fn login_name(full: &str) -> String {
     let first = full.split_whitespace().next().unwrap_or_default();
     first.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_lowercase()).take(31).collect()
-}
-
-/// Lets the person choose a picture, and makes it as large as the login needs it.
-pub fn face_window() -> Result<String, String> {
-    let title = Word::MyPicture.say();
-    let Some(file) = dialog::picture_file(title) else { return Ok(String::new()) };
-    let bytes = std::fs::read(&file).map_err(|error| format!("{file}: {error}"))?;
-    let kind = match &bytes[..] {
-        [0x89, b'P', b'N', b'G', ..] => "png",
-        [0xFF, 0xD8, ..] => "jpeg",
-        [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => "webp",
-        _ => return Err(format!("{file}: PNG, JPEG, WebP")),
-    };
-    let encoded = filter("base64", &["--wrap=0"], &bytes)?;
-    let drawing = format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\"><image width=\"256\" \
-         height=\"256\" preserveAspectRatio=\"xMidYMid slice\" href=\"data:image/{kind};base64,{}\"/></svg>",
-        String::from_utf8_lossy(&encoded)
-    );
-    let picture = filter("rsvg-convert", &["--unlimited"], drawing.as_bytes())
-        .map_err(|error| format!("{file}: {error}"))?;
-    with_rights(&["set-own", "face"], &picture)?;
-    Ok(String::new())
 }
 
 #[cfg(test)]

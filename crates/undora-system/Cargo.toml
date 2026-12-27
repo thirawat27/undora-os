@@ -1,0 +1,13 @@
+[package]
+name = "undora-system"
+description = "The part of the undora command that needs all of Undora OS: restore points, portable state, AI control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1.2.3"
+undora-shared = { path = "../undora-shared" }

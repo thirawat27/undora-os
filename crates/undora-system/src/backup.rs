@@ -5,7 +5,7 @@
 
 use crate::dialog;
 use crate::disk::{self, Place};
-use crate::files::{local_times, readable};
+use crate::files::local_times;
 use crate::run::{home, now as seconds, output, start_alone};
 use crate::words::Word;
 use serde_json::Value;
@@ -14,6 +14,7 @@ use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use undora_shared::readable;
 
 const FOLDER: &str = "Undora backup";
 /// Smaller sticks are not asked about: they hardly hold a home folder.

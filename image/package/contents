@@ -70,6 +70,7 @@ undora usr/lib/sysusers.d
 undora usr/lib/tmpfiles.d
 undora usr/lib/udev
 undora usr/libexec/undora-desktop-icons
+undora usr/libexec/undora-system
 undora usr/libexec/undora-with-system
 undora usr/share/applications
 undora usr/share/backgrounds/xfce

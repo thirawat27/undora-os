@@ -93,7 +93,7 @@ pub fn parse(text: &str) -> Option<String> {
 }
 
 fn rules(open: &[String]) -> String {
-    let (from, to) = crate::share::PORTS;
+    let (from, to) = undora_shared::PORTS;
     let mut own = String::new();
     for port in open {
         if let Some((ports, way)) = port.split_once('/') {

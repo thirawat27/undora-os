@@ -1,13 +1,13 @@
 //! Looks for what goes wrong most often, and says in plain words what helps.
 
-use crate::files::{self, readable};
 use crate::kernels::ROOM_FOR_NEXT;
 use crate::run::output;
 use crate::scrub::{self, Check};
 use crate::words::Word;
-use crate::{dialog, restore};
+use crate::{dialog, files, restore};
 use std::fs;
 use std::path::Path;
+use undora_shared::readable;
 
 /// What was found, and what helps.
 type Finding = (String, String);

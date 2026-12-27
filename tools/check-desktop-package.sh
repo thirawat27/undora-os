@@ -100,6 +100,17 @@ dpkg --listfiles undora-desktop | sed 's/^/./' > /work/owned
 /usr/lib/undora/labwc/bin/labwc --version
 ! ldd /usr/lib/undora/labwc/bin/labwc /usr/bin/undora-desktop | grep 'not found'
 
+# The tools of the command work without the rest of Undora OS, and what needs it says so: see docs/plumora.md.
+[ "$(undora fix-layout 'l;ylfu')" = 'สวัสดี' ]
+for words in 'restore-point list:needs the package `undora`' 'as-admin people:needs the package `undora`' \
+    'no-such-command:unknown command'; do
+    # shellcheck disable=SC2086
+    if undora ${words%%:*} > /dev/null 2> /tmp/said || ! grep -qF "${words#*:}" /tmp/said; then
+        echo "undora ${words%%:*} says: $(cat /tmp/said)"
+        exit 1
+    fi
+done
+
 # The language of the session, with a compositor that only says how it was started.
 mkdir -p /tmp/fake /tmp/home
 printf '#!/bin/sh\necho "$LANG $XKB_DEFAULT_LAYOUT $XKB_DEFAULT_OPTIONS $XDG_CONFIG_DIRS"\n' > /tmp/fake/labwc

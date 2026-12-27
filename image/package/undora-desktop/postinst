@@ -4,7 +4,7 @@
 set -eu
 
 # Zenity shows the picture of a message beside the text. The tools use this copy of its layout,
-# where the picture is above it: see crates/undora/src/dialog.rs. It is made again when Zenity
+# where the picture is above it: see crates/undora-shared/src/dialog.rs. It is made again when Zenity
 # is updated, and without it the windows are those of Zenity.
 zenity_layout() {
     [ -x /usr/bin/zenity ] || return 0

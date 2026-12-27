@@ -1,13 +1,10 @@
 [package]
 name = "undora"
-description = "The tools of Undora OS: restore points, portable state, AI control"
+description = "The undora command: the tools of the desktop, and the way to the rest of Undora OS"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
-toml = "1.2.3"
-undora-words = { path = "../undora-words" }
+undora-shared = { path = "../undora-shared" }

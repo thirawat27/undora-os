@@ -9,6 +9,7 @@ use crate::words::Word;
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use undora_shared::readable;
 
 const HOME: &str = "/home";
 const COPIES: &str = "/.snapshots/home";
@@ -263,21 +264,6 @@ pub fn local_times<T: AsRef<str>>(times: impl Iterator<Item = T>) -> Vec<String>
     }
 }
 
-pub fn readable(bytes: u64) -> String {
-    const UNITS: [&str; 5] = ["B", "kB", "MB", "GB", "TB"];
-    let mut size = bytes as f64;
-    let mut unit = 0;
-    while size >= 1000.0 && unit + 1 < UNITS.len() {
-        size /= 1000.0;
-        unit += 1;
-    }
-    if unit == 0 || size >= 100.0 {
-        format!("{size:.0} {}", UNITS[unit])
-    } else {
-        format!("{size:.1} {}", UNITS[unit])
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -345,11 +331,5 @@ mod tests {
             [".bashrc (2026-12-26 10.00)", "a.b (2026-12-26 10.00)"]
         );
         fs::remove_dir_all(folder).unwrap();
-    }
-
-    #[test]
-    fn sizes_are_readable() {
-        assert_eq!([readable(0), readable(999), readable(1500)], ["0 B", "999 B", "1.5 kB"]);
-        assert_eq!([readable(250_000_000), readable(u64::MAX)], ["250 MB", "18446744 TB"]);
     }
 }

@@ -121,6 +121,7 @@ cp -r "$cache/labwc/usr" "$root/"
 mkdir "$root/usr/share/doc/undora-desktop"
 mv "$root/usr/share/doc/undora/labwc" "$root/usr/share/doc/undora-desktop/labwc"
 install -D -m 755 {programs}/undora "$root/usr/bin/undora"
+install -D -m 755 {programs}/undora-system "$root/usr/libexec/undora-system"
 install -D -m 755 {desktop}/undora-desktop "$root/usr/bin/undora-desktop"
 install -D -m 644 {desktop}/libundora_icons_screen.so "$root/usr/lib/undora/icons-screen.so"
 install -D -m 644 -t "$root/usr/share/backgrounds/undora" {assets}/wallpaper/*.svg
@@ -289,7 +290,8 @@ pub fn unit_tests(arch: &Arch) -> Result<(), String> {
     // The quotes of a literal string in TOML: a backslash of Windows stands for itself.
     let runner = format!("target.{target}.runner = ['{}', 'exec']", this.display());
     let status = cargo()
-        .args(["test", "--quiet", "--target", &target, "--package", "undora", "--config", &runner])
+        .args(["test", "--quiet", "--target", &target, "--config", &runner])
+        .args(["--package", "undora", "--package", "undora-shared", "--package", "undora-system"])
         .current_dir(project())
         .status()
         .map_err(|error| format!("cannot start cargo: {error}"))?;
@@ -368,7 +370,8 @@ fn make(what: &str) -> Result<PathBuf, String> {
 fn build_programs(arch: &Arch) -> Result<PathBuf, String> {
     let target = arch.target();
     let status = cargo()
-        .args(["build", "--release", "--target", &target, "--package", "undora", "--target-dir"])
+        .args(["build", "--release", "--target", &target])
+        .args(["--package", "undora", "--package", "undora-system", "--target-dir"])
         .arg(project().join("target"))
         .current_dir(project())
         .status()

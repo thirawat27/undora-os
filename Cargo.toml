@@ -5,12 +5,15 @@ members = [
     "crates/undora-cursors",
     "crates/undora-desktop",
     "crates/undora-icons-screen",
+    "crates/undora-shared",
     "crates/undora-sounds",
+    "crates/undora-system",
     "crates/undora-wallpapers",
     "crates/undora-words",
     "tools/undora-dev",
 ]
-# `undora`, `undora-desktop` and `undora-icons-screen` run on Linux only: `cargo undora unit` tests the first.
+# These run on Linux only: `undora`, `undora-shared` and `undora-system`, which `cargo undora unit` tests, and
+# `undora-desktop` and `undora-icons-screen`.
 default-members = ["crates/undora-cursors", "crates/undora-sounds", "crates/undora-wallpapers", "crates/undora-words", "tools/undora-dev"]
 
 [workspace.package]

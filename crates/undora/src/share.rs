@@ -4,7 +4,6 @@
 //! one, and it never opens another file than the one that was chosen.
 
 use crate::dialog;
-use crate::files::readable;
 use crate::run::{self, filter, output};
 use crate::words::Word;
 use std::fs::File;
@@ -14,9 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
+use undora_shared::{PORTS, readable};
 
-/// The firewall leaves these open for it.
-pub const PORTS: (u16, u16) = (47800, 47809);
 const TIME: Duration = Duration::from_secs(600);
 /// So long may the question of a phone take, and so long may it read nothing of the file.
 const ASKING: Duration = Duration::from_secs(10);
@@ -58,6 +56,7 @@ impl Shared {
     }
 }
 
+/// What the file manager calls with everything that is selected.
 pub fn send(paths: &[&str]) -> Result<String, String> {
     let title = Word::Send.say();
     let (path, packed) = match paths {

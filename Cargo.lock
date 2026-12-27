@@ -2781,10 +2781,7 @@ dependencies = [
 name = "undora"
 version = "0.1.0"
 dependencies = [
- "serde",
- "serde_json",
- "toml",
- "undora-words",
+ "undora-shared",
 ]
 
 [[package]]
@@ -2822,8 +2819,25 @@ name = "undora-icons-screen"
 version = "0.1.0"
 
 [[package]]
+name = "undora-shared"
+version = "0.1.0"
+dependencies = [
+ "undora-words",
+]
+
+[[package]]
 name = "undora-sounds"
 version = "0.1.0"
+
+[[package]]
+name = "undora-system"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "toml",
+ "undora-shared",
+]
 
 [[package]]
 name = "undora-wallpapers"

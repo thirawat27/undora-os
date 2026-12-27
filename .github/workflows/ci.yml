@@ -35,7 +35,7 @@ jobs:
           key: code-${{ hashFiles('Cargo.lock') }}
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --exclude undora --locked
+      - run: cargo test --workspace --exclude undora --exclude undora-shared --exclude undora-system --locked
       - run: cargo undora unit
 
   image:

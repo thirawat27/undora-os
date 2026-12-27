@@ -274,7 +274,9 @@ For that, plug a USB disk in or see [Backup to another disk](docs/tools.md).
 
 | Folder | What it holds |
 |---|---|
-| `crates/undora` | The `undora` command and the `undorad` service |
+| `crates/undora` | The `undora` command with the tools of the desktop |
+| `crates/undora-system` | What the command hands over to the rest of the system: restore points, backups, AI and the `undorad` service |
+| `crates/undora-shared` | What these two both need, such as the windows of the tools and their words |
 | `crates/undora-desktop` | The bar, the menu, the control panel and the login screen |
 | `crates/undora-icons-screen` | A small library that lets the desktop icons of Xfce work with labwc |
 | `crates/undora-cursors` | Draws the mouse pointers from code |
@@ -293,6 +295,7 @@ For that, plug a USB disk in or see [Backup to another disk](docs/tools.md).
 - [The desktop](docs/desktop.md): windows, screens, every page of the settings, and all keys
 - [The tools](docs/tools.md): how to use each one and how to turn it off
 - [The commands](docs/commands.md): what works in a terminal
+- [What Plumora asks of the system](docs/plumora.md): the contract between the desktop and the rest, for who changes one
 - [Security](docs/security.md): quantum computers, the network, and what is missing
 - [What an AI can do](docs/ai.md): the MCP tools, the approval and the limits
 - [Updates and releases](docs/releasing.md): the signing key, how a version is made, and the way back

@@ -1,7 +1,7 @@
 # Plumora in a repository of its own (0.2)
 
-Date: 2026-12-27. State: a proposal; the owner has decided that the split is the first work of 0.2, and chooses the way
-before code is written.
+Date: 2026-12-27. State: the owner has chosen way A on 2026-12-27, and steps 1 and 2 are done. The repository itself, which
+is steps 3 to 5, is not decided.
 
 ## What it is for
 
@@ -9,7 +9,7 @@ Plumora, the desktop, can be changed, tested and released without building the w
 plain Debian finds one project for it. For people who have Undora already nothing changes: the packages `undora` and
 `undora-desktop`, the commands and the address of the `apt` repository stay.
 
-## How it is today
+## How it was before step 1
 
 | | Fact |
 |---|---|
@@ -28,16 +28,19 @@ So the repository cannot be cut along folders: the cut goes through the command 
 | B | `undora` goes to the package `undora`; the tools become commands of `undora-desktop` | Clean names | A file changes its package, for which `dpkg` needs `Breaks` and `Replaces` against a protected package. `undora picture` ends on a plain Debian |
 | C | Everything stays in one program, which both repositories build from a shared crate | Little work at first | Every change of a tool needs both repositories, which is what the split should end |
 
-**Proposal: A.**
+**Chosen by the owner on 2026-12-27: A.** Measured on that day for x86-64: one program of 3.3 MB became two of 1.5 MB and
+3.1 MB.
 
 ## Steps
 
 Each one is a commit of its own that passes all checks, so that it can be stopped after any of them.
 
-1. **Cut the command here first**, in way A, as two crates: `undora` with the tools, and `undora-system`. What both need (`run`,
-   `dialog`) becomes a small crate. The helps of both are shown together.
-2. **Write the contract down** in `docs/plumora.md`: which commands of the system the desktop calls, what they answer, and what it
-   does without them. A check starts the desktop without `undora-system`; that is the plain Debian of today.
+1. **Done. Cut the command here first**, in way A, as two crates: `undora` with the tools, and `undora-system`. What both
+   need (`run`, `dialog`) becomes a small crate, `undora-shared`. The helps of both are shown together: for now it is one
+   text in that crate, so that not a letter of it changes. With two repositories each side needs its own part.
+2. **Done. Write the contract down** in [docs/plumora.md](../../plumora.md): which commands of the system the desktop calls,
+   what they answer, and what it does without them. `tools/check-desktop-package.sh` calls the command without
+   `undora-system`; that is the plain Debian of today.
 3. **Make the new repository** out of a copy of this one with the history of the parts that move (`git filter-repo` on a
    copy; the history here is not rewritten). It gets its own CI: lints, tests, the package, and an installation on a
    plain Debian.
@@ -58,5 +61,5 @@ older ones, never as `Depends`: it has to work without the system.
 
 ## What the owner decides
 
-1. Way A, B or C.
+1. ~~Way A, B or C.~~ A, on 2026-12-27.
 2. The name of the repository, proposed: `thirawat27/plumora`, public, with the same license.
