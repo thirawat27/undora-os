@@ -2,6 +2,26 @@
 
 The release on GitHub takes its text from the section with the same version.
 
+## 0.2.0
+
+The first update. It comes through `apt`, which keeps a restore point before it. Like 0.1.0 it has run only in virtual
+machines so far, never on a real computer.
+
+- Plumora, the desktop, has a repository and versions of its own, and other distributions can have it too. What is new in it
+  stands in [its changelog](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md)
+- 62 languages instead of 26, in the desktop and in all tools. 48 of them were translated by a machine and not yet read by
+  native speakers
+- The tools have windows in the look of the desktop. **Computer health** and **Security** begin with what needs your
+  attention, each with a button where one can help
+- The earlier versions of a file are shown beside the one of today, with what is different between them
+- The look of the desktop moves to another computer as well. Before anything changes, a table shows what is now and what will
+  be
+- An AI that asks for a change shows what is installed, removed or changed, and why it wants that. The question goes away
+  when somebody has answered it in the terminal
+- An error says what can be done about it. When the disk for backups was pulled out, it says so in your language
+- After a way back that failed, the computer has one entry for it at the start, not two
+- `undora` has the commands of the desktop, and hands those of the system over to `undora-system`
+
 ## 0.1.0
 
 The first version. It has run only in virtual machines so far, never on a real computer.
