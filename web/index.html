@@ -12,10 +12,10 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script>
-  // Before anything is drawn: the language and the look of the last visit, or else those of the computer.
+  // Before anything is drawn: the language and the look of the last visit, or else English and the look of the computer.
   (function (root) {
     var kept = function (name) { try { return localStorage.getItem(name); } catch (error) { return null; } };
-    root.lang = kept("language") || (/^th/.test(navigator.language) ? "th" : "en");
+    root.lang = kept("language") || "en";
     root.dataset.look = kept("look") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   })(document.documentElement);
 </script>
