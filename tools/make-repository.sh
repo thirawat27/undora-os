@@ -1,19 +1,16 @@
 #!/bin/sh
-# Makes the apt repository of Undora: make-repository.sh <new folder> <key id> <package...>
-# The names of the packages end with their architecture, as in undora_0.1.0_arm64.deb.
+# Makes the apt repository of Undora: make-repository.sh <new folder> <key id> [package...]
+# Without packages it is empty, but apt accepts it: installed systems name it before the first release.
 # It needs apt-utils and gnupg, and the secret key in the keyring of gpg.
 set -eu
-[ $# -ge 3 ] || { sed -n 's/^# //p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n 's/^# //p' "$0" >&2; exit 2; }
 folder=$1 key=$2
 shift 2
 mkdir "$folder"
 mkdir -p "$folder/pool/main"
-cp -- "$@" "$folder/pool/main/"
+[ $# -eq 0 ] || cp -- "$@" "$folder/pool/main/"
 cd "$folder"
-architectures=$(for package in pool/main/*.deb; do
-    package=${package%.deb}
-    echo "${package##*_}"
-done | sort -u | xargs)
+architectures="amd64 arm64"
 for architecture in $architectures; do
     packages=dists/trixie/main/binary-$architecture/Packages
     mkdir -p "${packages%/*}"

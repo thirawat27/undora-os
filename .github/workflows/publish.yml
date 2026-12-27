@@ -35,10 +35,13 @@ jobs:
         run: |
           gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName' |
             while read -r tag; do gh release download "$tag" --pattern 'undora*.deb' --dir packages; done
+          mkdir -p packages
           ls -l packages
           # The source code here can be newer than the last release.
           newest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName')
           echo "newest=${newest#v}" >> "$GITHUB_OUTPUT"
+          # Before the first release the repository is empty. It has to be there, or apt fails in every new image.
+          [ -n "$newest" ] || exit 0
           # Without one of these four, apt could not install the newest version everywhere.
           for package in undora undora-desktop; do
             for architecture in amd64 arm64; do
@@ -55,6 +58,7 @@ jobs:
           export GNUPGHOME=$(mktemp -d)
           printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
           key=$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          shopt -s nullglob
           sh tools/make-repository.sh "$PWD/site" "$key" packages/*.deb
           rm -rf "$GNUPGHOME"
           # Installed systems know only the key in the source code. Another one would lock them out.
@@ -86,13 +90,13 @@ jobs:
         env:
           version: ${{ needs.repository.outputs.newest }}
         run: |
-          [ -n "$version" ]
           cp image/package/undora-archive-keyring.asc /usr/share/keyrings/
           cp image/package/undora.sources /etc/apt/sources.list.d/
           # What was there before stays in the caches of GitHub for ten minutes.
           for try in $(seq 15); do
-            apt-get update --error-on=any && apt-cache madison undora | grep -F " $version " &&
-              apt-cache madison undora-desktop | grep -F " $version " && exit 0
+            # Without a version there is no release yet: then it is enough that apt accepts the repository.
+            apt-get update --error-on=any && { [ -z "$version" ] || { apt-cache madison undora | grep -F " $version " &&
+              apt-cache madison undora-desktop | grep -F " $version "; }; } && exit 0
             sleep 60
           done
           echo "::error::apt does not see undora and undora-desktop $version"

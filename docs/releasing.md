@@ -57,7 +57,10 @@ Undora, and without it nobody can update them any more.
    gh secret set UNDORA_SIGNING_KEY --env github-pages < ~/undora-key/undora-secret-key.asc
    ```
 
-7. **Put the secret part away:** copy `undora-secret-key.asc` to a place that is offline, for example a USB stick in a
+7. **Make the empty repository:** push the public part, then start "Publish updates" under *Actions* with *Run workflow*. From
+   now on every new image asks this address for updates, and `apt update` fails in it, also in the checks, until something
+   is there.
+8. **Put the secret part away:** copy `undora-secret-key.asc` to a place that is offline, for example a USB stick in a
    drawer, and look at the copy once. Then delete the folder with `rm -r ~/undora-key`. Never commit it.
 
 ## Each release
