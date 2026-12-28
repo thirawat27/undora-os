@@ -5,7 +5,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 
 | Tool | On the screen | Command | How to turn it off |
 |---|---|---|---|
-| Repair text typed in the wrong layout | Select the text, then press Super+Backspace | `undora fix-layout <text>` | Remove the shortcut from `~/.config/labwc/rc.xml` |
+| Repair text typed in the wrong layout | Select the text, then press Super+Backspace | `undora fix-layout <text>` | Take the key away under "Shortcuts" in the settings |
 | Earlier versions of files | Right-click in the file manager, "Earlier versions" | `undora files list`, `undora files restore <file> <time>` | `sudo undora files off`, or in Undora tools |
 | Updates that cannot break the computer | Works by itself, and asks after you log in | `undora restore-point list` | Remove the `Post-Invoke` line from `/etc/apt/apt.conf.d/80undora` |
 | Try a program out before you install it | Type its name in the start menu, or Undora tools | `undora try <package>` | Runs only when you call it |
@@ -28,15 +28,16 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Guest login | Undora tools | `sudo undora guest on` | `sudo undora guest off` |
 | Move to another computer | Undora tools | `undora state export`, `undora state apply` | Runs only when you call it |
 | Type Chinese, Japanese and Korean | Choose the language in the settings, then "Install" | `undora input ja`, `ko`, `zh` | Remove `fcitx5` |
+| Packed files: .zip, .7z and .tar, and .rar only to open | Double-click one, or right-click files in the file manager | `file-roller <file>` | Remove `file-roller` |
 | Flathub | Undora tools | `sudo undora flathub on` | `sudo undora flathub off` |
 | Non-free programs from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
 | Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |
-| All open windows, and the workspaces | The button beside the start menu, or Super+Tab. Super+1 to 9 changes the workspace, with Shift the window goes along; so does a swipe with three fingers | `plumora overview` | Remove the shortcuts from `~/.config/labwc/rc.xml` |
-| Windows that arrange themselves | Super+T: freely, in halves, a large one with the others beside it, in a row that goes on beside the screen, or one at a time. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `plumora tiling` | Super+T again, or "Windows and workspaces" in the settings |
+| All open windows, and the workspaces | The button beside the start menu, or Super+Tab. Super+1 to 9 changes the workspace, with Shift the window goes along; so does a swipe with three fingers | `plumora overview` | Take the keys away under "Shortcuts" in the settings |
+| Windows that arrange themselves | Super+T: freely, in halves, a large one with the others beside it, in a row that goes on beside the screen, or one at a time. Super+arrow keys swap two of them, Super+F lets one float, Super+Alt+arrow keys move the focus | `plumora tiling` | Super+T again, or "Multitasking" in the settings |
 | Every screen on its own | With two screens, Super+1 to 9 and a swipe change only the screen with the pointer. Super+` goes to the next screen, Super+O sends a window there, Super+Shift+O swaps what two screens show | - | "Each screen has its own workspaces" in the settings |
 | A stage for others | Super+P on the screen that others look at: the bar, the icons and messages leave it. Super+Shift+P holds its picture while you prepare the next window. A sign on your own bar shows both | - | Super+P again, or click the sign |
 | Put a window aside | Super+Alt+S puts it aside or takes it back, Super+S shows it on any workspace and hides it again | - | Runs only when you do it |
-| Bring back the program closed last | Super+Z, or "Just closed" at the bottom of the overview | `plumora rebirth` | Remove the shortcut from `~/.config/labwc/rc.xml` |
+| Bring back the program closed last | Super+Z, or "Just closed" at the bottom of the overview | `plumora rebirth` | Take the key away under "Shortcuts" in the settings |
 | Nests: open programs that belong together | At the bottom of the overview | The list is in `~/.config/plumora/nests` | The cross on a nest forgets it |
 | Timer, and time to focus | Type `25m` or `1h 30m` in the start menu. "Focus" also holds messages back | - | Click the time on the bar |
 | Change the volume or the workspace with the wheel | Turn the wheel on the speaker, or on the rest of the bar. Press it on a program for another window | - | Runs only when you do it |
@@ -80,6 +81,7 @@ The new system is not deleted until a person has answered. Files in `/home` are 
   a number from `undora restore-point list`. It counts from the next start, and your files stay as they are now.
 - **Only Undora, to the version before:** the `apt` repository has the last three releases. `apt list -a undora plumora` shows
   them, and `sudo apt install undora=<version> plumora=<version>` installs one. The next update brings the newest again.
+  This does not lead back to 0.1.0, whose desktop has another name.
 - **Only one part of the desktop:** `plumora setting old-lock yes` brings back the simple lock, `old-messages` the messages of
   mako, and `old-icons` the icons of Xfce. `no` ends that again. They are in the settings too.
 - **A desktop that does not start:** Ctrl+Alt+F2 leads to a terminal, where the first two ways work as well.
@@ -151,6 +153,9 @@ ends after 10 minutes, unless a phone is still loading the file. It uses HTTP wi
 
 **Clipboard history** keeps the last 200 entries in `~/.cache/cliphist`. It leaves out what a password manager
 marks as secret.
+
+**Packed files** open and are made with File Roller. No free program can make a .rar, and one with a password opens only with
+`unrar`, which is not free: `sudo undora non-free on`, and then `sudo apt install unrar`.
 
 **Non-free programs** turns on the parts `contrib` and `non-free` of Debian, for programs such as Steam and the
 driver of NVIDIA. Firmware for Wi-Fi and graphics cards is there from the start.

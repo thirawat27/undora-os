@@ -1,7 +1,7 @@
 # The commands of Undora OS
 
 Last updated: 2026-12-28. Everything here can be done on the screen too; [The tools](tools.md) says where.
-`undora` without anything shows this list in the terminal.
+`undora` without anything shows most of its commands in the terminal.
 
 `sudo` stands before the commands that change the system for everyone.
 
@@ -63,6 +63,7 @@ command writes down only the dotfiles that you name, such as `~/.config/plumora/
 | `sudo undora firewall on`, `off` | Turns it on or off |
 | `sudo undora firewall open <port>`, `close <port>` | Lets the network reach a port, such as `22/tcp`, or stops that |
 | `undora language` | Lists all languages of Debian |
+| `undora language use <name>` | Speaks that language after the next login, and gets what is missing |
 | `sudo undora language add <name>` | Adds one, such as `he_IL.UTF-8`, with the words of the programs |
 | `undora password` | Changes your own password |
 | `undora people` | Lists who uses this computer; `--window` adds and removes people |

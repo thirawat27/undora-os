@@ -127,7 +127,7 @@ show writing from right to left.
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/settings-bar.png" alt="The bar as you like it"><br>The bar as you like it</td>
-<td width="50%"><img src="docs/screenshots/languages.png" alt="All languages of Debian, with a search"><br>All languages of Debian, with a search</td>
+<td width="50%"><img src="docs/screenshots/languages.png" alt="The languages, with a search"><br>The languages, with a search</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/try.png" alt="Try a program out before it is installed"><br>Try a program out before it is installed</td>

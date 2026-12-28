@@ -7,7 +7,7 @@ The release on GitHub takes its text from the section with the same version.
 Like 0.1.0 it has run only in virtual machines so far, never on a real computer. **0.1.0 does not become 0.2.0 through
 `apt`:** the desktop has another name, so install 0.2.0 anew.
 
-- Plumora, the desktop, has a repository, a name and versions of its own, and other distributions can have it too. Its
+- Plumora, the desktop, has a repository, a name and versions of its own, beginning with 0.1.0, and other distributions can have it too. Its
   package, its program and its folders are called `plumora`, and `undora` is the rest of the system. What is new in it stands in [its changelog](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md)
 - The desktop now has messages, a lock and icons of its own, networks with their passwords in the panel, signs of programs in the background,
   appointments, extensions, things on the desktop, and a key for everything. All of it is in that changelog

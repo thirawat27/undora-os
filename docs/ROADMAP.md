@@ -51,6 +51,7 @@ install = ["git", "gimp", "vlc"]
 
 [system]
 timezone = "Asia/Bangkok"
+dark = false
 
 [[dotfiles]]
 source = "dotfiles/.gitconfig"
@@ -92,10 +93,10 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 
 ### Look: Float + Solid Minimal
 - The bar, the menu and the panels float a little away from the edge, with round corners and a thin shadow.
-- Backgrounds are solid at first, so text is always easy to read. The settings can make the panels clearer.
+- Backgrounds are mostly solid, so text is always easy to read. The settings can make the panels clearer or fully solid.
 - One accent colour, only for what can be pressed or is selected.
 - Undora OS is the bird, and Plumora is one of its feathers. On another Debian the start menu has the feather
-  (`assets/logo/plumora.svg`, traced from the picture of the owner beside it).
+  (`assets/logo/plumora.svg` in Plumora, traced from the picture of the owner beside it).
 - Plain, but nothing hidden: important buttons have a label, and it is clear what can be pressed. Where plain would
   make it hard to use, easy wins.
 - The desktop shows the time and the date large at the lower right. It goes when a window covers it, and its
@@ -107,7 +108,7 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
 - Messages and questions are as large as their text, with the picture above it.
 - The bar shows the network, the volume and, on a laptop, how full the battery is.
 - When a window fills the screen, the bar moves to the edge so that no space is lost.
-- The chosen layout is B in `docs/mockups/redesign.html`: one floating bar at the bottom, open apps with their names,
+- The chosen layout is B in `docs/mockups/redesign.html` of Plumora: one floating bar at the bottom, open apps with their names,
   a menu with categories, and a panel on the right.
 - Backgrounds are neutral. Light is the default, and dark is a medium grey, not black. Strong colours are only in the
   icons and the wallpaper.
@@ -121,12 +122,12 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   of Debian 13 cannot do that, so the package `plumora` brings labwc 0.20.3 with the libraries it needs, built from the sources
   of Debian forky (`labwc` in Plumora). **Their security updates are therefore a duty of this project:** a new version goes into
   `labwc/sources` there. If this labwc does not start, the session uses the one of Debian and the overview shows icons.
-  labwc does not tell which workspace a window is on.
+  labwc does not tell which workspace a window is on; ours only says whether that workspace is seen.
 - Every screen has workspaces of its own. For programs, each one is a group of `ext-workspace`, so that other bars
   understand it too. A window that crosses to another screen joins what that screen shows. If a screen is unplugged, its
   windows go to another one, and come back to their workspace with it.
 - That labwc also has what we added to it, modelled on Hyprland: windows that arrange themselves, a stash for windows,
-  movement and fading, windows without the focus that are less solid, and a swipe with three fingers. The two patches are
+  movement and fading, windows without the focus that are less solid, and a swipe with three fingers. The patches are
   in its folder `labwc`, and **a new version of labwc or wlroots needs them to be adapted**. There is no blur behind windows:
   the renderer of wlroots has none, so the glass of our panels shows a softened copy of the wallpaper. The labwc of Debian leaves these settings out, and the windows stay as they are put.
 - The keys for sound and brightness show for a moment how loud or how bright it is.
@@ -171,7 +172,7 @@ GTK 3 apps come first, because they follow almost all colours of the theme.
 
 | Job | App |
 |---|---|
-| Files, archives | Thunar, Xarchiver |
+| Files, archives | Thunar, File Roller |
 | Web | Firefox ESR |
 | Text, PDF, pictures | Mousepad, Atril, Ristretto |
 | Music and video | Celluloid |
@@ -183,7 +184,8 @@ GTK 3 apps come first, because they follow almost all colours of the theme.
 | App store | GNOME Software |
 | Terminal | foot |
 
-Alovira is used for the desktop itself only: the bar, the start menu, the control panel and the login screen.
+Alovira is used for the desktop itself only: the bar, the start menu, the control panel, the settings, the windows of the
+tools, the lock and the login screen.
 
 ## Installer, as in Ubuntu
 
@@ -261,7 +263,7 @@ with a dark line and a white one around it, so that they are seen on every groun
 
 ## Sounds
 
-All sounds and music are made by Rust code in this project, so there are no copyright problems and they can be changed.
+All sounds and music are made by Rust code in `crates/undora-sounds` of Plumora, so there are no copyright problems and they can be changed.
 - Short music: logging in and logging out
 - Short sounds: message, success, error, device in and out, volume, battery low, and an AI that asks
 - All share one scale and one tone: soft, short, never in the way
@@ -367,8 +369,8 @@ trace in the rest of the system.
 ### A repository of its own
 
 Since 2026-12-27 Plumora, the desktop, is [thirawat27/plumora](https://github.com/thirawat27/plumora), with its whole history, its own versions and its own checks. The
-owner had decided that it would be the first work of 0.2. Nothing changes for those who have it: the names of the packages and
-the address of the `apt` repository stay.
+owner had decided that it would be the first work of 0.2. Its first release is 0.1.0. The package has a new name, `plumora`, so
+Undora 0.1.0 does not become 0.2.0 through `apt`. The address of the `apt` repository stays.
 
 - **`Cargo.toml` names one commit of Plumora.** `cargo undora build` gets it, builds the package `plumora` from it, and puts
   it into the image. `undora-system` uses the crate `undora-shared` from the same commit, so the two always fit.

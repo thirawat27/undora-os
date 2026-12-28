@@ -90,8 +90,8 @@ Plumora also has packages for Ubuntu 26.04, Arch, Fedora 44 and openSUSE Tumblew
 
 ### What you need
 
-- Debian 13 (trixie), 64-bit, for amd64 or arm64. `cat /etc/debian_version` has to begin with `13`. Other versions of Debian,
-  Ubuntu and Linux Mint have not been tried
+- Debian 13 (trixie), 64-bit, for amd64 or arm64. `cat /etc/debian_version` has to begin with `13`. Other versions of Debian and
+  Linux Mint have not been tried, and Ubuntu needs the package named above
 - A login screen that lets you choose the desktop, such as GDM (GNOME) or SDDM (KDE). Is there only a terminal? Then follow
   [Debian with only a terminal](#debian-with-only-a-terminal)
 - A connection to the internet, and a user who may use `sudo`
@@ -132,6 +132,7 @@ To go back to your earlier desktop, log out (start menu, the sign for switching 
 place.
 
 **Updates** come with all others, in the app store or through `sudo apt update` and `sudo apt upgrade`.
+Only the desktop of Undora 0.1.0 does not become this one, because it has another name: remove it first.
 
 > [!CAUTION]
 > Do not install the package `undora` for this. It makes the whole computer Undora OS.
