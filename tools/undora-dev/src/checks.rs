@@ -944,12 +944,14 @@ fn desktop(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let person = "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) \
                   WAYLAND_DISPLAY=wayland-0";
     let before = machine.run("pgrep -x plumora")?;
+    // Without a graphics card the first opening of a view after the installation takes a second or more: what
+    // draws it is still being compiled. Later it takes less than a tenth of that.
     let answers = format!(
         "for view in menu panel overview settings shortcuts emoji languages menu; do \
          {person} sh -c 'cp /usr/share/plumora/logo/undora-64.png $XDG_RUNTIME_DIR/card.png; \
-         plumora card $XDG_RUNTIME_DIR/card.png Card; sleep 1; \
-         test -e $XDG_RUNTIME_DIR/card.png && plumora '$view'; sleep 1; \
-         ! test -e $XDG_RUNTIME_DIR/card.png' || {{ echo $view does not open; exit 1; }}; done"
+         plumora card $XDG_RUNTIME_DIR/card.png Card && sleep 1 && test -e $XDG_RUNTIME_DIR/card.png && \
+         plumora '$view' && timeout 6 sh -c \"while test -e $XDG_RUNTIME_DIR/card.png; do sleep 0.1; done\"; \
+         gone=$?; sleep 1; exit $gone' || {{ echo $view does not open; exit 1; }}; done"
     );
     machine.run(&format!("({answers})"))?;
     machine.run(&format!("{person} sh -c 'plumora keyboard; sleep 1; plumora keyboard'"))?;
@@ -994,7 +996,8 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     }
     machine.run("ldd /usr/lib/apt/methods/https | grep -q libssl.so.3 && pkill openssl")?;
 
-    let open = "ss -tulnpH | grep -v avahi-daemon | awk '{ print $5 }' | grep -v '^127\\.' || true";
+    let open =
+        "ss -tulnpH | grep -v avahi-daemon | awk '{ print $5 }' | grep -vE '^(127\\.|\\[::1\\])' || true";
     let open = machine.run(open)?;
     expect(open.is_empty(), || format!("the network can reach {open}"))?;
 
