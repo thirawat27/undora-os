@@ -20,6 +20,8 @@ if [ -n "${1:-}" ]; then
     [ ! -d "$1/dotfiles" ] || cp -r --no-dereference -- "$1/dotfiles" "$from/"
 fi
 export QT_QPA_PLATFORM=wayland HOME=/root
+# The processor draws it: with the card of some virtual machines it would end as soon as it opens.
+export LIBGL_ALWAYS_SOFTWARE=1
 status=0
 calamares || status=$?
 umount "$source" || true

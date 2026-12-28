@@ -2,6 +2,10 @@
 
 The release on GitHub takes its text from the section with the same version.
 
+## Unreleased
+
+- The installer opens in VMware with 3D too. Before, it ended there as soon as it opened
+
 ## 0.2.0
 
 Like 0.1.0 it has run only in virtual machines so far, never on a real computer. **0.1.0 does not become 0.2.0 through
