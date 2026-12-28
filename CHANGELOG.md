@@ -11,8 +11,9 @@ The release on GitHub takes its text from the section with the same version.
   it under Language in the settings, or run `undora language use th_TH.UTF-8`, and log in again
 - A finger can stand in for the password, such as at the lock screen. It is off at first; [The tools](https://github.com/thirawat27/undora-os/blob/main/docs/tools.md)
   say how to turn it on. No real reader was there to try it with. A computer with an older version needs `sudo apt install libpam-fprintd` for it
-- [Plumora 0.2.0](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md): what opens at the bar, messages and small pictures of
-  windows no longer jump or flicker, and a program that starts moves on the bar until its window comes
+- [Plumora 0.2.1](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md): the start menu, the panels, messages and small pictures of
+  windows come and go as one piece and no longer jump or flicker, and a program that starts moves on the bar until its window comes
+- The computer no longer goes to sleep during a film, or while a file is copied, that began just before
 
 ## 0.2.1
 

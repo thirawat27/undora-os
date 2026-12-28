@@ -13,5 +13,5 @@ rust-version = "1.92"
 # Plumora, the desktop, has a repository of its own. This commit also names the one from which `cargo undora`
 # builds the package `plumora`: see tools/undora-dev/src/plumora.rs. Change both lines together.
 [workspace.dependencies]
-undora-shared = { git = "https://github.com/thirawat27/plumora", rev = "bbbc6f6cf5c3234f1eb98079ec358fc3c7dd6163" }
-undora-words = { git = "https://github.com/thirawat27/plumora", rev = "bbbc6f6cf5c3234f1eb98079ec358fc3c7dd6163" }
+undora-shared = { git = "https://github.com/thirawat27/plumora", rev = "d80e42c2dd4e2e482608e5ddf767e2d13e96d732" }
+undora-words = { git = "https://github.com/thirawat27/plumora", rev = "d80e42c2dd4e2e482608e5ddf767e2d13e96d732" }
