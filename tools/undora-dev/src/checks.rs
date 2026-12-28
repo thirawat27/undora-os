@@ -1071,9 +1071,10 @@ fn lock(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     unlock(machine)?;
 
     // Our own lock hangs before it can lock. It is quick, so whoever stops it has to look all the time.
+    // The zero before the name leaves the commands of this check alone, which name it too.
     machine.run(
         "printf 'import os\\nhere = set(os.listdir(\"/proc\"))\\nwhile True:\\n for number in set(os.listdir(\"/proc\")) - here:\\n  \
-         try:\\n   if b\"lock-guard\" in open(\"/proc/\" + number + \"/cmdline\", \"rb\").read(): os.kill(int(number), 19)\\n  \
+         try:\\n   if bytes(1) + b\"lock-guard\" in open(\"/proc/\" + number + \"/cmdline\", \"rb\").read(): os.kill(int(number), 19)\\n  \
          except OSError: pass\\n' > /root/hang.py && systemd-run --quiet --unit=hang -p CPUSchedulingPolicy=rr \
          -p CPUSchedulingPriority=50 python3 /root/hang.py && sleep 1",
     )?;
