@@ -58,18 +58,19 @@ section { padding-top: clamp(4.5rem, 10vw, 8rem); }
 .shot { border-radius: var(--round); box-shadow: var(--shadow); background: var(--raised); width: 100%; }
 
 /* The first screen: the wallpaper, and the system on it. */
-.sky { background: var(--sky) center / cover no-repeat; padding: clamp(2.5rem, 6vw, 4.5rem) 0 0; color: #221c3d; }
-[data-look="dark"] .sky { color: #fff; }
+.sky { background: var(--sky) center / cover no-repeat; padding: clamp(2.5rem, 6vw, 4.5rem) 0 0; }
 .sky .wide { display: grid; gap: 2.5rem; }
-.name { display: flex; align-items: center; gap: .8rem; font-weight: 700; font-size: 1.25rem; }
+/* The words stand in a window, so that the feathers of the wallpaper do not swallow them. */
+.words { background: var(--window); border-radius: var(--round); box-shadow: var(--shadow); padding: clamp(1.4rem, 3.4vw, 2.75rem); }
+.name { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.5rem; font-weight: 700; font-size: 1.25rem; }
 .name img { width: 52px; height: 52px; }
 .sky h1 { font-size: clamp(2.5rem, 7.4vw, 5.25rem); line-height: 1.08; letter-spacing: -.03em; max-width: 13ch; }
 html[lang="th"] .sky h1 { font-size: clamp(2.2rem, 6.4vw, 4.5rem); line-height: 1.35; }
-.sky .lede { color: inherit; max-width: 54ch; }
+.sky .lede { max-width: 54ch; }
 .do { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.75rem; }
 .button {
   display: inline-block; padding: .7rem 1.4rem; border-radius: 12px; font-weight: 700; text-decoration: none;
-  background: var(--window); color: var(--ink); border: 0; font-size: 1rem; font-family: inherit; cursor: pointer;
+  background: var(--raised); color: var(--ink); border: 0; font-size: 1rem; font-family: inherit; cursor: pointer;
 }
 .button.main { background: #6a57d5; color: #fff; }
 .button:hover { filter: brightness(1.06); }
@@ -78,10 +79,9 @@ html[lang="th"] .sky h1 { font-size: clamp(2.2rem, 6.4vw, 4.5rem); line-height: 
 @media (min-width: 1001px) {
   .sky { overflow: hidden; padding-bottom: 9rem; }
   .sky .wide { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 3rem; align-items: center; }
-  .sky .name { grid-column: 1 / -1; }
   .sky .shot { width: max(900px, 60vw); max-width: none; }
-  .sky h1 { font-size: clamp(3rem, 5.4vw, 4.6rem); }
-  html[lang="th"] .sky h1 { font-size: clamp(2.8rem, 5vw, 4.2rem); }
+  .sky h1 { font-size: clamp(2.8rem, 4.6vw, 4rem); }
+  html[lang="th"] .sky h1 { font-size: clamp(2.6rem, 4.3vw, 3.7rem); }
 }
 @media (max-width: 1000px) {
   .sky .shot { margin-bottom: -2.5rem; }

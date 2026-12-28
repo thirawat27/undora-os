@@ -51,7 +51,7 @@ Each one is a commit of its own that passes all checks, so that it can be stoppe
 
 ## Versions
 
-Plumora counts its own versions, beginning with 0.2.0. Its package may ask for `undora (>= …)` only as `Breaks` against
+Plumora counts its own versions, beginning with 0.1.0. Its package may ask for `undora (>= …)` only as `Breaks` against
 older ones, never as `Depends`: it has to work without the system.
 
 ## Way back
