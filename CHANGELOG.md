@@ -19,6 +19,9 @@ Like 0.1.0 it has run only in virtual machines so far, never on a real computer.
   native speakers
 - The tools have windows in the look of the desktop. **Computer health** and **Security** begin with what needs your
   attention, each with a button where one can help
+- A wallpaper of its own, the wings of a phoenix, light and dark
+- Packed files open with a double click and in the menu of the files: .zip, .7z, .rar and all of .tar. It makes them too, but for
+  .rar, which no free program can. A .rar with a password needs `unrar`, which is not free: `undora non-free on`
 - The earlier versions of a file are shown beside the one of today, with what is different between them
 - The look of the desktop, your own keys and the rules for messages move to another computer as well, also when it is light and not dark. Before anything changes, a table shows what is now and what will
   be

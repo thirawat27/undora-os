@@ -847,6 +847,16 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     vm.take().unwrap().power_off()
 }
 
+/// A compressed file of RAR 5, `test_read_format_rar5_compressed.rar` of the tests of libarchive.
+const PACKED: &str = "\
+    UmFyIRoHAQDz4YLrCwEFBwAGAQGAgIAAicZf2iYCAwvpAgSwCaSDAs1wynyABQEIdGVzdC5iaW4KAxOLV6xb+BitHsr0ZQEnZWBU\
+    H1V2Xb+UknHJz2WWWQxw2WWTGMWSE4ZCSSThkJCSSSQk45JJIQhJJCEJJJCSSEISEs21b3t9Mw6AfR0Drj+eup/3Qf732vfdea86\
+    X+gAQAEAyCCfn49vX08vHv7uzr6uno5+Xk4+Lh4N/d3NrZ19bV1NPS0M/NzMrJyMfGxcTDwb+9vLu5uLe2tbSzsrGvrq2rqqmnpa\
+    SjoqGgn52cm5mXlpSTSyUjIR6FAfjoyKiYc6cNmoaEgoB+fHt6eHZ0c3Jxb21raWdlY2FfXVtZV1VTITf1/I/QJT6JTn+ESXRYow\
+    Z5YXajgppimUF+ZC0XadRjLDOMCoR/+glMZpCl9lUKxWVguLAZFoNy4HdeEGwA8xBIyCeZhWNAumoZbYN5uHg4Bgcg+uYROgpnYY\
+    DwNt6Hu9h1fQjfxYQI0YMecKHk0Jg2L44OY6HCIEqeGFFjtjQ/nxUIBsIQ0IhNIxnJAvJQAdd1ZRAwUEAA==\
+    ";
+
 /// The icons on the desktop: there from the start, gone for good when the person removes them, and those of
 /// Xfce for whoever wants them back.
 fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
@@ -872,8 +882,22 @@ fn icons(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         stands("undora-tools")
     ))?;
 
-    // Those of Xfce come back with a setting, and go with it.
+    // Packed files open with a double click, also .rar, which the 7z of Debian lists but cannot unpack.
     let person = "runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/$(id -u user) WAYLAND_DISPLAY=wayland-0";
+    machine.run("dpkg -s thunar-archive-plugin > /dev/null")?;
+    for kind in ["zip", "x-7z-compressed", "vnd.rar", "x-tar"] {
+        machine.run(&format!(
+            "{person} xdg-mime query default application/{kind} | grep -x org.gnome.FileRoller.desktop"
+        ))?;
+    }
+    machine.run(&format!("{person} sh -c 'echo {PACKED} | base64 -d > /tmp/packed.rar'"))?;
+    machine.run(&format!(
+        "{person} DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
+         sh -c 'mkdir /tmp/unpacked && timeout 30 file-roller --extract-to=/tmp/unpacked /tmp/packed.rar'"
+    ))?;
+    machine.run("test $(cat /tmp/unpacked/test.bin | wc -c) = 1200")?;
+
+    // Those of Xfce come back with a setting, and go with it.
     let wait = "timeout 60 sh -c 'until pgrep -x xfdesktop; do sleep 0.2; done' && sleep 3";
     for _ in 0..2 {
         machine.run(&format!("{person} plumora setting old-icons yes; {wait}"))?;
