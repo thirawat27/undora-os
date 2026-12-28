@@ -603,7 +603,7 @@ fn backup(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     )?;
     let user = |command: &str| format!("su - user -c \"{command}\"");
     machine.run(&user(
-        "mkdir -p a/[b]; echo one > 'a/[b]/จดหมาย.txt'; echo x > other; mkdir -p .cache; echo no > .cache/x",
+        "mkdir -p a/[b]; echo one > 'a/[b]/จดหมาย.txt'; echo nobody-else-reads-this > other; mkdir -p .cache; echo no > .cache/x",
     ))?;
     expect(machine.run(&user("undora backup now")).is_err(), || "a backup without a disk".to_string())?;
     expect(machine.run(&user("echo | undora backup use /home/user")).is_err(), || {
@@ -616,7 +616,12 @@ fn backup(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let list = machine.run(&user("undora backup list"))?;
     let id = list.split(' ').next().unwrap_or_default().to_string();
     expect(list.lines().count() == 1 && id.len() == 8, || list.clone())?;
-    expect(machine.run("grep -r one /mnt/disk").is_err(), || "the backup is not encrypted".to_string())?;
+    // Long enough that it does not turn up in the encrypted bytes by chance.
+    let secret = "grep -rqa nobody-else-reads-this";
+    machine.run(&format!("{secret} /home/user"))?;
+    expect(machine.run(&format!("{secret} /mnt/disk")).is_err(), || {
+        "the backup is not encrypted".to_string()
+    })?;
 
     machine.run(&user("echo two > 'a/[b]/จดหมาย.txt'"))?;
     let part = machine.run(&user(&format!("undora backup restore {id} a")))?;
@@ -624,7 +629,7 @@ fn backup(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     expect(part != all && part.starts_with("/home/user/"), || format!("{part}, {all}"))?;
     let contents =
         machine.run(&format!("cat '/home/user/a/[b]/จดหมาย.txt' '{part}/a/[b]/จดหมาย.txt' '{all}/other'"))?;
-    expect(contents == "two\none\nx", || format!("the files have: {contents}"))?;
+    expect(contents == "two\none\nnobody-else-reads-this", || format!("the files have: {contents}"))?;
     machine.run(&format!("test ! -e '{part}/other' && test ! -e '{all}/.cache'"))?;
     expect(machine.run(&user(&format!("undora backup restore {id} ../etc"))).is_err(), || {
         "a part outside of the home folder".to_string()
@@ -1170,6 +1175,15 @@ fn reader(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     set(machine, "screen-reader", "no")?;
     machine.run(&soon("! pgrep -u user -x orca"))?;
     machine.run(&soon(&format!("{} | grep -q false", user(is_enabled))))?;
+    // While it starts, Orca does not hear that it shall end. This one never does.
+    machine.run(
+        "printf '#!/bin/sh\\ntrap \"\" TERM\\nwhile sleep 1; do :; done\\n' > /usr/local/bin/orca && chmod +x /usr/local/bin/orca",
+    )?;
+    set(machine, "screen-reader", "yes")?;
+    machine.run(&soon("pgrep -u user -x orca"))?;
+    set(machine, "screen-reader", "no")?;
+    machine.run(&soon("! pgrep -u user -x orca"))?;
+    machine.run("rm /usr/local/bin/orca")?;
 
     // With a password, or Enter would open the session.
     machine.run("echo user:orange | chpasswd; systemctl disable undora-session; systemctl enable greetd")?;
