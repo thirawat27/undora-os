@@ -5,6 +5,7 @@ The release on GitHub takes its text from the section with the same version.
 ## 0.3.0
 
 - The system starts in English instead of Thai, and so does the installer. It still asks for the language, and there are 62 of them
+- A system in English on a computer in Thailand no longer writes some dates in Thai: dates follow the language of the system
 - **A computer on which nobody has chosen a language becomes English with this update.** That is one with the image written straight to
   its disk: the installer has always written down the chosen language, and that one stays. To have Thai back with its keyboard, choose
   it under Language in the settings, or run `undora language use th_TH.UTF-8`, and log in again

@@ -14,7 +14,18 @@ prepare() {
     systemctl enable greetd.service
 }
 
+# The installer takes the form of dates from the time zone. In an English system whose computer is in Bangkok, half
+# of the programs would then write Thai dates. Numbers, paper and measures stay those of the country.
+dates() {
+    for file in /etc/locale.conf /etc/default/locale; do
+        [ -f "$file" ] || continue
+        language=$(sed -n 's/^LANG="\{0,1\}\([a-z]*\).*/\1/p' "$file")
+        sed -i "/^LC_TIME=\"\{0,1\}${language}_/!{/^LC_TIME=/d}" "$file"
+    done
+}
+
 finish() {
+    dates
     root=$(findmnt --noheadings --first-only --output UUID /)
     esp=$(findmnt --noheadings --first-only --output UUID /efi)
     [ -n "$root" ]
@@ -70,6 +81,6 @@ END
 }
 
 case ${1:-} in
-prepare | finish) "$1" ;;
-*) echo "usage: undora-setup prepare|finish" >&2; exit 2 ;;
+prepare | dates | finish) "$1" ;;
+*) echo "usage: undora-setup prepare|dates|finish" >&2; exit 2 ;;
 esac

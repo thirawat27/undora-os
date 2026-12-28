@@ -857,6 +857,19 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     })?;
     machine.run("rm /etc/locale.conf")?;
 
+    // The installer takes the form of dates from the time zone, but they stay in the language of the system.
+    for (dates, left) in [("th_TH", ""), ("en_GB", "LC_TIME=en_GB.UTF-8")] {
+        let said = machine.run(&format!(
+            "cp /etc/default/locale /tmp/locale 2>/dev/null; \
+             printf 'LANG=en_US.UTF-8\\nLC_PAPER=th_TH.UTF-8\\nLC_TIME={dates}.UTF-8\\n' > /etc/default/locale; \
+             /usr/libexec/undora-setup dates; cat /etc/default/locale; \
+             rm /etc/default/locale; ! test -e /tmp/locale || mv /tmp/locale /etc/default/locale"
+        ))?;
+        expect(said.trim() == format!("LANG=en_US.UTF-8\nLC_PAPER=th_TH.UTF-8\n{left}").trim(), || {
+            format!("dates of {dates}: {said}")
+        })?;
+    }
+
     machine.run_for("undora language add he_IL.UTF-8", DOWNLOAD)?;
     machine.run_for("undora language add he_IL.UTF-8", DOWNLOAD)?;
     let lines = machine.run("grep -c '^he_IL' /etc/locale.gen")?;
