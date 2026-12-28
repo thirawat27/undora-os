@@ -24,7 +24,7 @@ mode, choose **DD**, not ISO: the stick has to be an exact copy.
 
 ```sh
 sha256sum -c undora-*.iso.sha256
-sudo dd if=undora-0.2.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress
+sudo dd if=undora-0.2.1-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 **In a virtual machine**, put the ISO into the DVD drive and choose UEFI as the firmware.

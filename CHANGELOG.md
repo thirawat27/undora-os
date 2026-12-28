@@ -2,9 +2,12 @@
 
 The release on GitHub takes its text from the section with the same version.
 
-## Unreleased
+## 0.2.1
 
-- The installer opens in VMware with 3D too. Before, it ended there as soon as it opened
+- The desktop starts in VMware without 3D, where the screen stayed black. With 3D, the installer and the app store open there, which
+  ended as soon as they opened. This comes with [Plumora 0.1.1](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md), and
+  the installer now draws with the processor on every computer
+- 0.2.0 becomes 0.2.1 through the usual updates
 
 ## 0.2.0
 
