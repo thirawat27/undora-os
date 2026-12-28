@@ -56,6 +56,8 @@ img, video { display: block; max-width: 100%; height: auto; }
 section { padding-top: clamp(4.5rem, 10vw, 8rem); }
 .lede { margin-top: 1rem; color: var(--soft); font-size: 1.125rem; }
 .shot { border-radius: var(--round); box-shadow: var(--shadow); background: var(--raised); width: 100%; }
+/* It stands for the video when a person wants no motion. */
+.shot.still { display: none; }
 
 /* The first screen: the wallpaper, and the system on it. */
 .sky { background: var(--sky) center / cover no-repeat; padding: clamp(2.5rem, 6vw, 4.5rem) 0 0; }
@@ -177,6 +179,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-bottom: 1
   .bar a, .bar button { flex: 1 1 0; min-width: 0; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  video.shot { display: none; }
+  .shot.still { display: block; }
   html { scroll-behavior: auto; }
   .pictures img { transition: none; }
 }

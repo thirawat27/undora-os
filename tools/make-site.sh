@@ -11,6 +11,6 @@ cp -R web/. "$folder/"
 sed "s/@VERSION@/$version/g" web/index.html > "$folder/index.html"
 cp assets/logo/undora.svg "$folder/logo.svg"
 # Only what the page names.
-grep -o 'pictures/[a-z-]*\.[a-z]*' web/index.html | sort -u | while read -r file; do
+grep -o 'pictures/[a-z-]*\.[a-z0-9]*' web/index.html | sort -u | while read -r file; do
     cp "docs/screenshots/${file#pictures/}" "$folder/$file"
 done
