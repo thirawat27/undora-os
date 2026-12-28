@@ -357,7 +357,7 @@ plain Debian with GNOME and on one with only a terminal.
 - Each has a repository of its own. The build fails if a file is in both.
 - The settings in `/etc/xdg/plumora` count only in our session, through `XDG_CONFIG_DIRS`. Those of GSettings count only
   where `XDG_CURRENT_DESKTOP` is `Plumora`.
-- `/usr/share/undora/system` is there only on Undora OS. The session asks for it before it takes Thai as the language.
+- `/usr/share/undora/system` is there only on Undora OS. Where nobody has chosen a language, the session takes English there.
   Without it the settings hide what needs the whole system, such as AI control and the firewall, and the `undora` command
   says that these things need the package `undora`. [What Plumora asks of the system](https://github.com/thirawat27/plumora/blob/main/docs/plumora.md) lists all of it.
 - Plumora checks in its own repository that the desktop can be installed on a plain Debian and removed without a trace.

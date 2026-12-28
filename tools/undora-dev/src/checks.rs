@@ -843,6 +843,20 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     let missing = machine.run("grep -vc '^#' /etc/locale.gen; locale -a | grep -ci utf8")?;
     expect(missing.split_whitespace().next() == Some("14"), || format!("built: {missing}"))?;
 
+    // Nobody has chosen a language here, so the session speaks English. One that the installer writes down counts.
+    let session = "until pgrep -u user -x plumora; do sleep 0.5; done > /dev/null; sleep 2; \
+         tr '\\0' '\\n' < /proc/$(pgrep -u user -x plumora | head -1)/environ | grep -E '^(LANG|XKB_DEFAULT_LAYOUT)=' | sort";
+    let said = machine.run(session)?;
+    expect(said.lines().eq(["LANG=en_US.UTF-8", "XKB_DEFAULT_LAYOUT=us"]), || {
+        format!("without a language: {said}")
+    })?;
+    machine.run("echo LANG=th_TH.UTF-8 > /etc/locale.conf; systemctl restart undora-session")?;
+    let said = machine.run(session)?;
+    expect(said.lines().eq(["LANG=th_TH.UTF-8", "XKB_DEFAULT_LAYOUT=us,th"]), || {
+        format!("with Thai: {said}")
+    })?;
+    machine.run("rm /etc/locale.conf")?;
+
     machine.run_for("undora language add he_IL.UTF-8", DOWNLOAD)?;
     machine.run_for("undora language add he_IL.UTF-8", DOWNLOAD)?;
     let lines = machine.run("grep -c '^he_IL' /etc/locale.gen")?;

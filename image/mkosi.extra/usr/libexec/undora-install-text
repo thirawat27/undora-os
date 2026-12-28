@@ -81,7 +81,7 @@ say "This installs Undora OS. Nothing is written before you have confirmed it at
 say "Enter takes what is in [ ]. Ctrl+C ends it."
 say
 while :; do
-    ask "Language, such as th_TH or en_US" "th_TH"
+    ask "Language, such as en_US or th_TH" "en_US"
     language=${answer%.UTF-8}
     case $language in *[!A-Za-z_@]* | "") ;; *)
         for name in "$language.UTF-8" "$language"; do

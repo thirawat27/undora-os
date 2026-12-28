@@ -5,7 +5,7 @@ members = ["crates/undora-system", "tools/undora-dev"]
 default-members = ["tools/undora-dev"]
 
 [workspace.package]
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 license = "GPL-3.0-only"
 rust-version = "1.92"
@@ -13,5 +13,5 @@ rust-version = "1.92"
 # Plumora, the desktop, has a repository of its own. This commit also names the one from which `cargo undora`
 # builds the package `plumora`: see tools/undora-dev/src/plumora.rs. Change both lines together.
 [workspace.dependencies]
-undora-shared = { git = "https://github.com/thirawat27/plumora", rev = "971c0824c02e5f71c8e4369aed61325132452584" }
-undora-words = { git = "https://github.com/thirawat27/plumora", rev = "971c0824c02e5f71c8e4369aed61325132452584" }
+undora-shared = { git = "https://github.com/thirawat27/plumora", rev = "bbbc6f6cf5c3234f1eb98079ec358fc3c7dd6163" }
+undora-words = { git = "https://github.com/thirawat27/plumora", rev = "bbbc6f6cf5c3234f1eb98079ec358fc3c7dd6163" }

@@ -2,6 +2,15 @@
 
 The release on GitHub takes its text from the section with the same version.
 
+## 0.3.0
+
+- The system starts in English instead of Thai, and so does the installer. It still asks for the language, and there are 62 of them
+- **A computer on which nobody has chosen a language becomes English with this update.** That is one with the image written straight to
+  its disk: the installer has always written down the chosen language, and that one stays. To have Thai back with its keyboard, choose
+  it under Language in the settings, or run `undora language use th_TH.UTF-8`, and log in again
+- [Plumora 0.2.0](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md): what opens at the bar, messages and small pictures of
+  windows no longer jump or flicker, and a program that starts moves on the bar until its window comes
+
 ## 0.2.1
 
 - The desktop starts in VMware without 3D, where the screen stayed black. With 3D, the installer and the app store open there, which
