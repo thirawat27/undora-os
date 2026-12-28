@@ -1063,15 +1063,34 @@ fn lock(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("pgrep -x plumora-locked")?;
     unlock(machine)?;
 
-    // Our own lock hangs as soon as it starts.
+    // Somebody stops the lock screen while it stands: its guard wakes it.
+    machine.run("loginctl lock-sessions")?;
+    machine.run(&soon("pgrep -x plumora-locked"))?;
+    machine.run("pkill -STOP -x plumora-locked")?;
+    machine.run(&soon("ps -o stat= -C plumora-locked | grep -q '^[SRD]'"))?;
+    unlock(machine)?;
+
+    // Our own lock hangs before it can lock. It is quick, so whoever stops it has to look all the time.
     machine.run(
-        "systemd-run --quiet --unit=hang sh -c 'while sleep 0.02; do pkill -STOP -x \"plumora-guard|plumora-locked\"; done'",
+        "printf 'import os\\nhere = set(os.listdir(\"/proc\"))\\nwhile True:\\n for number in set(os.listdir(\"/proc\")) - here:\\n  \
+         try:\\n   if b\"lock-guard\" in open(\"/proc/\" + number + \"/cmdline\", \"rb\").read(): os.kill(int(number), 19)\\n  \
+         except OSError: pass\\n' > /root/hang.py && systemd-run --quiet --unit=hang -p CPUSchedulingPolicy=rr \
+         -p CPUSchedulingPriority=50 python3 /root/hang.py && sleep 1",
     )?;
-    let stood = sleep_once(machine, "systemctl suspend")?;
+    let mut stood = sleep_once(machine, "systemctl suspend")?;
+    for _ in 0..4 {
+        // Now and then it has locked before it was stopped, and that is just as well.
+        if stood != "plumora-locked" {
+            break;
+        }
+        machine.run("pkill -CONT -f 'exe[ ]lock-guard'")?;
+        unlock(machine)?;
+        stood = sleep_once(machine, "systemctl suspend")?;
+    }
     expect(stood.contains("gtklock"), || {
         format!("with our lock stopped, these stood when it slept: {stood}")
     })?;
-    machine.run("systemctl stop hang; pkill -KILL -x 'plumora-guard|plumora-locked'; pgrep -x gtklock")?;
+    machine.run("systemctl stop hang; pkill -KILL -f 'exe[ ]lock-guard'; pgrep -x gtklock")?;
     unlock(machine)?;
     expect(machine.run("journalctl -b -u systemd-logind | grep 'inhibitor timeout'").is_err(), || {
         "the computer did not wait for the lock".to_string()
@@ -1101,25 +1120,44 @@ fn reader(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     // It has a voice, and the programs know that somebody listens.
     machine.run(&soon("pgrep -u user -x speech-dispatch"))?;
     machine.run(&soon(&format!("{} | grep -q true", user(is_enabled))))?;
-    machine.run("systemctl stop undora-session; pkill -u user -x orca; systemctl start undora-session")?;
+    machine.run("systemctl stop undora-session; pkill -u user -x orca; true")?;
+    machine.run(&soon("! pgrep -u user -x orca"))?;
+    machine.run("systemctl start undora-session")?;
+    machine.run(&soon(&user("plumora windows")))?;
     machine.run(&soon("pgrep -u user -x orca"))?;
     set(machine, "screen-reader", "no")?;
     machine.run(&soon("! pgrep -u user -x orca"))?;
     machine.run(&soon(&format!("{} | grep -q false", user(is_enabled))))?;
 
-    machine.run("systemctl disable undora-session; systemctl enable greetd")?;
+    // With a password, or Enter would open the session.
+    machine.run("echo user:orange | chpasswd; systemctl disable undora-session; systemctl enable greetd")?;
     machine.reboot()?;
-    machine.run(&soon("test -S /run/user/$(id -u _greetd)/plumora"))?;
+    machine.run(&soon("pgrep -u _greetd -x plumora"))?;
+    // The login hears keys only when it stands on the screen, which nobody can see from here.
+    let has_started = within(5, "pgrep -u _greetd -x orca");
+    for _ in 0..10 {
+        machine.press("meta_l-alt-r")?;
+        if machine.run(&has_started).is_ok() {
+            break;
+        }
+    }
+    machine.run("pgrep -u _greetd -x orca")?;
     // What labwc does by itself, if nobody has told it anything about keys.
     for keys in ["meta_l-ret", "alt-f3", "meta_l-e"] {
         machine.press(keys)?;
     }
-    machine.press("meta_l-alt-r")?;
-    machine.run(&soon("pgrep -u _greetd -x orca"))?;
     machine.run(&soon("pgrep -u _greetd -x speech-dispatch"))?;
     let opened = machine.run("pgrep -u _greetd -l 'foot|term|thunar|fuzzel' || true")?;
     expect(opened.is_empty(), || format!("before the login, keys open {opened}"))?;
-    machine.press("meta_l-alt-r")?;
+    // Whoever hears the login can also get in. The login takes a moment after the Enter from before.
+    let is_in = within(15, "pgrep -u user -x plumora");
+    for _ in 0..3 {
+        machine.type_text("orange\n")?;
+        if machine.run(&is_in).is_ok() {
+            break;
+        }
+    }
+    machine.run("pgrep -u user -x plumora")?;
     machine.run(&soon("! pgrep -u _greetd -x orca"))?;
     vm.take().unwrap().power_off()
 }
@@ -1293,10 +1331,11 @@ fn devices(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     // A network of a company, on a cable whose other end says nothing: NetworkManager asks for the password,
     // and goes on when it has got one.
     machine.run(
-        "ip link add near type veth peer name far && ip link set far up && nmcli device set near managed yes && \
-         nmcli connection add type ethernet ifname near con-name company autoconnect no 802-1x.eap peap \
+        "nmcli connection add type ethernet ifname near con-name company autoconnect no 802-1x.eap peap \
          802-1x.phase2-auth mschapv2 802-1x.identity mali 802-1x.password-flags 2 ipv4.method manual \
-         ipv4.addresses 10.8.7.1/24 ipv6.method disabled",
+         ipv4.addresses 10.8.7.1/24 ipv6.method disabled && \
+         ip link add near type veth peer name far && ip link set far up && ip link set near up && \
+         nmcli device set near managed yes",
     )?;
     machine.run(&soon("nmcli -g GENERAL.STATE device show near | grep -q '^30'"))?;
     machine.run(&user(

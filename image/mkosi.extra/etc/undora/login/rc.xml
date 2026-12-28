@@ -2,7 +2,8 @@
 <!-- Without a key and a button here, labwc takes its own: they open a terminal before anybody has logged in. -->
 <labwc_config>
   <keyboard>
-    <keybind key="W-A-r" overrideInhibition="yes"><action name="Execute" command="plumora screen-reader"/></keybind>
+    <!-- The login hears Super+Alt+R for the screen reader by itself, so labwc must not take that key. -->
+    <keybind key="XF86Launch9"><action name="None"/></keybind>
   </keyboard>
   <mouse>
     <context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/></mousebind></context>
