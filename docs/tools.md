@@ -52,6 +52,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | What happens when something is plugged in | A message asks; "Storage" in the settings changes it | `plumora drives` | "Nothing" for each kind |
 | Share the processor and memory by itself | "Resources" under "Storage" in the settings | - | The same switch |
 | Lock the screen | Super+L, or the menu for shutting down. It also comes after a pause and before the computer sleeps | `plumora-lock` | "Power" in the settings: never |
+| A finger beside the password, with a reader that `libfprint` knows | - | `fprintd-enroll`, then `sudo pam-auth-update --enable fprintd` | `sudo pam-auth-update --disable fprintd`; off at first |
 | AI programs that control the computer, with MCP | "AI programs" in the settings; [what they can do](ai.md) | `sudo undora ai on` | The same switch; off at first |
 | Requests of an AI | A window asks by itself | `sudo undora ai requests` | `sudo undora ai off` |
 

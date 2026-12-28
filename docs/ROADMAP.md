@@ -403,6 +403,7 @@ What the image gets for it, measured on 2026-12-28 with `apt` against the packag
 |---|---|---|---|
 | `orca`, `speech-dispatcher-espeak-ng` | The screen reader and its voice, for all but four of the 62 languages | 83.7 MB | 17.3 MB |
 | `bolt`, `iio-sensor-proxy`, `switcheroo-control` | Thunderbolt, turning and light, the second graphics card | 0.7 MB | 0.1 MB |
+| `fprintd`, `libpam-fprintd` (since 0.3) | A finger beside the password, off at first | 2.0 MB | 0.4 MB |
 | `curl`, `bzip2`, `upower` | Calendars from the web, themes from a file, batteries | 1.1 MB | 0.4 MB |
 
 `thunar-volman` went, because the desktop itself asks what to do with a stick. The checks `lock`, `reader`, `messages`,

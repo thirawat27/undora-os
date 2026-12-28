@@ -1143,6 +1143,14 @@ fn lock(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run(&soon("ps -o stat= -C plumora-locked | grep -q '^[SRD]'"))?;
     unlock(machine)?;
 
+    // A finger beside the password is off at first, and without a reader the password still counts at once.
+    machine.run("! grep -q pam_fprintd /etc/pam.d/common-auth")?;
+    machine.run("DEBIAN_FRONTEND=noninteractive pam-auth-update --enable fprintd && grep -q pam_fprintd /etc/pam.d/common-auth")?;
+    machine.run("loginctl lock-sessions")?;
+    machine.run(&soon("pgrep -x plumora-locked"))?;
+    unlock(machine)?;
+    machine.run("DEBIAN_FRONTEND=noninteractive pam-auth-update --disable fprintd && ! grep -q pam_fprintd /etc/pam.d/common-auth")?;
+
     // Our own lock hangs before it can lock. It is quick, so whoever stops it has to look all the time.
     // The zero before the name leaves the commands of this check alone, which name it too.
     machine.run(

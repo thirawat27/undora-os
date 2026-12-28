@@ -9,6 +9,8 @@ The release on GitHub takes its text from the section with the same version.
 - **A computer on which nobody has chosen a language becomes English with this update.** That is one with the image written straight to
   its disk: the installer has always written down the chosen language, and that one stays. To have Thai back with its keyboard, choose
   it under Language in the settings, or run `undora language use th_TH.UTF-8`, and log in again
+- A finger can stand in for the password, such as at the lock screen. It is off at first; [The tools](https://github.com/thirawat27/undora-os/blob/main/docs/tools.md)
+  say how to turn it on. No real reader was there to try it with. A computer with an older version needs `sudo apt install libpam-fprintd` for it
 - [Plumora 0.2.0](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md): what opens at the bar, messages and small pictures of
   windows no longer jump or flicker, and a program that starts moves on the bar until its window comes
 
