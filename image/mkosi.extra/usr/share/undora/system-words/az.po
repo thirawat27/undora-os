@@ -262,6 +262,12 @@ msgstr "Saxla"
 msgid "This system is used from the next start on"
 msgstr "Növbəti açılışdan bu sistem işlədiləcək"
 
+msgid "Updates"
+msgstr "Yeniləmələr"
+
+msgid "New versions of your programs are ready"
+msgstr "Proqramlarınızın yeni versiyaları hazırdır"
+
 msgid "Pick a color from the screen"
 msgstr "Ekrandan rəng götür"
 

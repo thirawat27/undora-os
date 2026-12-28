@@ -1,0 +1,2 @@
+# Asks the servers of Debian once a day what is new, and installs nothing. `undora updates tell` says it.
+APT::Periodic::Update-Package-Lists "1";

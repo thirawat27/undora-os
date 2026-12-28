@@ -29,6 +29,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Move to another computer | Undora tools | `undora state export`, `undora state apply` | Runs only when you call it |
 | Type Chinese, Japanese and Korean | Choose the language in the settings, then "Install" | `undora input ja`, `ko`, `zh` | Remove `fcitx5` |
 | Packed files: .zip, .7z and .tar, and .rar only to open | Double-click one, or right-click files in the file manager | `file-roller <file>` | Remove `file-roller` |
+| Message about updates | By itself, some minutes after the login. A click opens the store | `undora updates` | `systemctl --user mask undora-updates.timer` |
 | Flathub | Undora tools | `sudo undora flathub on` | `sudo undora flathub off` |
 | Non-free programs from Debian | Undora tools | `sudo undora non-free on` | `sudo undora non-free off` |
 | Open Windows programs | Double-click an `.exe` or `.msi` file, then "Install" | `undora windows-program <file>` | Remove `wine` |
@@ -153,6 +154,13 @@ ends after 10 minutes, unless a phone is still loading the file. It uses HTTP wi
 
 **Clipboard history** keeps the last 200 entries in `~/.cache/cliphist`. It leaves out what a password manager
 marks as secret.
+
+**Updates:** once a day the computer fetches the lists of new versions from the servers of Debian and Undora, as `apt update` does.
+To stop that, write `APT::Periodic::Update-Package-Lists "0";` into a new file `/etc/apt/apt.conf.d/90own`. New firmware for the
+computer itself is only looked for while the app store is open; it comes from the Linux Vendor Firmware Service.
+
+**Passwords of programs** are in a safe that opens with the password of your login. Without a password at the login, the
+safe asks for one of its own when a program wants to use it.
 
 **Packed files** open and are made with File Roller. No free program can make a .rar, and one with a password opens only with
 `unrar`, which is not free: `sudo undora non-free on`, and then `sudo apt install unrar`.

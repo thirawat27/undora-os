@@ -1,0 +1,3 @@
+# The graphics card decodes videos where it can do that without mistakes.
+[io.github.celluloid_player.Celluloid]
+mpv-options="--hwdec=auto-safe"

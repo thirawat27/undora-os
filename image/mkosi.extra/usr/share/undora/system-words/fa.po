@@ -262,6 +262,12 @@ msgstr "نگه داشتن"
 msgid "This system is used from the next start on"
 msgstr "از راه‌اندازی بعدی، این سیستم استفاده می‌شود"
 
+msgid "Updates"
+msgstr "به‌روزرسانی‌ها"
+
+msgid "New versions of your programs are ready"
+msgstr "نسخه‌های تازهٔ برنامه‌های شما آماده است"
+
 msgid "Pick a color from the screen"
 msgstr "برداشتن رنگ از صفحه"
 

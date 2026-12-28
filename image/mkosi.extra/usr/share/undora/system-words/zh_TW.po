@@ -262,6 +262,12 @@ msgstr "保留"
 msgid "This system is used from the next start on"
 msgstr "從下次啟動開始使用這個系統"
 
+msgid "Updates"
+msgstr "更新"
+
+msgid "New versions of your programs are ready"
+msgstr "您的程式有新版本可用"
+
 msgid "Pick a color from the screen"
 msgstr "從螢幕挑選顏色"
 

@@ -262,6 +262,12 @@ msgstr "Үлдээх"
 msgid "This system is used from the next start on"
 msgstr "Дараагийн асаалтаас энэ системийг ашиглана"
 
+msgid "Updates"
+msgstr "Шинэчлэлт"
+
+msgid "New versions of your programs are ready"
+msgstr "Таны програмуудын шинэ хувилбар бэлэн боллоо"
+
 msgid "Pick a color from the screen"
 msgstr "Дэлгэцээс өнгө авах"
 

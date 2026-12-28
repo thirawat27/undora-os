@@ -98,7 +98,10 @@ fn packages(name: &str, there: &[&str]) -> Vec<String> {
         "en" => &["en-gb"],
         _ => &[],
     };
-    ["firefox-esr-l10n-", "hunspell-"].iter().filter_map(|start| nearest(start, others)).collect()
+    ["firefox-esr-l10n-", "hunspell-", "libreoffice-l10n-"]
+        .iter()
+        .filter_map(|start| nearest(start, others))
+        .collect()
 }
 
 pub fn is_known(name: &str) -> Result<bool, String> {
@@ -240,11 +243,12 @@ mod tests {
             "hunspell-he",
             "hunspell-no",
             "hunspell-pt-pt",
+            "libreoffice-l10n-nb",
         ];
         let of = |name: &str| packages(name, &there).join(" ");
         assert_eq!(of("he_IL.UTF-8"), "firefox-esr-l10n-he hunspell-he");
         assert_eq!(of("pt_PT.UTF-8"), "firefox-esr-l10n-pt-pt hunspell-pt-pt");
-        assert_eq!(of("nb_NO.UTF-8"), "firefox-esr-l10n-nb-no hunspell-no");
+        assert_eq!(of("nb_NO.UTF-8"), "firefox-esr-l10n-nb-no hunspell-no libreoffice-l10n-nb");
         assert_eq!(
             [of("zh_HK.UTF-8"), of("zh_SG.UTF-8")],
             ["firefox-esr-l10n-zh-tw", "firefox-esr-l10n-zh-cn"]

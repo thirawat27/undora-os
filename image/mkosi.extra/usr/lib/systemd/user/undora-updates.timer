@@ -1,0 +1,6 @@
+[Unit]
+Description=Looks for updates some minutes after the login, and then every few hours
+
+[Timer]
+OnActiveSec=10min
+OnUnitInactiveSec=6h

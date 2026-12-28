@@ -25,6 +25,7 @@ mod security;
 mod state;
 mod tools;
 mod trial;
+mod updates;
 mod windows;
 mod words;
 
@@ -61,6 +62,7 @@ const COMMANDS: &str = "  restore-point create [reason]   keeps the system as it
   try <package>                   runs a program in a copy of the system, before you install it
   diary                           what has changed, when, by whom, and the way back
   doctor                          says what is wrong with this computer, and what helps
+  updates                         lists the packages with a new version
   security                        what protects this computer, and what does not
   people                          lists who uses this computer; --window adds and removes somebody
   people add | add-administrator <name> <full name>
@@ -191,6 +193,8 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["diary"] => diary::list(),
         ["diary", "--window"] => or_tell(diary::window()),
         ["doctor"] => Ok(doctor::report()),
+        ["updates"] => updates::list(),
+        ["updates", "tell"] => updates::tell(),
         ["scrub", "note"] => scrub::note(),
         ["scrub", "due"] => scrub::due(),
         ["language"] => language::list(),

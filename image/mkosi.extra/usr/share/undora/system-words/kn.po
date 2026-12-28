@@ -262,6 +262,12 @@ msgstr "ಇರಿಸಿ"
 msgid "This system is used from the next start on"
 msgstr "ಮುಂದಿನ ಪ್ರಾರಂಭದಿಂದ ಈ ವ್ಯವಸ್ಥೆ ಬಳಕೆಯಾಗುತ್ತದೆ"
 
+msgid "Updates"
+msgstr "ನವೀಕರಣಗಳು"
+
+msgid "New versions of your programs are ready"
+msgstr "ನಿಮ್ಮ ಪ್ರೋಗ್ರಾಂಗಳ ಹೊಸ ಆವೃತ್ತಿಗಳು ಸಿದ್ಧವಾಗಿವೆ"
+
 msgid "Pick a color from the screen"
 msgstr "ಪರದೆಯಿಂದ ಬಣ್ಣ ಆರಿಸಿ"
 

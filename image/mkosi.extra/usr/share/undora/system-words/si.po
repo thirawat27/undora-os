@@ -262,6 +262,12 @@ msgstr "මෙය තබා ගන්න"
 msgid "This system is used from the next start on"
 msgstr "ඊළඟ ආරම්භයේ සිට මෙම පද්ධතිය භාවිත වේ"
 
+msgid "Updates"
+msgstr "යාවත්කාලීන"
+
+msgid "New versions of your programs are ready"
+msgstr "ඔබගේ වැඩසටහන්වල නව අනුවාද සූදානම්"
+
 msgid "Pick a color from the screen"
 msgstr "තිරයෙන් වර්ණයක් තෝරන්න"
 

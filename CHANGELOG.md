@@ -22,6 +22,13 @@ Like 0.1.0 it has run only in virtual machines so far, never on a real computer.
 - A wallpaper of its own, the wings of a phoenix, light and dark
 - Packed files open with a double click and in the menu of the files: .zip, .7z, .rar and all of .tar. It makes them too, but for
   .rar, which no free program can. A .rar with a password needs `unrar`, which is not free: `undora non-free on`
+- What a computer with Fedora has from the start is there too: LibreOffice with Writer, Calc and Impress, programs for disks,
+  for what fills them, for the log, fonts, clocks and the screens of other computers, Git, drivers for older printers and scanners, new
+  firmware through the app store, a safe for the passwords of programs, VPN with OpenVPN and OpenConnect, mobile data, and cards with a chip
+- The desktop says when programs have new versions, and a click opens the store. Nothing is installed by itself. `undora updates`
+  lists them
+- The graphics card decodes videos where it can. Before, the processor did that on every computer
+- The hotspot gives those who join an address. Before, they got none
 - The earlier versions of a file are shown beside the one of today, with what is different between them
 - The look of the desktop, your own keys and the rules for messages move to another computer as well, also when it is light and not dark. Before anything changes, a table shows what is now and what will
   be

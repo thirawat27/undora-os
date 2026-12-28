@@ -58,6 +58,7 @@ command writes down only the dotfiles that you name, such as `~/.config/plumora/
 | Command | What it does |
 |---|---|
 | `undora doctor` | Says what is wrong, what helps, and when the disk was last checked for damage |
+| `undora updates` | Lists the packages with a new version |
 | `undora security` | What protects this computer, and what does not |
 | `undora firewall` | Shows whether the firewall is on, and the open ports |
 | `sudo undora firewall on`, `off` | Turns it on or off |

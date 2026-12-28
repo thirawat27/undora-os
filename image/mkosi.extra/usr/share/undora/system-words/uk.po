@@ -262,6 +262,12 @@ msgstr "Залишити"
 msgid "This system is used from the next start on"
 msgstr "Ця система працюватиме з наступного запуску"
 
+msgid "Updates"
+msgstr "Оновлення"
+
+msgid "New versions of your programs are ready"
+msgstr "Доступні нові версії ваших програм"
+
 msgid "Pick a color from the screen"
 msgstr "Взяти колір з екрана"
 

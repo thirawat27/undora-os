@@ -262,6 +262,12 @@ msgstr "ਇਸ ਨੂੰ ਰੱਖੋ"
 msgid "This system is used from the next start on"
 msgstr "ਅਗਲੀ ਵਾਰ ਚਾਲੂ ਹੋਣ ਤੋਂ ਇਹ ਸਿਸਟਮ ਵਰਤਿਆ ਜਾਵੇਗਾ"
 
+msgid "Updates"
+msgstr "ਅੱਪਡੇਟ"
+
+msgid "New versions of your programs are ready"
+msgstr "ਤੁਹਾਡੇ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਨਵੇਂ ਵਰਜਨ ਤਿਆਰ ਹਨ"
+
 msgid "Pick a color from the screen"
 msgstr "ਸਕਰੀਨ ਤੋਂ ਰੰਗ ਚੁੱਕੋ"
 

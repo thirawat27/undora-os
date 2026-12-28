@@ -20,3 +20,5 @@ disable cups-browsed.service
 # The voice of the screen reader starts with it, and only for the person who uses it.
 disable speech-dispatcher.service
 disable speech-dispatcherd.service
+# Firmware is looked for when somebody opens the app store, not every day.
+disable fwupd-refresh.timer

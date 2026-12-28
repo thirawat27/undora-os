@@ -262,6 +262,12 @@ msgstr "ဤအတိုင်းထားရန်"
 msgid "This system is used from the next start on"
 msgstr "နောက်တစ်ကြိမ် စဖွင့်ချိန်မှစ၍ ဤစနစ်ကို သုံးမည်"
 
+msgid "Updates"
+msgstr "အပ်ဒိတ်များ"
+
+msgid "New versions of your programs are ready"
+msgstr "သင့်ပရိုဂရမ်များ၏ ဗားရှင်းအသစ်များ အသင့်ဖြစ်ပါပြီ"
+
 msgid "Pick a color from the screen"
 msgstr "ဖန်သားပြင်မှ အရောင်ယူရန်"
 

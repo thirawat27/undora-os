@@ -262,6 +262,12 @@ msgstr "Păstrează"
 msgid "This system is used from the next start on"
 msgstr "De la următoarea pornire se folosește acest sistem"
 
+msgid "Updates"
+msgstr "Actualizări"
+
+msgid "New versions of your programs are ready"
+msgstr "Sunt disponibile versiuni noi ale programelor dvs."
+
 msgid "Pick a color from the screen"
 msgstr "Preia o culoare de pe ecran"
 

@@ -262,6 +262,12 @@ msgstr "Udumishe"
 msgid "This system is used from the next start on"
 msgstr "Mfumo huu utatumika kuanzia uwashaji ujao"
 
+msgid "Updates"
+msgstr "Masasisho"
+
+msgid "New versions of your programs are ready"
+msgstr "Matoleo mapya ya programu zako yako tayari"
+
 msgid "Pick a color from the screen"
 msgstr "Chukua rangi kutoka skrini"
 

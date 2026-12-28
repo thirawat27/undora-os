@@ -1,0 +1,12 @@
+[Unit]
+Description=Says that there are updates
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionUser=!undora-guest
+# The system on the stick is only there for a try.
+ConditionKernelCommandLine=!boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/undora updates tell
+Nice=10
+Slice=background.slice

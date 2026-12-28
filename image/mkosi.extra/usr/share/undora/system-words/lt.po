@@ -262,6 +262,12 @@ msgstr "Palikti"
 msgid "This system is used from the next start on"
 msgstr "Nuo kito paleidimo bus naudojama ši sistema"
 
+msgid "Updates"
+msgstr "Naujinimai"
+
+msgid "New versions of your programs are ready"
+msgstr "Yra naujų jūsų programų versijų"
+
 msgid "Pick a color from the screen"
 msgstr "Paimti spalvą iš ekrano"
 

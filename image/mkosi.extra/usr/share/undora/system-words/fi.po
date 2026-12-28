@@ -262,6 +262,12 @@ msgstr "Säilytä"
 msgid "This system is used from the next start on"
 msgstr "Tätä järjestelmää käytetään seuraavasta käynnistyksestä alkaen"
 
+msgid "Updates"
+msgstr "Päivitykset"
+
+msgid "New versions of your programs are ready"
+msgstr "Ohjelmistasi on uusia versioita"
+
 msgid "Pick a color from the screen"
 msgstr "Poimi väri näytöltä"
 

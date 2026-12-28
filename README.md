@@ -64,12 +64,12 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 | **Search** | Programs, open windows, actions, files, settings, sums, units, timers, and programs that are not installed yet |
 | **New computers** | A recent kernel for new graphics cards, Wi-Fi and laptops, which starts with Secure Boot on, and a long-term one as a spare in the boot menu |
 | **Safety net** | Restore points before each change, going back by itself, earlier versions of files, encrypted backups, a diary, a health check, and a check of the whole disk every month |
-| **Programs** | `apt` and the store with everything in Debian, a trial before installing, and on request Flathub, non-free programs and Windows programs through Wine |
+| **Programs** | LibreOffice, Firefox and tools for files, pictures, music and disks from the start, `apt` and the store with everything in Debian, a message when there are updates, a trial before installing, and on request Flathub, non-free programs and Windows programs through Wine |
 | **Moving in** | Files and bookmarks from Windows, the programs and settings of an earlier computer, and an installer that lets you try first |
-| **Devices** | Firmware for Wi-Fi and graphics, networks with their passwords, VPN and a hotspot in the panel, printers, scanners, Bluetooth, sound for each program, a question when a USB stick, a card or a camera is plugged in, touchpads, pens, files to a phone by QR code, and KDE Connect |
+| **Devices** | Firmware for Wi-Fi and graphics, new firmware for the computer itself in the store, mobile data, networks with their passwords, VPN and a hotspot in the panel, printers, scanners, Bluetooth, sound for each program, a question when a USB stick, a card or a camera is plugged in, touchpads, pens, files to a phone by QR code, and KDE Connect |
 | **Tools** | Screenshots with a pen, screen recording, colors from the screen, emoji, music in the panel, a keyboard on the screen, text out of pictures in 14 languages, clipboard history, repair of the wrong layout, timer and focus |
 | **Resources** | The program in front goes first, compressed memory, energy modes, staying awake when you or a film want it, times of their own for the cable and the battery, and if the memory is full, only the program that fills it is closed |
-| **Privacy** | Nothing is sent anywhere by itself, a guest login that leaves nothing, a lock screen, and keys that resist quantum computers |
+| **Privacy** | Nothing is sent anywhere by itself, only the lists of new versions are fetched, a guest login that leaves nothing, a lock screen, and keys that resist quantum computers |
 | **AI** | An MCP server with fixed tools, three levels of what an AI may do by itself, tasks in one folder, and a button that stops it |
 | **Languages** | 62, of which 48 were translated by a machine and wait for native speakers; Arabic, Hebrew, Persian and Urdu from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
 

@@ -262,6 +262,12 @@ msgstr "Panatilihin ito"
 msgid "This system is used from the next start on"
 msgstr "Ito na ang gagamiting system mula sa susunod na pagbukas"
 
+msgid "Updates"
+msgstr "Mga update"
+
+msgid "New versions of your programs are ready"
+msgstr "Handa na ang mga bagong bersyon ng iyong mga program"
+
 msgid "Pick a color from the screen"
 msgstr "Kumuha ng kulay sa screen"
 

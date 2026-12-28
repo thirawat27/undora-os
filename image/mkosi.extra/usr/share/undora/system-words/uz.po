@@ -262,6 +262,12 @@ msgstr "Qoldirish"
 msgid "This system is used from the next start on"
 msgstr "Keyingi yoqilishdan boshlab shu tizim ishlatiladi"
 
+msgid "Updates"
+msgstr "Yangilanishlar"
+
+msgid "New versions of your programs are ready"
+msgstr "Dasturlaringizning yangi versiyalari tayyor"
+
 msgid "Pick a color from the screen"
 msgstr "Ekrandan rang olish"
 

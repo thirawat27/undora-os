@@ -262,6 +262,12 @@ msgstr "Behouden"
 msgid "This system is used from the next start on"
 msgstr "Dit systeem wordt vanaf de volgende start gebruikt"
 
+msgid "Updates"
+msgstr "Updates"
+
+msgid "New versions of your programs are ready"
+msgstr "Er zijn nieuwe versies van uw programma’s"
+
 msgid "Pick a color from the screen"
 msgstr "Kleur van het scherm kiezen"
 

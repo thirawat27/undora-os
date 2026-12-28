@@ -107,6 +107,8 @@ pub enum Word {
     UpdateBroke,
     KeepIt,
     KeptIt,
+    Updates,
+    UpdatesReady,
     PickColor,
     DrawOnPicture,
     MoveComputer,
@@ -439,6 +441,8 @@ impl Word {
             Self::UpdateBroke => ["The computer could not start after the last change, so it started the system from before it.\n\n{}\n\nKeep this system?", "เครื่องเปิดไม่ขึ้นหลังการเปลี่ยนแปลงล่าสุด จึงกลับมาใช้ระบบก่อนหน้านั้น\n\n{}\n\nใช้ระบบนี้ต่อไปเลยไหม", "لم يتمكن الحاسوب من الإقلاع بعد آخر تغيير، فأقلع بالنظام الذي سبقه.\n\n{}\n\nهل تريد الإبقاء على هذا النظام؟", "Nach der letzten Änderung konnte der Computer nicht starten. Jetzt läuft das System von davor.\n\n{}\n\nDieses System behalten?", "El equipo no pudo arrancar tras el último cambio y ha iniciado el sistema anterior.\n\n{}\n\n¿Conservar este sistema?", "L’ordinateur n’a pas pu démarrer après le dernier changement ; il a donc repris le système d’avant.\n\n{}\n\nGarder ce système ?", "Komputer tidak bisa menyala setelah perubahan terakhir, jadi sistem sebelumnya dijalankan.\n\n{}\n\nPertahankan sistem ini?", "Dopo l’ultima modifica il computer non si avviava, quindi ha ripreso il sistema precedente.\n\n{}\n\nMantenere questo sistema?", "前回の変更後に起動できなかったため、変更前のシステムで起動しました。\n\n{}\n\nこのシステムを使い続けますか？", "마지막 변경 후 시작할 수 없어 그 이전 시스템으로 시작했습니다.\n\n{}\n\n이 시스템을 계속 쓸까요?", "O computador não iniciou após a última mudança e voltou ao sistema anterior.\n\n{}\n\nManter este sistema?", "После последнего изменения компьютер не запустился, поэтому загружена прежняя система.\n\n{}\n\nОставить эту систему?", "Máy không khởi động được sau thay đổi gần nhất nên đã chạy hệ thống trước đó.\n\n{}\n\nGiữ hệ thống này?", "上次更改后电脑无法启动，因此启动了更改前的系统。\n\n{}\n\n保留此系统吗？"],
             Self::KeepIt => ["Keep it", "ใช้ระบบนี้", "الإبقاء عليه", "Behalten", "Conservar", "Garder", "Pertahankan", "Mantieni", "使い続ける", "계속 사용", "Manter", "Оставить", "Giữ", "保留"],
             Self::KeptIt => ["This system is used from the next start on", "ตั้งแต่เปิดเครื่องครั้งหน้าจะใช้ระบบนี้", "سيُستخدم هذا النظام من الإقلاع القادم", "Ab dem nächsten Start gilt dieses System", "Este sistema se usará desde el próximo arranque", "Ce système servira dès le prochain démarrage", "Sistem ini dipakai mulai penyalaan berikutnya", "Questo sistema sarà usato dal prossimo avvio", "次の起動からこのシステムを使います", "다음 시작부터 이 시스템을 사용합니다", "Este sistema será usado a partir do próximo início", "Эта система будет работать со следующего запуска", "Hệ thống này được dùng từ lần khởi động sau", "下次启动起使用此系统"],
+            Self::Updates => ["Updates", "การอัปเดต", "التحديثات", "Updates", "Actualizaciones", "Mises à jour", "Pembaruan", "Aggiornamenti", "アップデート", "업데이트", "Atualizações", "Обновления", "Cập nhật", "更新"],
+            Self::UpdatesReady => ["New versions of your programs are ready", "โปรแกรมของคุณมีรุ่นใหม่พร้อมติดตั้งแล้ว", "تتوفر إصدارات جديدة من برامجك", "Für Ihre Programme gibt es neue Versionen", "Hay versiones nuevas de sus programas", "De nouvelles versions de vos programmes sont prêtes", "Versi baru program Anda sudah siap", "Sono pronte nuove versioni dei programmi", "プログラムの新しいバージョンがあります", "프로그램의 새 버전이 준비되었습니다", "Há novas versões dos seus programas", "Доступны новые версии ваших программ", "Đã có phiên bản mới cho các chương trình của bạn", "您的程序有新版本可用"],
             Self::PickColor => ["Pick a color from the screen", "ดูดสีจากหน้าจอ", "التقاط لون من الشاشة", "Farbe vom Bildschirm nehmen", "Tomar un color de la pantalla", "Prélever une couleur à l'écran", "Ambil warna dari layar", "Preleva un colore dallo schermo", "画面から色を取る", "화면에서 색 가져오기", "Pegar uma cor da tela", "Взять цвет с экрана", "Lấy màu trên màn hình", "从屏幕取色"],
             Self::DrawOnPicture => ["Draw on a screenshot", "วาดบนภาพหน้าจอ", "الرسم على لقطة شاشة", "Auf Bildschirmfoto zeichnen", "Dibujar en una captura", "Dessiner sur une capture", "Gambar di tangkapan layar", "Disegna su una schermata", "スクリーンショットに描く", "스크린샷에 그리기", "Desenhar em uma captura", "Рисовать на снимке экрана", "Vẽ lên ảnh chụp màn hình", "在截图上绘制"],
             Self::MoveComputer => ["Move to another computer", "ย้ายไปเครื่องอื่น", "الانتقال إلى حاسوب آخر", "Auf einen anderen Computer umziehen", "Pasar a otro equipo", "Passer à un autre ordinateur", "Pindah ke komputer lain", "Passa a un altro computer", "別のコンピューターへ移行", "다른 컴퓨터로 옮기기", "Mudar para outro computador", "Переезд на другой компьютер", "Chuyển sang máy khác", "迁移到其他电脑"],
@@ -917,6 +921,8 @@ mod tests {
             Terminal,
             Apps,
             Files,
+            Updates,
+            UpdatesReady,
         ] {
             assert!(word.all().iter().all(|text| !text.contains("{}") && !text.is_empty()), "{word:?}");
         }

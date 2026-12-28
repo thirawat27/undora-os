@@ -262,6 +262,12 @@ msgstr "Megtartás"
 msgid "This system is used from the next start on"
 msgstr "A következő indítástól ez a rendszer lesz használatban"
 
+msgid "Updates"
+msgstr "Frissítések"
+
+msgid "New versions of your programs are ready"
+msgstr "Új verziók érhetők el a programjaihoz"
+
 msgid "Pick a color from the screen"
 msgstr "Szín felvétele a képernyőről"
 

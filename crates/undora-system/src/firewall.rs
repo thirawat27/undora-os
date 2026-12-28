@@ -118,6 +118,10 @@ fn rules(open: &[String]) -> String {
         # KDE Connect, which only waits here after a person has turned it on.
         tcp dport 1714-1764 accept
         udp dport 1714-1764 accept
+        # This computer gives its connection to others: they ask it for an address and for names. Nothing
+        # answers otherwise, and only NetworkManager uses these addresses.
+        udp sport 68 udp dport 67 accept
+        ip daddr 10.42.0.0/16 meta l4proto {{ tcp, udp }} th dport 53 accept
         # A file for a phone, while its window is there.
         tcp dport {from}-{to} accept
 {own}    }}

@@ -262,6 +262,12 @@ msgstr "اسے رکھیں"
 msgid "This system is used from the next start on"
 msgstr "اگلی بار سے کمپیوٹر یہی سسٹم استعمال کرے گا"
 
+msgid "Updates"
+msgstr "اپ ڈیٹس"
+
+msgid "New versions of your programs are ready"
+msgstr "آپ کے پروگراموں کے نئے ورژن تیار ہیں"
+
 msgid "Pick a color from the screen"
 msgstr "اسکرین سے رنگ چنیں"
 

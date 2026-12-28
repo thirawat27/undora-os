@@ -262,6 +262,12 @@ msgstr "Zachowaj"
 msgid "This system is used from the next start on"
 msgstr "Ten system będzie używany od następnego uruchomienia"
 
+msgid "Updates"
+msgstr "Aktualizacje"
+
+msgid "New versions of your programs are ready"
+msgstr "Dostępne są nowe wersje Twoich programów"
+
 msgid "Pick a color from the screen"
 msgstr "Pobierz kolor z ekranu"
 

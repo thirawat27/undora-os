@@ -28,6 +28,7 @@ computer asks for itself always gets its answer. These ports are open by themsel
 | Port | What it is for |
 |---|---|
 | UDP 5353, for the local network only | Avahi, which finds printers and other devices |
+| UDP 67, and port 53 of the addresses 10.42.0.0/16 | The hotspot, which gives those who join an address and names. Nothing waits there while it is off |
 | 1714-1764 | KDE Connect. Nothing waits there until you turn on "Connect my devices", and a device has to be paired before it can do anything |
 | TCP 47800-47809 | "Send to a phone", while its window is there. The file is not encrypted on its way through your network |
 

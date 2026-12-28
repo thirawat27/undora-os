@@ -262,6 +262,12 @@ msgstr "നിലനിർത്തുക"
 msgid "This system is used from the next start on"
 msgstr "അടുത്ത തവണ തുടങ്ങുന്നതു മുതൽ ഈ സിസ്റ്റം ഉപയോഗിക്കും"
 
+msgid "Updates"
+msgstr "അപ്ഡേറ്റുകൾ"
+
+msgid "New versions of your programs are ready"
+msgstr "നിങ്ങളുടെ പ്രോഗ്രാമുകളുടെ പുതിയ പതിപ്പുകൾ തയ്യാറാണ്"
+
 msgid "Pick a color from the screen"
 msgstr "സ്ക്രീനിൽനിന്ന് നിറം എടുക്കുക"
 

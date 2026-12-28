@@ -262,6 +262,12 @@ msgstr "ఉంచు"
 msgid "This system is used from the next start on"
 msgstr "తర్వాతి ప్రారంభం నుండి ఈ సిస్టమ్ వాడబడుతుంది"
 
+msgid "Updates"
+msgstr "అప్‌డేట్‌లు"
+
+msgid "New versions of your programs are ready"
+msgstr "మీ ప్రోగ్రామ్‌ల కొత్త వెర్షన్లు సిద్ధంగా ఉన్నాయి"
+
 msgid "Pick a color from the screen"
 msgstr "తెర నుండి రంగు తీసుకోండి"
 

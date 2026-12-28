@@ -262,6 +262,12 @@ msgstr "வைத்திரு"
 msgid "This system is used from the next start on"
 msgstr "அடுத்த தொடக்கம் முதல் இந்த அமைப்பு பயன்படும்"
 
+msgid "Updates"
+msgstr "புதுப்பிப்புகள்"
+
+msgid "New versions of your programs are ready"
+msgstr "உங்கள் நிரல்களின் புதிய பதிப்புகள் தயாராக உள்ளன"
+
 msgid "Pick a color from the screen"
 msgstr "திரையிலிருந்து நிறம் எடு"
 

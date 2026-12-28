@@ -262,6 +262,12 @@ msgstr "រក្សាវាទុក"
 msgid "This system is used from the next start on"
 msgstr "ប្រព័ន្ធ​នេះ​នឹង​ប្រើ​ចាប់ពី​ការបើក​ម៉ាស៊ីន​លើក​ក្រោយ​ទៅ"
 
+msgid "Updates"
+msgstr "បច្ចុប្បន្នភាព"
+
+msgid "New versions of your programs are ready"
+msgstr "កំណែថ្មីនៃកម្មវិធីរបស់អ្នករួចរាល់ហើយ"
+
 msgid "Pick a color from the screen"
 msgstr "ជ្រើសពណ៌ពីអេក្រង់"
 

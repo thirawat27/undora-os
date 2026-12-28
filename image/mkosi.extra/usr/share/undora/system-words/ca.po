@@ -262,6 +262,12 @@ msgstr "Conserva’l"
 msgid "This system is used from the next start on"
 msgstr "Aquest sistema s’usarà a partir de la pròxima engegada"
 
+msgid "Updates"
+msgstr "Actualitzacions"
+
+msgid "New versions of your programs are ready"
+msgstr "Hi ha versions noves dels vostres programes"
+
 msgid "Pick a color from the screen"
 msgstr "Tria un color de la pantalla"
 

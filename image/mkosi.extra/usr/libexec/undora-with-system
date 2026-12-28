@@ -2,7 +2,8 @@
 # What a session of Undora OS does beside the desktop. The package of the system brings this file, so the
 # desktop on another Debian does without it: see /etc/xdg/plumora/labwc/autostart.
 # Opens a window when an AI asks for something. The service of the system may start later.
-systemctl --user start undora-ask.path undora-level.path &
+# The timer says that there are updates.
+systemctl --user start undora-ask.path undora-level.path undora-updates.timer &
 # Waits until the desktop can draw windows, but not for ever.
 desktop() {
     for _ in $(seq 40); do

@@ -176,7 +176,10 @@ GTK 3 apps come first, because they follow almost all colours of the theme.
 | Web | Firefox ESR |
 | Text, PDF, pictures | Mousepad, Atril, Ristretto |
 | Music and video | Celluloid |
-| Calculator | Galculator |
+| Documents, tables, slides | LibreOffice |
+| Calculator, clocks | Galculator, GNOME Clocks |
+| Disks, what fills them, fonts, the log | GNOME Disks, Disk Usage, Fonts and Logs |
+| The screens of other computers | GNOME Connections |
 | Screenshots and screen recording | `undora picture` and `undora record`, which call grim, slurp and wf-recorder |
 | Printing and scanning | CUPS, system-config-printer, Simple Scan |
 | Bluetooth | Blueman |

@@ -575,6 +575,20 @@ fn wifi(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run("nmcli connection up guest")?;
     let state = machine.run("nmcli -g GENERAL.STATE device show wlan1")?;
     expect(state.starts_with("100"), || format!("the state is {state}"))?;
+    // This computer gives its connection to others, as the button in the panel does: whoever joins gets an
+    // address, through the firewall.
+    machine.run("nmcli connection down guest; nmcli connection down place; undora firewall on")?;
+    machine.run(
+        "nmcli connection add type wifi ifname wlan0 con-name shared autoconnect no ssid Shared ipv4.method shared \
+         ipv6.method ignore wifi-sec.key-mgmt wpa-psk wifi-sec.psk 'sawasdee' 802-11-wireless.mode ap && \
+         nmcli connection up shared && \
+         nmcli connection add type wifi ifname wlan1 con-name joined autoconnect no ssid Shared \
+         wifi-sec.key-mgmt wpa-psk wifi-sec.psk 'sawasdee' && \
+         for i in 1 2 3 4 5 6; do nmcli device wifi rescan ifname wlan1 || true; sleep 2; \
+         nmcli connection up joined && break; done",
+    )?;
+    let address = machine.run("nmcli -g IP4.ADDRESS device show wlan1")?;
+    expect(address.starts_with("10.42."), || format!("a guest of the hotspot has the address {address}"))?;
     // A real card needs these files; the radios above do not.
     machine.run("ls /lib/firmware/iwlwifi-*.ucode* /lib/firmware/rtw89 /lib/firmware/ath11k /lib/firmware/amdgpu > /dev/null")?;
     vm.take().unwrap().power_off()
@@ -1627,6 +1641,15 @@ fn update_keeps_changes(machine: &mut Vm) -> Result<(), String> {
     machine.run("sed -i '$a# mine' /etc/greetd/config.toml && test ! -L /etc/greetd/config.toml")?;
     machine.run(&source_of("good"))?;
     machine.run("apt-get update --error-on=any")?;
+    // The desktop says so with a message that waits for a click, and does not say it twice.
+    let list = machine.run("undora updates")?;
+    expect(list.contains("undora 99.0") && list.contains("plumora 99.0"), || format!("the updates: {list}"))?;
+    machine.run(
+        "tell='runuser -u user -- env HOME=/home/user XDG_RUNTIME_DIR=/run/user/1000 \
+         DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus undora updates tell'; \
+         timeout 5 $tell; test $? = 124 && grep -q 'undora 99.0' /home/user/.cache/undora-updates && timeout 5 $tell",
+    )?;
+    machine.run("runuser -u user -- env XDG_RUNTIME_DIR=/run/user/1000 systemctl --user is-active undora-updates.timer")?;
     machine.run_for(
         "DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef \
          -o Dpkg::Options::=--force-confold -y upgrade",
