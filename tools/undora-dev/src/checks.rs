@@ -1121,17 +1121,21 @@ fn lock(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run(
         "printf 'import os\\nhere = set(os.listdir(\"/proc\"))\\nwhile True:\\n for number in set(os.listdir(\"/proc\")) - here:\\n  \
          try:\\n   if bytes(1) + b\"lock-guard\" in open(\"/proc/\" + number + \"/cmdline\", \"rb\").read(): os.kill(int(number), 19)\\n  \
-         except OSError: pass\\n' > /root/hang.py && systemd-run --quiet --unit=hang -p CPUSchedulingPolicy=rr \
-         -p CPUSchedulingPriority=50 python3 /root/hang.py && sleep 1",
+         except OSError: pass\\n' > /root/hang.py",
     )?;
+    let hang = "systemd-run --quiet --unit=hang -p CPUSchedulingPolicy=rr -p CPUSchedulingPriority=50 \
+                python3 /root/hang.py && sleep 1";
+    machine.run(hang)?;
     let mut stood = sleep_once(machine, "systemctl suspend")?;
     for _ in 0..4 {
         // Now and then it has locked before it was stopped, and that is just as well.
         if stood != "plumora-locked" {
             break;
         }
-        machine.run("pkill -CONT -f 'exe[ ]lock-guard'")?;
+        // Whoever stops it has to go first, or it is stopped again at once and hears no password.
+        machine.run("systemctl stop hang; pkill -CONT -f 'exe[ ]lock-guard'")?;
         unlock(machine)?;
+        machine.run(hang)?;
         stood = sleep_once(machine, "systemctl suspend")?;
     }
     expect(stood.contains("gtklock"), || {
