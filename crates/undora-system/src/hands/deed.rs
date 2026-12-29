@@ -3,7 +3,7 @@
 use super::*;
 
 /// How windows can stand, in the words of the desktop.
-pub(super) const WAYS: [&str; 5] = ["none", "halves", "main", "row", "one"];
+pub(super) const ARRANGEMENTS: [&str; 5] = ["none", "halves", "main", "row", "one"];
 /// How big a window can be, in the words of the desktop.
 pub(super) const SIZES: [&str; 3] = ["maximize", "fullscreen", "restore"];
 /// What a player can do, and how MPRIS calls it.
@@ -215,7 +215,7 @@ fn programs(name: &str, given: &Given) -> Result<Option<Deed>, String> {
             given.window(Word::DoShow, way)?
         }
         "arrange_windows" => {
-            let how = run(&["plumora", "arrange", given.one_of("way", &WAYS)?]);
+            let how = run(&["plumora", "arrange", given.one_of("way", &ARRANGEMENTS)?]);
             Deed::new(Word::DoArrange, "", how)
         }
         "go_to_workspace" => {
