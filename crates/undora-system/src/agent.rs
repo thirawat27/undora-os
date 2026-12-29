@@ -299,9 +299,13 @@ impl Job {
                 to,
                 COPY_TIME,
             ),
-            Self::Move(from, to) => {
-                bring("mv --no-clobber --no-target-directory -- \"$1\" \"$2\"", from, to, COPY_TIME)
-            }
+            // If the new name was taken meanwhile, `mv` leaves all as it is and says nothing.
+            Self::Move(from, to) => bring(
+                "mv --no-clobber --no-target-directory -- \"$1\" \"$2\" && test ! -e \"$1\" -a ! -L \"$1\"",
+                from,
+                to,
+                COPY_TIME,
+            ),
             Self::Media(what) => media(what),
             Self::Wait(what, seconds) => wait(what, Duration::from_secs(*seconds)),
         }
