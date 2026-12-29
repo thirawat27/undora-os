@@ -27,6 +27,8 @@ const PAUSE: u64 = 3600;
 /// one of the same day, which can have the only copy of a file that cannot be read any more.
 const WHOLE: &str = "undora";
 const IN_PART: &str = "undora-part";
+/// Until it is known which of the two it is.
+const NEW: &str = "undora-new";
 
 /// A partition of a disk that can be unplugged.
 #[derive(Clone, Debug, PartialEq)]
@@ -290,9 +292,13 @@ fn make(folder: &Path, password: &str) -> Result<Made, String> {
     let (host, path) = (format!("--host={}", host.trim()), format!("--path={home}"));
     let own = [host.as_str(), path.as_str(), "--tag", WHOLE];
     let back_up =
-        || restic(folder, password, &[&["backup", "--tag", WHOLE], &words[..], &["--", &home]].concat());
+        || restic(folder, password, &[&["backup", "--tag", NEW], &words[..], &["--", &home]].concat());
+    let name = |mark| restic(folder, password, &["tag", "--set", mark, &host, &path, "--tag", NEW]);
+    // One that was cut off before it had its mark. Nobody knows whether it is whole.
+    name(IN_PART)?;
     let made = match back_up() {
-        // Old ones go only after a new one. On a full disk there would never be a new one again.
+        // Old ones go only after a new one. If that has failed the last time, or this try has left something
+        // behind, there can be room now. What the rules keep stays, also if there is no new backup then.
         Err(Trouble::Other(error)) if error.contains(FULL) => {
             // Without room even for that, the first error says what is wrong.
             tidy_up(folder, password, &own, &["--max-repack-size=0"]).map_err(|_| error)?;
@@ -300,11 +306,9 @@ fn make(folder: &Path, password: &str) -> Result<Made, String> {
         }
         result => result?.1,
     };
+    name(if made == Made::InPart { IN_PART } else { WHOLE })?;
     let file = settings()?.join("backup-time");
     fs::write(&file, seconds().to_string()).map_err(|error| format!("{}: {error}", file.display()))?;
-    if made == Made::InPart {
-        restic(folder, password, &[&["tag", "--set", IN_PART], &own[..], &["latest"]].concat())?;
-    }
     // The new backup is there, whatever becomes of the old ones.
     if let Err(trouble) = tidy_up(folder, password, &own, &[]) {
         eprintln!("undora: old backups stay: {}", String::from(trouble));
