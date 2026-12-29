@@ -140,12 +140,13 @@ pub fn remove(name: &str) -> Result<String, String> {
     if person.manages && all.iter().filter(|person| person.manages).count() == 1 {
         return Err(format!("{name} is the only administrator"));
     }
+    let last = last_number().map_or(number, |last| last.max(number));
+    replace(LAST_NUMBER, &format!("{last}\n"))?;
+    // It refuses for somebody who is logged in, and then nothing else has changed.
+    output("userdel", &[name])?;
     if auto_login().as_deref() == Some(name) {
         set_auto_login(None)?;
     }
-    let last = last_number().map_or(number, |last| last.max(number));
-    replace(LAST_NUMBER, &format!("{last}\n"))?;
-    output("userdel", &[name])?;
     let _ = std::fs::remove_file(Path::new(PICTURES).join(name));
     Ok(format!("{name} cannot log in any more; the files are still in /home/{name}"))
 }
