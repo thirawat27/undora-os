@@ -251,8 +251,18 @@ fn install_kernels(system: &str, kernels: &[String]) -> Result<(), String> {
 
 /// Lets two folders change places in one step: there is no moment without a system.
 pub fn exchange(one: &str, other: &str) -> Result<(), String> {
-    const HERE: c_int = -100; // AT_FDCWD
     const EXCHANGE: c_uint = 2; // RENAME_EXCHANGE
+    rename(one, other, EXCHANGE).map_err(|error| format!("cannot exchange {one} and {other}: {error}"))
+}
+
+/// Gives a file or a folder a name that nothing has. If something has it, all stays as it is.
+pub fn rename_new(old: &str, new: &str) -> Result<(), String> {
+    const NO_REPLACE: c_uint = 1; // RENAME_NOREPLACE
+    rename(old, new, NO_REPLACE).map_err(|error| format!("{new}: {error}"))
+}
+
+fn rename(one: &str, other: &str, how: c_uint) -> io::Result<()> {
+    const HERE: c_int = -100; // AT_FDCWD
     #[cfg(target_arch = "x86_64")]
     const RENAMEAT2: c_long = 316;
     #[cfg(target_arch = "aarch64")]
@@ -260,12 +270,11 @@ pub fn exchange(one: &str, other: &str) -> Result<(), String> {
     unsafe extern "C" {
         fn syscall(number: c_long, ...) -> c_long;
     }
-    let path = |path: &str| CString::new(path).map_err(|error| format!("{path}: {error}"));
-    let (from, to) = (path(one)?, path(other)?);
+    let (from, to) = (CString::new(one)?, CString::new(other)?);
     // SAFETY: both paths end with a zero and live until the call is over.
-    match unsafe { syscall(RENAMEAT2, HERE, from.as_ptr(), HERE, to.as_ptr(), EXCHANGE) } {
+    match unsafe { syscall(RENAMEAT2, HERE, from.as_ptr(), HERE, to.as_ptr(), how) } {
         0 => Ok(()),
-        _ => Err(format!("cannot exchange {one} and {other}: {}", io::Error::last_os_error())),
+        _ => Err(io::Error::last_os_error()),
     }
 }
 

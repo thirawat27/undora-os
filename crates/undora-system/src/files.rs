@@ -4,6 +4,7 @@
 //! snapshots that this module made itself are removed when they are old.
 
 use crate::dialog;
+use crate::restore;
 use crate::run::{self, output};
 use crate::words::Word;
 use std::fs;
@@ -195,13 +196,15 @@ pub fn bring_back(path: &str, copy: &str) -> Result<PathBuf, String> {
 /// looks like the whole.
 fn copy_whole(from: &Path, to: &Path) -> Result<(), String> {
     let unready = to.with_file_name(format!(".undora-{}.part", std::process::id()));
-    let [from, to, unready] = [from, to, &unready].map(|path| path.to_string_lossy());
-    let done = output("cp", &["-a", "--reflink=auto", "--update=none-fail", "-T", "--", &from, &unready])
-        .and_then(|_| output("mv", &["--update=none-fail", "-T", "--", &unready, &to]));
+    let (source, part) = (from.to_string_lossy(), unready.to_string_lossy());
+    // One that an earlier try could not take away.
+    output("rm", &["-rf", "--", &part])?;
+    let done = output("cp", &["-a", "--reflink=auto", "-T", "--", &source, &part])
+        .and_then(|_| restore::rename_new(&part, &to.to_string_lossy()));
     if done.is_err() {
-        let _ = output("rm", &["-rf", "--", &unready]);
+        let _ = output("rm", &["-rf", "--", &part]);
     }
-    done.map(|_| ())
+    done
 }
 
 /// `letter (2026-12-26 10.00).txt`, or with a number if that is taken.
