@@ -63,7 +63,9 @@ impl Action {
             Some("update") => Ok(Action::Update),
             Some("create_restore_point") => {
                 let reason = value["reason"].as_str().ok_or("a reason is missing")?;
-                Ok(Action::CreateRestorePoint(plain(reason, 80)))
+                // With these words the diary would tell of a way back that nobody went.
+                let reason = plain(reason, 80);
+                Ok(Action::CreateRestorePoint(reason.trim_start_matches(restore::WENT_BACK).to_string()))
             }
             Some("restore") => Ok(Action::Restore(point(value)?)),
             Some("delete_restore_point") => Ok(Action::DeleteRestorePoint(point(value)?)),
@@ -452,6 +454,9 @@ mod tests {
     fn actions_are_read() {
         let action = Action::from_json(&json!({"action": "install", "packages": ["g++", "libc6"]})).unwrap();
         assert_eq!(action.title(), "install g++ libc6");
+        let reason = format!("{0}{0}Monday", restore::WENT_BACK);
+        let action = Action::from_json(&json!({"action": "create_restore_point", "reason": reason})).unwrap();
+        assert_eq!(action, Action::CreateRestorePoint("Monday".to_string()));
         let action = Action::from_json(&json!({"action": "restore", "number": 3})).unwrap();
         assert_eq!(action, Action::Restore(3));
     }
