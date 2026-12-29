@@ -199,7 +199,7 @@ fn command(arguments: &[&str]) -> Result<String, String> {
         ["scrub", "due"] => scrub::due(),
         ["language"] => language::list(),
         ["language", "use", name] => or_tell(language::choose(name)),
-        ["language", "add", name] => language::add(name),
+        ["language", "add", name] => language::add(name, &[]),
         ["firewall"] => Ok(firewall::report()),
         ["firewall", "on"] => firewall::turn(true),
         ["firewall", "off"] => firewall::turn(false),

@@ -296,7 +296,8 @@ impl Action {
             Action::DeleteRestorePoint(number) => {
                 restore::delete(*number).map(|()| format!("restore point {number} is gone"))
             }
-            Action::Refresh => apt::get(&[], "update", &[]).map(|_| "done".to_string()),
+            // Without a network apt only warns, and the lists would be the old ones without a word.
+            Action::Refresh => apt::get(&["--error-on=any"], "update", &[]).map(|_| "done".to_string()),
             Action::Repair => {
                 apt::configure()?;
                 run(FINISH, &[])
@@ -310,7 +311,7 @@ impl Action {
             }
             Action::Firewall(on) => firewall::turn(*on),
             Action::Port(port, open) => firewall::change(port, *open),
-            Action::AddLanguage(name) => language::add(name),
+            Action::AddLanguage(name) => language::add(name, &["-o", BY_AI]),
             Action::SetNetworkTime(on) => {
                 let way = if *on { "true" } else { "false" };
                 output("timedatectl", &["set-ntp", way]).map(|_| format!("NTP: {}", on_or_off(*on)))

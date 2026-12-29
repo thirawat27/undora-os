@@ -110,8 +110,8 @@ pub fn is_known(name: &str) -> Result<bool, String> {
 }
 
 /// Builds a language and brings the words of the programs, as root. Without a network only the
-/// words are missing, which is said.
-pub fn add(name: &str) -> Result<String, String> {
+/// words are missing, which is said. The options are for apt.
+pub fn add(name: &str, options: &[&str]) -> Result<String, String> {
     if !is_known(name)? {
         return Err(format!("{name} is not in the list of: undora language"));
     }
@@ -119,12 +119,13 @@ pub fn add(name: &str) -> Result<String, String> {
         build(name)?;
     }
     let words = || {
-        apt::get(&[], "update", &[])?;
+        // Else it only warns when there is no network.
+        apt::get(&["--error-on=any"], "update", &[])?;
         let there = output("apt-cache", &["pkgnames"])?;
         let packages = packages(name, &there.lines().collect::<Vec<_>>());
         if !packages.is_empty() {
             let names: Vec<&str> = packages.iter().map(String::as_str).collect();
-            apt::get(&["--no-remove"], "install", &names)?;
+            apt::get(&[&["--no-remove"], options].concat(), "install", &names)?;
         }
         Ok::<_, String>(packages.join(" "))
     };
