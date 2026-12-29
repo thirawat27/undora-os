@@ -147,6 +147,9 @@ fn rules(open: &[String]) -> String {
         # answers otherwise, and only NetworkManager uses these addresses.
         udp sport 68 udp dport 67 accept
         ip daddr 10.42.0.0/16 meta l4proto {{ tcp, udp }} th dport 53 accept
+        # Virtual machines and containers ask this computer for names. An accept in their own table does not
+        # help them against this policy.
+        iifname {{ \"virbr*\", \"podman*\" }} meta l4proto {{ tcp, udp }} th dport 53 accept
         # A file for a phone, while its window is there.
         tcp dport {from}-{to} accept
 {own}    }}
