@@ -95,13 +95,16 @@ impl Level {
 struct Trust {
     level: Level,
     since: Option<SystemTime>,
+    /// The same moment for a clock that nobody can set. It stands still while the computer sleeps.
+    begun: Option<Instant>,
     length: Duration,
 }
 
 impl Trust {
-    /// It also ends if the clock was set back, which would make it longer.
+    /// The clock can be set back, which must not make it longer: the one that has gone further counts.
     fn left(&self, now: SystemTime) -> Option<Duration> {
         let passed = now.duration_since(self.since?).ok()?;
+        let passed = passed.max(self.begun.map_or(Duration::ZERO, |begun| begun.elapsed()));
         self.length.checked_sub(passed).filter(|left| !left.is_zero())
     }
 
@@ -410,7 +413,7 @@ fn decide_on(requests: &Shared, message: &Value, _: u32) -> Result<Value, String
         }
         let mut requests = requests.lock().unwrap();
         let length = Duration::from_secs(hours * 3600);
-        requests.trust = Trust { level, since: Some(SystemTime::now()), length };
+        requests.trust = Trust { level, since: Some(SystemTime::now()), begun: Some(Instant::now()), length };
         requests.publish_level();
         eprintln!("the level of the AI is {name}, for {hours} hours");
         return Ok(requests.describe_level());
@@ -698,10 +701,14 @@ mod tests {
     #[test]
     fn more_rights_end_by_themselves() {
         let start = SystemTime::now();
-        let trust = Trust { level: Level::Automatic, since: Some(start), length: Duration::from_secs(60) };
+        let length = Duration::from_secs(60);
+        let trust = Trust { level: Level::Automatic, since: Some(start), begun: None, length };
         assert_eq!(trust.left(start + Duration::from_secs(59)), Some(Duration::from_secs(1)));
         assert_eq!(trust.left(start + Duration::from_secs(60)), None);
         assert_eq!(trust.left(start - Duration::from_secs(1)), None, "the clock was set back");
+        let begun = Instant::now().checked_sub(Duration::from_secs(50));
+        let left = Trust { begun, ..trust }.left(start + Duration::from_secs(1)).unwrap();
+        assert!(begun.is_none() || left <= Duration::from_secs(10), "the clock was set back a little");
         assert_eq!((trust.now(), Trust::default().now()), (Level::Automatic, Level::Ask));
         assert_eq!(Trust { since: None, ..trust }.now(), Level::Ask);
     }
@@ -710,8 +717,12 @@ mod tests {
     fn a_stop_takes_all_rights_and_requests() {
         let mut requests = Requests::default();
         let number = requests.add(waiting());
-        requests.trust =
-            Trust { level: Level::Helper, since: Some(SystemTime::now()), length: Duration::from_secs(60) };
+        requests.trust = Trust {
+            level: Level::Helper,
+            since: Some(SystemTime::now()),
+            begun: None,
+            length: Duration::from_secs(60),
+        };
         assert_eq!(requests.describe_level()["level"], "helper");
         requests.stop();
         assert_eq!(requests.describe_level(), json!({ "level": "ask", "until": null }));
