@@ -108,7 +108,8 @@ see the screen, use the keyboard or the mouse, change passwords or accounts, app
 | **Helper** | By itself | Asks |
 | **Automatic** | By itself | As in the table above |
 
-- Only an administrator can raise the level, with the password. It falls back by itself after 8 hours, or after
+- Only an administrator can raise the level, with the password. It counts for the AI of everybody who may ask, not only
+  for that of the administrator. It falls back by itself after 8 hours, or after
   the time you set in the terminal, 24 hours at most.
 - While the level is raised or a task goes on, "AI" stands on the bar. A click opens its settings.
 - **Stop** ends the task, sets the level back and denies what waits. It needs no password. A change of the system that has
