@@ -382,8 +382,6 @@ pub fn window() -> Result<String, String> {
         dialog::done(&mut wait);
         result?;
     }
-    // Whoever is told that it is done may delete Windows.
-    output("sync", &["-f", &home()?.to_string_lossy()])?;
     let mut text = vec![Word::CopiedAll.with(Word::WindowsFolder.say())];
     if chosen.iter().any(|one| one == "bookmarks") {
         let folder = place("DOCUMENTS", of_whom)?;
@@ -394,6 +392,8 @@ pub fn window() -> Result<String, String> {
         }
         text.push(Word::ImportHint.say().to_string());
     }
+    // Whoever is told that it is done may delete Windows.
+    output("sync", &["-f", &home()?.to_string_lossy()])?;
     text.extend(left.said().map(|(what, names)| format!("{what}\n{names}")));
     if dialog::show(&result(&done, &left)).is_none() {
         dialog::tell(title, &text.join("\n\n"));
