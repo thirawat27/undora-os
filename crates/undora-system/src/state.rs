@@ -290,8 +290,13 @@ impl State {
         if let Some(zone) = &self.system.timezone {
             Action::from_json(&json!({ "action": "set_timezone", "timezone": zone }))?;
         }
+        let mut targets = BTreeSet::new();
         for dotfile in &self.dotfiles {
             let target = dotfile.target.strip_prefix("~/").unwrap_or_default();
+            // The second one would replace the copy of what was there before the first one.
+            if !targets.insert(Path::new(target).components().collect::<PathBuf>()) {
+                return Err(format!("{:?} is there twice", plain(&dotfile.target, 80)));
+            }
             for (path, text) in [(&dotfile.source, dotfile.source.as_str()), (&dotfile.target, target)] {
                 let ordinary = Path::new(text).components().all(|part| matches!(part, Component::Normal(_)));
                 if text.is_empty() || !ordinary || plain(text, usize::MAX) != text {
@@ -600,6 +605,12 @@ mod tests {
         for target in ["/etc/passwd", "~/../a", "~/", "~", "a", "~//etc/passwd", "~/a\u{1b}[2J"] {
             assert!(with_dotfile("dotfiles/a", target).is_err(), "{target}");
         }
+        let twice = |one: &str, other: &str| {
+            let file = |target: &str| format!("[[dotfiles]]\nsource = \"a\"\ntarget = {target:?}\n");
+            parse(&format!("version = 1\n{}{}", file(one), file(other)))
+        };
+        assert!(twice("~/.bashrc", "~/.profile").is_ok());
+        assert!(twice("~/.bashrc", "~/.bashrc").is_err() && twice("~/a/b", "~/a//./b").is_err());
         for source in ["/etc/passwd", "../a", ""] {
             assert!(with_dotfile(source, "~/a").is_err(), "{source}");
         }
