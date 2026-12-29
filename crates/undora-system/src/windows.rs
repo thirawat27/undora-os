@@ -8,6 +8,7 @@ use crate::words::Word;
 use crate::{apt, asked, dialog, doctor, state};
 use serde_json::Value;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use undora_shared::page::{Mark, Page, Row};
 use undora_shared::readable;
@@ -132,9 +133,10 @@ fn people(windows: &Path) -> Vec<String> {
 /// Where the files of one kind are. OneDrive moves some folders into its own.
 fn sources(person: &Path, name: &str) -> Vec<(PathBuf, bool)> {
     let places = [(person.join(name), false), (person.join("OneDrive").join(name), true)];
-    let filled = |path: &Path| {
-        fs::read_dir(path)
-            .is_ok_and(|folder| folder.flatten().any(|entry| entry.file_name() != "desktop.ini"))
+    let filled = |path: &Path| match fs::read_dir(path) {
+        Ok(folder) => folder.flatten().any(|entry| entry.file_name() != "desktop.ini"),
+        // One that is there and cannot be read is not empty: the copy says so.
+        Err(error) => !matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory),
     };
     places.into_iter().filter(|(path, _)| !path.is_symlink() && filled(path)).collect()
 }
@@ -166,19 +168,22 @@ fn copy(from: &[(PathBuf, bool)], kind: &str) -> Result<Vec<String>, String> {
             .output()
             .map_err(|error| format!("cannot run rsync: {error}"))?;
         let errors = String::from_utf8_lossy(&answer.stderr).into_owned();
-        lost.extend(unread(&(String::from_utf8_lossy(&answer.stdout).into_owned() + &errors)));
-        // 23 and 24: some files could not be read. Anything else ended the copy.
-        if !matches!(answer.status.code(), Some(0 | 23 | 24)) {
+        let left = unread(&(String::from_utf8_lossy(&answer.stdout).into_owned() + &errors));
+        // 23 and 24: some files could not be read. Anything else ended the copy, and so does something
+        // that is missing without a name: nobody may believe that all is here.
+        let is_told = matches!(answer.status.code(), Some(23 | 24)) && !left.is_empty();
+        if !answer.status.success() && !is_told {
             return Err(errors.trim().lines().last().unwrap_or("rsync failed").to_string());
         }
+        lost.extend(left);
     }
     Ok(lost)
 }
 
-/// The files that rsync has left out: links of Windows, and files that are only in OneDrive.
+/// What rsync has left out: links of Windows, files that are only in OneDrive, and folders that it could
+/// not open. The last line of all, `rsync error:`, only counts them.
 fn unread(text: &str) -> Vec<String> {
-    let starts =
-        ["skipping non-regular file", "rsync: [sender] send_files failed", "rsync: [sender] read errors"];
+    let starts = ["skipping non-regular file", "file has vanished: ", "rsync: ["];
     let lines = text.lines().filter(|line| starts.iter().any(|start| line.starts_with(start)));
     // The name stands in quotation marks, sometimes with the folders before it.
     let name = |line: &str| {
@@ -461,6 +466,9 @@ mod tests {
     fn files_that_were_left_out_are_counted() {
         let text = "skipping non-regular file \"a\"\nrsync: [sender] send_files failed to open \"/b\": x\nrsync error: some files\n";
         assert_eq!(unread(text), ["a", "b"]);
+        let folder = "rsync: [sender] opendir \"/a/Photos\" failed: Permission denied (13)\n";
+        let late = "file has vanished: \"/a/b.txt\"\n";
+        assert_eq!(unread(&format!("{folder}{late}")), ["Photos", "b.txt"]);
         assert_eq!(unread("skipping non-regular file \"My \"own\" file.txt\""), ["My \"own\" file.txt"]);
     }
 }
