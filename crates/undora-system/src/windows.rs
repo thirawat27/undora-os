@@ -150,14 +150,18 @@ fn size(paths: &[(PathBuf, bool)]) -> u64 {
     sizes.sum()
 }
 
-/// Copies one kind of files and returns how many could not be read. What is there stays.
-fn copy(from: &[(PathBuf, bool)], kind: &str) -> Result<Vec<String>, String> {
+/// Where files of one kind go. Two people of Windows can have files with the same names, so each has a
+/// folder with the name then.
+fn place(kind: &str, whose: Option<&str>) -> Result<PathBuf, String> {
+    let folder = Path::new(&output("xdg-user-dir", &[kind])?).join(Word::WindowsFolder.say());
+    Ok(whose.map_or(folder.clone(), |name| folder.join(name)))
+}
+
+/// Copies one kind of files and returns what could not be read. What is there stays.
+fn copy(from: &[(PathBuf, bool)], place: &Path) -> Result<Vec<String>, String> {
     let mut lost = Vec::new();
     for (source, one_drive) in from {
-        let mut target = PathBuf::from(output("xdg-user-dir", &[kind])?).join(Word::WindowsFolder.say());
-        if *one_drive {
-            target.push("OneDrive");
-        }
+        let target = if *one_drive { place.join("OneDrive") } else { place.to_path_buf() };
         fs::create_dir_all(&target).map_err(|error| format!("{}: {error}", target.display()))?;
         let words = ["-rt", "--ignore-existing", "--exclude=desktop.ini", "--exclude=Thumbs.db", "--"];
         let answer = std::process::Command::new("rsync")
@@ -293,7 +297,8 @@ pub fn window() -> Result<String, String> {
             return Ok(String::new());
         }
     };
-    let Some((windows, name)) = whose(&disks) else { return Ok(String::new()) };
+    let Some((windows, name, is_only)) = whose(&disks) else { return Ok(String::new()) };
+    let of_whom = (!is_only).then_some(name.as_str());
     let person = windows.join("Users").join(&name);
 
     let mut wait = dialog::wait(title, &name);
@@ -346,13 +351,13 @@ pub fn window() -> Result<String, String> {
     for (_, kind, from) in kinds.iter().filter(|(_, kind, _)| chosen.iter().any(|one| one == kind)) {
         let here = output("xdg-user-dir", &[kind])?;
         let mut wait = dialog::wait(title, &Word::Copying.with(&here));
-        let result = copy(from, kind);
+        let result = place(kind, of_whom).and_then(|place| copy(from, &place));
         dialog::done(&mut wait);
         lost.extend(result?);
     }
     let mut text = vec![Word::CopiedAll.with(Word::WindowsFolder.say())];
     if chosen.iter().any(|one| one == "bookmarks") {
-        let folder = PathBuf::from(output("xdg-user-dir", &["DOCUMENTS"])?).join(Word::WindowsFolder.say());
+        let folder = place("DOCUMENTS", of_whom)?;
         fs::create_dir_all(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
         for (name, page) in &pages {
             let file = folder.join(name);
@@ -394,13 +399,15 @@ fn result(done: &[Row], lost: &[String]) -> Page {
     Page { mark: Mark::Good, head, text, rows, ..dialog::page(Word::FromWindows.say(), "") }
 }
 
-/// Asks whose files to bring, unless there is only one person, and returns the disk with the name.
-fn whose(disks: &[Place]) -> Option<(&Path, String)> {
+/// Asks whose files to bring, unless there is only one person, and returns the disk with the name, and
+/// whether it is the only one.
+fn whose(disks: &[Place]) -> Option<(&Path, String, bool)> {
     let mut all: Vec<(&Path, String)> = disks
         .iter()
         .flat_map(|disk| people(&disk.path).into_iter().map(|name| (disk.path.as_path(), name)))
         .collect();
-    let chosen = if all.len() == 1 {
+    let is_only = all.len() == 1;
+    let chosen = if is_only {
         0
     } else {
         let row = |(index, (_, name)): (usize, &(&Path, String))| Row::new(&index.to_string(), "guest", name);
@@ -410,7 +417,8 @@ fn whose(disks: &[Place]) -> Option<(&Path, String)> {
         let answer = dialog::choose(Page { rows, yes, ..page })?;
         answer.rows[0].parse::<usize>().unwrap_or(0)
     };
-    Some(all.swap_remove(chosen))
+    let (disk, name) = all.swap_remove(chosen);
+    Some((disk, name, is_only))
 }
 
 /// Installs those of these programs that the person ticks.
