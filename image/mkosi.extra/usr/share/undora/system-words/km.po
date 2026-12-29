@@ -454,6 +454,9 @@ msgstr "ចម្លង​រួចរាល់​ហើយ។ សូម​រ�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "មាន​ឯកសារ {} ដែល​អាន​មិន​បាន ឧទាហរណ៍ ព្រោះ​វា​មាន​តែ​ក្នុង OneDrive ប៉ុណ្ណោះ"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "មាន​ឯកសារ {} នៅ​ទីនេះ​រួច​ហើយ​ដោយ​មាន​ខ្លឹមសារ​ផ្សេង ហើយ​ត្រូវ​បាន​ទុក​ដដែល"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "ចំណាំ​នៅ​ក្នុង​ថត​នោះ​ក្នុង​ឯកសារ។ ក្នុង Firefox ចុច Ctrl+Shift+O រួច​ជ្រើសរើស​នាំចូល​និង​បម្រុងទុក (Import and Backup) រួច​នាំចូល​ចំណាំ​ពី HTML (Import Bookmarks from HTML)។"
 

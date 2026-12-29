@@ -454,6 +454,9 @@ msgstr "Kunakili kumekamilika. Tafuta folda “{}” katika Hati, Picha na kadha
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Faili {} hazikusomeka, kwa mfano kwa sababu ziko OneDrive pekee"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Faili {} tayari zilikuwa hapa zikiwa na maudhui tofauti, na zimeachwa zilivyokuwa"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Alamisho ziko kwenye folda hiyo ndani ya Hati. Katika Firefox bonyeza Ctrl+Shift+O, kisha chagua Leta na Uhifadhi Nakala, Leta Alamisho kutoka HTML."
 

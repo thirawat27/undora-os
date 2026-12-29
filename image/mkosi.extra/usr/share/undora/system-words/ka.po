@@ -454,6 +454,9 @@ msgstr "კოპირება დასრულდა. მოძებნე
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} ფაილი ვერ წაიკითხა, მაგალითად იმიტომ, რომ ისინი მხოლოდ OneDrive-შია"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} ფაილი აქ უკვე იყო სხვა შინაარსით და უცვლელად დარჩა"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "სანიშნები დოკუმენტების იმავე საქაღალდეშია. Firefox-ში დააჭირეთ Ctrl+Shift+O-ს, შემდეგ აირჩიეთ „იმპორტი და სარეზერვო ასლი“, „სანიშნების იმპორტი HTML-იდან“."
 

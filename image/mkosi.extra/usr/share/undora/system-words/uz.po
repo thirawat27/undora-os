@@ -454,6 +454,9 @@ msgstr "Nusxalash tugadi. «{}» jildini Hujjatlar, Rasmlar va boshqa jildlardan
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} ta faylni o‘qib bo‘lmadi, masalan, ular faqat OneDrive’da bo‘lgani uchun"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} ta fayl bu yerda boshqa mazmun bilan allaqachon bor edi va o‘z holicha qoldi"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Xatcho‘plar Hujjatlar ichidagi o‘sha jildda. Firefox’da Ctrl+Shift+O ni bosing, keyin «Import va zaxira», «HTML’dan xatcho‘plarni import qilish»ni tanlang."
 

@@ -454,6 +454,9 @@ msgstr "ਕਾਪੀ ਹੋ ਗਈ। ਦਸਤਾਵੇਜ਼, ਤਸਵੀਰ�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} ਫ਼ਾਈਲਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ, ਮਿਸਾਲ ਵਜੋਂ ਕਿਉਂਕਿ ਉਹ ਸਿਰਫ਼ OneDrive ਵਿੱਚ ਹਨ"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} ਫ਼ਾਈਲਾਂ ਇੱਥੇ ਪਹਿਲਾਂ ਹੀ ਵੱਖਰੀ ਸਮੱਗਰੀ ਨਾਲ ਹਨ, ਅਤੇ ਜਿਵੇਂ ਸਨ ਤਿਵੇਂ ਹੀ ਰਹੀਆਂ"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "ਬੁੱਕਮਾਰਕ ਦਸਤਾਵੇਜ਼ ਵਿਚਲੇ ਉਸ ਫੋਲਡਰ ਵਿੱਚ ਹਨ। Firefox ਵਿੱਚ Ctrl+Shift+O ਦਬਾਓ, ਫਿਰ Import and Backup ਚੁਣੋ, ਫਿਰ Import Bookmarks from HTML।"
 

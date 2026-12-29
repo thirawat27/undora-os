@@ -454,6 +454,9 @@ msgstr "Copierea e gata. Căutați dosarul „{}” în Documente, Imagini și a
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} fișiere nu au putut fi citite, de exemplu pentru că sunt doar în OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} fișiere erau deja aici cu alt conținut și au rămas așa cum erau"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Marcajele sunt în acel dosar din Documente. În Firefox apăsați Ctrl+Shift+O, apoi alegeți Import și copie de siguranță, Importă marcaje din HTML."
 

@@ -454,6 +454,9 @@ msgstr "Kopírovanie je hotové. Priečinok „{}“ nájdete v Dokumentoch, Obr
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} súborov sa nedalo prečítať, napríklad preto, že sú iba vo OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Súbory, ktoré tu už boli s iným obsahom a zostali bez zmeny: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Záložky sú v tom priečinku v Dokumentoch. Vo Firefoxe stlačte Ctrl+Shift+O a zvoľte Import a zálohovanie, Importovať záložky z HTML."
 

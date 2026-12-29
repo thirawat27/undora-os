@@ -454,6 +454,9 @@ msgstr "Պատճենումն ավարտվեց։ Փնտրեք «{}» թղթապա
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Չկարդացված ֆայլերի քանակը՝ {}, օրինակ՝ որովհետև դրանք միայն OneDrive-ում են"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Ֆայլեր, որոնք արդեն այստեղ էին այլ բովանդակությամբ և մնացին անփոփոխ՝ {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Էջանիշերը Փաստաթղթերի նույն թղթապանակում են։ Firefox-ում սեղմեք Ctrl+Shift+O, ապա ընտրեք «Ներմուծում և պահուստ», «Ներմուծել էջանիշեր HTML-ից»։"
 

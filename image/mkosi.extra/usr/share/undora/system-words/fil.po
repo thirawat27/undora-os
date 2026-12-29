@@ -454,6 +454,9 @@ msgstr "Tapos na ang pagkopya. Hanapin ang folder na “{}” sa Documents, Pict
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} file ang hindi mabasa, halimbawa dahil nasa OneDrive lang ang mga ito"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} file ang narito na na may ibang laman, at iniwan kung ano ang mga ito"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Nasa folder na iyon sa Documents ang mga bookmark. Sa Firefox, pindutin ang Ctrl+Shift+O, saka piliin ang Import and Backup, Import Bookmarks from HTML."
 

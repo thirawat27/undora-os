@@ -454,6 +454,9 @@ msgstr "Η αντιγραφή ολοκληρώθηκε. Αναζητήστε τ�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Αρχεία που δεν διαβάστηκαν: {}, για παράδειγμα επειδή βρίσκονται μόνο στο OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Αρχεία που υπήρχαν ήδη εδώ με άλλο περιεχόμενο και έμειναν όπως ήταν: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Οι σελιδοδείκτες είναι σε αυτόν τον φάκελο στα Έγγραφα. Στο Firefox πατήστε Ctrl+Shift+O, μετά επιλέξτε Εισαγωγή και αντίγραφα ασφαλείας, Εισαγωγή σελιδοδεικτών από HTML."
 

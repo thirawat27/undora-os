@@ -454,6 +454,9 @@ msgstr "Kopeerimine on valmis. Otsige kausta „{}“ kaustadest Dokumendid, Pil
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Loetamatuid faile: {}, näiteks kuna need on ainult OneDrive'is"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Failid, mis olid siin juba teise sisuga ja jäid muutmata: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Järjehoidjad on selles kaustas, mis asub kaustas Dokumendid. Vajutage Firefoxis Ctrl+Shift+O, seejärel valige „Importimine ja varundamine“, „Impordi järjehoidjad HTML-failist“."
 

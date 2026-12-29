@@ -454,6 +454,9 @@ msgstr "പകർത്തൽ കഴിഞ്ഞു. രേഖകൾ, ചിത�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "വായിക്കാനാവാത്ത ഫയലുകൾ: {}. ഉദാഹരണത്തിന്, അവ OneDrive-ൽ മാത്രമായിരിക്കാം"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "മറ്റൊരു ഉള്ളടക്കത്തോടെ ഇവിടെ നേരത്തേ ഉണ്ടായിരുന്നതും അതേപടി നിലനിർത്തിയതുമായ ഫയലുകൾ: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "ബുക്ക്‌മാർക്കുകൾ രേഖകളിലെ ആ ഫോൾഡറിലുണ്ട്. Firefox-ൽ Ctrl+Shift+O അമർത്തി, ‘Import and Backup’, പിന്നെ ‘Import Bookmarks from HTML’ തിരഞ്ഞെടുക്കുക."
 

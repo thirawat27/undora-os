@@ -454,6 +454,9 @@ msgstr "ကူးယူပြီးပါပြီ။ စာရွက်စာ�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "ဖိုင် {} ခုကို ဖတ်မရပါ၊ ဥပမာ- OneDrive ထဲတွင်သာ ရှိသောကြောင့်"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "ဖိုင် {} ခုသည် အကြောင်းအရာ မတူဘဲ ဤနေရာတွင် ရှိပြီးဖြစ်၍ မူလအတိုင်း ထားခဲ့သည်"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "စာမှတ်များသည် စာရွက်စာတမ်းထဲရှိ ထိုဖိုင်တွဲတွင် ရှိသည်။ Firefox တွင် Ctrl+Shift+O ကို နှိပ်ပြီး တင်သွင်းခြင်းနှင့် အရန်သိမ်းခြင်း (Import and Backup)၊ HTML မှ စာမှတ်များ တင်သွင်းရန် (Import Bookmarks from HTML) ကို ရွေးပါ။"
 

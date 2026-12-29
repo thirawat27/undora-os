@@ -454,6 +454,9 @@ msgstr "A másolás kész. Keresse a(z) „{}“ mappát a Dokumentumok, Képek 
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} fájlt nem lehetett beolvasni, például mert csak a OneDrive-on vannak"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} fájl már itt volt más tartalommal, és változatlan maradt"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "A könyvjelzők abban a mappában vannak a Dokumentumok között. A Firefoxban nyomja le a Ctrl+Shift+O billentyűket, majd válassza az Importálás és biztonsági mentés, Könyvjelzők importálása HTML-ből lehetőséget."
 

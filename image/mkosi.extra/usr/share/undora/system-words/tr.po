@@ -454,6 +454,9 @@ msgstr "Kopyalama tamamlandı. Belgeler, Resimler ve diğerlerinin içindeki “
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} dosya okunamadı; örneğin yalnızca OneDrive’da oldukları için"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} dosya burada başka bir içerikle zaten vardı ve olduğu gibi kaldı"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Yer imleri Belgeler’deki o klasörde. Firefox’ta Ctrl+Shift+O tuşlarına basın, ardından İçe aktar ve yedekle, Yer imlerini HTML’den içe aktar seçeneğini seçin."
 

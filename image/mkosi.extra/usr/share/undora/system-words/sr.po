@@ -454,6 +454,9 @@ msgstr "Копирање је готово. Потражите фасциклу 
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Непрочитане датотеке: {}, на пример зато што су само у OneDrive-у"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Датотеке које су већ биле овде са другим садржајем и остале су непромењене: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Обележивачи су у тој фасцикли у Документима. У Firefox-у притисните Ctrl+Shift+O, па изаберите „Увоз и резерва“, „Увези обележиваче из HTML-а“."
 

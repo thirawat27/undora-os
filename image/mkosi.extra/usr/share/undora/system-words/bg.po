@@ -454,6 +454,9 @@ msgstr "Копирането приключи. Потърсете папката
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Непрочетени файлове: {}, например защото са само в OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Файлове, които вече бяха тук с друго съдържание и останаха непроменени: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Отметките са в тази папка в „Документи“. Във Firefox натиснете Ctrl+Shift+O, после изберете „Внасяне и резервни копия“, „Внасяне на отметки от HTML“."
 

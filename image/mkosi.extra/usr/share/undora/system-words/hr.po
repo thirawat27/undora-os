@@ -454,6 +454,9 @@ msgstr "Kopiranje je gotovo. Potražite mapu „{}“ u Dokumentima, Slikama i t
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Nepročitane datoteke: {}, primjerice zato što su samo na OneDriveu"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Datoteke koje su već bile ovdje s drugim sadržajem i ostale su kakve jesu: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Knjižne oznake su u toj mapi u Dokumentima. U Firefoxu pritisnite Ctrl+Shift+O, zatim odaberite „Uvoz i sigurnosna kopija“, „Uvezi knjižne oznake iz HTML-a“."
 

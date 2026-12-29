@@ -454,6 +454,9 @@ msgstr "Penyalinan selesai. Cari folder “{}” dalam Dokumen, Gambar dan sebag
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} fail tidak dapat dibaca, contohnya kerana hanya ada dalam OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} fail sudah ada di sini dengan kandungan lain, dan dibiarkan seperti sedia ada"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Penanda halaman ada dalam folder itu di Dokumen. Dalam Firefox tekan Ctrl+Shift+O, kemudian pilih Import dan Sandaran, Import Penanda Halaman daripada HTML."
 

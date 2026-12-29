@@ -454,6 +454,9 @@ msgstr "কপি করা শেষ। নথি, ছবি ইত্যাদ
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{}টি ফাইল পড়া যায়নি, যেমন সেগুলো শুধু OneDrive-এ থাকার কারণে"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{}টি ফাইল অন্য বিষয়বস্তু নিয়ে আগে থেকেই এখানে আছে, সেগুলো যেমন ছিল তেমনই রাখা হয়েছে"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "বুকমার্কগুলো নথির ভেতরে ওই ফোল্ডারে আছে। Firefox-এ Ctrl+Shift+O চাপুন, তারপর “ইম্পোর্ট ও ব্যাকআপ”-এ গিয়ে “HTML থেকে বুকমার্ক ইম্পোর্ট” বেছে নিন।"
 

@@ -454,6 +454,9 @@ msgstr "Хуулж дууслаа. «{}» хавтсыг Баримт бичиг
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} файлыг уншиж чадсангүй, жишээ нь зөвхөн OneDrive-д байгаа тул"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} файл энд өөр агуулгатайгаар аль хэдийн байсан тул хэвээр үлдлээ"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Хавчуурганууд Баримт бичгийн тэр хавтаст бий. Firefox дээр Ctrl+Shift+O дараад «Импорт ба нөөцлөлт», «HTML-ээс хавчуурга импортлох»-ыг сонгоно уу."
 

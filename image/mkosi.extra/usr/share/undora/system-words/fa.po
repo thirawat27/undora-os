@@ -454,6 +454,9 @@ msgstr "کپی تمام شد. در «اسناد»، «تصویرها» و مان
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} فایل خوانده نشد، مثلاً چون فقط در OneDrive هستند"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} فایل با محتوای دیگری از قبل اینجا بود و همان‌طور که بود ماند"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "نشانک‌ها در همان پوشه در «اسناد» هستند. در Firefox کلیدهای Ctrl+Shift+O را بزنید، سپس «درون‌ریزی و پشتیبان‌گیری» و بعد «درون‌ریزی نشانک‌ها از HTML» را انتخاب کنید."
 

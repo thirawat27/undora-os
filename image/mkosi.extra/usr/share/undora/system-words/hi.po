@@ -454,6 +454,9 @@ msgstr "कॉपी पूरी हुई। दस्तावेज़, च�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} फ़ाइलें पढ़ी नहीं जा सकीं, जैसे इसलिए कि वे केवल OneDrive में हैं"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} फ़ाइलें यहाँ पहले से दूसरी सामग्री के साथ हैं, और वैसी ही रहने दी गईं"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "बुकमार्क दस्तावेज़ के उसी फ़ोल्डर में हैं। Firefox में Ctrl+Shift+O दबाएँ, फिर आयात और बैकअप, HTML से बुकमार्क आयात करें चुनें।"
 

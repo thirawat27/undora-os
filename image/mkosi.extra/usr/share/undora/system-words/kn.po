@@ -454,6 +454,9 @@ msgstr "ನಕಲು ಮುಗಿದಿದೆ. ದಾಖಲೆಗಳು, ಚಿ�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "ಓದಲಾಗದ ಫೈಲ್‌ಗಳು: {}. ಉದಾಹರಣೆಗೆ, ಅವು OneDrive ನಲ್ಲಿ ಮಾತ್ರ ಇರಬಹುದು"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "ಬೇರೆ ವಿಷಯದೊಂದಿಗೆ ಈಗಾಗಲೇ ಇಲ್ಲಿದ್ದು, ಹಾಗೆಯೇ ಉಳಿದ ಫೈಲ್‌ಗಳು: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು ದಾಖಲೆಗಳಲ್ಲಿರುವ ಆ ಫೋಲ್ಡರ್‌ನಲ್ಲಿವೆ. Firefox ನಲ್ಲಿ Ctrl+Shift+O ಒತ್ತಿ, ‘Import and Backup’, ನಂತರ ‘Import Bookmarks from HTML’ ಆರಿಸಿ."
 

@@ -454,6 +454,9 @@ msgstr "Kopieringen er ferdig. Se etter mappen «{}» i Dokumenter, Bilder og s�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} filer kunne ikke leses, for eksempel fordi de bare ligger i OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} filer var her allerede med annet innhold og ble værende som de var"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Bokmerkene ligger i den mappen i Dokumenter. Trykk Ctrl+Shift+O i Firefox, og velg så Importer og sikkerhetskopier, Importer bokmerker fra HTML."
 

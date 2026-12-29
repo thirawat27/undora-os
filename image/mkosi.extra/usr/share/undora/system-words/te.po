@@ -454,6 +454,9 @@ msgstr "కాపీ పూర్తయింది. పత్రాలు, చ�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "చదవలేకపోయిన ఫైళ్లు: {}. ఉదాహరణకు, అవి OneDrive లో మాత్రమే ఉండవచ్చు"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "వేరే విషయంతో ఇప్పటికే ఇక్కడ ఉండి, అలాగే ఉంచిన ఫైళ్లు: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "బుక్‌మార్క్‌లు పత్రాలలోని ఆ ఫోల్డర్‌లో ఉన్నాయి. Firefox లో Ctrl+Shift+O నొక్కి, ‘Import and Backup’, తర్వాత ‘Import Bookmarks from HTML’ ఎంచుకోండి."
 

@@ -454,6 +454,9 @@ msgstr "ההעתקה הסתיימה. יש לחפש את התיקייה „{}” 
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "לא ניתן היה לקרוא {} קבצים, למשל כי הם נמצאים רק ב־OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} קבצים כבר היו כאן עם תוכן אחר, ונשארו כפי שהיו"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "הסימניות נמצאות בתיקייה הזאת במסמכים. ב־Firefox יש ללחוץ Ctrl+Shift+O, ואז לבחור „ייבוא וגיבוי”, „ייבוא סימניות מ־HTML”."
 

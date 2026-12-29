@@ -454,6 +454,9 @@ msgstr "Nukopijuota. Ieškokite aplanko „{}“ Dokumentuose, Paveiksluose ir p
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Nepavyko perskaityti failų: {}, pavyzdžiui, nes jie yra tik OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Failai, kurie čia jau buvo su kitu turiniu ir liko nepakeisti: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Adresynas yra tame aplanke Dokumentuose. Firefox programoje paspauskite Ctrl+Shift+O, tada pasirinkite „Importuoti ir kurti atsargines kopijas“, „Importuoti adresyną iš HTML“."
 

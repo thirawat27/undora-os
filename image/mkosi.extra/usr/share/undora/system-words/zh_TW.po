@@ -454,6 +454,9 @@ msgstr "複製完成。請在「文件」、「圖片」等資料夾中尋找「
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "有 {} 個檔案無法讀取，例如只存在 OneDrive 上的檔案"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "有 {} 個檔案在這裡已存在且內容不同，已保持原樣"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "書籤位於「文件」中的該資料夾。請在 Firefox 中按 Ctrl+Shift+O，然後選擇「匯入及備份」、「從 HTML 匯入書籤」。"
 

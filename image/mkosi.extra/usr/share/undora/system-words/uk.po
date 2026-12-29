@@ -454,6 +454,9 @@ msgstr "Копіювання завершено. Шукайте папку «{}�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Не вдалося прочитати файлів: {}. Наприклад, вони можуть бути лише в OneDrive."
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Файли, які вже були тут з іншим вмістом і залишилися без змін: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Закладки лежать у цій папці в Документах. У Firefox натисніть Ctrl+Shift+O, а потім виберіть «Імпорт та резервне копіювання», «Імпорт закладок з HTML»."
 

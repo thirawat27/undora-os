@@ -454,6 +454,9 @@ msgstr "Kopēšana pabeigta. Mapi „{}“ meklējiet mapēs Dokumenti, Attēli 
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "Nenolasītie faili: {}, piemēram, jo tie ir tikai OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "Faili, kas šeit jau bija ar citu saturu un palika nemainīti: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Grāmatzīmes ir šajā mapē, kas atrodas mapē Dokumenti. Programmā Firefox nospiediet Ctrl+Shift+O, tad izvēlieties „Importēšana un rezerves kopēšana“, „Importēt grāmatzīmes no HTML“."
 

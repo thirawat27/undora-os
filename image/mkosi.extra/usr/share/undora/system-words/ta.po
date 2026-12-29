@@ -454,6 +454,9 @@ msgstr "நகலெடுத்தாயிற்று. ஆவணங்கள�
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "படிக்க முடியாத கோப்புகள்: {}. எடுத்துக்காட்டாக, அவை OneDrive-இல் மட்டுமே இருக்கலாம்"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "வேறு உள்ளடக்கத்துடன் ஏற்கனவே இங்கே இருந்து, அப்படியே விடப்பட்ட கோப்புகள்: {}"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "புத்தகக்குறிகள் ஆவணங்களில் உள்ள அந்தக் கோப்புறையில் உள்ளன. Firefox-இல் Ctrl+Shift+O அழுத்தி, ‘Import and Backup’, பிறகு ‘Import Bookmarks from HTML’ என்பதைத் தேர்ந்தெடுங்கள்."
 

@@ -157,31 +157,58 @@ fn place(kind: &str, whose: Option<&str>) -> Result<PathBuf, String> {
     Ok(whose.map_or(folder.clone(), |name| folder.join(name)))
 }
 
-/// Copies one kind of files and returns what could not be read. What is there stays.
-fn copy(from: &[(PathBuf, bool)], place: &Path) -> Result<Vec<String>, String> {
-    let mut lost = Vec::new();
+/// What a copy has left out.
+#[derive(Debug, Default, PartialEq)]
+struct Left {
+    /// It could not be read.
+    lost: Vec<String>,
+    /// Something else with this name was there, for example from a copy that was cut off.
+    stayed: Vec<String>,
+}
+
+impl Left {
+    /// One sentence for each kind, and the names.
+    fn said(&self) -> impl Iterator<Item = (String, String)> {
+        [(Word::SomeLeft, &self.lost), (Word::SomeStayed, &self.stayed)]
+            .into_iter()
+            .filter(|(_, names)| !names.is_empty())
+            .map(|(word, names)| (word.with(&names.len().to_string()), asked::few(names, NAMES_OF_LOST)))
+    }
+}
+
+fn rsync(words: &[&str], from: &Path, to: &Path) -> Result<std::process::Output, String> {
+    let mut command = std::process::Command::new("rsync");
+    command.args(["-rt", "--exclude=desktop.ini", "--exclude=Thumbs.db"]).args(words).arg("--");
+    command.arg(from.join("")).arg(to.join("")).env("LC_ALL", "C.UTF-8");
+    command.output().map_err(|error| format!("cannot run rsync: {error}"))
+}
+
+/// The files that are there with another size or time: a copy leaves them alone.
+fn others(from: &Path, to: &Path) -> Result<Vec<String>, String> {
+    let answer = rsync(&["--dry-run", "--existing", "--out-format=%n"], from, to)?;
+    let names = String::from_utf8_lossy(&answer.stdout).into_owned();
+    // A folder ends with a slash, and only has another time.
+    Ok(names.lines().filter(|name| !name.ends_with('/')).map(str::to_string).collect())
+}
+
+/// Copies one kind of files. What is there stays.
+fn copy(from: &[(PathBuf, bool)], place: &Path, left: &mut Left) -> Result<(), String> {
     for (source, one_drive) in from {
         let target = if *one_drive { place.join("OneDrive") } else { place.to_path_buf() };
         fs::create_dir_all(&target).map_err(|error| format!("{}: {error}", target.display()))?;
-        let words = ["-rt", "--ignore-existing", "--exclude=desktop.ini", "--exclude=Thumbs.db", "--"];
-        let answer = std::process::Command::new("rsync")
-            .args(words)
-            .arg(source.join(""))
-            .arg(target.join(""))
-            .env("LC_ALL", "C.UTF-8")
-            .output()
-            .map_err(|error| format!("cannot run rsync: {error}"))?;
+        left.stayed.extend(others(source, &target)?);
+        let answer = rsync(&["--ignore-existing"], source, &target)?;
         let errors = String::from_utf8_lossy(&answer.stderr).into_owned();
-        let left = unread(&(String::from_utf8_lossy(&answer.stdout).into_owned() + &errors));
+        let lost = unread(&(String::from_utf8_lossy(&answer.stdout).into_owned() + &errors));
         // 23 and 24: some files could not be read. Anything else ended the copy, and so does something
         // that is missing without a name: nobody may believe that all is here.
-        let is_told = matches!(answer.status.code(), Some(23 | 24)) && !left.is_empty();
+        let is_told = matches!(answer.status.code(), Some(23 | 24)) && !lost.is_empty();
         if !answer.status.success() && !is_told {
             return Err(errors.trim().lines().last().unwrap_or("rsync failed").to_string());
         }
-        lost.extend(left);
+        left.lost.extend(lost);
     }
-    Ok(lost)
+    Ok(())
 }
 
 /// What rsync has left out: links of Windows, files that are only in OneDrive, and folders that it could
@@ -347,14 +374,16 @@ pub fn window() -> Result<String, String> {
         return Err(Word::NoSpace.with(&readable(wanted)));
     }
     let done: Vec<Row> = rows.iter().filter(|row| chosen.contains(&row.id)).cloned().collect();
-    let mut lost = Vec::new();
+    let mut left = Left::default();
     for (_, kind, from) in kinds.iter().filter(|(_, kind, _)| chosen.iter().any(|one| one == kind)) {
         let here = output("xdg-user-dir", &[kind])?;
         let mut wait = dialog::wait(title, &Word::Copying.with(&here));
-        let result = place(kind, of_whom).and_then(|place| copy(from, &place));
+        let result = place(kind, of_whom).and_then(|place| copy(from, &place, &mut left));
         dialog::done(&mut wait);
-        lost.extend(result?);
+        result?;
     }
+    // Whoever is told that it is done may delete Windows.
+    output("sync", &["-f", &home()?.to_string_lossy()])?;
     let mut text = vec![Word::CopiedAll.with(Word::WindowsFolder.say())];
     if chosen.iter().any(|one| one == "bookmarks") {
         let folder = place("DOCUMENTS", of_whom)?;
@@ -365,14 +394,8 @@ pub fn window() -> Result<String, String> {
         }
         text.push(Word::ImportHint.say().to_string());
     }
-    if !lost.is_empty() {
-        text.push(format!(
-            "{}\n{}",
-            Word::SomeLeft.with(&lost.len().to_string()),
-            asked::few(&lost, NAMES_OF_LOST)
-        ));
-    }
-    if dialog::show(&result(&done, &lost)).is_none() {
+    text.extend(left.said().map(|(what, names)| format!("{what}\n{names}")));
+    if dialog::show(&result(&done, &left)).is_none() {
         dialog::tell(title, &text.join("\n\n"));
     }
 
@@ -380,18 +403,15 @@ pub fn window() -> Result<String, String> {
     Ok(String::new())
 }
 
-/// What was copied, what could not be read, and what is left to do.
-fn result(done: &[Row], lost: &[String]) -> Page {
+/// What was copied, what was left out, and what is left to do.
+fn result(done: &[Row], left: &Left) -> Page {
     // The first sentence says that it is done, and the rest where the files are.
     let said = Word::CopiedAll.with(Word::WindowsFolder.say());
     let (head, text) = said.split_once(['.', '。', '।', '။', '។']).unwrap_or((&said, ""));
     let (head, text) = (head.to_string(), text.trim().to_string());
-    let mut rows = Vec::new();
-    if !lost.is_empty() {
-        let name = Word::SomeLeft.with(&lost.len().to_string());
-        let text = asked::few(lost, NAMES_OF_LOST);
-        rows.push(Row { mark: Mark::Care, text, ..Row::new("", "file-text", &name) });
-    }
+    let row =
+        |(what, text): (String, String)| Row { mark: Mark::Care, text, ..Row::new("", "file-text", &what) };
+    let mut rows: Vec<Row> = left.said().map(row).collect();
     rows.extend(done.iter().map(|row| match row.id.as_str() {
         "bookmarks" => Row { text: Word::ImportHint.say().to_string(), ..row.clone() },
         _ => row.clone(),

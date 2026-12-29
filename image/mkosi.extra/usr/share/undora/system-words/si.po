@@ -454,6 +454,9 @@ msgstr "පිටපත් කිරීම අවසන්. ලේඛන, පි
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "ගොනු {}ක් කියවිය නොහැකි විය, උදාහරණයක් ලෙස ඒවා ඇත්තේ OneDrive හි පමණක් නිසා"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "ගොනු {}ක් වෙනත් අන්තර්ගතයක් සමඟ දැනටමත් මෙහි තිබූ අතර, ඒවා තිබූ ලෙසම තබන ලදී"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "පිටුසන් ඇත්තේ ලේඛන තුළ එම ෆෝල්ඩරයේය. Firefox හි Ctrl+Shift+O ඔබා, “ආයාත සහ උපස්ථ” තුළ “HTML වෙතින් පිටුසන් ආයාත කරන්න” තෝරන්න."
 

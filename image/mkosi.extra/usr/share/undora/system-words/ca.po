@@ -454,6 +454,9 @@ msgstr "La còpia ha acabat. Cerqueu la carpeta «{}» a Documents, Imatges, etc
 msgid "{} files could not be read, for example because they are only in OneDrive"
 msgstr "{} fitxers no s’han pogut llegir, per exemple perquè només són a l’OneDrive"
 
+msgid "{} files are here already with other contents, and stayed as they are"
+msgstr "{} fitxers ja eren aquí amb un altre contingut i s’han quedat com estaven"
+
 msgid "The bookmarks are in that folder in Documents. In Firefox press Ctrl+Shift+O, then choose Import and Backup, Import Bookmarks from HTML."
 msgstr "Les adreces d’interès són en aquella carpeta, a Documents. Al Firefox premeu Ctrl+Shift+O i trieu Importa i fes còpia, Importa les adreces d’interès des d’HTML."
 
