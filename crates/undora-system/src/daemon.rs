@@ -296,8 +296,10 @@ pub fn turn_on() -> Result<(), String> {
 /// Stops the service. systemd ends every program of it, and an apt that ends in the middle leaves half
 /// installed packages, so what has begun comes to its end first.
 pub fn turn_off() -> Result<(), String> {
-    // Without the service there is nothing to wait for.
-    let _ = send(DECIDE, &json!({ "finish": true }));
+    // Without the service there is nothing to wait for. If it is there and does not answer, something may run.
+    if UnixStream::connect(DECIDE).is_ok() {
+        send(DECIDE, &json!({ "finish": true }))?;
+    }
     output("systemctl", &["disable", "--now", "undorad.service"]).map(|_| ())
 }
 
@@ -498,8 +500,12 @@ impl Requests {
     fn add(&mut self, request: Request) -> u64 {
         self.last += 1;
         self.all.insert(self.last, request);
+        // One that still runs is not over, however many came after it: the end of the service waits for it.
         while self.all.len() > MOST_KEPT {
-            self.all.pop_first();
+            let over = |request: &Request| !matches!(request.state, State::Waiting | State::Working);
+            let oldest = self.all.iter().find(|(_, request)| over(request)).map(|(number, _)| *number);
+            let Some(oldest) = oldest else { break };
+            self.all.remove(&oldest);
         }
         self.last
     }
@@ -745,10 +751,12 @@ mod tests {
     #[test]
     fn old_requests_are_forgotten() {
         let mut requests = Requests::default();
+        let working = requests.add(Request { state: State::Working, ..waiting() });
         for _ in 0..MOST_KEPT + 5 {
-            requests.add(waiting());
+            requests.add(Request { state: State::Done(String::new()), ..waiting() });
         }
         assert_eq!(requests.all.len(), MOST_KEPT);
-        assert!(!requests.all.contains_key(&1));
+        assert!(requests.has(&State::Working) && requests.all.contains_key(&working));
+        assert!(!requests.all.contains_key(&(working + 1)));
     }
 }
