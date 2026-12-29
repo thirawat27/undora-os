@@ -187,9 +187,21 @@ pub fn bring_back(path: &str, copy: &str) -> Result<PathBuf, String> {
     let target = free_name(&path, &copy[..16].replace('_', " "), data.is_dir());
     let folder = path.parent().unwrap_or(Path::new(HOME));
     fs::create_dir_all(folder).map_err(|error| format!("{}: {error}", folder.display()))?;
-    let (from, to) = (source.to_string_lossy(), target.to_string_lossy());
-    output("cp", &["-a", "--reflink=auto", "--update=none-fail", "-T", "--", &from, &to])?;
+    copy_whole(&source, &target)?;
     Ok(target)
+}
+
+/// Copies to a name that nothing has. Whatever goes wrong, such as a full disk, nothing stands there that
+/// looks like the whole.
+fn copy_whole(from: &Path, to: &Path) -> Result<(), String> {
+    let unready = to.with_file_name(format!(".undora-{}.part", std::process::id()));
+    let [from, to, unready] = [from, to, &unready].map(|path| path.to_string_lossy());
+    let done = output("cp", &["-a", "--reflink=auto", "--update=none-fail", "-T", "--", &from, &unready])
+        .and_then(|_| output("mv", &["--update=none-fail", "-T", "--", &unready, &to]));
+    if done.is_err() {
+        let _ = output("rm", &["-rf", "--", &unready]);
+    }
+    done.map(|_| ())
 }
 
 /// `letter (2026-12-26 10.00).txt`, or with a number if that is taken.
@@ -339,6 +351,24 @@ fn printed<T: AsRef<str>>(times: impl Iterator<Item = T>, form: &str) -> Vec<Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_earlier_version_comes_whole_or_not_at_all() {
+        let folder = std::env::temp_dir().join(format!("undora-version-{}", std::process::id()));
+        fs::create_dir_all(folder.join("from")).unwrap();
+        fs::write(folder.join("from/a"), "one").unwrap();
+        copy_whole(&folder.join("from"), &folder.join("to")).unwrap();
+        assert_eq!(fs::read_to_string(folder.join("to/a")).unwrap(), "one");
+        // The name was taken meanwhile, or there is nothing to copy.
+        fs::write(folder.join("taken"), "mine").unwrap();
+        assert!(copy_whole(&folder.join("from/a"), &folder.join("taken")).is_err());
+        assert_eq!(fs::read_to_string(folder.join("taken")).unwrap(), "mine");
+        assert!(copy_whole(&folder.join("none"), &folder.join("new")).is_err());
+        let mut names: Vec<_> = fs::read_dir(&folder).unwrap().flatten().map(|it| it.file_name()).collect();
+        names.sort();
+        assert_eq!(names, ["from", "taken", "to"]);
+        fs::remove_dir_all(folder).unwrap();
+    }
 
     #[test]
     fn only_old_copies_go() {
