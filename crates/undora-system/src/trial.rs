@@ -193,36 +193,8 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
     make_home(&own, person, home)?;
 
     say("ready")?;
-    let run = format!("/run/user/{number}");
-    let words = [
-        inside,
-        format!("--uid={person}"),
-        format!("--working-directory={home}"),
-        format!("--property=BindPaths={own}:{home} {run} -/tmp/.X11-unix"),
-        "--property=NoNewPrivileges=yes".to_string(),
-        // Many programs go on in another process.
-        "--property=ExitType=cgroup".to_string(),
-        format!("--setenv=HOME={home}"),
-        format!("--setenv=XDG_RUNTIME_DIR={run}"),
-        format!("--setenv=DBUS_SESSION_BUS_ADDRESS=unix:path={run}/bus"),
-        format!("--setenv=WAYLAND_DISPLAY={wayland}"),
-        format!("--setenv=DISPLAY={display}"),
-        format!("--setenv=LANG={lang}"),
-        "--setenv=XDG_SESSION_TYPE=wayland".to_string(),
-        // As after a login. Games are in a folder of their own.
-        "--setenv=PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games".to_string(),
-        // Such as the colors and the letters of the terminal.
-        "--setenv=XDG_CONFIG_DIRS=/etc/xdg/plumora:/etc/xdg".to_string(),
-        "--".to_string(),
-        "sh".to_string(),
-        "-c".to_string(),
-        command,
-    ];
-    let words: Vec<&str> = START.into_iter().chain(words.iter().map(String::as_str)).collect();
-    // How a program ends says nothing about whether the person likes it.
-    if let Err(error) = output("systemd-run", &words) {
-        eprintln!("{error}");
-    }
+    let session = [("WAYLAND_DISPLAY", wayland), ("DISPLAY", display), ("LANG", lang)];
+    start(inside, (&number, person, home), &own, &session, command);
     say("ended")?;
     let mut answer = String::new();
     std::io::stdin().read_line(&mut answer).map_err(|error| error.to_string())?;
@@ -235,6 +207,41 @@ pub fn serve(name: &str, wayland: &str, display: &str, lang: &str) -> Result<Str
         say("kept")?;
     }
     Ok(String::new())
+}
+
+/// Runs the program in the copy as the person, with a home folder of its own, until it ends.
+fn start(
+    inside: String,
+    (number, person, home): (&str, &str, &str),
+    own: &str,
+    session: &[(&str, &str)],
+    command: String,
+) {
+    let run = format!("/run/user/{number}");
+    let mut words = vec![
+        inside,
+        format!("--uid={person}"),
+        format!("--working-directory={home}"),
+        format!("--property=BindPaths={own}:{home} {run} -/tmp/.X11-unix"),
+        "--property=NoNewPrivileges=yes".to_string(),
+        // Many programs go on in another process.
+        "--property=ExitType=cgroup".to_string(),
+        format!("--setenv=HOME={home}"),
+        format!("--setenv=XDG_RUNTIME_DIR={run}"),
+        format!("--setenv=DBUS_SESSION_BUS_ADDRESS=unix:path={run}/bus"),
+        "--setenv=XDG_SESSION_TYPE=wayland".to_string(),
+        // As after a login. Games are in a folder of their own.
+        "--setenv=PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games".to_string(),
+        // Such as the colors and the letters of the terminal.
+        "--setenv=XDG_CONFIG_DIRS=/etc/xdg/plumora:/etc/xdg".to_string(),
+    ];
+    words.extend(session.iter().map(|(name, value)| format!("--setenv={name}={value}")));
+    words.extend(["--", "sh", "-c", &command].map(str::to_string));
+    let words: Vec<&str> = START.into_iter().chain(words.iter().map(String::as_str)).collect();
+    // How a program ends says nothing about whether the person likes it.
+    if let Err(error) = output("systemd-run", &words) {
+        eprintln!("{error}");
+    }
 }
 
 /// Makes a copy of the system in which a program can be installed.
