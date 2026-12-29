@@ -137,7 +137,7 @@ password, anyone who has the disk can read your files.
 To use a backup on a new computer, choose the same disk there and type the password.
 
 **Bring files from Windows** reads the Windows on the same computer and changes nothing there. It copies the folders you
-tick into a folder "From Windows" inside your own ones, writes the bookmarks of Chrome, Edge and Brave as a page that
+tick into a folder "From Windows" inside your own ones, with one folder for each person if Windows has several, writes the bookmarks of Chrome, Edge and Brave as a page that
 Firefox can import, and offers programs like those you had. Saved passwords are not copied, and neither are the bookmarks
 of Firefox. A disk with BitLocker has to be decrypted in Windows first. Files that are only in OneDrive cannot be copied.
 

@@ -2,6 +2,22 @@
 
 The release on GitHub takes its text from the section with the same version.
 
+## Not released yet
+
+- [Plumora 0.2.2](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md)
+- **Backups:** a backup that could not read every file no longer takes the place of a whole one from the same day. On a full disk the
+  oldest backups make room for a new one
+- **Restore points:** each is whole on the disk before the change that it is for, also when the power goes out in between. Kernels are
+  taken away only after the way back is there. "Health" says when an old system is kept, and no longer asks for it again
+- **Files from Windows:** when Windows has several people, each has a folder of their own, and files with the same name no longer hide
+  each other. It names each folder that it could not read, and each file that was there already
+- **Guest login:** a guest could leave something behind that kept the next one out. The journal and the crashes of a guest are deleted too
+- **Firewall:** closing a port that stays open says so. Virtual machines and containers can ask for names of the internet
+- **AI:** a raised level ends on time also when the clock is set back. A person is asked when an AI has made ten restore points. A task
+  that was stopped stays stopped. A repair of packages makes the restore point that was promised
+- Without a network, loading the lists of packages and adding a language say that they failed
+- The installer on the desktop takes a disk that is sold with 16 GB
+
 ## 0.3.0
 
 - The system starts in English instead of Thai, and so does the installer. It still asks for the language, and there are 62 of them
