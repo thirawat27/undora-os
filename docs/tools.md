@@ -7,7 +7,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 |---|---|---|---|
 | Repair text typed in the wrong layout | Select the text, then press Super+Backspace | `undora fix-layout <text>` | Take the key away under "Shortcuts" in the settings |
 | Earlier versions of files | Right-click in the file manager, "Earlier versions" | `undora files list`, `undora files restore <file> <time>` | `sudo undora files off`, or in Undora tools |
-| Updates that cannot break the computer | Works by itself, and asks after you log in | `undora restore-point list` | Remove the `Post-Invoke` line from `/etc/apt/apt.conf.d/80undora` |
+| Updates that cannot break the computer | Works by itself, and asks after you log in | `undora restore-point list` | Remove both lines with `after-apt` from `/etc/apt/apt.conf.d/80undora` |
 | Try a program out before you install it | Type its name in the start menu, or Undora tools | `undora try <package>` | Runs only when you call it |
 | Run a program that does not see your files | - | `undora contain <program>` | Runs only when you call it |
 | Diary of the computer | Undora tools | `undora diary` | Runs only when you call it |
