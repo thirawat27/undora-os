@@ -51,6 +51,9 @@ impl Effect {
     }
 }
 
+/// With so many restore points that nothing deletes by itself, a person decides about each new one.
+const MOST_POINTS: usize = 10;
+
 /// What can be done with a service, in the words of systemd.
 pub const WAYS: [&str; 5] = ["start", "stop", "restart", "enable", "disable"];
 
@@ -194,7 +197,12 @@ impl Action {
             Action::Install(names) => return packages("install", names),
             Action::Remove(names) => return packages("remove", names),
             Action::Update => return packages(apt::UPGRADE, &[]),
-            Action::CreateRestorePoint(_) => Ok(Word::WillKeep.english("")),
+            Action::CreateRestorePoint(_) => {
+                // These stay until somebody deletes them, and hold the disk space of all that was there.
+                let own = restore::list()?.iter().filter(|point| !point.automatic).count();
+                let text = Word::WillKeep.english("");
+                return Ok(Effect { takes: own >= MOST_POINTS, ..Effect::of(text) });
+            }
             Action::DeleteRestorePoint(number) => {
                 let point = restore::find(*number)?;
                 let what = format!("{} ({})", point.created, point.reason);
@@ -259,12 +267,12 @@ impl Action {
     /// away, or protects less, is for a person to decide.
     pub fn may_go_alone(&self, effect: &Effect) -> bool {
         match self {
-            Action::Install(_) | Action::Update | Action::Repair => !effect.takes,
-            Action::CreateRestorePoint(_)
-            | Action::SetTimezone(_)
-            | Action::Refresh
-            | Action::AddLanguage(_)
-            | Action::SetHostname(_) => true,
+            Action::Install(_) | Action::Update | Action::Repair | Action::CreateRestorePoint(_) => {
+                !effect.takes
+            }
+            Action::SetTimezone(_) | Action::Refresh | Action::AddLanguage(_) | Action::SetHostname(_) => {
+                true
+            }
             // Without the right time certificates cannot be checked.
             Action::Firewall(on) | Action::SetNetworkTime(on) => *on,
             Action::Port(_, open) => !open,
@@ -501,6 +509,8 @@ mod tests {
         assert!(!install.may_go_alone(&of("Remv vim [9.1]\nInst gimp (3.0)")));
         assert!(!Action::Update.may_go_alone(&gone) && effect("Reading package lists...").is_none());
         assert!(!Action::Remove(vec!["gimp".to_string()]).may_go_alone(&new));
+        let keep = Action::CreateRestorePoint("a".to_string());
+        assert!(keep.may_go_alone(&new) && !keep.may_go_alone(&gone));
         assert!(!Action::Restore(1).may_go_alone(&new) && !Action::DeleteRestorePoint(1).may_go_alone(&new));
         assert!(!Action::CleanUp.may_go_alone(&new) && !Action::Repair.may_go_alone(&gone));
     }
