@@ -23,6 +23,10 @@ const SMALLEST: u64 = 8_000_000_000;
 /// A disk that stays plugged in is seen at every login. It gets no new backup before this time, in
 /// seconds.
 const PAUSE: u64 = 3600;
+/// The mark of our backups. Those in part have one of their own, so that they never take the place of a whole
+/// one of the same day, which can have the only copy of a file that cannot be read any more.
+const WHOLE: &str = "undora";
+const IN_PART: &str = "undora-part";
 
 /// A partition of a disk that can be unplugged.
 #[derive(Clone, Debug, PartialEq)]
@@ -278,12 +282,16 @@ fn make(folder: &Path, password: &str) -> Result<Made, String> {
     restic(folder, password, &["unlock"])?;
     let words = [&exclude(".cache"), &exclude(".local/share/Trash"), "--exclude-caches", "--one-file-system"];
     let (_, made) =
-        restic(folder, password, &[&["backup", "--tag=undora"], &words[..], &["--", &home]].concat())?;
-    let keep = ["--keep-daily=14", "--keep-weekly=8", "--keep-monthly=12", "--group-by=host,paths"];
+        restic(folder, password, &[&["backup", "--tag", WHOLE], &words[..], &["--", &home]].concat())?;
+    let keep = ["--keep-daily=14", "--keep-weekly=8", "--keep-monthly=12"];
     let host = fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
     let (host, path) = (format!("--host={}", host.trim()), format!("--path={home}"));
-    let own = ["--tag=undora", host.as_str(), path.as_str(), "--prune"];
-    restic(folder, password, &[&["forget"], &keep[..], &own[..]].concat())?;
+    let own = [host.as_str(), path.as_str(), "--tag", WHOLE];
+    if made == Made::InPart {
+        restic(folder, password, &[&["tag", "--set", IN_PART], &own[..], &["latest"]].concat())?;
+    }
+    let each = ["--tag", IN_PART, "--group-by=host,paths,tags", "--prune"];
+    restic(folder, password, &[&["forget"], &keep[..], &own[..], &each[..]].concat())?;
     let file = settings()?.join("backup-time");
     fs::write(&file, seconds().to_string()).map_err(|error| format!("{}: {error}", file.display()))?;
     Ok(made)
