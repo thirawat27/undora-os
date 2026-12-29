@@ -111,6 +111,8 @@ fn remember(choice: &Choice) -> Result<(), String> {
     let mut file =
         OpenOptions::new().write(true).create_new(true).mode(0o600).open(&unready).map_err(fail)?;
     write!(file, "{}\n{}\n{}\n", choice.id, choice.folder.display(), choice.password).map_err(fail)?;
+    // Else the new name can be on the disk before what is in it, and the power goes in between.
+    file.sync_all().map_err(fail)?;
     fs::rename(unready, folder.join("backup")).map_err(fail)
 }
 
