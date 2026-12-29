@@ -5,7 +5,7 @@
 
 use crate::diary::BY_AI;
 use crate::words::Word;
-use crate::{apt, firewall, language, restore, run::output};
+use crate::{apt, boot, firewall, language, restore, run::output};
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -299,6 +299,12 @@ impl Action {
             // Without a network apt only warns, and the lists would be the old ones without a word.
             Action::Refresh => apt::get(&["--error-on=any"], "update", &[]).map(|_| "done".to_string()),
             Action::Repair => {
+                // The first step is dpkg alone, which does not know the hook of apt. As there, a restore point that
+                // cannot be made does not stand in the way.
+                let point = restore::create(&format!("apt-get {FINISH}"), true);
+                if let Err(error) = point.and_then(|_| boot::after_change()) {
+                    eprintln!("undora: no restore point before the repair: {error}");
+                }
                 apt::configure()?;
                 run(FINISH, &[])
             }
