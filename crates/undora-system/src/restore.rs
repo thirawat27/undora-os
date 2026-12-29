@@ -19,6 +19,8 @@ const SNAPSHOTS: &str = "/.snapshots";
 pub const WENT_BACK: &str = "before going back to: ";
 /// The whole file system, above the subvolumes, while a restore works on it.
 const TOP: &str = "/run/undora/top";
+/// The restore point that the next start will use, until then.
+const NEXT: &str = "/run/undora-next";
 /// Restore points that were made automatically; older ones are removed.
 const KEEP_AUTOMATIC: usize = 5;
 #[derive(Debug, PartialEq)]
@@ -142,7 +144,16 @@ pub fn restore(number: u32) -> Result<Info, String> {
     output("mount", &["-o", "subvolid=5", &source, TOP])?;
     let result = replace_system(number, &info);
     let _ = output("umount", &["-R", TOP]);
+    if result.is_ok() {
+        // Without it the windows only ask once more.
+        let _ = fs::write(NEXT, number.to_string());
+    }
     result
+}
+
+/// Whether this restore point is already the system of the next start.
+pub fn is_next(number: u32) -> bool {
+    fs::read_to_string(NEXT).is_ok_and(|text| text == number.to_string())
 }
 
 fn replace_system(number: u32, info: &Info) -> Result<Info, String> {

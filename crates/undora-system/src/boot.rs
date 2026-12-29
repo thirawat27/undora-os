@@ -155,9 +155,18 @@ pub fn note_fallback() -> Result<String, String> {
     Ok(format!("the computer went back to restore point {number}"))
 }
 
+/// Whether the computer has gone back by itself. Then the other system does not start any more.
+pub fn went_back() -> bool {
+    fs::exists(FALLBACK).unwrap_or(false)
+}
+
 /// In the session: says what has happened, and makes the old system permanent if the person wants.
 pub fn tell_fallback() -> Result<String, String> {
     let Ok(text) = fs::read_to_string(FALLBACK) else { return Ok(String::new()) };
+    // It was decided in an earlier session since the start.
+    if text.lines().next().and_then(|number| number.parse().ok()).is_some_and(restore::is_next) {
+        return Ok(String::new());
+    }
     let mut lines = text.lines();
     let (number, time, reason) = (
         lines.next().unwrap_or_default(),

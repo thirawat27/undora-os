@@ -4,7 +4,7 @@ use crate::kernels::ROOM_FOR_NEXT;
 use crate::run::{home, output, start_alone};
 use crate::scrub::{self, Check};
 use crate::words::Word;
-use crate::{dialog, files, restore};
+use crate::{boot, dialog, files, restore};
 use std::fs;
 use std::path::Path;
 use undora_shared::page::{Mark, Page, Row};
@@ -166,9 +166,14 @@ fn copies(health: &mut Health) {
     }
     let points = restore::list().unwrap_or_default();
     let time = |point: &restore::Info| files::local_time(&point.created);
-    if let Ok(Some(number)) = restore::running() {
+    let running = restore::running().ok().flatten();
+    if running.is_some_and(restore::is_next) {
+        health.fine("update", Word::RestorePoints, Word::KeptIt.say().to_string(), String::new());
+    } else if let Some(number) = running {
         let made = points.iter().find(|point| point.number == number).map_or(String::new(), time);
-        let texts = (Word::OldSystem.with(&made), Word::KeepOld.say());
+        // Whoever chose it in the menu is back in the present system after a restart, but only them.
+        let otherwise = if boot::went_back() { Word::KeepLater } else { Word::KeepOld };
+        let texts = (Word::OldSystem.with(&made), otherwise.say());
         health.bad("update", Mark::Care, texts, Some(Fix::Keep(number)));
     } else {
         let newest = points.iter().max_by(|a, b| a.created.cmp(&b.created)).map(time);
@@ -276,7 +281,14 @@ fn repair(fix: &Fix) -> Result<(), String> {
     match fix {
         Fix::Log(log) => start_alone("foot", &log.iter().map(String::as_str).collect::<Vec<_>>()),
         Fix::Files => start_alone("thunar", &[&home()?.to_string_lossy()]),
-        Fix::Keep(number) => as_admin(&["restore-point", "restore", &number.to_string()]),
+        Fix::Keep(number) => {
+            as_admin(&["restore-point", "restore", &number.to_string()])?;
+            // Nothing happened if the person did not give the password.
+            if restore::is_next(*number) {
+                dialog::tell(title, Word::KeptIt.say());
+            }
+            Ok(())
+        }
         Fix::Networks => start_alone("plumora", &["panel"]),
         // The system asks for the password.
         Fix::SetClock => output("timedatectl", &["set-ntp", "true"]).map(|_| ()),
