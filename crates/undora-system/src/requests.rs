@@ -364,12 +364,21 @@ fn words(names: &[String]) -> Vec<&str> {
 
 /// What apt would do, or nothing.
 fn simulate(verb: &str, packages: &[String], longest: Duration) -> Result<Option<Effect>, String> {
-    // To apt a plus at the end says "install", unless a package has this name, such as g++.
-    for name in packages.iter().filter(|name| name.ends_with('+')) {
-        output("apt-cache", &["show", "--no-all-versions", "--", name])?;
+    // To apt a name that it does not know is a pattern if it has one of these, and a plus at the end says
+    // "install". So there has to be a package with exactly this name, such as g++.
+    for name in packages.iter().filter(|name| name.contains(['+', '.'])) {
+        let known = output("apt-cache", &["show", "--no-all-versions", "--", name]).unwrap_or_default();
+        if !has_package(&known, name) {
+            return Err(format!("there is no package {name}"));
+        }
     }
     let text = apt::when_idle(longest, || apt::get(&["-s"], verb, &words(packages)))??;
     Ok(effect(&text))
+}
+
+/// Whether one of the packages that apt-cache shows has this name.
+fn has_package(shown: &str, name: &str) -> bool {
+    shown.lines().any(|line| line.strip_prefix("Package: ") == Some(name))
 }
 
 fn effect(text: &str) -> Option<Effect> {
@@ -554,6 +563,13 @@ mod tests {
         ] {
             assert!(Action::from_json(&request).is_err(), "{request}");
         }
+    }
+
+    #[test]
+    fn a_name_is_no_pattern_for_apt() {
+        let shown = "Package: vim\nVersion: 9\n\nPackage: g++\n";
+        assert!(has_package(shown, "g++") && has_package(shown, "vim"));
+        assert!(!has_package(shown, "vim+") && !has_package(shown, "v.m") && !has_package("", "python3.1"));
     }
 
     #[test]
