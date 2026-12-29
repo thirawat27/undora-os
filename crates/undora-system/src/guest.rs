@@ -4,6 +4,7 @@
 //! of files nor a restore point keeps what a guest has written.
 
 use crate::run::{give, need_root, output};
+use serde_json::Value;
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
@@ -91,17 +92,40 @@ pub fn prepare() -> Result<String, String> {
 pub fn clean() -> Result<String, String> {
     // It fails when nothing runs, which is the usual case.
     let _ = output("pkill", &["-KILL", "-U", NUMBER]);
-    if Path::new(HOME).exists() && output("btrfs", &["subvolume", "delete", HOME]).is_err() {
-        output("rm", &["-rf", "--one-file-system", "--", HOME])?;
+    let all = output("findmnt", &["--json", "--list", "--output", "TARGET,OPTIONS"]).unwrap_or_default();
+    for place in mounts(&all, NUMBER) {
+        let _ = output("umount", &["--lazy", "--", &place]);
     }
-    sweep(&OPEN, NUMBER)?;
-    Ok(String::new())
+    // A guest may make subvolumes in the home folder, and one that holds others is not deleted alone.
+    let delete = ["subvolume", "delete", "--recursive", HOME];
+    let home = if Path::new(HOME).exists() && output("btrfs", &delete).is_err() {
+        output("rm", &["-rf", "--one-file-system", "--", HOME]).map(|_| ())
+    } else {
+        Ok(())
+    };
+    // Whatever is left in one place, the others are empty for the next guest.
+    let open = sweep(&OPEN, NUMBER);
+    home.and(open).map(|()| String::new())
+}
+
+/// The file systems that this person has mounted, the innermost first. The program behind one is gone, but
+/// the folder cannot be deleted before it is taken away.
+fn mounts(all: &str, number: &str) -> Vec<String> {
+    let all: Value = serde_json::from_str(all).unwrap_or_default();
+    let own = format!("user_id={number}");
+    let places = all["filesystems"].as_array().into_iter().flatten().rev();
+    let places = places.filter(|place| {
+        place["options"].as_str().is_some_and(|options| options.split(',').any(|option| option == own))
+    });
+    places.filter_map(|place| place["target"].as_str().map(str::to_string)).collect()
 }
 
 /// Deletes everything of one person in these places, also what others have put into it. It works in
 /// the folder of each file, where nobody can put a link in the way.
 fn sweep(places: &[&str], number: &str) -> Result<(), String> {
     let find = |what: &[&str]| give("find", &[places, &["-xdev", "-uid", number], what].concat(), b"");
+    // To `rm` a subvolume is another file system. The top of each has this number, and so have few others.
+    find(&["-type", "d", "-inum", "256", "-prune", "-execdir", "rm", "-rf", "--", "{}", "+"])?;
     find(&["-prune", "-execdir", "rm", "-rf", "--one-file-system", "--", "{}", "+"])?;
     // How it ended says little: the files of others come and go while it looks.
     let left = find(&["-print", "-quit"])?.stdout;
@@ -134,6 +158,18 @@ mod tests {
         assert_eq!(fs::read_dir(folder.join("place")).unwrap().count(), 0);
         assert!(folder.join("outside").exists());
         fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn only_the_mounts_of_the_guest_are_taken_away() {
+        let all = r#"{"filesystems":[{"target":"/","options":"rw,subvol=/@"},
+            {"target":"/var/lib/undora/guest/a b","options":"rw,nosuid,user_id=60000,group_id=60000"},
+            {"target":"/var/lib/undora/guest/a b/c","options":"rw,user_id=60000"},
+            {"target":"/run/user/1000/gvfs","options":"rw,user_id=1000"},
+            {"target":"/x","options":"rw,user_id=600001"}]}"#;
+        let home = "/var/lib/undora/guest/a b";
+        assert_eq!(mounts(all, NUMBER), [format!("{home}/c"), home.to_string()]);
+        assert!(mounts("", NUMBER).is_empty());
     }
 
     #[test]

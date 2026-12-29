@@ -721,6 +721,10 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     machine.run(&session(
         "test -O $HOME && touch $HOME/mine /tmp/mine /var/tmp/mine /dev/shm/mine /run/lock/mine && (setsid sleep 900 > /dev/null 2>&1 &)",
     ))?;
+    // One subvolume in another, which neither a plain delete nor `rm` in one file system takes away.
+    machine.run(&session(
+        "mkdir /var/tmp/deep && for new in $HOME/one $HOME/one/two /var/tmp/deep/one; do btrfs subvolume create $new || exit; done",
+    ))?;
     expect(machine.run(&session("cat /home/user/secret")).is_err(), || {
         "a guest reads the files of others".to_string()
     })?;
@@ -737,7 +741,7 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         "timeout 60 sh -c 'until [ \"$(systemctl show -P ActiveState user@60000)\" = inactive ]; do sleep 1; done'",
     )?;
     machine.run(&format!(
-        "test ! -e {home} && test ! -e /tmp/mine && test ! -e /var/tmp/mine && test ! -e /dev/shm/mine && \
+        "test ! -e {home} && test ! -e /tmp/mine && test ! -e /var/tmp/mine && test ! -e /var/tmp/deep && test ! -e /dev/shm/mine && \
          test ! -e /run/lock/mine"
     ))?;
     expect(machine.run("pgrep -U 60000").is_err(), || "a program of the guest still runs".to_string())?;
