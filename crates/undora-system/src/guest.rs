@@ -15,6 +15,9 @@ const NUMBER: &str = "60000";
 const HOME: &str = "/var/lib/undora/guest";
 /// The earlier versions of the files of all people.
 const COPIES: &str = "/.snapshots/home";
+/// Where the system keeps what the programs of each person said, and what was in their memory at a crash.
+/// A person may read their own, and all guests have one number.
+const RECORDS: [&str; 2] = ["/var/log/journal", "/var/lib/systemd/coredump"];
 /// Where everybody may write.
 const OPEN: [&str; 5] = ["/tmp", "/var/tmp", "/dev/shm", "/dev/mqueue", "/run/lock"];
 
@@ -105,7 +108,7 @@ pub fn clean() -> Result<String, String> {
     };
     // Whatever is left in one place, the others are empty for the next guest.
     let open = sweep(&OPEN, NUMBER);
-    home.and(open).map(|()| String::new())
+    home.and(open).and(forget(&RECORDS, NUMBER)).map(|()| String::new())
 }
 
 /// The file systems that this person has mounted, the innermost first. The program behind one is gone, but
@@ -118,6 +121,19 @@ fn mounts(all: &str, number: &str) -> Vec<String> {
         place["options"].as_str().is_some_and(|options| options.split(',').any(|option| option == own))
     });
     places.filter_map(|place| place["target"].as_str().map(str::to_string)).collect()
+}
+
+/// Deletes what the system has kept about one person: `user-60000.journal` with the older
+/// `user-60000@….journal`, and `core.program.60000.….zst`.
+fn forget(places: &[&str], number: &str) -> Result<(), String> {
+    let there: Vec<&str> = places.iter().copied().filter(|place| Path::new(place).exists()).collect();
+    if there.is_empty() {
+        return Ok(());
+    }
+    let [now, older, crash] =
+        [format!("user-{number}.journal"), format!("user-{number}@*"), format!("core.*.{number}.*")];
+    let names = ["(", "-name", &now, "-o", "-name", &older, "-o", "-name", &crash, ")"];
+    output("find", &[&there[..], &["-xdev", "-type", "f"], &names, &["-delete"]].concat()).map(|_| ())
 }
 
 /// Deletes everything of one person in these places, also what others have put into it. It works in
@@ -157,6 +173,22 @@ mod tests {
         sweep(&inside.each_ref().map(String::as_str), &number.to_string()).unwrap();
         assert_eq!(fs::read_dir(folder.join("place")).unwrap().count(), 0);
         assert!(folder.join("outside").exists());
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn the_records_of_others_stay() {
+        let folder = std::env::temp_dir().join(format!("undora-records-{}", std::process::id()));
+        fs::create_dir_all(folder.join("machine")).unwrap();
+        let gone =
+            ["machine/user-60000.journal", "machine/user-60000@0-1.journal", "core.a.b.60000.f0.7.9.zst"];
+        let stay = ["machine/system.journal", "machine/user-1000.journal", "core.a.1000.f0.7.9.zst"];
+        for name in gone.iter().chain(&stay) {
+            fs::write(folder.join(name), "").unwrap();
+        }
+        forget(&[&folder.to_string_lossy(), "/none"], NUMBER).unwrap();
+        assert!(gone.iter().all(|name| !folder.join(name).exists()));
+        assert!(stay.iter().all(|name| folder.join(name).exists()));
         fs::remove_dir_all(folder).unwrap();
     }
 
