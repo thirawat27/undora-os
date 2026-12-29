@@ -166,11 +166,23 @@ fn has(all: &str, name: &str) -> bool {
     all.lines().any(|line| line.trim() == name)
 }
 
-/// Whether a language is built, and Firefox has its words. The installer only builds it.
+/// Whether a language is built, and there are words of it for the programs. The installer only builds it.
 fn is_ready(name: &str) -> bool {
     let installed = output("dpkg-query", &["-W", "-f", "${Package}\n"]).unwrap_or_default();
     is_built(name)
-        && (parts(name).0 == "en" || !packages(name, &installed.lines().collect::<Vec<_>>()).is_empty())
+        && (parts(name).0 == "en"
+            || !packages(name, &installed.lines().collect::<Vec<_>>()).is_empty()
+            || has_no_words(name))
+}
+
+/// Whether Debian has no words at all for a language. Only its lists of packages can tell, and a new system
+/// has none yet.
+fn has_no_words(name: &str) -> bool {
+    let lists = std::fs::read_dir("/var/lib/apt/lists").into_iter().flatten().flatten();
+    let has_lists = lists.into_iter().any(|list| list.file_name().to_string_lossy().contains("_Packages"));
+    has_lists
+        && output("apt-cache", &["pkgnames"])
+            .is_ok_and(|there| packages(name, &there.lines().collect::<Vec<_>>()).is_empty())
 }
 
 /// Takes a language for the one who asks, and first gets what is missing of it.
