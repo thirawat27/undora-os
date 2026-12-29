@@ -4,6 +4,7 @@
 //! What is going on stands in a file of the session. The bar reads it, and without it the task is over.
 
 use crate::requests::plain;
+use crate::restore::exchange;
 use crate::run::{go_on, now, output, output_for_person, start_alone};
 use crate::words::Word;
 use serde_json::{Value, json};
@@ -113,7 +114,7 @@ impl Task {
         parts.join("\n\n")
     }
 
-    fn publish(&self) -> Result<(), String> {
+    fn publish(&self, is_new: bool) -> Result<(), String> {
         let place = place()?;
         let fail = |error: std::io::Error| format!("{}: {error}", place.display());
         let text = json!({
@@ -121,7 +122,15 @@ impl Task {
             "until": self.until, "process": std::process::id(),
         });
         let new = place.with_extension("new");
-        fs::write(&new, text.to_string()).and_then(|()| fs::rename(&new, &place)).map_err(fail)?;
+        fs::write(&new, text.to_string()).map_err(fail)?;
+        if is_new {
+            fs::rename(&new, &place).map_err(fail)?;
+        } else {
+            // The two change places, which fails if the person has just taken the file away to stop the task.
+            let done = exchange(&new.to_string_lossy(), &place.to_string_lossy());
+            let _ = fs::remove_file(&new);
+            done.map_err(|_| OVER)?;
+        }
         tell_bar();
         Ok(())
     }
@@ -194,7 +203,7 @@ pub fn begin(arguments: &Value, free: bool) -> Result<String, String> {
     // The time that the person took to read does not count.
     let minutes = arguments["minutes"].as_u64().unwrap_or(30);
     task.until = now() + minutes * 60;
-    task.publish()?;
+    task.publish(true)?;
     crate::hands::write_down(&Word::DoTask.with(&task.goal), true);
     *TASK.lock().unwrap_or_else(|error| error.into_inner()) = Some(task);
     Ok("the task has begun. Say with task_step where you are, and end it with end_task".to_string())
@@ -206,7 +215,7 @@ pub fn step(arguments: &Value) -> Result<String, String> {
     let step = step.filter(|step| (1..=task.steps.len()).contains(step));
     task.step = step.ok_or_else(|| format!("number is one from 1 to {}", task.steps.len()))?;
     task.note = plain(arguments["note"].as_str().unwrap_or_default(), 120);
-    task.publish()?;
+    task.publish(false)?;
     let answer = format!("step {} of {}: {}", task.step, task.steps.len(), task.steps[task.step - 1]);
     *TASK.lock().unwrap_or_else(|error| error.into_inner()) = Some(task);
     Ok(answer)

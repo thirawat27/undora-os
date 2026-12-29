@@ -250,7 +250,7 @@ fn install_kernels(system: &str, kernels: &[String]) -> Result<(), String> {
 }
 
 /// Lets two folders change places in one step: there is no moment without a system.
-fn exchange(one: &str, other: &str) -> Result<(), String> {
+pub fn exchange(one: &str, other: &str) -> Result<(), String> {
     const HERE: c_int = -100; // AT_FDCWD
     const EXCHANGE: c_uint = 2; // RENAME_EXCHANGE
     #[cfg(target_arch = "x86_64")]
