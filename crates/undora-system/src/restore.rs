@@ -319,6 +319,8 @@ fn add(
         write(&folder.join("info"), &info.to_text())?;
         keep(number)?;
         write(&entry(number), &entry_text)?;
+        // The names on the EFI partition too: the change that this point is for can end in the dark.
+        output("sync", &["-f", ENTRIES])?;
         Ok(info)
     })();
     if made.is_err() {
