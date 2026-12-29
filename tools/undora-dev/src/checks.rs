@@ -723,7 +723,8 @@ fn guest(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     ))?;
     // One subvolume in another, which neither a plain delete nor `rm` in one file system takes away.
     machine.run(&session(
-        "mkdir /var/tmp/deep && for new in $HOME/one $HOME/one/two /var/tmp/deep/one; do btrfs subvolume create $new || exit; done",
+        "mkdir /var/tmp/deep && for new in $HOME/one $HOME/one/two /var/tmp/deep/one; do btrfs subvolume create $new || exit; done; \
+         touch /var/tmp/deep/one/file; for new in $HOME/one/two $HOME/one /var/tmp/deep/one; do btrfs property set $new ro true || exit; done",
     ))?;
     expect(machine.run(&session("cat /home/user/secret")).is_err(), || {
         "a guest reads the files of others".to_string()

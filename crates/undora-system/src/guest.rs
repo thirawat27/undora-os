@@ -21,6 +21,10 @@ const RECORDS: [&str; 2] = ["/var/log/journal", "/var/lib/systemd/coredump"];
 /// Where everybody may write.
 const OPEN: [&str; 5] = ["/tmp", "/var/tmp", "/dev/shm", "/dev/mqueue", "/run/lock"];
 
+/// Deletes a subvolume with all in it. Its owner can make each of them read-only, which nothing else gets past.
+const DELETE: &str = "find \"$1\" -type d -inum 256 -print0 | xargs -0r -I@ btrfs property set -f @ ro false; \
+                      btrfs subvolume delete --recursive -- \"$1\"";
+
 pub fn is_on() -> bool {
     output("id", &["-u", NAME]).is_ok()
 }
@@ -100,8 +104,7 @@ pub fn clean() -> Result<String, String> {
         let _ = output("umount", &["--lazy", "--", &place]);
     }
     // A guest may make subvolumes in the home folder, and one that holds others is not deleted alone.
-    let delete = ["subvolume", "delete", "--recursive", HOME];
-    let home = if Path::new(HOME).exists() && output("btrfs", &delete).is_err() {
+    let home = if Path::new(HOME).exists() && output("sh", &["-c", DELETE, "sh", HOME]).is_err() {
         output("rm", &["-rf", "--one-file-system", "--", HOME]).map(|_| ())
     } else {
         Ok(())
@@ -130,10 +133,18 @@ fn forget(places: &[&str], number: &str) -> Result<(), String> {
     if there.is_empty() {
         return Ok(());
     }
-    let [now, older, crash] =
-        [format!("user-{number}.journal"), format!("user-{number}@*"), format!("core.*.{number}.*")];
-    let names = ["(", "-name", &now, "-o", "-name", &older, "-o", "-name", &crash, ")"];
-    output("find", &[&there[..], &["-xdev", "-type", "f"], &names, &["-delete"]].concat()).map(|_| ())
+    // After the person comes the number of the start, and then that of the process, which can be the same.
+    let names =
+        format!(".*/(user-{number}(@[^/]*)?\\.journal|core\\.[^/]*\\.{number}\\.[0-9a-f]{{32}}\\.[^/]*)");
+    let which = ["-xdev", "-regextype", "posix-extended", "-type", "f", "-regex", &names];
+    let find = |what: &str| give("find", &[&there[..], &which, &[what]].concat(), b"");
+    // As below: the system may take one away at the same time.
+    find("-delete")?;
+    let left = find("-print")?.stdout;
+    if left.is_empty() {
+        return Ok(());
+    }
+    Err(format!("{} cannot be deleted", String::from_utf8_lossy(&left).trim_end()))
 }
 
 /// Deletes everything of one person in these places, also what others have put into it. It works in
@@ -141,7 +152,7 @@ fn forget(places: &[&str], number: &str) -> Result<(), String> {
 fn sweep(places: &[&str], number: &str) -> Result<(), String> {
     let find = |what: &[&str]| give("find", &[places, &["-xdev", "-uid", number], what].concat(), b"");
     // To `rm` a subvolume is another file system. The top of each has this number, and so have few others.
-    find(&["-type", "d", "-inum", "256", "-prune", "-execdir", "rm", "-rf", "--", "{}", "+"])?;
+    find(&["-type", "d", "-inum", "256", "-prune", "-execdir", "sh", "-c", DELETE, "sh", "{}", ";"])?;
     find(&["-prune", "-execdir", "rm", "-rf", "--one-file-system", "--", "{}", "+"])?;
     // How it ended says little: the files of others come and go while it looks.
     let left = find(&["-print", "-quit"])?.stdout;
@@ -180,9 +191,12 @@ mod tests {
     fn the_records_of_others_stay() {
         let folder = std::env::temp_dir().join(format!("undora-records-{}", std::process::id()));
         fs::create_dir_all(folder.join("machine")).unwrap();
+        let start = "0123456789abcdef0123456789abcdef";
+        let crash = |rest: &str| format!("core.a.b.{}.zst", rest.replace("start", start));
         let gone =
-            ["machine/user-60000.journal", "machine/user-60000@0-1.journal", "core.a.b.60000.f0.7.9.zst"];
-        let stay = ["machine/system.journal", "machine/user-1000.journal", "core.a.1000.f0.7.9.zst"];
+            ["machine/user-60000.journal", "machine/user-60000@0-1.journal", &crash("60000.start.7.9")];
+        // The last one is of a process with the number of the guest.
+        let stay = ["machine/system.journal", "machine/user-600001.journal", &crash("1000.start.60000.9")];
         for name in gone.iter().chain(&stay) {
             fs::write(folder.join(name), "").unwrap();
         }
