@@ -316,6 +316,11 @@ pub fn local_times<T: AsRef<str>>(times: impl Iterator<Item = T>) -> Vec<String>
     printed(times, LOCAL_TIME)
 }
 
+/// The seconds since 1970 of many times, whatever place their clocks belong to.
+pub fn moments<T: AsRef<str>>(times: impl Iterator<Item = T>) -> Vec<u64> {
+    printed(times, "+%s").iter().map(|time| time.parse().unwrap_or(0)).collect()
+}
+
 /// Prints many times with one program.
 fn printed<T: AsRef<str>>(times: impl Iterator<Item = T>, form: &str) -> Vec<String> {
     let times: Vec<T> = times.collect();

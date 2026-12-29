@@ -5,7 +5,7 @@
 
 use crate::dialog;
 use crate::disk::{self, Place};
-use crate::files::{days, local_times};
+use crate::files::{days, local_times, moments};
 use crate::run::{home, now as seconds, output, start_alone};
 use crate::words::Word;
 use serde_json::Value;
@@ -333,7 +333,7 @@ fn backups(folder: &Path, password: &str) -> Result<Vec<Backup>, String> {
 
 fn read_backups(text: &str) -> Result<Vec<Backup>, String> {
     let all: Value = serde_json::from_str(text).map_err(|error| format!("restic: {error}"))?;
-    let mut found: Vec<Backup> = all
+    let found: Vec<Backup> = all
         .as_array()
         .into_iter()
         .flatten()
@@ -345,8 +345,11 @@ fn read_backups(text: &str) -> Result<Vec<Backup>, String> {
             Some(Backup { id: word("short_id")?, time, host: word("hostname")?, path })
         })
         .collect();
-    found.sort_by(|one, other| other.time.cmp(&one.time));
-    Ok(found)
+    // Each has the time of the place where it was made, so the texts do not tell what came first.
+    let times = moments(found.iter().map(|one| one.time.as_str()));
+    let mut all: Vec<_> = times.into_iter().zip(found).collect();
+    all.sort_by_key(|(time, _)| std::cmp::Reverse(*time));
+    Ok(all.into_iter().map(|(_, one)| one).collect())
 }
 
 pub fn list() -> Result<String, String> {
@@ -591,6 +594,17 @@ mod tests {
         assert_eq!((choice.id.as_str(), choice.password.as_str()), ("A-1", ""));
         assert_eq!(read_choice("A\nb\n pass word \n").unwrap().password, " pass word ");
         assert_eq!(read_choice(""), None);
+    }
+
+    #[test]
+    fn the_newest_backup_comes_first_wherever_it_was_made() {
+        let one = |id: &str, time: &str| {
+            format!(r#"{{"short_id":"{id}","time":"{time}","hostname":"h","paths":["/home/a"]}}"#)
+        };
+        let old = one("old", "2026-12-29T10:00:00.123456789+07:00");
+        let new = one("new", "2026-12-29T05:00:00.5Z");
+        let all = read_backups(&format!("[{old},{new}]")).unwrap();
+        assert_eq!(all.iter().map(|one| one.id.as_str()).collect::<Vec<_>>(), ["new", "old"]);
     }
 
     #[test]
