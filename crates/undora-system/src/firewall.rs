@@ -49,16 +49,41 @@ pub fn report() -> String {
 pub fn change(port: &str, open: bool) -> Result<String, String> {
     need_root()?;
     let port = parse(port).ok_or_else(|| format!("{port}: a port looks like 22/tcp or 5000-5010/udp"))?;
-    let mut ports = open_ports();
-    ports.retain(|known| *known != port);
-    if open {
-        ports.push(port);
-    }
+    let ports = with(open_ports(), port, open)?;
     replace(PORTS, &ports.iter().map(|port| format!("{port}\n")).collect::<String>())?;
     if is_on() {
         start()?;
     }
     Ok(report())
+}
+
+/// The list of open ports after a change. Closing one that stays reachable is an error, not a success.
+fn with(mut ports: Vec<String>, port: String, open: bool) -> Result<Vec<String>, String> {
+    ports.retain(|known| *known != port);
+    if open {
+        ports.push(port);
+        return Ok(ports);
+    }
+    if let Some(wider) = ports.iter().find(|known| share(known, &port)) {
+        return Err(format!("{port} is open as a part of {wider}; close that one"));
+    }
+    let (from, to) = undora_shared::PORTS;
+    let own = ["1714-1764/tcp", "1714-1764/udp", &format!("{from}-{to}/tcp")].map(str::to_string);
+    if let Some(wider) = own.iter().find(|known| share(known, &port)) {
+        return Err(format!("{wider} is always open, for KDE Connect or a file for a phone"));
+    }
+    Ok(ports)
+}
+
+/// Whether two entries such as `22/tcp` and `20-25/tcp` have a port in common.
+fn share(one: &str, other: &str) -> bool {
+    let read = |text: &str| {
+        let (ports, way) = text.split_once('/')?;
+        let (first, last) = ports.split_once('-').unwrap_or((ports, ports));
+        Some((first.parse::<u16>().ok()?, last.parse::<u16>().ok()?, way.to_string()))
+    };
+    let both = read(one).zip(read(other));
+    both.is_some_and(|(one, other)| one.2 == other.2 && one.0 <= other.1 && other.0 <= one.1)
 }
 
 /// Puts the rules into the kernel, all of them or none.
@@ -145,6 +170,18 @@ mod tests {
         for text in wrong {
             assert_eq!(parse(text), None, "{text}");
         }
+    }
+
+    #[test]
+    fn a_port_that_stays_open_is_not_closed() {
+        let open = || vec!["22/tcp".to_string(), "5000-5010/tcp".to_string()];
+        let close = |port: &str| with(open(), port.to_string(), false);
+        assert_eq!(close("22/tcp").unwrap(), ["5000-5010/tcp"]);
+        assert_eq!(close("5000-5010/tcp").unwrap(), ["22/tcp"]);
+        assert!(close("5005/tcp").unwrap_err().contains("5000-5010/tcp"));
+        assert!(close("1716/udp").is_err() && close("20-30/tcp").is_err());
+        assert_eq!([close("5005/udp"), close("80/tcp")], [Ok(open()), Ok(open())]);
+        assert_eq!(with(open(), "22/tcp".to_string(), true).unwrap(), ["5000-5010/tcp", "22/tcp"]);
     }
 
     #[test]
