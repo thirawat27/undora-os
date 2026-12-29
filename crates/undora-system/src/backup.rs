@@ -212,9 +212,12 @@ fn restic(folder: &Path, password: &str, words: &[&str]) -> Result<(String, Made
     }
 }
 
+/// What a program says when a disk is full.
+const FULL: &str = "no space left";
+
 /// The line that says why. restic writes one for every try, and the last one often names only what followed.
 fn cause(said: &str) -> String {
-    const CAUSES: [&str; 3] = ["no such device", "input/output error", "no space left"];
+    const CAUSES: [&str; 3] = ["no such device", "input/output error", FULL];
     let is_cause = |line: &&str| CAUSES.iter().any(|cause| line.contains(cause));
     let end = || said.lines().rfind(|line| line.starts_with("Fatal:"));
     said.lines().find(is_cause).or_else(end).unwrap_or(said).trim().to_string()
@@ -281,20 +284,37 @@ fn make(folder: &Path, password: &str) -> Result<Made, String> {
     // Only what a computer that lost its power has left behind.
     restic(folder, password, &["unlock"])?;
     let words = [&exclude(".cache"), &exclude(".local/share/Trash"), "--exclude-caches", "--one-file-system"];
-    let (_, made) =
-        restic(folder, password, &[&["backup", "--tag", WHOLE], &words[..], &["--", &home]].concat())?;
-    let keep = ["--keep-daily=14", "--keep-weekly=8", "--keep-monthly=12"];
     let host = fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
     let (host, path) = (format!("--host={}", host.trim()), format!("--path={home}"));
     let own = [host.as_str(), path.as_str(), "--tag", WHOLE];
+    let back_up =
+        || restic(folder, password, &[&["backup", "--tag", WHOLE], &words[..], &["--", &home]].concat());
+    let made = match back_up() {
+        // Old ones go only after a new one. On a full disk there would never be a new one again.
+        Err(Trouble::Other(error)) if error.contains(FULL) => {
+            // Without room even for that, the first error says what is wrong.
+            tidy_up(folder, password, &own, &["--max-repack-size=0"]).map_err(|_| error)?;
+            back_up()?.1
+        }
+        result => result?.1,
+    };
+    let file = settings()?.join("backup-time");
+    fs::write(&file, seconds().to_string()).map_err(|error| format!("{}: {error}", file.display()))?;
     if made == Made::InPart {
         restic(folder, password, &[&["tag", "--set", IN_PART], &own[..], &["latest"]].concat())?;
     }
-    let each = ["--tag", IN_PART, "--group-by=host,paths,tags", "--prune"];
-    restic(folder, password, &[&["forget"], &keep[..], &own[..], &each[..]].concat())?;
-    let file = settings()?.join("backup-time");
-    fs::write(&file, seconds().to_string()).map_err(|error| format!("{}: {error}", file.display()))?;
+    // The new backup is there, whatever becomes of the old ones.
+    if let Err(trouble) = tidy_up(folder, password, &own, &[]) {
+        eprintln!("undora: old backups stay: {}", String::from(trouble));
+    }
     Ok(made)
+}
+
+/// Takes away what is too old, of the whole backups and of those in part, each for itself.
+fn tidy_up(folder: &Path, password: &str, own: &[&str], more: &[&str]) -> Result<(), Trouble> {
+    let keep = ["forget", "--prune", "--keep-daily=14", "--keep-weekly=8", "--keep-monthly=12"];
+    let each = ["--tag", IN_PART, "--group-by=host,paths,tags"];
+    restic(folder, password, &[&keep[..], own, &each[..], more].concat()).map(|_| ())
 }
 
 struct Backup {
