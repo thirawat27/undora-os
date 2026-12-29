@@ -3,7 +3,7 @@ Description=Check of the disk for damage
 Documentation=man:btrfs-scrub(8)
 # It reads the whole disk, which can take hours.
 ConditionACPower=true
-ConditionPathExists=/.snapshots
+ConditionPathIsMountPoint=/.snapshots
 
 [Service]
 Type=oneshot

@@ -1,6 +1,6 @@
 [Unit]
 Description=Earlier versions of the files in /home
-ConditionPathExists=/.snapshots
+ConditionPathIsMountPoint=/.snapshots
 RequiresMountsFor=/home /.snapshots
 
 [Service]
