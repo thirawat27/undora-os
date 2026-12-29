@@ -38,18 +38,13 @@ const BROWSERS: [(&str, &str); 3] = [
     ("Brave", "AppData/Local/BraveSoftware/Brave-Browser/User Data"),
 ];
 
+const OFFICE: &[&str] =
+    &["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-gtk3"];
+
 /// A part of the name of a program's folder in Windows, and what does the same here.
 const PROGRAMS: [(&str, &str, &[&str]); 12] = [
-    (
-        "microsoft office",
-        "LibreOffice",
-        &["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-gtk3"],
-    ),
-    (
-        "libreoffice",
-        "LibreOffice",
-        &["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-gtk3"],
-    ),
+    ("microsoft office", "LibreOffice", OFFICE),
+    ("libreoffice", "LibreOffice", OFFICE),
     ("adobe photoshop", "GIMP", &["gimp"]),
     ("gimp", "GIMP", &["gimp"]),
     ("adobe illustrator", "Inkscape", &["inkscape"]),
@@ -329,7 +324,7 @@ pub fn window() -> Result<String, String> {
     let person = windows.join("Users").join(&name);
 
     let mut wait = dialog::wait(title, &name);
-    let kinds: Vec<_> = FOLDERS
+    let kinds: Vec<Kind> = FOLDERS
         .iter()
         .map(|(name, kind)| (*name, *kind, sources(&person, name)))
         .filter(|(_, _, from)| !from.is_empty())
@@ -337,24 +332,7 @@ pub fn window() -> Result<String, String> {
     let sizes: Vec<u64> = kinds.iter().map(|(_, _, from)| size(from)).collect();
     let pages = all_bookmarks(&person);
     dialog::done(&mut wait);
-    let mut rows: Vec<Row> = kinds
-        .iter()
-        .zip(&sizes)
-        .map(|((name, kind, _), size)| {
-            // The name that this folder has here, in the language of the person.
-            let here = output("xdg-user-dir", &[kind]).unwrap_or_default();
-            let here = Path::new(&here)
-                .file_name()
-                .map_or(name.to_string(), |here| here.to_string_lossy().into_owned());
-            let icon =
-                FOLDERS.iter().zip(ICONS).find(|((_, known), _)| known == kind).map_or("folder", |it| it.1);
-            Row { value: readable(*size), ..Row::new(kind, icon, &here) }
-        })
-        .collect();
-    if !pages.is_empty() {
-        let value = pages.len().to_string();
-        rows.push(Row { value, ..Row::new("bookmarks", "book", Word::Bookmarks.say()) });
-    }
+    let rows = rows(&kinds, &sizes, pages.len());
     if rows.is_empty() {
         dialog::tell(title, Word::NoWindows.say());
         return Ok(String::new());
@@ -384,12 +362,7 @@ pub fn window() -> Result<String, String> {
     }
     let mut text = vec![Word::CopiedAll.with(Word::WindowsFolder.say())];
     if chosen.iter().any(|one| one == "bookmarks") {
-        let folder = place("DOCUMENTS", of_whom)?;
-        fs::create_dir_all(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
-        for (name, page) in &pages {
-            let file = folder.join(name);
-            fs::write(&file, page).map_err(|error| format!("{}: {error}", file.display()))?;
-        }
+        write_bookmarks(&place("DOCUMENTS", of_whom)?, &pages)?;
         text.push(Word::ImportHint.say().to_string());
     }
     // Whoever is told that it is done may delete Windows.
@@ -401,6 +374,41 @@ pub fn window() -> Result<String, String> {
 
     offer(&programs(windows, &person))?;
     Ok(String::new())
+}
+
+/// The name of a folder in Windows, its name for `xdg-user-dir`, and where its files are.
+type Kind = (&'static str, &'static str, Vec<(PathBuf, bool)>);
+
+/// What can be brought along, for the person to choose from.
+fn rows(kinds: &[Kind], sizes: &[u64], pages: usize) -> Vec<Row> {
+    let mut rows: Vec<Row> = kinds
+        .iter()
+        .zip(sizes)
+        .map(|((name, kind, _), size)| {
+            // The name that this folder has here, in the language of the person.
+            let here = output("xdg-user-dir", &[kind]).unwrap_or_default();
+            let here = Path::new(&here)
+                .file_name()
+                .map_or(name.to_string(), |here| here.to_string_lossy().into_owned());
+            let icon =
+                FOLDERS.iter().zip(ICONS).find(|((_, known), _)| known == kind).map_or("folder", |it| it.1);
+            Row { value: readable(*size), ..Row::new(kind, icon, &here) }
+        })
+        .collect();
+    if pages > 0 {
+        let value = pages.to_string();
+        rows.push(Row { value, ..Row::new("bookmarks", "book", Word::Bookmarks.say()) });
+    }
+    rows
+}
+
+fn write_bookmarks(folder: &Path, pages: &[(String, String)]) -> Result<(), String> {
+    fs::create_dir_all(folder).map_err(|error| format!("{}: {error}", folder.display()))?;
+    for (name, page) in pages {
+        let file = folder.join(name);
+        fs::write(&file, page).map_err(|error| format!("{}: {error}", file.display()))?;
+    }
+    Ok(())
 }
 
 /// What was copied, what was left out, and what is left to do.
