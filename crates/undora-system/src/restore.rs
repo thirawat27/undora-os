@@ -200,7 +200,9 @@ fn replace_system(number: u32, info: &Info) -> Result<Info, String> {
         }
     };
     // From here on the work is done. What cannot be tidied up costs a line in the menu.
-    if let Err(error) = tidy_menu(&kernels).and_then(|()| output("sync", &[])) {
+    // The kernels of the replaced system go only once the disk knows that it is replaced.
+    let tidy = output("sync", &[]).and_then(|_| tidy_menu(&kernels)).and_then(|()| output("sync", &[]));
+    if let Err(error) = tidy {
         eprintln!("undora: {error}");
     }
     Ok(before)
