@@ -844,8 +844,13 @@ fn languages(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
     )?;
     expect(speaks.split_whitespace().eq(["[]", "[en_US.UTF-8]"]), || speaks.clone())?;
     // The desktop has its own fourteen, and each of them is built.
-    let missing = machine.run("grep -vc '^#' /etc/locale.gen; locale -a | grep -ci utf8")?;
-    expect(missing.split_whitespace().next() == Some("14"), || format!("built: {missing}"))?;
+    let wanted = machine.run("grep -vc '^#' /etc/locale.gen")?;
+    expect(wanted.trim() == "14", || format!("languages in the list: {wanted}"))?;
+    let missing = machine.run(
+        "for name in $(sed -n 's/^\\([^# ][^ ]*\\)\\.UTF-8 .*/\\1/p' /etc/locale.gen); do \
+         locale -a | grep -qx \"$name.utf8\" || echo $name; done",
+    )?;
+    expect(missing.trim().is_empty(), || format!("not built: {missing}"))?;
 
     // Nobody has chosen a language here, so the session speaks English. One that the installer writes down counts.
     let session = "until pgrep -u user -x plumora; do sleep 0.5; done > /dev/null; sleep 2; \
@@ -1095,6 +1100,7 @@ fn security(paths: &Paths, vm: &mut Option<Vm>) -> Result<(), String> {
         "grep -q '(enforce)' /sys/kernel/security/apparmor/profiles && \
          test \"$(sysctl -n kernel.yama.ptrace_scope kernel.kptr_restrict fs.protected_regular | xargs)\" = '1 1 2'",
     )?;
+    machine.run("! grep -v '^0$' /proc/sys/net/ipv6/conf/*/accept_redirects")?;
 
     machine.run(
         "cd /usr/share && for name in $(ls plumora/icons); do test -s plumora/pictures/${name%.svg}.png && \
