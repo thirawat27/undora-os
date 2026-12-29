@@ -115,6 +115,23 @@ fn read_descriptions(text: &str) -> HashMap<String, String> {
 }
 
 fn build(action: &Action, new: &[String], gone: &[String], why: &str, known: &Known) -> Page {
+    let mut page = question(action, known);
+    if !gone.is_empty() {
+        page.mark = Mark::Care;
+    }
+    page.rows.extend(packages(action, new, gone, known));
+    if !why.is_empty() {
+        let last = page.rows.last().map(|row| row.group.clone()).unwrap_or_default();
+        // Its words are only what it says, so they stand apart from what the system knows.
+        let group = if last.is_empty() { String::new() } else { label(Word::AiReason) };
+        let name = if last.is_empty() { label(Word::AiReason) } else { String::new() };
+        page.rows.push(Row { text: format!("“{why}”"), group, ..Row::new("", "ai", &name) });
+    }
+    page
+}
+
+/// What is asked, with what it is now and what it will be.
+fn question(action: &Action, known: &Known) -> Page {
     let mut mark = Mark::None;
     let mut rows = Vec::new();
     let change = |icon: &str, name: Word, after: &str| Row {
@@ -196,8 +213,13 @@ fn build(action: &Action, new: &[String], gone: &[String], why: &str, known: &Kn
             row.now.clear();
         }
     }
+    Page { mark, head: begin(&head), text, rows, ..dialog::page(&heading(), "") }
+}
+
+/// The packages that go, and those that come.
+fn packages(action: &Action, new: &[String], gone: &[String], known: &Known) -> Vec<Row> {
+    let mut rows = Vec::new();
     if !gone.is_empty() {
-        mark = Mark::Care;
         let group = Word::WillRemove.with(&format!("({})", gone.len()));
         rows.extend(gone.iter().map(|name| Row {
             mark: Mark::Bad,
@@ -221,14 +243,7 @@ fn build(action: &Action, new: &[String], gone: &[String], why: &str, known: &Kn
             ..Row::new("", "file-package", &name)
         });
     }
-    if !why.is_empty() {
-        let last = rows.last().map(|row| row.group.clone()).unwrap_or_default();
-        // Its words are only what it says, so they stand apart from what the system knows.
-        let group = if last.is_empty() { String::new() } else { label(Word::AiReason) };
-        let name = if last.is_empty() { label(Word::AiReason) } else { String::new() };
-        rows.push(Row { text: format!("“{why}”"), group, ..Row::new("", "ai", &name) });
-    }
-    Page { mark, head: begin(&head), text, rows, ..dialog::page(&heading(), "") }
+    rows
 }
 
 fn package(name: &str, known: &Known) -> Row {
