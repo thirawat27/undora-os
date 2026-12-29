@@ -119,11 +119,13 @@ pub fn add(name: &str, options: &[&str]) -> Result<String, String> {
         build(name)?;
     }
     let words = || {
-        // Else it only warns when there is no network.
-        apt::get(&["--error-on=any"], "update", &[])?;
+        // Else it only warns when there is no network. One source that does not answer is no reason to stop.
+        let lists = apt::get(&["--error-on=any"], "update", &[]);
         let there = output("apt-cache", &["pkgnames"])?;
         let packages = packages(name, &there.lines().collect::<Vec<_>>());
-        if !packages.is_empty() {
+        if packages.is_empty() {
+            lists?;
+        } else {
             let names: Vec<&str> = packages.iter().map(String::as_str).collect();
             apt::get(&[&["--no-remove"], options].concat(), "install", &names)?;
         }
