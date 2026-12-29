@@ -2,8 +2,9 @@
 
 The release on GitHub takes its text from the section with the same version.
 
-## Not released yet
+## 0.3.1
 
+- 0.3.0 becomes 0.3.1 through the usual updates
 - [Plumora 0.2.2](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md)
 - **Backups:** a backup that could not read every file no longer takes the place of a whole one from the same day.
 - **Restore points:** each is whole on the disk before the change that it is for, also when the power goes out in between. Kernels are
