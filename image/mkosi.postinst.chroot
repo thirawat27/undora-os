@@ -72,6 +72,9 @@ cat /efi/loader/entries/*.conf
 
 # What `undora state export` leaves out, because every Undora has it.
 mkdir -p /usr/share/undora
+# mkosi was told the name of the spare kernel, which apt takes for a wish of the person: it would stay for ever, also
+# when a new version of the package undora brings the next one.
+apt-mark auto "$(dpkg-query --show --showformat '${Recommends}' undora)"
 apt-mark showmanual > /usr/share/undora/base-packages
 
 # Nothing in /etc and /var waits for /usr; systemd would look through all of it at the first start.
