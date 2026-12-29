@@ -47,6 +47,9 @@ Open "Install Undora OS". It first offers to begin with the programs and setting
 folder that `undora state export` has written. Then it asks for the language, the time zone, the keyboard, the disk and
 your account, and shows a summary before it begins.
 
+**Let it erase the whole disk.** It may also offer to replace one partition or to install beside another system. Nobody has
+tried these two, and they can change the start menu of the system that is there.
+
 ## Install it in the terminal
 
 Type `undora-install`. In a terminal on the desktop, type `undora-install --text`.

@@ -128,7 +128,8 @@ that together with all other motion.
 
 **Backup to another disk** copies your home folder each time the chosen disk is plugged in, at most once an hour, and
 only what has changed. The disk keeps its format (FAT, exFAT, NTFS, ext4, Btrfs or XFS) and everything on it: the backup
-is one folder, `Undora backup`. Old backups go after 14 days, 8 weeks and 12 months. The cache and the trash are left out.
+is one folder, `Undora backup`. Old backups go after 14 days, 8 weeks and 12 months. The cache and the trash are left out,
+and so are other disks and Btrfs subvolumes inside of the home folder.
 Files come back into a new folder and never replace the present ones.
 [restic](https://restic.net/) makes the backup, and it is encrypted with your password. **Without the password nobody can
 open it.** On this computer the password is kept in `~/.config/undora/backup`, which only you can read. If you choose no

@@ -78,8 +78,9 @@ Undora, and without it nobody can update them any more.
    checks fail makes no draft, but it has to be taken back.
 4. Push a tag: `git tag v<version>`, then `git push origin v<version>`, such as `v1.2.3`.
 5. GitHub runs all checks again and builds the images for amd64 and arm64 beside them. If both succeed, it leaves a **draft** with the images, the
-   ISO for amd64, the packages and `SHA256SUMS`. Only the image for amd64 was started and checked there; try the other one on a computer with
-   ARM64, or at least run `cargo undora test system arm64`, which emulates one.
+   ISO for amd64, the packages and `SHA256SUMS`. The checks start an image for amd64 that is made for them out of the same files.
+   **Nobody has started the images and the ISO of the draft yet.** For ARM64 use a computer with it, or at least run
+   `cargo undora test system arm64`, which emulates one.
 6. Try the ISO and the image. Then publish the draft. Only now do installed systems get the update.
 7. Wait for "Publish updates" under *Actions*. It puts both packages of the last three releases, for both architectures, into
    the repository, signs it, and then asks `apt` on both architectures for the new version. If it fails, repair the cause and
