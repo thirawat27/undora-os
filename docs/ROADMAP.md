@@ -1,6 +1,6 @@
 # Roadmap of Undora OS
 
-Last updated: 2026-12-28. This page gives the overview and the order. Details of a stage are in its design document.
+Last updated: 2026-12-30. This page gives the overview and the order. Details of a stage are in its design document.
 
 ## What Undora is
 
@@ -16,7 +16,7 @@ them, and that moves to a new computer as a whole.
 | Any AI can control the computer, and a person decides how far | Done | 2 (command), 3 (screen) |
 | Sounds of its own | Done | 3 |
 | Mouse pointers of its own | Done | 3 |
-| Works well in 14 languages from the first start, and in 48 more that wait for native speakers | Done | 2 and 3 |
+| Works well in 14 languages from the first start, and in 114 more that wait for native speakers | Done | 2 and 3 |
 | Says in Thai what will happen before something is installed | Proposal | 3 |
 
 ## The stages
@@ -114,13 +114,14 @@ reading a manual. The right column is the goal; not all of it has a screen yet.
   icons and the wallpaper.
 
 ### Languages
-- The desktop has 14 languages in the program and 48 more in files, and changes at once from the settings. Apps follow after the next login.
+- The desktop has 14 languages in the program and 114 more in files, and changes at once from the settings. The tools of the
+  system have files for 48 of these, and speak English in the other 66. Apps follow after the next login.
 - On a Thai system the commands in a terminal speak English, because Thai does not fit the cells of a terminal well. Thai
   names and texts are still shown. `touch ~/.config/undora-thai-terminal` brings Thai back there.
 - A click with the other button on a program of the bar opens another window, closes the window, or keeps the program there.
 - The overview shows all windows and the workspaces. Each window is shown as it looks now. The labwc
-  of Debian 13 cannot do that, so the package `plumora` brings labwc 0.20.3 with the libraries it needs, built from the sources
-  of Debian forky (`labwc` in Plumora). **Their security updates are therefore a duty of this project:** a new version goes into
+  of Debian 13 cannot do that, so the package `plumora` brings labwc 0.20.4 with the libraries it needs, built from the sources
+  of Debian forky, and labwc and wlroots from those of their makers (`labwc` in Plumora). **Their security updates are therefore a duty of this project:** a new version goes into
   `labwc/sources` there. If this labwc does not start, the session uses the one of Debian and the overview shows icons.
   labwc does not tell which workspace a window is on; ours only says whether that workspace is seen.
 - Every screen has workspaces of its own. For programs, each one is a group of `ext-workspace`, so that other bars

@@ -39,6 +39,9 @@ sudo undora firewall close 22
 sudo undora firewall off         # and on again; also in the settings, under Privacy
 ```
 
+- "Use this computer from another one" in the settings needs `wayvnc`, which is not installed at first, and the port 5900, which the firewall
+  keeps closed: `sudo apt install wayvnc`, then `sudo undora firewall open 5900`. Close the port when you turn it off. For use from
+  outside, take a VPN and do not open the port to the internet.
 - The rules are a table of nftables with the name `undora`. Rules of other programs, such as virtual machines and
   containers, stay as they are, and the firewall does not filter what this computer passes on for them.
 - `sudo undora firewall` looks at the rules themselves. Without `sudo` it can only say whether the service is on.

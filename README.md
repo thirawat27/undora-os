@@ -46,7 +46,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 - **AI on your terms:** connect any AI program through MCP. Its tools reach programs, windows, sound, network, settings,
   packages and services, and it asks before every change unless you allow it more for some hours. Say yes once to a whole
   task, and the bar shows each step and stops it. Off at first.
-- **At home in 62 languages:** the whole desktop speaks them, with the calendar, the first day of the week and the
+- **At home in 128 languages:** the desktop speaks them, and the tools of the system 62 of them, with the calendar, the first day of the week and the
   direction of writing of each. Any other is one file that you can write yourself. The programs have all of Debian's.
 
 ## Everything it can do
@@ -59,7 +59,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 | **Your own look** | Light and dark, also by the time of day, any colour for accent, pointer and background, own pictures that change by themselves, the bar above or below, hidden or in the middle, fonts, round corners, solid panels or frosted glass, text size, and contrast |
 | **Settings** | More than 30 pages with one search: where windows open and their buttons go, every key of the desktop and keys of your own, what starts at the login, night light, and the name of the computer |
 | **Messages** | With their pictures, all buttons and a line for an answer, together for each program in the panel, rules for each program, and "Do not disturb" by itself |
-| **Calendar** | Appointments from files, from the web and your own, with a reminder before them |
+| **Calendar** | Appointments from files, from the web, from a server such as Nextcloud and your own, with a reminder before them |
 | **Accessibility** | A screen reader, sticky, slow and repeated keys, a pointer moved by keys, clicks by resting, a flash in place of sounds, a magnifier, more contrast, and a keyboard on the screen |
 | **Search** | Programs, open windows, actions, files, settings, sums, units, timers, and programs that are not installed yet |
 | **New computers** | A recent kernel for new graphics cards, Wi-Fi and laptops, which starts with Secure Boot on, and a long-term one as a spare in the boot menu |
@@ -71,7 +71,7 @@ Its own parts are written in Rust: Plumora, which is its desktop, the `undora` c
 | **Resources** | The program in front goes first, compressed memory, energy modes, staying awake when you or a film want it, times of their own for the cable and the battery, and if the memory is full, only the program that fills it is closed |
 | **Privacy** | Nothing is sent anywhere by itself, only the lists of new versions are fetched, a guest login that leaves nothing, a lock screen, and keys that resist quantum computers |
 | **AI** | An MCP server with fixed tools, three levels of what an AI may do by itself, tasks in one folder, and a button that stops it |
-| **Languages** | 62, of which 48 were translated by a machine and wait for native speakers; Arabic, Hebrew, Persian and Urdu from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
+| **Languages** | 128, of which 114 were translated by a machine and wait for native speakers. In 66 of them the tools of the system still speak English; Arabic, Hebrew, Persian, Urdu and five more from right to left, the Thai calendar, and input for Chinese, Japanese and Korean |
 
 [The desktop](https://github.com/thirawat27/plumora/blob/main/docs/desktop.md) has all keys and every page of the settings, [The tools](docs/tools.md) says how to use each
 tool and how to turn it off, and [The commands](docs/commands.md) lists what works in a terminal.
@@ -94,8 +94,8 @@ tool and how to turn it off, and [The commands](docs/commands.md) lists what wor
 
 - It has not run on a real computer. Secure Boot, the encrypted disk and the firewall have been tested in virtual
   machines only.
-- The screen reader has not been tried by people who need one. It has a voice for all but four of the 62 languages:
-  Filipino, Khmer, Lao and Mongolian.
+- The screen reader has not been tried by people who need one. It has a voice for 91 of the 128 languages, and
+  none for the others, such as Filipino, Khmer, Lao and Mongolian.
 - The glass of the panels shows the wallpaper, not the windows behind them. There are no tabs for windows.
 - The graphics card should support Vulkan. Without one, the processor draws and everything moves less smoothly.
 

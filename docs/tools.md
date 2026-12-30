@@ -47,6 +47,7 @@ in a terminal. Everything runs on your computer and sends nothing anywhere, exce
 | Settings | The gear in the start menu, or Super+I | `plumora settings` | Runs only when you call it |
 | Change your password | "Account" in the settings | `undora password` | Runs only when you call it |
 | Connect my devices, with KDE Connect | "Phones and devices" under "Connections" in the settings | `kdeconnect-app` | The same switch; off at first |
+| Use this computer from another one, with a VNC program | "Connections" in the settings, after [two steps](security.md#the-network) | - | The same switch, then `sudo undora firewall close 5900`; off at first |
 | Screen reader | Super+Alt+R, also at the login, or "Accessibility" in the settings | `plumora screen-reader` | The same key |
 | Extensions | "Extensions" in the settings | `plumora extension list`, `on <name>`, `off <name>` | The switch of each one; off at first |
 | What happens when something is plugged in | A message asks; "Storage" in the settings changes it | `plumora drives` | "Nothing" for each kind |
