@@ -2,10 +2,13 @@
 
 The release on GitHub takes its text from the section with the same version.
 
-## Not released yet
+## 0.4.0
 
+- 0.3.1 becomes 0.4.0 through the usual updates
 - [Plumora 0.3.0](https://github.com/thirawat27/plumora/blob/main/CHANGELOG.md): HDR and color profiles, a calendar server, use from
   another computer, and windows that come back to their place
+- The password of a calendar server cannot be kept yet in the very first login of an account, nor by somebody who comes in without
+  a password. In the first case, log in once more
 - The desktop speaks 128 languages instead of 62. The windows of the system around it, such as the health check and backups,
   still speak 62, and English in the 66 new ones
 - To use this computer from another one, install `wayvnc` and open its port: `sudo apt install wayvnc`, then
