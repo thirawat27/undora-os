@@ -9,6 +9,11 @@ Undora OS keeps a way back before every change of its programs. If the computer 
 that way by itself. You install programs with the usual `apt` or from the store, with everything that Debian has.
 Its own parts are written in Rust: Plumora, which is its desktop, the `undora` command, the services behind it, the mouse pointers and the sounds.
 
+> [!IMPORTANT]
+> **Development is paused.** The work goes into [Plumora](https://github.com/thirawat27/plumora), the desktop of Undora OS,
+> which also runs on other distributions. Until Undora OS is taken up again, it gets no new features, and newer versions of
+> Plumora do not come to it.
+
 > [!WARNING]
 > **An early version.** It has been tested in virtual machines only, not yet on a real computer. Try it from a USB stick
 > first, and back up your files before you install it.
